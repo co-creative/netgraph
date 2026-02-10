@@ -34,14 +34,12 @@ var pairs = new[]
 
 static DirectedAdjacencyGraph<string, Edge<string>> BuildAsBidirectional(IEnumerable<UndirectedPair> edges)
 {
-    var graph = Graph.CreateDirected<string>();
-    foreach (var edge in edges)
-    {
-        graph.AddEdge(new Edge<string>(edge.U, edge.V));
-        graph.AddEdge(new Edge<string>(edge.V, edge.U));
-    }
-
-    return graph;
+    return Graph.CreateDirected<string>(
+        edges.SelectMany(edge => new[]
+        {
+            new Edge<string>(edge.U, edge.V),
+            new Edge<string>(edge.V, edge.U)
+        }));
 }
 
 var baseline = BuildAsBidirectional(pairs)

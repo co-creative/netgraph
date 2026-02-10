@@ -22,8 +22,8 @@ using Net.Code.Graph.Abstractions;
 
 readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
 
-var graph = Graph.CreateDirected<string, WeightedEdge>()
-{
+var graph = Graph.CreateDirected<string, WeightedEdge>(
+[
     new("A", "B", 2),
     new("A", "C", 6),
     new("B", "C", 2),
@@ -31,7 +31,7 @@ var graph = Graph.CreateDirected<string, WeightedEdge>()
     new("C", "D", 2),
     new("D", "E", 1),
     new("E", "F", 1)
-};
+]);
 
 var vertices = graph.Vertices.ToArray();
 

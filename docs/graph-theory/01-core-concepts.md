@@ -22,20 +22,20 @@ Open the included files:
 using Net.Code.Graph;
 using Net.Code.Graph.Structures;
 
-var friendships = Graph.CreateUndirected<string>()
-{
+var friendships = Graph.CreateUndirected<string>(
+[
     new("Alice", "Bob"),
     new("Alice", "Carol"),
     new("Bob", "Diana"),
     new("Carol", "Erin")
-};
+]);
 
-var dependencies = Graph.CreateDirected<string>()
-{
+var dependencies = Graph.CreateDirected<string>(
+[
     new("WebApp", "Api"),
     new("Api", "Domain"),
     new("Domain", "Persistence")
-};
+]);
 ```
 
 The collection initializer works because graph types expose `Add(TEdge)`.

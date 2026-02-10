@@ -110,6 +110,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - When documentation introduces a concept and the CLI can reasonably support it, implement that CLI capability immediately in the same phase.
 - When a documented concept is not yet supported as a first-class core library API, add it explicitly to the implementation roadmap (`docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`).
 - Keep documentation consolidated with `docs/README.md` as the primary index, updating links as docs evolve.
+- Prefer collection-expression graph construction style in docs snippets (for example `Graph.CreateUndirected<T>([ ... ])` and `Graph.CreateDirected<TVertex, TEdge>([ ... ])`) instead of repetitive `AddEdge` setup.
 
 ## Definition of Done (per feature)
 - Public API shape reviewed and documented.

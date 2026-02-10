@@ -38,14 +38,14 @@ using Net.Code.Graph.Abstractions;
 
 readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
 
-var graph = Graph.CreateDirected<string, WeightedEdge>()
-{
+var graph = Graph.CreateDirected<string, WeightedEdge>(
+[
     new("A", "B", 1),
     new("B", "C", 1),
     new("C", "A", 1),
     new("C", "D", 2),
     new("D", "E", 1)
-};
+]);
 
 var result = graph.Algorithms().ShortestPath().Dijkstra("A", edge => edge.Weight);
 var reachable = result.TryGetPath("E", out var path);

@@ -21,12 +21,12 @@ sealed class FlightEdge(Airport source, Airport target, double distanceKm) : IEd
     public double DistanceKm { get; } = distanceKm;
 }
 
-var graph = Graph.CreateDirected<Airport, FlightEdge>()
-{
+var graph = Graph.CreateDirected<Airport, FlightEdge>(
+[
     new(new Airport("BRU"), new Airport("AMS"), 157),
     new(new Airport("AMS"), new Airport("CPH"), 620),
     new(new Airport("BRU"), new Airport("CDG"), 264)
-};
+]);
 ```
 
 ## Option B: Record Struct Model
@@ -41,12 +41,12 @@ readonly record struct City(string Id);
 
 readonly record struct Road(City Source, City Target, double Minutes) : IEdge<City>;
 
-var graph = Graph.CreateDirected<City, Road>()
-{
+var graph = Graph.CreateDirected<City, Road>(
+[
     new(new City("A"), new City("B"), 5),
     new(new City("B"), new City("C"), 7),
     new(new City("A"), new City("C"), 20)
-};
+]);
 ```
 
 ## Modeling Heuristics

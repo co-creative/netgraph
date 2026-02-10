@@ -84,10 +84,12 @@ public sealed class DocumentationExamplesTests
     [Fact]
     public void Quickstart_dijkstra_example_runs()
     {
-        var graph = Graph.CreateDirected<int, WeightedEdge>();
-        graph.AddEdge(new WeightedEdge(1, 2, 1));
-        graph.AddEdge(new WeightedEdge(2, 3, 2));
-        graph.AddEdge(new WeightedEdge(1, 3, 10));
+        var graph = Graph.CreateDirected<int, WeightedEdge>(
+        [
+            new(1, 2, 1),
+            new(2, 3, 2),
+            new(1, 3, 10)
+        ]);
 
         var paths = graph.Algorithms().ShortestPath().Dijkstra(1, edge => edge.Weight);
 
@@ -111,10 +113,12 @@ public sealed class DocumentationExamplesTests
     [Fact]
     public void Quickstart_mst_example_runs()
     {
-        var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>();
-        graph.AddEdge(new WeightedUndirectedEdge(1, 2, 1));
-        graph.AddEdge(new WeightedUndirectedEdge(2, 3, 2));
-        graph.AddEdge(new WeightedUndirectedEdge(1, 3, 5));
+        var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>(
+        [
+            new(1, 2, 1),
+            new(2, 3, 2),
+            new(1, 3, 5)
+        ]);
 
         var mst = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
 
@@ -138,11 +142,13 @@ public sealed class DocumentationExamplesTests
     [Fact]
     public void Quickstart_dag_shortest_path_example_runs()
     {
-        var graph = Graph.CreateDirected<int, WeightedEdge>();
-        graph.AddEdge(new WeightedEdge(1, 2, 2));
-        graph.AddEdge(new WeightedEdge(1, 3, 5));
-        graph.AddEdge(new WeightedEdge(2, 3, -1));
-        graph.AddEdge(new WeightedEdge(3, 4, 2));
+        var graph = Graph.CreateDirected<int, WeightedEdge>(
+        [
+            new(1, 2, 2),
+            new(1, 3, 5),
+            new(2, 3, -1),
+            new(3, 4, 2)
+        ]);
 
         var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Weight);
 
@@ -155,8 +161,10 @@ public sealed class DocumentationExamplesTests
         var start = new LabeledVertex("n1", "Start");
         var end = new LabeledVertex("n2", "End");
 
-        var graph = Graph.CreateDirected<LabeledVertex, LabeledEdge>();
-        graph.AddEdge(new LabeledEdge(start, end, "road"));
+        var graph = Graph.CreateDirected<LabeledVertex, LabeledEdge>(
+        [
+            new(start, end, "road")
+        ]);
 
         var xml = GraphMlSerializer.WriteDirected(
             graph,
@@ -190,11 +198,13 @@ public sealed class DocumentationExamplesTests
     [Fact]
     public void Quickstart_max_flow_example_runs()
     {
-        var graph = Graph.CreateDirected<int, CapacityEdge>();
-        graph.AddEdge(new CapacityEdge(1, 2, 3));
-        graph.AddEdge(new CapacityEdge(1, 3, 2));
-        graph.AddEdge(new CapacityEdge(2, 4, 3));
-        graph.AddEdge(new CapacityEdge(3, 4, 3));
+        var graph = Graph.CreateDirected<int, CapacityEdge>(
+        [
+            new(1, 2, 3),
+            new(1, 3, 2),
+            new(2, 4, 3),
+            new(3, 4, 3)
+        ]);
 
         var result = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
 

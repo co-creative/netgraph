@@ -25,32 +25,32 @@ using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Structures;
 
 // Undirected + complete K4.
-var k4 = Graph.CreateUndirected<string>()
-{
+var k4 = Graph.CreateUndirected<string>(
+[
     new("A", "B"),
     new("A", "C"),
     new("A", "D"),
     new("B", "C"),
     new("B", "D"),
     new("C", "D")
-};
+]);
 
 // Directed DAG.
-var dag = Graph.CreateDirected<string>()
-{
+var dag = Graph.CreateDirected<string>(
+[
     new("Build", "Test"),
     new("Test", "Package"),
     new("Package", "Deploy")
-};
+]);
 
 // Weighted directed graph (record struct edge type).
 readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
-var weighted = Graph.CreateDirected<string, WeightedEdge>()
-{
+var weighted = Graph.CreateDirected<string, WeightedEdge>(
+[
     new("A", "B", 2),
     new("B", "C", 1),
     new("A", "C", 5)
-};
+]);
 ```
 
 ## Use the CLI to Inspect Type Characteristics

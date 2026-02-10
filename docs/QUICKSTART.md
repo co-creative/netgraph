@@ -25,10 +25,12 @@ var bfs = graph.Algorithms().Traversal().BreadthFirst(1);
 using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
 
-var graph = Graph.CreateDirected<int, WeightedEdge>();
-graph.AddEdge(new WeightedEdge(1, 2, 1));
-graph.AddEdge(new WeightedEdge(2, 3, 2));
-graph.AddEdge(new WeightedEdge(1, 3, 10));
+var graph = Graph.CreateDirected<int, WeightedEdge>(
+[
+    new(1, 2, 1),
+    new(2, 3, 2),
+    new(1, 3, 10)
+]);
 
 var paths = graph.Algorithms().ShortestPath().Dijkstra(1, edge => edge.Weight);
 paths.TryGetPath(3, out var path); // path == [1, 2, 3]
@@ -63,10 +65,12 @@ using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.SpanningTrees;
 
-var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>();
-graph.AddEdge(new WeightedUndirectedEdge(1, 2, 1));
-graph.AddEdge(new WeightedUndirectedEdge(2, 3, 2));
-graph.AddEdge(new WeightedUndirectedEdge(1, 3, 5));
+var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>(
+[
+    new(1, 2, 1),
+    new(2, 3, 2),
+    new(1, 3, 5)
+]);
 
 var mst = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
 // mst.TotalWeight == 3
@@ -96,8 +100,10 @@ using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Serialization.GraphMl;
 
-var graph = Graph.CreateDirected<Vertex, LabeledEdge>();
-graph.AddEdge(new LabeledEdge(new Vertex("n1", "Start"), new Vertex("n2", "End"), "road"));
+var graph = Graph.CreateDirected<Vertex, LabeledEdge>(
+[
+    new(new Vertex("n1", "Start"), new Vertex("n2", "End"), "road")
+]);
 
 var xml = GraphMlSerializer.WriteDirected(
     graph,
@@ -134,11 +140,13 @@ sealed class LabeledEdge(Vertex source, Vertex target, string kind) : IEdge<Vert
 using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
 
-var graph = Graph.CreateDirected<int, WeightedEdge>();
-graph.AddEdge(new WeightedEdge(1, 2, 2));
-graph.AddEdge(new WeightedEdge(1, 3, 5));
-graph.AddEdge(new WeightedEdge(2, 3, -1));
-graph.AddEdge(new WeightedEdge(3, 4, 2));
+var graph = Graph.CreateDirected<int, WeightedEdge>(
+[
+    new(1, 2, 2),
+    new(1, 3, 5),
+    new(2, 3, -1),
+    new(3, 4, 2)
+]);
 
 var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Weight);
 // result.GetDistance(4) == 3
@@ -157,11 +165,13 @@ sealed class WeightedEdge(int source, int target, double weight) : IEdge<int>
 using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
 
-var graph = Graph.CreateDirected<int, CapacityEdge>();
-graph.AddEdge(new CapacityEdge(1, 2, 3));
-graph.AddEdge(new CapacityEdge(1, 3, 2));
-graph.AddEdge(new CapacityEdge(2, 4, 3));
-graph.AddEdge(new CapacityEdge(3, 4, 3));
+var graph = Graph.CreateDirected<int, CapacityEdge>(
+[
+    new(1, 2, 3),
+    new(1, 3, 2),
+    new(2, 4, 3),
+    new(3, 4, 3)
+]);
 
 var flow = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
 // flow.MaxFlow == 5
