@@ -134,4 +134,3 @@ This plan extends:
 3. `dotnet test` passes.
 4. Docs updated for user-facing behavior.
 5. Commit completed phase.
-6. Execute `/compact` before starting the next phase.

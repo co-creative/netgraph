@@ -99,7 +99,6 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Commit after each completed phase before starting the next phase.
 - When new user instructions change workflow or constraints, update `AGENTS.md` in the same turn.
 - Maintain a JSON progress checklist at `docs/IMPLEMENTATION_CHECKLIST.json` and update task statuses as work advances.
-- After each completed phase, execute the `/compact` command before continuing.
 - Current priority after MVP completion is post-MVP planning and execution using `docs/POST_MVP_PLAN.md` and post-MVP phases in `docs/IMPLEMENTATION_CHECKLIST.json`.
 - Track the `graph` .NET console tool plan in `docs/GRAPH_TOOL_PLAN.md` with implementation phase `P16`.
 - Include algorithm execution scenarios in `P16` (starting with `graph run shortest-path` on input GraphML files).

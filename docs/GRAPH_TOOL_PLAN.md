@@ -96,7 +96,6 @@ Each slice follows:
 3. Refactor with tests green.
 4. Run `dotnet build` and `dotnet test`.
 5. Commit.
-6. Execute `/compact`.
 
 ## Acceptance Criteria
 1. Tool is invokable as `graph` after local `dotnet tool install --local`.
