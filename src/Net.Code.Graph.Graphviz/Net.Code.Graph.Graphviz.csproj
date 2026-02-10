@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <PackageId>Net.Code.Graph.Graphviz</PackageId>
+    <Version>0.1.0-alpha</Version>
+    <Authors>Net.Code.Graph Contributors</Authors>
+    <Description>Graphviz DOT interop package for Net.Code.Graph.</Description>
+    <PackageTags>graph;graphviz;dotnet</PackageTags>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/jhgbrt/graph</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\\Net.Code.Graph\\Net.Code.Graph.csproj" />
+    <None Include="..\\..\\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

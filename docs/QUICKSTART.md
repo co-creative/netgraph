@@ -87,6 +87,45 @@ var xml = GraphMlSerializer.WriteDirected(graph, value => value.ToString());
 var roundTripped = GraphMlSerializer.ReadDirected(xml, int.Parse);
 ```
 
+## 5b. GraphML data keys and metadata-aware read
+
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Serialization.GraphMl;
+
+var graph = Graph.CreateDirected<Vertex, LabeledEdge>();
+graph.AddEdge(new LabeledEdge(new Vertex("n1", "Start"), new Vertex("n2", "End"), "road"));
+
+var xml = GraphMlSerializer.WriteDirected(
+    graph,
+    vertex => vertex.Id,
+    new GraphMlWriteOptions<Vertex, LabeledEdge>
+    {
+        DataKeys =
+        [
+            new GraphMlDataKey("nodeLabel", GraphMlDataKeyTarget.Node, "label"),
+            new GraphMlDataKey("edgeKind", GraphMlDataKeyTarget.Edge, "kind")
+        ],
+        VertexDataSelector = vertex => new Dictionary<string, string> { ["nodeLabel"] = vertex.Label },
+        EdgeDataSelector = edge => new Dictionary<string, string> { ["edgeKind"] = edge.Kind }
+    });
+
+var read = GraphMlSerializer.ReadDirectedWithData<Vertex, LabeledEdge>(
+    xml,
+    (id, data) => new Vertex(id, data["nodeLabel"]),
+    (source, target, data) => new LabeledEdge(source, target, data["edgeKind"]));
+
+readonly record struct Vertex(string Id, string Label);
+
+sealed class LabeledEdge(Vertex source, Vertex target, string kind) : IEdge<Vertex>
+{
+    public Vertex Source { get; } = source;
+    public Vertex Target { get; } = target;
+    public string Kind { get; } = kind;
+}
+```
+
 ## 6. DAG shortest paths
 
 ```csharp
@@ -131,4 +170,50 @@ sealed class CapacityEdge(int source, int target, double capacity) : IEdge<int>
     public int Target { get; } = target;
     public double Capacity { get; } = capacity;
 }
+```
+
+## 8. Graphviz DOT export (optional package)
+
+Requires `Net.Code.Graph.Graphviz`.
+
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Graphviz;
+using Net.Code.Graph.Structures;
+
+var graph = Graph.FromEdges(
+    new Edge<int>(1, 2),
+    new Edge<int>(2, 3));
+
+var dot = DotSerializer.WriteDirected(
+    graph,
+    value => value.ToString(),
+    new DotWriteOptions<int, Edge<int>>
+    {
+        GraphName = "Example",
+        EdgeLabelSelector = edge => $"{edge.Source}->{edge.Target}"
+    });
+```
+
+## 9. MSAGL bridge boundary (optional package)
+
+Requires `Net.Code.Graph.Msagl` and an adapter implementation.
+
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Msagl;
+using Net.Code.Graph.Structures;
+
+var graph = Graph.FromEdges(
+    new Edge<int>(1, 2),
+    new Edge<int>(2, 3));
+
+var adapter = new MyMsaglAdapter();
+var native = MsaglBridge.ExportDirected(graph, value => value.ToString(), adapter);
+
+var imported = MsaglBridge.ImportDirected<MyMsaglGraph, int, Edge<int>>(
+    native,
+    adapter,
+    int.Parse,
+    (source, target) => new Edge<int>(source, target));
 ```

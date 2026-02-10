@@ -6,7 +6,7 @@ using Net.Code.Graph.Structures;
 namespace Net.Code.Graph.Serialization.GraphMl;
 
 /// <summary>
-/// GraphML serializer for the MVP GraphML subset.
+/// GraphML serializer for the supported GraphML subset.
 /// </summary>
 public static class GraphMlSerializer
 {
@@ -24,6 +24,23 @@ public static class GraphMlSerializer
         IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         Func<TVertex, string> vertexIdSelector)
         where TVertex : notnull
+        where TEdge : IEdge<TVertex> =>
+        WriteDirected(graph, vertexIdSelector, options: null);
+
+    /// <summary>
+    /// Writes a directed graph as GraphML with optional data-key and data-element output.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph to write.</param>
+    /// <param name="vertexIdSelector">Maps vertices to GraphML node ids.</param>
+    /// <param name="options">Optional write options for GraphML key and data output.</param>
+    /// <returns>GraphML document text.</returns>
+    public static string WriteDirected<TVertex, TEdge>(
+        IReadOnlyDirectedGraph<TVertex, TEdge> graph,
+        Func<TVertex, string> vertexIdSelector,
+        GraphMlWriteOptions<TVertex, TEdge>? options)
+        where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
@@ -35,7 +52,8 @@ public static class GraphMlSerializer
             edge => edge.Source,
             edge => edge.Target,
             "directed",
-            vertexIdSelector);
+            vertexIdSelector,
+            options);
     }
 
     /// <summary>
@@ -50,6 +68,23 @@ public static class GraphMlSerializer
         IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         Func<TVertex, string> vertexIdSelector)
         where TVertex : notnull
+        where TEdge : IEdge<TVertex> =>
+        WriteUndirected(graph, vertexIdSelector, options: null);
+
+    /// <summary>
+    /// Writes an undirected graph as GraphML with optional data-key and data-element output.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph to write.</param>
+    /// <param name="vertexIdSelector">Maps vertices to GraphML node ids.</param>
+    /// <param name="options">Optional write options for GraphML key and data output.</param>
+    /// <returns>GraphML document text.</returns>
+    public static string WriteUndirected<TVertex, TEdge>(
+        IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
+        Func<TVertex, string> vertexIdSelector,
+        GraphMlWriteOptions<TVertex, TEdge>? options)
+        where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
@@ -61,7 +96,8 @@ public static class GraphMlSerializer
             edge => edge.Source,
             edge => edge.Target,
             "undirected",
-            vertexIdSelector);
+            vertexIdSelector,
+            options);
     }
 
     /// <summary>
@@ -80,14 +116,13 @@ public static class GraphMlSerializer
     {
         ArgumentNullException.ThrowIfNull(vertexFactory);
 
-        var parsed = ParseGraph(graphMl, "directed");
-        var graph = Graph.CreateDirected<TVertex>(vertexComparer);
-        PopulateGraph(
-            parsed,
-            vertexFactory,
-            vertex => _ = graph.AddVertex(vertex),
-            (source, target) => _ = graph.AddEdge(new Edge<TVertex>(source, target)));
-        return graph;
+        var readResult = ReadDirectedWithData<TVertex, Edge<TVertex>>(
+            graphMl,
+            (id, _) => vertexFactory(id),
+            (source, target, _) => new Edge<TVertex>(source, target),
+            vertexComparer);
+
+        return readResult.Graph;
     }
 
     /// <summary>
@@ -106,14 +141,141 @@ public static class GraphMlSerializer
     {
         ArgumentNullException.ThrowIfNull(vertexFactory);
 
+        var readResult = ReadUndirectedWithData<TVertex, Edge<TVertex>>(
+            graphMl,
+            (id, _) => vertexFactory(id),
+            (source, target, _) => new Edge<TVertex>(source, target),
+            vertexComparer);
+
+        return readResult.Graph;
+    }
+
+    /// <summary>
+    /// Reads a directed graph from GraphML and exposes parsed GraphML data-key metadata.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graphMl">GraphML document text.</param>
+    /// <param name="vertexFactory">Maps node id and node data to a vertex.</param>
+    /// <param name="edgeFactory">Maps source, target, and edge data to an edge.</param>
+    /// <param name="vertexComparer">Optional vertex comparer.</param>
+    /// <returns>Graph and parsed GraphML metadata.</returns>
+    public static GraphMlReadResult<DirectedAdjacencyGraph<TVertex, TEdge>> ReadDirectedWithData<TVertex, TEdge>(
+        string graphMl,
+        Func<string, IReadOnlyDictionary<string, string>, TVertex> vertexFactory,
+        Func<TVertex, TVertex, IReadOnlyDictionary<string, string>, TEdge> edgeFactory,
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(vertexFactory);
+        ArgumentNullException.ThrowIfNull(edgeFactory);
+
+        var parsed = ParseGraph(graphMl, "directed");
+        var graph = Graph.CreateDirected<TVertex, TEdge>(vertexComparer);
+        var vertexById = new Dictionary<string, TVertex>(StringComparer.Ordinal);
+
+        foreach (var node in parsed.Nodes)
+        {
+            var vertex = vertexFactory(node.Id, node.Data);
+            if (vertex is null)
+            {
+                throw new FormatException("Vertex factory must return a non-null value.");
+            }
+
+            graph.AddVertex(vertex);
+            vertexById[node.Id] = vertex;
+        }
+
+        foreach (var edge in parsed.Edges)
+        {
+            if (!vertexById.TryGetValue(edge.SourceId, out var source))
+            {
+                throw new FormatException($"Edge source '{edge.SourceId}' references an unknown node.");
+            }
+
+            if (!vertexById.TryGetValue(edge.TargetId, out var target))
+            {
+                throw new FormatException($"Edge target '{edge.TargetId}' references an unknown node.");
+            }
+
+            var mappedEdge = edgeFactory(source, target, edge.Data);
+            if (mappedEdge is null)
+            {
+                throw new FormatException("Edge factory must return a non-null value.");
+            }
+
+            graph.AddEdge(mappedEdge);
+        }
+
+        return new GraphMlReadResult<DirectedAdjacencyGraph<TVertex, TEdge>>(
+            graph,
+            parsed.DataKeys,
+            parsed.GraphData);
+    }
+
+    /// <summary>
+    /// Reads an undirected graph from GraphML and exposes parsed GraphML data-key metadata.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graphMl">GraphML document text.</param>
+    /// <param name="vertexFactory">Maps node id and node data to a vertex.</param>
+    /// <param name="edgeFactory">Maps source, target, and edge data to an edge.</param>
+    /// <param name="vertexComparer">Optional vertex comparer.</param>
+    /// <returns>Graph and parsed GraphML metadata.</returns>
+    public static GraphMlReadResult<UndirectedGraph<TVertex, TEdge>> ReadUndirectedWithData<TVertex, TEdge>(
+        string graphMl,
+        Func<string, IReadOnlyDictionary<string, string>, TVertex> vertexFactory,
+        Func<TVertex, TVertex, IReadOnlyDictionary<string, string>, TEdge> edgeFactory,
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(vertexFactory);
+        ArgumentNullException.ThrowIfNull(edgeFactory);
+
         var parsed = ParseGraph(graphMl, "undirected");
-        var graph = Graph.CreateUndirected<TVertex>(vertexComparer);
-        PopulateGraph(
-            parsed,
-            vertexFactory,
-            vertex => _ = graph.AddVertex(vertex),
-            (source, target) => _ = graph.AddEdge(new Edge<TVertex>(source, target)));
-        return graph;
+        var graph = Graph.CreateUndirected<TVertex, TEdge>(vertexComparer);
+        var vertexById = new Dictionary<string, TVertex>(StringComparer.Ordinal);
+
+        foreach (var node in parsed.Nodes)
+        {
+            var vertex = vertexFactory(node.Id, node.Data);
+            if (vertex is null)
+            {
+                throw new FormatException("Vertex factory must return a non-null value.");
+            }
+
+            graph.AddVertex(vertex);
+            vertexById[node.Id] = vertex;
+        }
+
+        foreach (var edge in parsed.Edges)
+        {
+            if (!vertexById.TryGetValue(edge.SourceId, out var source))
+            {
+                throw new FormatException($"Edge source '{edge.SourceId}' references an unknown node.");
+            }
+
+            if (!vertexById.TryGetValue(edge.TargetId, out var target))
+            {
+                throw new FormatException($"Edge target '{edge.TargetId}' references an unknown node.");
+            }
+
+            var mappedEdge = edgeFactory(source, target, edge.Data);
+            if (mappedEdge is null)
+            {
+                throw new FormatException("Edge factory must return a non-null value.");
+            }
+
+            graph.AddEdge(mappedEdge);
+        }
+
+        return new GraphMlReadResult<UndirectedGraph<TVertex, TEdge>>(
+            graph,
+            parsed.DataKeys,
+            parsed.GraphData);
     }
 
     private static string WriteGraph<TVertex, TEdge>(
@@ -122,10 +284,17 @@ public static class GraphMlSerializer
         Func<TEdge, TVertex> sourceSelector,
         Func<TEdge, TVertex> targetSelector,
         string edgeDefault,
-        Func<TVertex, string> vertexIdSelector)
+        Func<TVertex, string> vertexIdSelector,
+        GraphMlWriteOptions<TVertex, TEdge>? options)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
+        var writeOptions = options ?? new GraphMlWriteOptions<TVertex, TEdge>();
+        var keyById = CreateDataKeyMap(writeOptions.DataKeys, nameof(options));
+
+        var graphData = writeOptions.GraphData ?? new Dictionary<string, string>(StringComparer.Ordinal);
+        ValidateDataPayload(graphData, GraphMlDataKeyTarget.Graph, keyById, nameof(options));
+
         var orderedVertices = new List<TVertex>();
         var vertexIdByVertex = new Dictionary<TVertex, string>(EqualityComparer<TVertex>.Default);
         var usedIds = new HashSet<string>(StringComparer.Ordinal);
@@ -167,57 +336,186 @@ public static class GraphMlSerializer
 
         var graphElement = new XElement(
             GraphMlNamespace + "graph",
-            new XAttribute("edgedefault", edgeDefault),
-            orderedVertices.Select(vertex => new XElement(
+            new XAttribute("edgedefault", edgeDefault));
+
+        if (graphData.Count > 0)
+        {
+            graphElement.Add(CreateDataElements(graphData));
+        }
+
+        foreach (var vertex in orderedVertices)
+        {
+            var nodeElement = new XElement(
                 GraphMlNamespace + "node",
-                new XAttribute("id", vertexIdByVertex[vertex]))),
-            orderedEdges.Select((edge, index) => new XElement(
+                new XAttribute("id", vertexIdByVertex[vertex]));
+
+            if (writeOptions.VertexDataSelector is not null)
+            {
+                var vertexData = writeOptions.VertexDataSelector(vertex)
+                    ?? throw new ArgumentException("VertexDataSelector must return a non-null dictionary.", nameof(options));
+                ValidateDataPayload(vertexData, GraphMlDataKeyTarget.Node, keyById, nameof(options));
+
+                if (vertexData.Count > 0)
+                {
+                    nodeElement.Add(CreateDataElements(vertexData));
+                }
+            }
+
+            graphElement.Add(nodeElement);
+        }
+
+        for (var index = 0; index < orderedEdges.Count; index++)
+        {
+            var edge = orderedEdges[index];
+
+            var edgeElement = new XElement(
                 GraphMlNamespace + "edge",
                 new XAttribute("id", $"e{index}"),
                 new XAttribute("source", vertexIdByVertex[sourceSelector(edge)]),
-                new XAttribute("target", vertexIdByVertex[targetSelector(edge)]))));
+                new XAttribute("target", vertexIdByVertex[targetSelector(edge)]));
 
-        var document = new XDocument(
-            new XElement(GraphMlNamespace + "graphml", graphElement));
+            if (writeOptions.EdgeDataSelector is not null)
+            {
+                var edgeData = writeOptions.EdgeDataSelector(edge)
+                    ?? throw new ArgumentException("EdgeDataSelector must return a non-null dictionary.", nameof(options));
+                ValidateDataPayload(edgeData, GraphMlDataKeyTarget.Edge, keyById, nameof(options));
 
+                if (edgeData.Count > 0)
+                {
+                    edgeElement.Add(CreateDataElements(edgeData));
+                }
+            }
+
+            graphElement.Add(edgeElement);
+        }
+
+        var rootElement = new XElement(GraphMlNamespace + "graphml");
+        foreach (var dataKey in writeOptions.DataKeys)
+        {
+            rootElement.Add(CreateDataKeyElement(dataKey));
+        }
+
+        rootElement.Add(graphElement);
+
+        var document = new XDocument(rootElement);
         return document.ToString();
     }
 
-    private static void PopulateGraph<TVertex>(
-        ParsedGraph parsed,
-        Func<string, TVertex> vertexFactory,
-        Action<TVertex> addVertex,
-        Action<TVertex, TVertex> addEdge)
-        where TVertex : notnull
+    private static IReadOnlyDictionary<string, GraphMlDataKey> CreateDataKeyMap(
+        IReadOnlyList<GraphMlDataKey> dataKeys,
+        string parameterName)
     {
-        var vertexById = new Dictionary<string, TVertex>(StringComparer.Ordinal);
+        ArgumentNullException.ThrowIfNull(dataKeys);
 
-        foreach (var id in parsed.NodeIds)
+        var keyById = new Dictionary<string, GraphMlDataKey>(StringComparer.Ordinal);
+        foreach (var dataKey in dataKeys)
         {
-            var vertex = vertexFactory(id);
-            if (vertex is null)
-            {
-                throw new FormatException("Vertex factory must return a non-null value.");
-            }
+            ArgumentNullException.ThrowIfNull(dataKey);
 
-            addVertex(vertex);
-            vertexById[id] = vertex;
+            if (!keyById.TryAdd(dataKey.Id, dataKey))
+            {
+                throw new ArgumentException($"GraphML data key id '{dataKey.Id}' is duplicated.", parameterName);
+            }
         }
 
-        foreach (var edge in parsed.Edges)
+        return keyById;
+    }
+
+    private static XElement CreateDataKeyElement(GraphMlDataKey dataKey)
+    {
+        ArgumentNullException.ThrowIfNull(dataKey);
+
+        return new XElement(
+            GraphMlNamespace + "key",
+            new XAttribute("id", dataKey.Id),
+            new XAttribute("for", ToGraphMlTarget(dataKey.Target)),
+            new XAttribute("attr.name", dataKey.AttributeName),
+            new XAttribute("attr.type", dataKey.AttributeType));
+    }
+
+    private static IEnumerable<XElement> CreateDataElements(IReadOnlyDictionary<string, string> data)
+    {
+        foreach (var pair in data.OrderBy(pair => pair.Key, StringComparer.Ordinal))
         {
-            if (!vertexById.TryGetValue(edge.SourceId, out var source))
-            {
-                throw new FormatException($"Edge source '{edge.SourceId}' references an unknown node.");
-            }
-
-            if (!vertexById.TryGetValue(edge.TargetId, out var target))
-            {
-                throw new FormatException($"Edge target '{edge.TargetId}' references an unknown node.");
-            }
-
-            addEdge(source, target);
+            yield return new XElement(
+                GraphMlNamespace + "data",
+                new XAttribute("key", pair.Key),
+                pair.Value);
         }
+    }
+
+    private static void ValidateDataPayload(
+        IReadOnlyDictionary<string, string> data,
+        GraphMlDataKeyTarget target,
+        IReadOnlyDictionary<string, GraphMlDataKey> keyById,
+        string parameterName)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+
+        foreach (var pair in data)
+        {
+            if (string.IsNullOrWhiteSpace(pair.Key))
+            {
+                throw new ArgumentException("GraphML data keys must be non-empty.", parameterName);
+            }
+
+            if (!keyById.TryGetValue(pair.Key, out var dataKey))
+            {
+                throw new ArgumentException($"GraphML data key '{pair.Key}' is not declared.", parameterName);
+            }
+
+            if (!IsDataKeyTargetCompatible(dataKey.Target, target))
+            {
+                throw new ArgumentException(
+                    $"GraphML data key '{pair.Key}' cannot be used for target '{ToGraphMlTarget(target)}'.",
+                    parameterName);
+            }
+
+            if (pair.Value is null)
+            {
+                throw new ArgumentException($"GraphML data key '{pair.Key}' value must be non-null.", parameterName);
+            }
+        }
+    }
+
+    private static bool IsDataKeyTargetCompatible(GraphMlDataKeyTarget keyTarget, GraphMlDataKeyTarget payloadTarget) =>
+        keyTarget == GraphMlDataKeyTarget.All || keyTarget == payloadTarget;
+
+    private static string ToGraphMlTarget(GraphMlDataKeyTarget target) =>
+        target switch
+        {
+            GraphMlDataKeyTarget.Graph => "graph",
+            GraphMlDataKeyTarget.Node => "node",
+            GraphMlDataKeyTarget.Edge => "edge",
+            GraphMlDataKeyTarget.All => "all",
+            _ => throw new ArgumentOutOfRangeException(nameof(target), target, "Unsupported GraphML key target.")
+        };
+
+    private static GraphMlDataKeyTarget ParseGraphMlTarget(string target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+
+        if (string.Equals(target, "graph", StringComparison.OrdinalIgnoreCase))
+        {
+            return GraphMlDataKeyTarget.Graph;
+        }
+
+        if (string.Equals(target, "node", StringComparison.OrdinalIgnoreCase))
+        {
+            return GraphMlDataKeyTarget.Node;
+        }
+
+        if (string.Equals(target, "edge", StringComparison.OrdinalIgnoreCase))
+        {
+            return GraphMlDataKeyTarget.Edge;
+        }
+
+        if (string.Equals(target, "all", StringComparison.OrdinalIgnoreCase))
+        {
+            return GraphMlDataKeyTarget.All;
+        }
+
+        throw new NotSupportedException($"GraphML key target '{target}' is not supported.");
     }
 
     private static ParsedGraph ParseGraph(string graphMl, string expectedEdgeDefault)
@@ -261,7 +559,11 @@ public static class GraphMlSerializer
             throw new NotSupportedException("Hyperedges, ports, and endpoints are not supported.");
         }
 
-        var nodeIds = new List<string>();
+        var dataKeys = ParseDataKeys(root);
+        var keyById = CreateDataKeyMap(dataKeys, nameof(graphMl));
+        var graphData = ParseDataPayload(graphElement, keyById, GraphMlDataKeyTarget.Graph);
+
+        var nodes = new List<ParsedNode>();
         var seenNodeIds = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var node in graphElement.Elements(GraphMlNamespace + "node"))
@@ -277,7 +579,8 @@ public static class GraphMlSerializer
                 throw new FormatException($"Duplicate node id '{nodeId}'.");
             }
 
-            nodeIds.Add(nodeId);
+            var nodeData = ParseDataPayload(node, keyById, GraphMlDataKeyTarget.Node);
+            nodes.Add(new ParsedNode(nodeId, nodeData));
         }
 
         var edges = new List<ParsedEdge>();
@@ -290,24 +593,114 @@ public static class GraphMlSerializer
                 throw new FormatException("Edge source and target are required.");
             }
 
-            edges.Add(new ParsedEdge(sourceId, targetId));
+            var edgeData = ParseDataPayload(edge, keyById, GraphMlDataKeyTarget.Edge);
+            edges.Add(new ParsedEdge(sourceId, targetId, edgeData));
         }
 
-        return new ParsedGraph(nodeIds, edges);
+        return new ParsedGraph(dataKeys, graphData, nodes, edges);
+    }
+
+    private static IReadOnlyList<GraphMlDataKey> ParseDataKeys(XElement root)
+    {
+        var dataKeys = new List<GraphMlDataKey>();
+        var seenIds = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var keyElement in root.Elements(GraphMlNamespace + "key"))
+        {
+            var id = (string?)keyElement.Attribute("id");
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                throw new FormatException("GraphML key id is required.");
+            }
+
+            if (!seenIds.Add(id))
+            {
+                throw new FormatException($"Duplicate GraphML key id '{id}'.");
+            }
+
+            var rawTarget = (string?)keyElement.Attribute("for") ?? "all";
+            var target = ParseGraphMlTarget(rawTarget);
+
+            var attributeName = (string?)keyElement.Attribute("attr.name");
+            if (string.IsNullOrWhiteSpace(attributeName))
+            {
+                attributeName = id;
+            }
+
+            var attributeType = (string?)keyElement.Attribute("attr.type");
+            if (string.IsNullOrWhiteSpace(attributeType))
+            {
+                attributeType = "string";
+            }
+
+            dataKeys.Add(new GraphMlDataKey(id, target, attributeName, attributeType));
+        }
+
+        return dataKeys;
+    }
+
+    private static IReadOnlyDictionary<string, string> ParseDataPayload(
+        XElement element,
+        IReadOnlyDictionary<string, GraphMlDataKey> keyById,
+        GraphMlDataKeyTarget payloadTarget)
+    {
+        var dataByKey = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var dataElement in element.Elements(GraphMlNamespace + "data"))
+        {
+            var keyId = (string?)dataElement.Attribute("key");
+            if (string.IsNullOrWhiteSpace(keyId))
+            {
+                throw new FormatException("Data key is required.");
+            }
+
+            if (!keyById.TryGetValue(keyId, out var key))
+            {
+                throw new FormatException($"Data key '{keyId}' is not declared.");
+            }
+
+            if (!IsDataKeyTargetCompatible(key.Target, payloadTarget))
+            {
+                throw new FormatException(
+                    $"Data key '{keyId}' cannot be used for target '{ToGraphMlTarget(payloadTarget)}'.");
+            }
+
+            if (!dataByKey.TryAdd(keyId, dataElement.Value))
+            {
+                throw new FormatException($"Duplicate data key '{keyId}' on one element.");
+            }
+        }
+
+        return dataByKey;
     }
 
     private sealed class ParsedGraph
     {
-        public ParsedGraph(IReadOnlyList<string> nodeIds, IReadOnlyList<ParsedEdge> edges)
+        public ParsedGraph(
+            IReadOnlyList<GraphMlDataKey> dataKeys,
+            IReadOnlyDictionary<string, string> graphData,
+            IReadOnlyList<ParsedNode> nodes,
+            IReadOnlyList<ParsedEdge> edges)
         {
-            NodeIds = nodeIds;
+            DataKeys = dataKeys;
+            GraphData = graphData;
+            Nodes = nodes;
             Edges = edges;
         }
 
-        public IReadOnlyList<string> NodeIds { get; }
+        public IReadOnlyList<GraphMlDataKey> DataKeys { get; }
+
+        public IReadOnlyDictionary<string, string> GraphData { get; }
+
+        public IReadOnlyList<ParsedNode> Nodes { get; }
 
         public IReadOnlyList<ParsedEdge> Edges { get; }
     }
 
-    private readonly record struct ParsedEdge(string SourceId, string TargetId);
+    private readonly record struct ParsedNode(string Id, IReadOnlyDictionary<string, string> Data);
+
+    private readonly record struct ParsedEdge(
+        string SourceId,
+        string TargetId,
+        IReadOnlyDictionary<string, string> Data);
 }

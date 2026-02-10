@@ -42,6 +42,14 @@ Status legend:
 | Negative capacity rejection | `Algorithms/MaximumFlow/EdmondsKarpMaximumFlowAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Algorithms/MaximumFlowAlgorithmsTests.cs` | parity | Rejects non-finite/negative capacities. |
 | Source/sink validation | `Algorithms/MaximumFlow/EdmondsKarpMaximumFlowAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Algorithms/MaximumFlowAlgorithmsTests.cs` | parity | Missing vertices and same source/sink checks covered. |
 
+## Interop
+
+| Category | QuikGraph reference | Net.Code.Graph coverage | Status | Notes |
+|---|---|---|---|---|
+| GraphML key/data read-write support | QuikGraph serialization tests (GraphML key/data contracts) | `src/Net.Code.Graph.UnitTests/Serialization/GraphMlSerializerTests.cs` | partial | Supports graph/node/edge/all keys and `<data>` payloads for the supported subset. |
+| Graphviz DOT export package boundary | QuikGraph.Graphviz package behavior | `src/Net.Code.Graph.UnitTests/Serialization/DotSerializerTests.cs` | partial | DOT export implemented in optional `Net.Code.Graph.Graphviz` package; rendering pipeline hooks are deferred. |
+| MSAGL bridge package boundary | QuikGraph.MSAGL package behavior | `src/Net.Code.Graph.UnitTests/Serialization/MsaglBridgeTests.cs` | partial | Adapter-driven import/export boundary prototype without direct MSAGL assembly dependency. |
+
 ## Follow-up Backlog
 
 1. Expand parity matrix to structure-analysis and MST categories.

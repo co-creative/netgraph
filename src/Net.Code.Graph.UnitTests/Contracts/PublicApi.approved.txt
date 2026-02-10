@@ -109,11 +109,38 @@ M:Method:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge> Flow()
 M:Method:Net.Code.Graph.ShortestPathAlgorithmsFacade<TVertex, TEdge> ShortestPath()
 M:Method:Net.Code.Graph.StructureAlgorithmsFacade<TVertex, TEdge> Structure()
 M:Method:Net.Code.Graph.TraversalAlgorithmsFacade<TVertex, TEdge> Traversal()
+T:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey
+M:Constructor:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey(System.String id, Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget target, System.String attributeName, System.String attributeType)
+M:Property:System.String AttributeName
+M:Property:System.String AttributeType
+M:Property:System.String Id
+M:Property:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget Target
+T:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget
+M:Field:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget All
+M:Field:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget Edge
+M:Field:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget Graph
+M:Field:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget Node
+M:Field:System.Int32 value__
+T:Net.Code.Graph.Serialization.GraphMl.GraphMlReadResult<TGraph>
+M:Constructor:Net.Code.Graph.Serialization.GraphMl.GraphMlReadResult<TGraph>(TGraph graph, System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey> dataKeys, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> graphData)
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey> DataKeys
+M:Property:TGraph Graph
+M:Property:System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> GraphData
 T:Net.Code.Graph.Serialization.GraphMl.GraphMlSerializer
 M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> ReadDirected<TVertex>(System.String graphMl, System.Func<System.String, TVertex> vertexFactory, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Serialization.GraphMl.GraphMlReadResult<Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, TEdge>> ReadDirectedWithData<TVertex, TEdge>(System.String graphMl, System.Func<System.String, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>, TVertex> vertexFactory, System.Func<TVertex, TVertex, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>, TEdge> edgeFactory, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.Structures.UndirectedGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> ReadUndirected<TVertex>(System.String graphMl, System.Func<System.String, TVertex> vertexFactory, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Serialization.GraphMl.GraphMlReadResult<Net.Code.Graph.Structures.UndirectedGraph<TVertex, TEdge>> ReadUndirectedWithData<TVertex, TEdge>(System.String graphMl, System.Func<System.String, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>, TVertex> vertexFactory, System.Func<TVertex, TVertex, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>, TEdge> edgeFactory, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:System.String WriteDirected<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.String> vertexIdSelector)
+M:Method:System.String WriteDirected<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.String> vertexIdSelector, Net.Code.Graph.Serialization.GraphMl.GraphMlWriteOptions<TVertex, TEdge> options)
 M:Method:System.String WriteUndirected<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.String> vertexIdSelector)
+M:Method:System.String WriteUndirected<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.String> vertexIdSelector, Net.Code.Graph.Serialization.GraphMl.GraphMlWriteOptions<TVertex, TEdge> options)
+T:Net.Code.Graph.Serialization.GraphMl.GraphMlWriteOptions<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Serialization.GraphMl.GraphMlWriteOptions<TVertex, TEdge>()
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey> DataKeys
+M:Property:System.Func<TEdge, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> EdgeDataSelector
+M:Property:System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> GraphData
+M:Property:System.Func<TVertex, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> VertexDataSelector
 T:Net.Code.Graph.ShortestPathAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex> AStar(TVertex source, TVertex goal, System.Func<TEdge, System.Double> weightSelector, System.Func<TVertex, System.Double> heuristicSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.BellmanFordResult<TVertex> BellmanFord(TVertex source, System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
