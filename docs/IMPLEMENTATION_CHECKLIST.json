@@ -648,7 +648,7 @@
     {
       "id": "P17",
       "name": "Graph Theory Coverage in Core API",
-      "status": "in_progress",
+      "status": "completed",
       "items": [
         {
           "id": "P17.1",
@@ -673,7 +673,7 @@
         {
           "id": "P17.5",
           "title": "Replace CLI-only implementations in tutorials with first-class core API samples where available",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     }

@@ -105,7 +105,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Keep CLI input format support for GraphML, DOT, and GML syntax (including algorithm scenarios).
 - Implement and maintain the `graph` tool command surface using Cocona.
 - Phase `P16` (`graph` console tooling + algorithm scenarios) is implemented and tracked as completed.
-- Current execution target is to complete full Phase `P17` (graph-theory coverage in core APIs), starting with articulation points and bridges.
+- Phase `P17` (graph-theory coverage in core APIs) is completed; execution focus returns to remaining Phase `P15` release automation/adoption work unless explicitly reprioritized.
 - For graph-theory onboarding docs, keep content in linked Markdown files under `docs/graph-theory/`, include practical `Net.Code.Graph` code samples plus `graph` CLI walkthroughs, and version accompanying DOT inputs.
 - When documentation introduces a concept and the CLI can reasonably support it, implement that CLI capability immediately in the same phase.
 - When a documented concept is not yet supported as a first-class core library API, add it explicitly to the implementation roadmap (`docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`).

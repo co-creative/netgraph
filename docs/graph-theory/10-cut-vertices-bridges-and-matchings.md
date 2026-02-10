@@ -9,106 +9,45 @@ This chapter covers three high-value theory topics often referenced with connect
 Reference graph:
 [`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot)
 
-## Brute-Force Cut Vertex and Bridge Checks in Code
-
-`Net.Code.Graph` currently does not expose dedicated cut-vertex/bridge APIs, but you can derive them using weak components and repeated reconstruction.
+## Cut Vertices and Bridges in Code
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Structures;
+var graph = Graph.CreateUndirected<string>(
+[
+    new("A", "B"),
+    new("B", "C"),
+    new("C", "D"),
+    new("C", "E"),
+    new("E", "F")
+]);
 
-readonly record struct UndirectedPair(string U, string V)
-{
-    public UndirectedPair Normalize() =>
-        string.CompareOrdinal(U, V) <= 0 ? this : new UndirectedPair(V, U);
-}
-
-var pairs = new[]
-{
-    new UndirectedPair("A", "B"),
-    new UndirectedPair("B", "C"),
-    new UndirectedPair("C", "D"),
-    new UndirectedPair("C", "E"),
-    new UndirectedPair("E", "F")
-};
-
-static DirectedAdjacencyGraph<string, Edge<string>> BuildAsBidirectional(IEnumerable<UndirectedPair> edges)
-{
-    return Graph.CreateDirected<string>(
-        edges.SelectMany(edge => new[]
-        {
-            new Edge<string>(edge.U, edge.V),
-            new Edge<string>(edge.V, edge.U)
-        }));
-}
-
-var baseline = BuildAsBidirectional(pairs)
-    .Algorithms()
-    .Structure()
-    .WeaklyConnectedComponents()
-    .ComponentCount;
-
-var articulationVertices = pairs
-    .SelectMany(pair => new[] { pair.U, pair.V })
-    .Distinct(StringComparer.Ordinal)
-    .Where(candidate =>
-    {
-        var remainingEdges = pairs.Where(e => e.U != candidate && e.V != candidate);
-        var components = BuildAsBidirectional(remainingEdges)
-            .Algorithms()
-            .Structure()
-            .WeaklyConnectedComponents()
-            .ComponentCount;
-        return components > baseline;
-    })
-    .ToArray();
-
-var bridges = pairs
-    .Select(pair => pair.Normalize())
-    .Distinct()
-    .Where(candidate =>
-    {
-        var remainingEdges = pairs.Where(e => e.Normalize() != candidate);
-        var components = BuildAsBidirectional(remainingEdges)
-            .Algorithms()
-            .Structure()
-            .WeaklyConnectedComponents()
-            .ComponentCount;
-        return components > baseline;
-    })
-    .ToArray();
+var structure = graph.Algorithms().Structure();
+var cutVertices = structure.ArticulationPoints();
+var bridges = structure.Bridges();
 ```
 
-This approach is not optimal for very large graphs, but it is clear and easy to test.
-
-## Matching Concept with a Bipartite Graph
+## Matching in Code
 
 Use [`dot/matching-bipartite.dot`](dot/matching-bipartite.dot).
 
-Example of simple greedy matching logic:
-
 ```csharp
-var edges = new (string Left, string Right)[]
-{
-    ("U1", "V1"),
-    ("U1", "V2"),
-    ("U2", "V2"),
-    ("U2", "V3"),
-    ("U3", "V1")
-};
+using Net.Code.Graph;
 
-var matchedRight = new HashSet<string>(StringComparer.Ordinal);
-var matching = new List<(string Left, string Right)>();
-foreach (var left in edges.Select(e => e.Left).Distinct(StringComparer.Ordinal))
-{
-    var candidate = edges.FirstOrDefault(e => e.Left == left && !matchedRight.Contains(e.Right));
-    if (candidate != default)
-    {
-        matching.Add(candidate);
-        matchedRight.Add(candidate.Right);
-    }
-}
+var bipartite = Graph.CreateUndirected<string>(
+[
+    new("U1", "V1"),
+    new("U1", "V2"),
+    new("U2", "V2"),
+    new("U2", "V3"),
+    new("U3", "V1"),
+    new("U3", "V3")
+]);
+
+var matching = bipartite.Algorithms().Matching().GreedyMaximalMatching();
 ```
+
+`GreedyMaximalMatching` guarantees maximality, but not maximum cardinality.
 
 ## CLI Illustration
 
@@ -118,11 +57,6 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run b
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run maximal-matching --input docs/graph-theory/dot/matching-bipartite.dot --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- render --input docs/graph-theory/dot/matching-bipartite.dot --format svg --output docs/graph-theory/dot/matching-bipartite.svg
 ```
-
-Current note:
-
-1. These capabilities are available in the CLI.
-2. Equivalent first-class core-library APIs are roadmap items in `docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`.
 
 ## Practice
 

@@ -253,4 +253,64 @@ public sealed class DocumentationExamplesTests
         Assert.Equal(3, imported.VertexCount);
         Assert.Equal(2, imported.EdgeCount);
     }
+
+    [Fact]
+    public void Graph_theory_measurements_example_runs()
+    {
+        var graph = Graph.CreateDirected<int, WeightedEdge>(
+        [
+            new(1, 2, 2),
+            new(1, 3, 6),
+            new(2, 3, 2),
+            new(2, 4, 2),
+            new(3, 4, 2),
+            new(4, 5, 1),
+            new(5, 6, 1)
+        ]);
+
+        var measurements = graph.Algorithms().Measurements();
+        var inDegrees = measurements.InDegrees();
+        var outDegrees = measurements.OutDegrees();
+        var eccentricity = measurements.Eccentricity(1, edge => edge.Weight);
+        var distanceMetrics = measurements.DistanceMetrics(edge => edge.Weight);
+
+        Assert.Equal(0, inDegrees[1]);
+        Assert.Equal(2, outDegrees[1]);
+        Assert.Equal(6d, eccentricity);
+        Assert.Equal(6d, distanceMetrics.Diameter);
+    }
+
+    [Fact]
+    public void Graph_theory_cut_vertices_bridges_and_matching_examples_run()
+    {
+        var graph = Graph.CreateUndirected<int>(
+        [
+            new(1, 2),
+            new(2, 3),
+            new(3, 4),
+            new(3, 5),
+            new(5, 6)
+        ]);
+
+        var structure = graph.Algorithms().Structure();
+        var cutVertices = structure.ArticulationPoints();
+        var bridges = structure.Bridges();
+
+        Assert.Equal([2, 3, 5], cutVertices);
+        Assert.Equal(5, bridges.Count);
+
+        var bipartite = Graph.CreateUndirected<string>(
+        [
+            new("U1", "V1"),
+            new("U1", "V2"),
+            new("U2", "V2"),
+            new("U2", "V3"),
+            new("U3", "V1"),
+            new("U3", "V3")
+        ]);
+
+        var matching = bipartite.Algorithms().Matching().GreedyMaximalMatching();
+
+        Assert.Equal(3, matching.Size);
+    }
 }

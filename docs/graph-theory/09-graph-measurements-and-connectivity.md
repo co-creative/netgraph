@@ -33,34 +33,19 @@ var graph = Graph.CreateDirected<string, WeightedEdge>(
     new("E", "F", 1)
 ]);
 
-var vertices = graph.Vertices.ToArray();
+var measurements = graph.Algorithms().Measurements();
 
-var inDegree = vertices.ToDictionary(
-    v => v,
-    v => graph.Edges.Count(e => EqualityComparer<string>.Default.Equals(e.Target, v)),
-    StringComparer.Ordinal);
+var inDegree = measurements.InDegrees();
+var outDegree = measurements.OutDegrees();
+var eccentricityOfA = measurements.Eccentricity("A", edge => edge.Weight);
 
-var outDegree = vertices.ToDictionary(
-    v => v,
-    v => graph.OutEdges(v).Count(),
-    StringComparer.Ordinal);
-
-// Eccentricity by running Dijkstra from each source.
-var eccentricity = new Dictionary<string, double>(StringComparer.Ordinal);
-foreach (var source in vertices)
-{
-    var sp = graph.Algorithms().ShortestPath().Dijkstra(source, edge => edge.Weight);
-    var maxDistance = vertices
-        .Select(v => sp.GetDistance(v))
-        .Where(d => !double.IsPositiveInfinity(d))
-        .DefaultIfEmpty(0d)
-        .Max();
-    eccentricity[source] = maxDistance;
-}
-
-var radius = eccentricity.Values.Min();
-var diameter = eccentricity.Values.Max();
+var distanceMetrics = measurements.DistanceMetrics(edge => edge.Weight);
+var radius = distanceMetrics.Radius;
+var diameter = distanceMetrics.Diameter;
+var centers = distanceMetrics.Centers;
 ```
+
+`DistanceMetrics` ignores unreachable vertices when evaluating each source eccentricity.
 
 ## Example: Weak and Strong Components
 
