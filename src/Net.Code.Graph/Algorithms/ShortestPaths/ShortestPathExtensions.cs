@@ -8,6 +8,89 @@ namespace Net.Code.Graph.Algorithms.ShortestPaths;
 public static class ShortestPathExtensions
 {
     /// <summary>
+    /// Computes shortest paths from a source using Bellman-Ford.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <param name="source">The source vertex.</param>
+    /// <param name="weightSelector">Gets edge weight (may be negative).</param>
+    /// <param name="options">Algorithm options.</param>
+    /// <returns>Bellman-Ford result.</returns>
+    public static BellmanFordResult<TVertex> BellmanFord<TVertex, TEdge>(
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
+        TVertex source,
+        Func<TEdge, double> weightSelector,
+        ShortestPathOptions<TVertex>? options = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(weightSelector);
+
+        if (!graph.ContainsVertex(source))
+        {
+            throw new ArgumentException("The source vertex must exist in the graph.", nameof(source));
+        }
+
+        var comparer = options?.VertexComparer ?? EqualityComparer<TVertex>.Default;
+        var distances = new Dictionary<TVertex, double>(comparer) { [source] = 0d };
+        var predecessors = new Dictionary<TVertex, TVertex>(comparer);
+        var vertices = graph.Vertices.ToArray();
+
+        for (var i = 0; i < vertices.Length - 1; i++)
+        {
+            var changed = false;
+            foreach (var edge in graph.Edges)
+            {
+                if (!distances.TryGetValue(edge.Source, out var sourceDistance))
+                {
+                    continue;
+                }
+
+                var weight = weightSelector(edge);
+                EnsureFinite(weight, nameof(weightSelector));
+
+                var tentative = sourceDistance + weight;
+                if (!distances.TryGetValue(edge.Target, out var targetDistance) || tentative < targetDistance)
+                {
+                    distances[edge.Target] = tentative;
+                    predecessors[edge.Target] = edge.Source;
+                    changed = true;
+                }
+            }
+
+            if (!changed)
+            {
+                break;
+            }
+        }
+
+        var negativeCycleVertices = new HashSet<TVertex>(comparer);
+        foreach (var edge in graph.Edges)
+        {
+            if (!distances.TryGetValue(edge.Source, out var sourceDistance))
+            {
+                continue;
+            }
+
+            var weight = weightSelector(edge);
+            EnsureFinite(weight, nameof(weightSelector));
+
+            var tentative = sourceDistance + weight;
+            if (!distances.TryGetValue(edge.Target, out var targetDistance) || tentative < targetDistance)
+            {
+                negativeCycleVertices.Add(edge.Source);
+                negativeCycleVertices.Add(edge.Target);
+            }
+        }
+
+        var pathResult = new ShortestPathResult<TVertex>(source, distances, predecessors, comparer);
+        return new BellmanFordResult<TVertex>(pathResult, negativeCycleVertices.ToArray());
+    }
+
+    /// <summary>
     /// Computes shortest paths from a source using Dijkstra's algorithm.
     /// </summary>
     /// <typeparam name="TVertex">The vertex type.</typeparam>
@@ -177,6 +260,14 @@ public static class ShortestPathExtensions
         if (weight < 0d)
         {
             throw new ArgumentOutOfRangeException(parameterName, "Edge weights must be non-negative.");
+        }
+    }
+
+    private static void EnsureFinite(double weight, string parameterName)
+    {
+        if (double.IsNaN(weight) || double.IsInfinity(weight))
+        {
+            throw new ArgumentOutOfRangeException(parameterName, "Edge weights must be finite numbers.");
         }
     }
 }

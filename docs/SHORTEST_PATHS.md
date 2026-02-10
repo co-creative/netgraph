@@ -6,6 +6,7 @@ This document describes shortest-path behavior in the current MVP implementation
 
 - Dijkstra
 - A*
+- Bellman-Ford
 
 ## Preconditions
 
@@ -18,6 +19,7 @@ This document describes shortest-path behavior in the current MVP implementation
 - `ShortestPathResult<TVertex>` stores source-based distance results.
 - `GetDistance(vertex)` returns `double.PositiveInfinity` when unreachable.
 - `TryGetPath(target, out path)` returns `false` when unreachable.
+- Bellman-Ford returns `HasNegativeCycle` and `NegativeCycleVertices` for reachable negative cycle detection.
 
 ## Deterministic Tie Behavior
 

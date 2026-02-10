@@ -248,27 +248,27 @@
     {
       "id": "P5",
       "name": "Bellman-Ford",
-      "status": "not_started",
+      "status": "completed",
       "items": [
         {
           "id": "P5.1",
           "title": "Implement Bellman-Ford",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P5.2",
           "title": "Add negative-edge shortest path tests",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P5.3",
           "title": "Add negative cycle detection and reporting",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P5.4",
           "title": "Document behavior for negative cycle scenarios",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     },

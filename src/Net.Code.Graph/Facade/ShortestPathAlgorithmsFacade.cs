@@ -48,4 +48,17 @@ public sealed class ShortestPathAlgorithmsFacade<TVertex, TEdge>
         Func<TVertex, double> heuristicSelector,
         ShortestPathOptions<TVertex>? options = null) =>
         _graph.AStar(source, goal, weightSelector, heuristicSelector, options);
+
+    /// <summary>
+    /// Runs Bellman-Ford shortest path from a source vertex.
+    /// </summary>
+    /// <param name="source">Source vertex.</param>
+    /// <param name="weightSelector">Edge weight selector.</param>
+    /// <param name="options">Algorithm options.</param>
+    /// <returns>Bellman-Ford result.</returns>
+    public BellmanFordResult<TVertex> BellmanFord(
+        TVertex source,
+        Func<TEdge, double> weightSelector,
+        ShortestPathOptions<TVertex>? options = null) =>
+        _graph.BellmanFord(source, weightSelector, options);
 }
