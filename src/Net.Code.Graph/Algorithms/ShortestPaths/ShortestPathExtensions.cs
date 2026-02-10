@@ -50,7 +50,7 @@ public static class ShortestPathExtensions
                 }
 
                 var weight = weightSelector(edge);
-                EnsureFinite(weight, nameof(weightSelector));
+                EnsureFiniteWeight(weight, nameof(weightSelector));
 
                 var tentative = sourceDistance + weight;
                 if (!distances.TryGetValue(edge.Target, out var targetDistance) || tentative < targetDistance)
@@ -76,7 +76,7 @@ public static class ShortestPathExtensions
             }
 
             var weight = weightSelector(edge);
-            EnsureFinite(weight, nameof(weightSelector));
+            EnsureFiniteWeight(weight, nameof(weightSelector));
 
             var tentative = sourceDistance + weight;
             if (!distances.TryGetValue(edge.Target, out var targetDistance) || tentative < targetDistance)
@@ -208,7 +208,9 @@ public static class ShortestPathExtensions
         var closed = new HashSet<TVertex>(comparer);
         long sequence = 0;
 
-        queue.Enqueue(source, (heuristicSelector(source), sequence++));
+        var sourceHeuristic = heuristicSelector(source);
+        EnsureFiniteHeuristic(sourceHeuristic, nameof(heuristicSelector));
+        queue.Enqueue(source, (sourceHeuristic, sequence++));
 
         while (queue.Count > 0)
         {
@@ -241,7 +243,9 @@ public static class ShortestPathExtensions
                 {
                     distances[target] = tentative;
                     predecessors[target] = vertex;
-                    var score = tentative + heuristicSelector(target);
+                    var heuristic = heuristicSelector(target);
+                    EnsureFiniteHeuristic(heuristic, nameof(heuristicSelector));
+                    var score = tentative + heuristic;
                     queue.Enqueue(target, (score, sequence++));
                 }
             }
@@ -252,22 +256,26 @@ public static class ShortestPathExtensions
 
     private static void EnsureNonNegative(double weight, string parameterName)
     {
-        if (double.IsNaN(weight) || double.IsNegativeInfinity(weight))
-        {
-            throw new ArgumentOutOfRangeException(parameterName, "Edge weights must be finite numbers.");
-        }
-
+        EnsureFiniteWeight(weight, parameterName);
         if (weight < 0d)
         {
             throw new ArgumentOutOfRangeException(parameterName, "Edge weights must be non-negative.");
         }
     }
 
-    private static void EnsureFinite(double weight, string parameterName)
+    private static void EnsureFiniteWeight(double weight, string parameterName)
     {
         if (double.IsNaN(weight) || double.IsInfinity(weight))
         {
             throw new ArgumentOutOfRangeException(parameterName, "Edge weights must be finite numbers.");
+        }
+    }
+
+    private static void EnsureFiniteHeuristic(double heuristic, string parameterName)
+    {
+        if (double.IsNaN(heuristic) || double.IsInfinity(heuristic))
+        {
+            throw new ArgumentOutOfRangeException(parameterName, "Heuristic values must be finite numbers.");
         }
     }
 }

@@ -13,7 +13,8 @@
     "AGENTS.md",
     "docs/ARCHITECTURE.md",
     "docs/IMPLEMENTATION_PLAN.md",
-    "docs/POST_MVP_PLAN.md"
+    "docs/POST_MVP_PLAN.md",
+    "docs/PARITY_MATRIX.md"
   ],
   "phases": [
     {
@@ -431,27 +432,27 @@
     {
       "id": "P11",
       "name": "QuikGraph Parity and Contract Expansion",
-      "status": "not_started",
+      "status": "completed",
       "items": [
         {
           "id": "P11.1",
           "title": "Create parity matrix by behavior category",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P11.2",
           "title": "Port high-value QuikGraph contract tests into Contracts suite",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P11.3",
           "title": "Document intentional behavior divergences as ADRs",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P11.4",
           "title": "Close top parity gaps for traversal and shortest path behaviors",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     },
@@ -578,7 +579,7 @@
     {
       "id": "C2",
       "title": "Port high-value QuikGraph contract tests",
-      "status": "not_started"
+      "status": "in_progress"
     },
     {
       "id": "C3",

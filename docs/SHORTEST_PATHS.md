@@ -12,11 +12,12 @@ This document describes shortest-path behavior in the current MVP implementation
 
 - Source vertex must exist; otherwise `ArgumentException` (`source`).
 - A* goal vertex must exist; otherwise `ArgumentException` (`goal`).
-- Edge weights must be finite and non-negative; otherwise `ArgumentOutOfRangeException`.
+- Edge weights must be finite and non-negative; otherwise `ArgumentOutOfRangeException` (`weightSelector`).
+- A* heuristic values must be finite; otherwise `ArgumentOutOfRangeException` (`heuristicSelector`).
 
 ## Result Contract
 
-- `ShortestPathResult<TVertex>` stores source-based distance results.
+- `ShortestPathResult<TVertex>` stores source-based distance results for reached vertices.
 - `GetDistance(vertex)` returns `double.PositiveInfinity` when unreachable.
 - `TryGetPath(target, out path)` returns `false` when unreachable.
 - Bellman-Ford returns `HasNegativeCycle` and `NegativeCycleVertices` for reachable negative cycle detection.
