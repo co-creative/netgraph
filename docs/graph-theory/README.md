@@ -2,7 +2,7 @@
 
 This subfolder is a practical introduction to graph theory using the `Net.Code.Graph` library and the `graph` CLI.
 
-Use this guide when you want to learn concepts and immediately apply them in code and command-line workflows.
+Use this guide when you want to learn concepts and immediately apply them in code and command-line workflows. The material is organized so each concept moves from intuition, to a model, to runnable examples. Early chapters focus on core graph vocabulary and everyday algorithms. Later chapters expand into structural and advanced topics such as articulation points, matchings, graph measurements, and an implementation roadmap for additional algorithm families.
 
 ## Learning Path
 
@@ -16,6 +16,7 @@ Use this guide when you want to learn concepts and immediately apply them in cod
 8. [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md)
 9. [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md)
 10. [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md)
+11. [Advanced Concepts and Algorithm Roadmap](11-advanced-concepts-and-algorithm-roadmap.md)
 
 ## Included DOT Examples
 
@@ -62,5 +63,19 @@ This expanded tutorial is aligned with the GeeksforGeeks graph-theory tutorial s
 5. [Cut Vertices / Articulation Points](https://www.geeksforgeeks.org/dsa/articulation-points-or-cut-vertices-in-a-graph/)
 6. [Bridges in a graph](https://www.geeksforgeeks.org/bridge-in-a-graph/)
 7. [Independent sets, vertex cover, and matching](https://www.geeksforgeeks.org/dsa/properties-of-a-graph-and-its-applications/)
+
+Additional conceptual coverage and algorithm taxonomy are cross-checked with Tutorialspoint's graph-theory index and linked pages:
+
+1. [Graph Theory Index](https://www.tutorialspoint.com/graph_theory/index.htm)
+2. [Graph Traversability](https://www.tutorialspoint.com/graph_theory/graph_theory_traversability.htm)
+3. [Graph Matchings](https://www.tutorialspoint.com/graph_theory/graph_theory_matchings.htm)
+4. [Floyd-Warshall Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_floydwarshall_algorithm.htm)
+5. [Johnson's Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_johnsons_algorithm.htm)
+6. [Prim's Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_prims_algorithm.htm)
+7. [Hopcroft-Karp Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_hopcroftkarp_algorithm.htm)
+8. [Graph Coloring](https://www.tutorialspoint.com/graph_theory/graph_theory_graph_coloring.htm)
+9. [Graph Isomorphism](https://www.tutorialspoint.com/graph_theory/graph_theory_isomorphism.htm)
+10. [PageRank Centrality](https://www.tutorialspoint.com/graph_theory/graph_theory_page_rank_centrality.htm)
+11. [Graph Connectivity](https://www.tutorialspoint.com/graph_theory/graph_theory_connectivity.htm)
 
 Continue with [Core Concepts](01-core-concepts.md).

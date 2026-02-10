@@ -136,6 +136,32 @@ This plan extends:
 2. Tutorial workflows no longer rely on CLI-only implementations for these concepts.
 3. Roadmap and docs clearly state any remaining concept gaps.
 
+## Phase 18: Advanced Theory Algorithms and Analytics
+### Goals
+1. Expand the core algorithm portfolio with high-value topics from broader graph-theory curricula.
+2. Add all-pairs, connectivity resilience, and ranking capabilities with deterministic contracts.
+
+### Candidate Deliverables
+1. Prim minimum spanning tree API (complementing existing Kruskal support).
+2. All-pairs shortest paths:
+   - Floyd-Warshall for dense/dynamic-programming style workloads.
+   - Johnson for sparse weighted workloads with negative-edge support constraints.
+3. Bipartite maximum matching via Hopcroft-Karp, alongside existing greedy maximal matching.
+4. Traversability-focused algorithms:
+   - Eulerian path/circuit detection and construction.
+   - Feasibility analysis hooks for Hamiltonian scenarios (with explicit non-polynomial caveats).
+5. Connectivity resilience metrics (edge connectivity / vertex connectivity baselines).
+6. Graph analytics metrics:
+   - PageRank.
+   - Centrality measures (starting with closeness and betweenness).
+7. Graph coloring baseline (deterministic greedy coloring) with explicit non-optimality contract.
+
+### Exit Criteria
+1. Each new algorithm family has explicit complexity and precondition documentation.
+2. APIs expose structured result types and deterministic ordering where applicable.
+3. Struct/class parity tests cover all newly added public APIs.
+4. Tutorial chapters include concept explanations and runnable examples for implemented slices.
+
 ## Dependency Notes
 1. Phase 11 should start immediately after Phase 10.
 2. Phase 12 should begin as soon as parity baselines for core algorithms are stable.
@@ -144,6 +170,7 @@ This plan extends:
 5. Phase 15 should harden during late Phase 13/14 and finalize before first non-preview release.
 6. Phase 16 can begin in parallel with late Phase 15 documentation/adoption work.
 7. Phase 17 should prioritize concepts currently demonstrated in docs via CLI-only implementations.
+8. Phase 18 should follow Phase 17 and prioritize algorithms with clear educational and production demand overlap.
 
 ## Phase Gate Checklist (applies to every post-MVP phase)
 1. Tests added first where feasible; rationale documented when not feasible.

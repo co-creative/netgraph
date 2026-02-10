@@ -2,6 +2,8 @@
 
 This lab uses the DOT files in this folder to reinforce graph theory with fast feedback.
 
+The intent is to shorten the loop between theory and observation. Instead of reading definitions in isolation, you can run a command, inspect concrete output, edit the graph, and rerun immediately. That loop builds intuition quickly and helps verify assumptions before writing production algorithm code.
+
 ## Step 1: Inspect Graph Shape
 
 ```bash
@@ -14,6 +16,8 @@ Goal:
 1. Confirm `isDirected` differs between undirected and directed graphs.
 2. Confirm vertex and edge counts match what you see in each DOT file.
 
+Treat this as a model-validation step. If counts or directedness are wrong here, every downstream algorithm result will be misleading.
+
 ## Step 2: Render to SVG for Visual Review
 
 ```bash
@@ -21,6 +25,8 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- rende
 ```
 
 Requirement: Graphviz `dot` must be available on `PATH`.
+
+Rendering is especially useful when a graph is small enough to reason about visually. It helps catch accidental disconnected regions, unexpected cycles, or mislabeled edges before deeper analysis.
 
 ## Step 3: Run Shortest Path Scenarios
 
@@ -34,11 +40,15 @@ Goal:
 1. Compare returned `path` and `distance`.
 2. Confirm A* consumes `h` node attributes successfully.
 
+When both algorithms return the same optimal path, that is expected for admissible heuristics. Differences in explored states or performance are still meaningful, especially on larger graphs.
+
 ## Step 4: Modify and Re-Run
 
 1. Edit `docs/graph-theory/dot/route-map.dot` and add a cheaper route.
 2. Re-run shortest-path commands.
 3. Explain why the chosen path changed.
+
+This is the core learning mechanism: alter one structural property, then verify how algorithm behavior responds. Small controlled edits make causality obvious.
 
 ## Suggested Reflection Questions
 

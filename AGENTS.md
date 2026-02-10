@@ -107,6 +107,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Phase `P16` (`graph` console tooling + algorithm scenarios) is implemented and tracked as completed.
 - Phase `P17` (graph-theory coverage in core APIs) is completed; execution focus returns to remaining Phase `P15` release automation/adoption work unless explicitly reprioritized.
 - For graph-theory onboarding docs, keep content in linked Markdown files under `docs/graph-theory/`, include practical `Net.Code.Graph` code samples plus `graph` CLI walkthroughs, and version accompanying DOT inputs.
+- For graph-theory documentation expansions, use Tutorialspoint's Graph Theory index (`https://www.tutorialspoint.com/graph_theory/index.htm`) and relevant linked pages as secondary source material, and prefer paragraph-style conceptual explanations over terse bullet-only summaries.
 - When documentation introduces a concept and the CLI can reasonably support it, implement that CLI capability immediately in the same phase.
 - When a documented concept is not yet supported as a first-class core library API, add it explicitly to the implementation roadmap (`docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`).
 - Keep documentation consolidated with `docs/README.md` as the primary index, updating links as docs evolve.

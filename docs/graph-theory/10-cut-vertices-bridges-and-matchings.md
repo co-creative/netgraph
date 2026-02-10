@@ -89,4 +89,4 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- rende
 3. Validate visually by rendering to SVG.
 
 Previous: [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md)  
-Back to overview: [Graph Theory Introduction](README.md)
+Next: [Advanced Concepts and Algorithm Roadmap](11-advanced-concepts-and-algorithm-roadmap.md)

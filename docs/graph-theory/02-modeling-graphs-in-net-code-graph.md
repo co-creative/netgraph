@@ -2,11 +2,11 @@
 
 `Net.Code.Graph` supports both value and reference types for vertices and edges.
 
-Use this chapter to choose a stable model before algorithm work.
+Use this chapter to choose a stable model before algorithm work. Modeling choices have direct impact on correctness, performance, and usability. In graph systems, the hardest bugs often come from identity mismatches: two vertices that look the same to humans but are not equal for the runtime, or mutable vertex fields that change after insertion. A deliberate model up front prevents these classes of problems.
 
 ## Option A: Class-Based Domain Model
 
-Use classes when you want richer object behavior and identity/lifecycle semantics.
+Use classes when you want richer object behavior and identity/lifecycle semantics. This is usually the right choice when vertices are long-lived domain objects with metadata and behavior beyond graph algorithms, or when you need to integrate with existing object graphs in application code. In that case, treat equality semantics as an explicit design decision, not an accidental default.
 
 ```csharp
 using Net.Code.Graph;
@@ -31,7 +31,7 @@ var graph = Graph.CreateDirected<Airport, FlightEdge>(
 
 ## Option B: Record Struct Model
 
-Use record structs for compact immutable value models.
+Use record structs for compact immutable value models. This style works well when vertices and edges are lightweight value carriers and you want predictable copy/equality behavior with minimal ceremony. For many algorithm-focused workloads, immutable value types reduce incidental complexity and make fixtures easier to reason about.
 
 ```csharp
 using Net.Code.Graph;
@@ -54,6 +54,8 @@ var graph = Graph.CreateDirected<City, Road>(
 1. Keep `TVertex` immutable whenever possible.
 2. Put algorithm-specific data on edges (for example `Weight`, `Capacity`).
 3. If using class vertices, ensure equality behavior matches your domain.
+
+In practice, start from the simplest stable model that preserves domain meaning. If the graph is primarily computational, value models are often enough. If the graph is tightly coupled to a rich domain model, classes may be more natural. Either way, avoid hidden mutable state on identity-bearing fields once vertices are inside graph structures.
 
 ## CLI Tie-In
 

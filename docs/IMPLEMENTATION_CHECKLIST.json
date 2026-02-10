@@ -676,6 +676,58 @@
           "status": "completed"
         }
       ]
+    },
+    {
+      "id": "P18",
+      "name": "Advanced Theory Algorithms and Analytics",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P18.1",
+          "title": "Add Prim minimum spanning tree algorithm and facade integration",
+          "status": "not_started"
+        },
+        {
+          "id": "P18.2",
+          "title": "Add Floyd-Warshall all-pairs shortest path algorithm with result model",
+          "status": "not_started"
+        },
+        {
+          "id": "P18.3",
+          "title": "Add Johnson all-pairs shortest path algorithm for sparse weighted graphs",
+          "status": "not_started"
+        },
+        {
+          "id": "P18.4",
+          "title": "Add Hopcroft-Karp maximum bipartite matching API alongside maximal matching",
+          "status": "not_started"
+        },
+        {
+          "id": "P18.5",
+          "title": "Add Eulerian path/circuit detection and construction APIs",
+          "status": "not_started"
+        },
+        {
+          "id": "P18.6",
+          "title": "Add baseline graph coloring API (deterministic greedy coloring)",
+          "status": "not_started"
+        },
+        {
+          "id": "P18.7",
+          "title": "Add connectivity resilience metrics (edge and vertex connectivity baselines)",
+          "status": "not_started"
+        },
+        {
+          "id": "P18.8",
+          "title": "Add ranking/analytics algorithms (PageRank and centrality metrics)",
+          "status": "not_started"
+        },
+        {
+          "id": "P18.9",
+          "title": "Document feasibility constraints for Hamiltonian and full isomorphism capabilities",
+          "status": "not_started"
+        }
+      ]
     }
   ],
   "crossCutting": [
