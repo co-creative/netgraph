@@ -1,0 +1,10 @@
+graph SocialNetwork {
+  graph [label="Undirected social connections"];
+
+  Alice -- Bob;
+  Alice -- Carol;
+  Bob -- Diana;
+  Carol -- Erin;
+  Diana -- Frank;
+  Erin -- Frank;
+}

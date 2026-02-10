@@ -106,6 +106,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Implement and maintain the `graph` tool command surface using Cocona.
 - Phase `P16` (`graph` console tooling + algorithm scenarios) is implemented and tracked as completed.
 - Current execution target is to complete full Phase `P15` (release automation + adoption docs/migration guidance + dry-run release validation).
+- For graph-theory onboarding docs, keep content in linked Markdown files under `docs/graph-theory/`, include practical `Net.Code.Graph` code samples plus `graph` CLI walkthroughs, and version accompanying DOT inputs.
 
 ## Definition of Done (per feature)
 - Public API shape reviewed and documented.

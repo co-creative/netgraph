@@ -1,0 +1,20 @@
+digraph RouteMap {
+  graph [label="Weighted routes with node heuristic 'h'"];
+
+  A [h=6];
+  B [h=4];
+  C [h=4];
+  D [h=2];
+  E [h=1];
+  F [h=0];
+
+  A -> B [weight=2];
+  A -> C [weight=6];
+  B -> C [weight=2];
+  B -> D [weight=2];
+  C -> D [weight=2];
+  C -> E [weight=4];
+  D -> E [weight=1];
+  D -> F [weight=7];
+  E -> F [weight=1];
+}

@@ -1,0 +1,9 @@
+digraph DependencyDag {
+  graph [label="Directed acyclic dependency graph"];
+
+  WebApp -> Api;
+  WebApp -> Auth;
+  Api -> Domain;
+  Auth -> Domain;
+  Domain -> Persistence;
+}

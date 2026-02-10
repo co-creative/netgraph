@@ -552,7 +552,7 @@
     {
       "id": "P15",
       "name": "Release Automation and Adoption",
-      "status": "not_started",
+      "status": "in_progress",
       "items": [
         {
           "id": "P15.1",
@@ -567,7 +567,7 @@
         {
           "id": "P15.3",
           "title": "Publish cookbook-style docs and migration guidance",
-          "status": "not_started"
+          "status": "in_progress"
         },
         {
           "id": "P15.4",

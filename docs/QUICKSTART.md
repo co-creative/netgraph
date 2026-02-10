@@ -1,6 +1,7 @@
 # Quickstart
 
 This guide shows the most common workflows with `Net.Code.Graph`.
+If you want a concept-first learning path, start with `docs/graph-theory/README.md`.
 
 ## 1. Create a graph and run traversal
 
