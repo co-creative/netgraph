@@ -211,37 +211,37 @@
     {
       "id": "P4",
       "name": "Shortest Path (Dijkstra, A*)",
-      "status": "not_started",
+      "status": "completed",
       "items": [
         {
           "id": "P4.1",
           "title": "Add shortest path result models",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P4.2",
           "title": "Implement Dijkstra",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P4.3",
           "title": "Add Dijkstra tests (known weights, ties, unreachable)",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P4.4",
           "title": "Implement A*",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P4.5",
           "title": "Add A* tests (admissible and zero heuristic)",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P4.6",
           "title": "Define and test deterministic tie-breaking behavior",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     },

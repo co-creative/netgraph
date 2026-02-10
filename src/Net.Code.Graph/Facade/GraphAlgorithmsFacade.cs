@@ -24,4 +24,10 @@ public sealed class GraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Traversal facade.</returns>
     public TraversalAlgorithmsFacade<TVertex, TEdge> Traversal() => new(_graph);
+
+    /// <summary>
+    /// Gets shortest path algorithms.
+    /// </summary>
+    /// <returns>Shortest path facade.</returns>
+    public ShortestPathAlgorithmsFacade<TVertex, TEdge> ShortestPath() => new(_graph);
 }
