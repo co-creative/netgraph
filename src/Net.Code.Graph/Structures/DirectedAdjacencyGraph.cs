@@ -1,3 +1,4 @@
+using System.Collections;
 using Net.Code.Graph.Abstractions;
 
 namespace Net.Code.Graph.Structures;
@@ -7,7 +8,9 @@ namespace Net.Code.Graph.Structures;
 /// </summary>
 /// <typeparam name="TVertex">The vertex type.</typeparam>
 /// <typeparam name="TEdge">The edge type.</typeparam>
-public sealed class DirectedAdjacencyGraph<TVertex, TEdge> : IMutableDirectedGraph<TVertex, TEdge>
+public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
+    IMutableDirectedGraph<TVertex, TEdge>,
+    IEnumerable<TEdge>
     where TVertex : notnull
     where TEdge : IEdge<TVertex>
 {
@@ -62,10 +65,25 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> : IMutableDirectedGra
         return true;
     }
 
+    /// <summary>
+    /// Adds an edge to the graph. Enables collection initializer syntax.
+    /// </summary>
+    /// <param name="edge">The edge to add.</param>
+    public void Add(TEdge edge)
+    {
+        AddEdge(edge);
+    }
+
     /// <inheritdoc />
     public IEnumerable<TEdge> OutEdges(TVertex vertex)
     {
         ArgumentNullException.ThrowIfNull(vertex);
         return _adjacency.TryGetValue(vertex, out var edges) ? edges : [];
     }
+
+    /// <inheritdoc />
+    public IEnumerator<TEdge> GetEnumerator() => _edges.GetEnumerator();
+
+    /// <inheritdoc />
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
