@@ -1,3 +1,6 @@
+using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Structures;
+
 namespace Net.Code.Graph;
 
 /// <summary>
@@ -5,4 +8,52 @@ namespace Net.Code.Graph;
 /// </summary>
 public static class Graph
 {
+    /// <summary>
+    /// Creates an empty directed graph using the default <see cref="Edge{TVertex}"/> edge type.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <param name="vertexComparer">Optional comparer used for vertex equality.</param>
+    /// <returns>A new directed graph.</returns>
+    public static DirectedAdjacencyGraph<TVertex, Edge<TVertex>> CreateDirected<TVertex>(
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull =>
+        new(vertexComparer);
+
+    /// <summary>
+    /// Creates an empty directed graph using a custom edge type.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="vertexComparer">Optional comparer used for vertex equality.</param>
+    /// <returns>A new directed graph.</returns>
+    public static DirectedAdjacencyGraph<TVertex, TEdge> CreateDirected<TVertex, TEdge>(
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex> =>
+        new(vertexComparer);
+
+    /// <summary>
+    /// Creates a directed graph from a sequence of edges.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="edges">Edges to add to the graph.</param>
+    /// <param name="vertexComparer">Optional comparer used for vertex equality.</param>
+    /// <returns>A new directed graph containing all edges.</returns>
+    public static DirectedAdjacencyGraph<TVertex, TEdge> FromEdges<TVertex, TEdge>(
+        IEnumerable<TEdge> edges,
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(edges);
+
+        var graph = CreateDirected<TVertex, TEdge>(vertexComparer);
+        foreach (var edge in edges)
+        {
+            graph.AddEdge(edge);
+        }
+
+        return graph;
+    }
 }
