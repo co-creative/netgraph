@@ -8,6 +8,8 @@ This plan is aligned with:
 - `docs/ARCHITECTURE.md`
 - `D:\dev\jhgbrt\QuikGraph\SUMMARY.md`
 
+Post-MVP roadmap is maintained in `docs/POST_MVP_PLAN.md`.
+
 ## Delivery Principles
 1. Work in pragmatic TDD slices: red -> green -> refactor.
 2. Prefer small vertical increments over large horizontal rewrites.

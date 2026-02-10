@@ -1,0 +1,118 @@
+# Post-MVP Plan
+
+## Purpose
+Define the implementation roadmap after MVP completion (`P0`-`P9`) for `Net.Code.Graph`.
+
+This plan extends:
+- `docs/IMPLEMENTATION_PLAN.md` (MVP roadmap)
+- `docs/IMPLEMENTATION_CHECKLIST.json` (execution tracking)
+- `AGENTS.md` (working constraints and phase workflow)
+
+## Planning Principles
+1. Keep pragmatic TDD for all feature work (`red -> green -> refactor`).
+2. Preserve deterministic behavior, especially for algorithm tie handling.
+3. Keep parity with QuikGraph where behavior is valuable; document intentional divergence with ADRs.
+4. Preserve support for value and reference types (`struct`, `record struct`, and class) in all new APIs and algorithms.
+5. Keep each phase independently shippable with docs, tests, and benchmark evidence where relevant.
+
+## Post-MVP Phase Sequence
+
+## Phase 10: Post-MVP Planning and Backlog Curation
+### Goals
+1. Freeze post-MVP scope and priorities.
+2. Translate broad goals into trackable execution slices.
+
+### Deliverables
+1. This document.
+2. Post-MVP phases and items in `docs/IMPLEMENTATION_CHECKLIST.json`.
+3. Updated operating instructions in `AGENTS.md`.
+
+### Exit Criteria
+1. Backlog is phase-structured and testable.
+2. Dependencies and sequencing are explicit.
+
+## Phase 11: QuikGraph Parity and Contract Expansion
+### Goals
+1. Expand behavior parity coverage from high-value QuikGraph contracts.
+2. Identify and codify intentional behavior differences.
+
+### Deliverables
+1. Parity matrix document (`docs/PARITY_MATRIX.md`).
+2. Ported contract tests grouped by behavior category.
+3. ADRs for intentional divergences.
+
+### Exit Criteria
+1. Parity matrix has no unknowns for targeted categories.
+2. All targeted parity tests pass in CI.
+
+## Phase 12: Performance and Scalability Program
+### Goals
+1. Baseline performance and allocations for core algorithms.
+2. Prevent regressions with benchmark-driven guardrails.
+
+### Deliverables
+1. Benchmark project (`BenchmarkDotNet`) and representative graph fixtures.
+2. Performance baseline reports for traversal and shortest-path algorithms.
+3. Targeted optimizations with complexity and memory notes.
+
+### Exit Criteria
+1. Benchmark suite runs reproducibly.
+2. Hot-path regressions are detectable with documented thresholds.
+
+## Phase 13: API and Algorithm Expansion
+### Goals
+1. Add high-value algorithms beyond MVP.
+2. Keep API discoverability and consistency intact.
+
+### Candidate Deliverables
+1. Maximum flow / minimum cut algorithms.
+2. Additional shortest path variants (for example all-pairs or DAG-specialized).
+3. Additional structural algorithms prioritized from parity backlog.
+4. Ergonomic facade growth with explicit result types.
+
+### Exit Criteria
+1. New APIs include XML docs and usage examples.
+2. Success/failure/edge cases are covered in tests for struct and class models.
+
+## Phase 14: Interop and Package Ecosystem
+### Goals
+1. Extend interoperability beyond MVP GraphML subset.
+2. Introduce optional ecosystem packages without polluting the core library.
+
+### Candidate Deliverables
+1. GraphML feature expansion (attributes/data keys/schema coverage).
+2. Optional package for rendering/export (Graphviz-first).
+3. Optional package for visualization interop (MSAGL bridge) after demand validation.
+
+### Exit Criteria
+1. Interop contracts are documented with supported/unsupported features.
+2. Round-trip and failure-path tests cover each supported format/package.
+
+## Phase 15: Release Automation and Adoption
+### Goals
+1. Move from internal quality to repeatable release operations.
+2. Improve onboarding and adoption confidence.
+
+### Deliverables
+1. Automated package publishing pipeline with signed artifacts policy.
+2. Versioning/changelog workflow and release checklist hardening.
+3. Extended cookbook docs and migration guidance.
+
+### Exit Criteria
+1. Dry-run release is reproducible from CI.
+2. Public release checklist is complete and verifiable.
+
+## Dependency Notes
+1. Phase 11 should start immediately after Phase 10.
+2. Phase 12 should begin as soon as parity baselines for core algorithms are stable.
+3. Phase 13 priorities should be selected from parity gaps and user-demand signals.
+4. Phase 14 can run partly in parallel with Phase 13 using separate package boundaries.
+5. Phase 15 should harden during late Phase 13/14 and finalize before first non-preview release.
+
+## Phase Gate Checklist (applies to every post-MVP phase)
+1. Tests added first where feasible; rationale documented when not feasible.
+2. `dotnet build` passes.
+3. `dotnet test` passes.
+4. Docs updated for user-facing behavior.
+5. Commit completed phase.
+6. Execute `/compact` before starting the next phase.

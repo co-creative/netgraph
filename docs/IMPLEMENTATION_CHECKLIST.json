@@ -12,7 +12,8 @@
   "sources": [
     "AGENTS.md",
     "docs/ARCHITECTURE.md",
-    "docs/IMPLEMENTATION_PLAN.md"
+    "docs/IMPLEMENTATION_PLAN.md",
+    "docs/POST_MVP_PLAN.md"
   ],
   "phases": [
     {
@@ -397,6 +398,173 @@
           "id": "P9.6",
           "title": "Validate all documentation examples in CI",
           "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "Post-MVP Planning and Backlog Curation",
+      "status": "completed",
+      "items": [
+        {
+          "id": "P10.1",
+          "title": "Create post-MVP roadmap document",
+          "status": "completed"
+        },
+        {
+          "id": "P10.2",
+          "title": "Define post-MVP phases with goals and exit criteria",
+          "status": "completed"
+        },
+        {
+          "id": "P10.3",
+          "title": "Add post-MVP phases to JSON checklist",
+          "status": "completed"
+        },
+        {
+          "id": "P10.4",
+          "title": "Align AGENTS.md with post-MVP execution focus",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "name": "QuikGraph Parity and Contract Expansion",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P11.1",
+          "title": "Create parity matrix by behavior category",
+          "status": "not_started"
+        },
+        {
+          "id": "P11.2",
+          "title": "Port high-value QuikGraph contract tests into Contracts suite",
+          "status": "not_started"
+        },
+        {
+          "id": "P11.3",
+          "title": "Document intentional behavior divergences as ADRs",
+          "status": "not_started"
+        },
+        {
+          "id": "P11.4",
+          "title": "Close top parity gaps for traversal and shortest path behaviors",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "name": "Performance and Scalability Program",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P12.1",
+          "title": "Add BenchmarkDotNet project and benchmark harness",
+          "status": "not_started"
+        },
+        {
+          "id": "P12.2",
+          "title": "Establish baseline benchmarks for traversal and shortest-path algorithms",
+          "status": "not_started"
+        },
+        {
+          "id": "P12.3",
+          "title": "Add representative graph fixtures for sparse, dense, and disconnected workloads",
+          "status": "not_started"
+        },
+        {
+          "id": "P12.4",
+          "title": "Apply targeted hot-path optimizations with regression checks",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P13",
+      "name": "API and Algorithm Expansion",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P13.1",
+          "title": "Prioritize high-value algorithms from parity and demand signals",
+          "status": "not_started"
+        },
+        {
+          "id": "P13.2",
+          "title": "Implement maximum flow/minimum cut algorithm slice",
+          "status": "not_started"
+        },
+        {
+          "id": "P13.3",
+          "title": "Implement at least one additional shortest-path variant",
+          "status": "not_started"
+        },
+        {
+          "id": "P13.4",
+          "title": "Expand facade APIs with explicit result objects and XML docs",
+          "status": "not_started"
+        },
+        {
+          "id": "P13.5",
+          "title": "Add class/struct parity tests for all new APIs and algorithms",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P14",
+      "name": "Interop and Package Ecosystem",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P14.1",
+          "title": "Expand GraphML coverage for attributes and data keys",
+          "status": "not_started"
+        },
+        {
+          "id": "P14.2",
+          "title": "Create optional Graphviz-focused integration package",
+          "status": "not_started"
+        },
+        {
+          "id": "P14.3",
+          "title": "Evaluate and prototype MSAGL bridge package boundary",
+          "status": "not_started"
+        },
+        {
+          "id": "P14.4",
+          "title": "Add interop round-trip and unsupported-feature test suites",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P15",
+      "name": "Release Automation and Adoption",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P15.1",
+          "title": "Automate NuGet package publish workflow with release gates",
+          "status": "not_started"
+        },
+        {
+          "id": "P15.2",
+          "title": "Define versioning and changelog policy for regular releases",
+          "status": "not_started"
+        },
+        {
+          "id": "P15.3",
+          "title": "Publish cookbook-style docs and migration guidance",
+          "status": "not_started"
+        },
+        {
+          "id": "P15.4",
+          "title": "Run dry-run release and validate release checklist completeness",
+          "status": "not_started"
         }
       ]
     }
