@@ -630,6 +630,16 @@
           "id": "P16.10",
           "title": "Add shortest-path CLI scenario tests and JSON/text output docs",
           "status": "completed"
+        },
+        {
+          "id": "P16.11",
+          "title": "Add DOT and GML input parsing support across inspect/render/convert/run commands",
+          "status": "completed"
+        },
+        {
+          "id": "P16.12",
+          "title": "Add DOT and GML CLI test coverage for inspect and shortest-path scenarios",
+          "status": "completed"
         }
       ]
     }

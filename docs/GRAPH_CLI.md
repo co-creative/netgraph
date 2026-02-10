@@ -1,12 +1,12 @@
 # Graph CLI
 
-`graph` is the first-party .NET tool for `Net.Code.Graph` GraphML workflows.
+`graph` is the first-party .NET tool for `Net.Code.Graph` graph workflows.
 
 ## Capabilities
 
-1. Inspect a GraphML file.
-2. Render GraphML to DOT/SVG/PNG.
-3. Convert GraphML to DOT.
+1. Inspect a GraphML, DOT, or GML file.
+2. Render GraphML/DOT/GML to DOT/SVG/PNG.
+3. Convert GraphML/DOT/GML to DOT.
 4. Run shortest-path scenarios directly on input graphs.
 
 ## Build and run from source
@@ -30,15 +30,16 @@ dotnet tool run graph -- --help
 
 ```bash
 graph inspect --input sample.graphml
-graph inspect --input sample.graphml --json
+graph inspect --input sample.dot --json
+graph inspect --input sample.gml --json
 ```
 
 ### Render
 
 ```bash
 graph render --input sample.graphml --format dot --output sample.dot
-graph render --input sample.graphml --format svg --output sample.svg
-graph render --input sample.graphml --format png --output sample.png
+graph render --input sample.dot --format svg --output sample.svg
+graph render --input sample.gml --format png --output sample.png
 ```
 
 For `svg/png`, Graphviz must be installed and `dot` must be available on `PATH`.
@@ -47,14 +48,16 @@ For `svg/png`, Graphviz must be installed and `dot` must be available on `PATH`.
 
 ```bash
 graph convert --input sample.graphml --to dot --output sample.dot
+graph convert --input sample.dot --to dot --output normalized.dot
+graph convert --input sample.gml --to dot --output sample.dot
 ```
 
 ### Run algorithm scenario: shortest-path
 
 ```bash
 graph run shortest-path --input weighted.graphml --source A --target C
-graph run shortest-path --input weighted.graphml --source A --target C --algorithm bellman-ford --json
-graph run shortest-path --input weighted.graphml --source A --target C --algorithm astar --heuristic-key h --json
+graph run shortest-path --input weighted.dot --source A --target C --algorithm bellman-ford --json
+graph run shortest-path --input weighted.gml --source A --target C --algorithm astar --heuristic-key h --json
 ```
 
 Defaults:

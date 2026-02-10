@@ -221,6 +221,7 @@ var imported = MsaglBridge.ImportDirected<MyMsaglGraph, int, Edge<int>>(
 ## 10. Graph CLI workflows (optional tool package)
 
 Requires `Net.Code.Graph.Tool` and Graphviz (`dot`) for SVG/PNG output.
+Input formats supported by the CLI are GraphML, DOT, and GML.
 
 ```bash
 graph inspect --input sample.graphml --json

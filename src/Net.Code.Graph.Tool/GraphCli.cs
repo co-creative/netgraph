@@ -11,7 +11,7 @@ using Net.Code.Graph.Tool.Infrastructure;
 
 namespace Net.Code.Graph.Tool;
 
-internal static class GraphCli
+internal static partial class GraphCli
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -227,7 +227,7 @@ internal static class GraphCli
         var toFormat = GetOptionalOption(parsed, "to") ?? "dot";
         if (!toFormat.Equals("dot", StringComparison.OrdinalIgnoreCase))
         {
-            throw new CliUsageException("Only GraphML to DOT conversion is supported in this version.");
+            throw new CliUsageException("Only conversion to DOT is supported in this version.");
         }
 
         var graphName = GetOptionalOption(parsed, "graph-name") ?? "G";
@@ -480,7 +480,7 @@ internal static class GraphCli
     {
         if (!vertexDataById.TryGetValue(vertex, out var data))
         {
-            throw new CliUsageException($"Vertex '{vertex}' is missing GraphML node data.");
+            throw new CliUsageException($"Vertex '{vertex}' is missing node data.");
         }
 
         if (!data.TryGetValue(heuristicKey, out var rawHeuristic))
@@ -636,50 +636,15 @@ internal static class GraphCli
             throw new CliUsageException($"Input file was not found: {fullPath}");
         }
 
-        var graphMl = File.ReadAllText(fullPath);
-        var edgeDefault = DetectEdgeDefault(graphMl);
-
-        if (edgeDefault.Equals("directed", StringComparison.Ordinal))
+        var input = File.ReadAllText(fullPath);
+        var inputFormat = DetectInputFormat(fullPath, input);
+        return inputFormat switch
         {
-            var vertexDataById = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
-            var read = GraphMlSerializer.ReadDirectedWithData<string, CliEdge>(
-                graphMl,
-                (id, data) =>
-                {
-                    vertexDataById[id] = CopyData(data);
-                    return id;
-                },
-                (source, target, data) => new CliEdge(source, target, CopyData(data)),
-                StringComparer.Ordinal);
-
-            return LoadedGraph.ForDirected(
-                read.Graph,
-                vertexDataById,
-                read.DataKeys,
-                read.GraphData);
-        }
-
-        if (edgeDefault.Equals("undirected", StringComparison.Ordinal))
-        {
-            var vertexDataById = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
-            var read = GraphMlSerializer.ReadUndirectedWithData<string, CliEdge>(
-                graphMl,
-                (id, data) =>
-                {
-                    vertexDataById[id] = CopyData(data);
-                    return id;
-                },
-                (source, target, data) => new CliEdge(source, target, CopyData(data)),
-                StringComparer.Ordinal);
-
-            return LoadedGraph.ForUndirected(
-                read.Graph,
-                vertexDataById,
-                read.DataKeys,
-                read.GraphData);
-        }
-
-        throw new NotSupportedException($"Graph edge default '{edgeDefault}' is not supported.");
+            InputFormat.GraphMl => LoadGraphFromGraphMl(input),
+            InputFormat.Dot => LoadGraphFromDot(input),
+            InputFormat.Gml => LoadGraphFromGml(input),
+            _ => throw new NotSupportedException($"Input format '{inputFormat}' is not supported.")
+        };
     }
 
     private static string DetectEdgeDefault(string graphMl)
@@ -927,23 +892,23 @@ internal static class GraphCli
         console.WriteLine("graph - Net.Code.Graph CLI");
         console.WriteLine(string.Empty);
         console.WriteLine("Usage:");
-        console.WriteLine("  graph inspect --input <graph.graphml> [--json]");
-        console.WriteLine("  graph render --input <graph.graphml> [--format dot|svg|png] [--output <path>]");
-        console.WriteLine("  graph convert --input <graph.graphml> [--to dot] [--output <path>]");
-        console.WriteLine("  graph run shortest-path --input <graph.graphml> --source <id> --target <id> [options]");
+        console.WriteLine("  graph inspect --input <graph.(graphml|dot|gml)> [--json]");
+        console.WriteLine("  graph render --input <graph.(graphml|dot|gml)> [--format dot|svg|png] [--output <path>]");
+        console.WriteLine("  graph convert --input <graph.(graphml|dot|gml)> [--to dot] [--output <path>]");
+        console.WriteLine("  graph run shortest-path --input <graph.(graphml|dot|gml)> --source <id> --target <id> [options]");
         console.WriteLine(string.Empty);
         console.WriteLine("Use '--help' on a command for details.");
     }
 
     private static void WriteInspectHelp(IGraphToolConsole console)
     {
-        console.WriteLine("Usage: graph inspect --input <graph.graphml> [--json]");
-        console.WriteLine("Summarizes graph structure and GraphML metadata.");
+        console.WriteLine("Usage: graph inspect --input <graph.(graphml|dot|gml)> [--json]");
+        console.WriteLine("Summarizes graph structure and metadata from GraphML, DOT, or GML.");
     }
 
     private static void WriteRenderHelp(IGraphToolConsole console)
     {
-        console.WriteLine("Usage: graph render --input <graph.graphml> [--format dot|svg|png] [--output <path>]");
+        console.WriteLine("Usage: graph render --input <graph.(graphml|dot|gml)> [--format dot|svg|png] [--output <path>]");
         console.WriteLine("Optional:");
         console.WriteLine("  --graph-name <name>");
         console.WriteLine("  --vertex-label-key <key>");
@@ -952,8 +917,8 @@ internal static class GraphCli
 
     private static void WriteConvertHelp(IGraphToolConsole console)
     {
-        console.WriteLine("Usage: graph convert --input <graph.graphml> [--to dot] [--output <path>]");
-        console.WriteLine("Converts GraphML input to DOT.");
+        console.WriteLine("Usage: graph convert --input <graph.(graphml|dot|gml)> [--to dot] [--output <path>]");
+        console.WriteLine("Converts GraphML, DOT, or GML input to DOT.");
     }
 
     private static void WriteRunHelp(IGraphToolConsole console)
@@ -966,7 +931,7 @@ internal static class GraphCli
     private static void WriteRunShortestPathHelp(IGraphToolConsole console)
     {
         console.WriteLine("Usage:");
-        console.WriteLine("  graph run shortest-path --input <graph.graphml> --source <id> --target <id> [options]");
+        console.WriteLine("  graph run shortest-path --input <graph.(graphml|dot|gml)> --source <id> --target <id> [options]");
         console.WriteLine("Options:");
         console.WriteLine("  --algorithm dijkstra|bellman-ford|astar (default: dijkstra)");
         console.WriteLine("  --weight-key <key> (default: weight)");

@@ -28,6 +28,48 @@ public sealed class GraphCliTests
     }
 
     [Fact]
+    public async Task Inspect_json_outputs_graph_summary_for_dot_input()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.dot", DirectedWeightedDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["inspect", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Empty(console.ErrorLines);
+
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.True(document.RootElement.GetProperty("isDirected").GetBoolean());
+        Assert.Equal(3, document.RootElement.GetProperty("vertexCount").GetInt32());
+        Assert.Equal(3, document.RootElement.GetProperty("edgeCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task Inspect_json_outputs_graph_summary_for_gml_input()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.gml", DirectedWeightedGml);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["inspect", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Empty(console.ErrorLines);
+
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.True(document.RootElement.GetProperty("isDirected").GetBoolean());
+        Assert.Equal(3, document.RootElement.GetProperty("vertexCount").GetInt32());
+        Assert.Equal(3, document.RootElement.GetProperty("edgeCount").GetInt32());
+    }
+
+    [Fact]
     public async Task Render_dot_writes_output_file()
     {
         using var temp = new TempDirectory();
@@ -202,6 +244,42 @@ public sealed class GraphCliTests
     }
 
     [Fact]
+    public async Task Run_shortest_path_supports_dot_input()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.dot", DirectedWeightedDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "shortest-path", "--input", inputPath, "--source", "A", "--target", "C", "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.True(document.RootElement.GetProperty("reachable").GetBoolean());
+        Assert.Equal(3d, document.RootElement.GetProperty("distance").GetDouble());
+    }
+
+    [Fact]
+    public async Task Run_shortest_path_supports_gml_input()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.gml", DirectedWeightedGml);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "shortest-path", "--input", inputPath, "--source", "A", "--target", "C", "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.True(document.RootElement.GetProperty("reachable").GetBoolean());
+        Assert.Equal(3d, document.RootElement.GetProperty("distance").GetDouble());
+    }
+
+    [Fact]
     public async Task Unknown_command_returns_usage_error()
     {
         var console = new RecordingConsole();
@@ -262,6 +340,26 @@ public sealed class GraphCliTests
             </edge>
           </graph>
         </graphml>
+        """;
+
+    private const string DirectedWeightedDot = """
+        digraph "G" {
+          A -> B [weight=1];
+          B -> C [weight=2];
+          A -> C [weight=10];
+        }
+        """;
+
+    private const string DirectedWeightedGml = """
+        graph [
+          directed 1
+          node [ id "A" ]
+          node [ id "B" ]
+          node [ id "C" ]
+          edge [ source "A" target "B" weight 1 ]
+          edge [ source "B" target "C" weight 2 ]
+          edge [ source "A" target "C" weight 10 ]
+        ]
         """;
 
     private sealed class RecordingConsole : IGraphToolConsole

@@ -1,39 +1,39 @@
 # `graph` Console Tool Plan
 
 ## Purpose
-Define an implementation plan for a first-party .NET console tool named `graph` that helps users visualize, transform, and run algorithms on graph data, with GraphML as the primary input.
+Define an implementation plan for a first-party .NET console tool named `graph` that helps users visualize, transform, and run algorithms on graph data, with GraphML, DOT, and GML input support.
 
 ## Scope
 1. Deliver a `dotnet` CLI tool project in this repository.
-2. Support GraphML-driven visualization and conversion workflows.
+2. Support GraphML, DOT, and GML visualization and conversion workflows.
 3. Support algorithm scenarios on input graphs, starting with shortest-path.
 4. Keep behavior deterministic and script-friendly (stable output and exit codes).
 
 ## Non-Goals (Initial Version)
 1. No interactive GUI.
 2. No layout engine implementation in core library.
-3. No broad importer set beyond GraphML and DOT in the first slice.
+3. No broad importer set beyond GraphML, DOT, and GML in the first slice.
 4. No attempt to expose every library algorithm in the first tool release.
 
 ## Command Surface (MVP)
 1. `graph render`
-   - Input: GraphML file.
+   - Input: GraphML, DOT, or GML file.
    - Output: DOT, SVG, or PNG.
    - Behavior:
      - Reads GraphML via `Net.Code.Graph` serializer.
      - Emits DOT via `Net.Code.Graph.Graphviz`.
      - For `svg`/`png`, shells out to local Graphviz `dot` executable.
 2. `graph convert`
-   - Input: GraphML or DOT.
-   - Output: GraphML or DOT.
+   - Input: GraphML, DOT, or GML.
+   - Output: DOT.
    - Behavior:
-     - GraphML -> DOT supported in MVP.
-     - DOT -> GraphML deferred unless a robust parser is added.
+     - GraphML/DOT/GML -> DOT supported in MVP.
+     - DOT/GML -> GraphML deferred unless robust parsers/writers are added.
 3. `graph inspect`
-   - Input: GraphML.
+   - Input: GraphML, DOT, or GML.
    - Output: Summary counts (`vertices`, `edges`, `isDirected`) in text or JSON.
 4. `graph run shortest-path`
-   - Input: GraphML file + source/target vertex ids.
+   - Input: GraphML, DOT, or GML file + source/target vertex ids.
    - Output: Path result in text or JSON (`distance`, `vertices`, `edges`, `reachable`).
    - Behavior:
      - Supports `--algorithm dijkstra|bellman-ford|astar` (`dijkstra` default).
