@@ -99,7 +99,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Commit after each completed phase before starting the next phase.
 - When new user instructions change workflow or constraints, update `AGENTS.md` in the same turn.
 - Maintain a JSON progress checklist at `docs/IMPLEMENTATION_CHECKLIST.json` and update task statuses as work advances.
-- Compact context after each step by checkpointing status updates in `docs/IMPLEMENTATION_CHECKLIST.json` and committing completed phase slices.
+- After each completed phase, execute the `/compact` command before continuing.
 
 ## Definition of Done (per feature)
 - Public API shape reviewed and documented.
