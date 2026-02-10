@@ -100,6 +100,10 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - When new user instructions change workflow or constraints, update `AGENTS.md` in the same turn.
 - Maintain a JSON progress checklist at `docs/IMPLEMENTATION_CHECKLIST.json` and update task statuses as work advances.
 - Compact context after each step by checkpointing status updates in `docs/IMPLEMENTATION_CHECKLIST.json` and committing completed phase slices.
+- Context compaction protocol (mandatory after each phase):
+  1. End with a 3-line checkpoint only: `phase`, `commit`, `next`.
+  2. Do not restate earlier phase details after checkpoint.
+  3. In-progress updates must be 1 short sentence focused only on the current phase/task.
 
 ## Definition of Done (per feature)
 - Public API shape reviewed and documented.
