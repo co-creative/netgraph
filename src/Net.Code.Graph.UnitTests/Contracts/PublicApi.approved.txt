@@ -38,6 +38,12 @@ M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> SinkPartition
 M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> SourcePartition
 T:Net.Code.Graph.Algorithms.Flow.MaximumFlowExtensions
 M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+T:Net.Code.Graph.Algorithms.Matching.MatchingExtensions
+M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+T:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge>
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> MatchedVertices
+M:Property:System.Int32 Size
 T:Net.Code.Graph.Algorithms.ShortestPaths.BellmanFordResult<TVertex>
 M:Method:System.Double GetDistance(TVertex vertex)
 M:Method:System.Boolean TryGetPath(TVertex target, out System.Collections.Generic.IReadOnlyList<TVertex> path)
@@ -201,7 +207,10 @@ M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex)
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex, Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex> options)
 T:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge> Matching()
 M:Method:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge> Structure()
+T:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)

@@ -142,6 +142,21 @@ public sealed class GraphFacadeCreationTests
     }
 
     [Fact]
+    public void Undirected_algorithms_facade_exposes_matching_chain()
+    {
+        var graph = Graph.CreateUndirected<int>(
+        [
+            new(1, 2),
+            new(2, 3),
+            new(3, 4)
+        ]);
+
+        var matching = graph.Algorithms().Matching().GreedyMaximalMatching();
+
+        Assert.Equal(2, matching.Size);
+    }
+
+    [Fact]
     public void Algorithms_facade_exposes_dag_shortest_path_chain()
     {
         var graph = Graph.CreateDirected<int, WeightedEdge>();

@@ -23,4 +23,10 @@ public sealed class UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Structure-analysis facade.</returns>
     public UndirectedStructureAlgorithmsFacade<TVertex, TEdge> Structure() => new(_graph);
+
+    /// <summary>
+    /// Gets matching algorithms.
+    /// </summary>
+    /// <returns>Matching facade.</returns>
+    public UndirectedMatchingAlgorithmsFacade<TVertex, TEdge> Matching() => new(_graph);
 }
