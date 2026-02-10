@@ -56,4 +56,52 @@ public static class Graph
 
         return graph;
     }
+
+    /// <summary>
+    /// Creates a directed graph from a sequence of default edges.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <param name="edges">Edges to add to the graph.</param>
+    /// <param name="vertexComparer">Optional comparer used for vertex equality.</param>
+    /// <returns>A new directed graph containing all edges.</returns>
+    public static DirectedAdjacencyGraph<TVertex, Edge<TVertex>> FromEdges<TVertex>(
+        IEnumerable<Edge<TVertex>> edges,
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull =>
+        FromEdges<TVertex, Edge<TVertex>>(edges, vertexComparer);
+
+    /// <summary>
+    /// Creates a directed graph from a list of default edges.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <param name="edges">Edges to add to the graph.</param>
+    /// <returns>A new directed graph containing all edges.</returns>
+    public static DirectedAdjacencyGraph<TVertex, Edge<TVertex>> FromEdges<TVertex>(
+        params Edge<TVertex>[] edges)
+        where TVertex : notnull =>
+        FromEdges<TVertex>(edges.AsEnumerable());
+
+    /// <summary>
+    /// Creates an empty undirected graph using the default <see cref="Edge{TVertex}"/> edge type.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <param name="vertexComparer">Optional comparer used for vertex equality.</param>
+    /// <returns>A new undirected graph.</returns>
+    public static UndirectedGraph<TVertex, Edge<TVertex>> CreateUndirected<TVertex>(
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull =>
+        new(vertexComparer);
+
+    /// <summary>
+    /// Creates an empty undirected graph using a custom edge type.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="vertexComparer">Optional comparer used for vertex equality.</param>
+    /// <returns>A new undirected graph.</returns>
+    public static UndirectedGraph<TVertex, TEdge> CreateUndirected<TVertex, TEdge>(
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex> =>
+        new(vertexComparer);
 }

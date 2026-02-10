@@ -1,0 +1,67 @@
+using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Traversal;
+using Net.Code.Graph.Structures;
+
+namespace Net.Code.Graph.UnitTests.Ergonomics;
+
+public sealed class GraphFacadeCreationTests
+{
+    private readonly record struct VertexId(int Value);
+
+    private sealed record VertexNode(string Id);
+
+    private sealed class NodeClassEdge(VertexNode source, VertexNode target) : IEdge<VertexNode>
+    {
+        public VertexNode Source { get; } = source;
+
+        public VertexNode Target { get; } = target;
+    }
+
+    [Fact]
+    public void Create_undirected_uses_default_edge_type()
+    {
+        var graph = Graph.CreateUndirected<int>();
+
+        graph.AddEdge(new Edge<int>(1, 2));
+
+        Assert.Equal(2, graph.VertexCount);
+        Assert.Equal(1, graph.EdgeCount);
+    }
+
+    [Fact]
+    public void Create_undirected_supports_custom_edge_type()
+    {
+        var a = new VertexNode("A");
+        var b = new VertexNode("B");
+        var graph = Graph.CreateUndirected<VertexNode, NodeClassEdge>();
+
+        graph.AddEdge(new NodeClassEdge(a, b));
+
+        Assert.Equal(2, graph.VertexCount);
+        Assert.Equal(1, graph.EdgeCount);
+    }
+
+    [Fact]
+    public void From_edges_default_overload_creates_directed_graph()
+    {
+        var graph = Graph.FromEdges(
+            new Edge<VertexId>(new VertexId(1), new VertexId(2)),
+            new Edge<VertexId>(new VertexId(2), new VertexId(3)));
+
+        Assert.Equal(3, graph.VertexCount);
+        Assert.Equal(2, graph.EdgeCount);
+    }
+
+    [Fact]
+    public void Algorithms_facade_exposes_traversal_chain()
+    {
+        var graph = Graph.FromEdges(
+            new Edge<int>(1, 2),
+            new Edge<int>(1, 3),
+            new Edge<int>(2, 4));
+
+        var result = graph.Algorithms().Traversal().BreadthFirst(1);
+
+        Assert.Equal([1, 2, 3, 4], result.VisitOrder);
+    }
+}
