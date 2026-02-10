@@ -61,6 +61,38 @@ internal static partial class GraphCli
                         (string input, string source, string target, string algorithm = "dijkstra", string weightKey = "weight", string? heuristicKey = null, bool json = false) =>
                             runtime.RunShortestPath(input, source, target, algorithm, weightKey, heuristicKey, json))
                     .WithDescription("Run shortest-path scenario on graph input.");
+
+                run.AddCommand(
+                        "traversal",
+                        (string input, string start, string strategy = "bfs", bool json = false) =>
+                            runtime.RunTraversal(input, start, strategy, json))
+                    .WithDescription("Run BFS or DFS traversal from a start vertex.");
+
+                run.AddCommand(
+                        "topological-sort",
+                        (string input, bool json = false) => runtime.RunTopologicalSort(input, json))
+                    .WithDescription("Run topological sort on a directed graph.");
+
+                run.AddCommand(
+                        "components",
+                        (string input, string kind = "weak", bool json = false) =>
+                            runtime.RunComponents(input, kind, json))
+                    .WithDescription("Compute weakly or strongly connected components.");
+
+                run.AddCommand(
+                        "cut-vertices",
+                        (string input, bool json = false) => runtime.RunCutVertices(input, json))
+                    .WithDescription("Detect articulation points on the undirected projection.");
+
+                run.AddCommand(
+                        "bridges",
+                        (string input, bool json = false) => runtime.RunBridges(input, json))
+                    .WithDescription("Detect bridges on the undirected projection.");
+
+                run.AddCommand(
+                        "maximal-matching",
+                        (string input, bool json = false) => runtime.RunMaximalMatching(input, json))
+                    .WithDescription("Compute a greedy maximal matching on the undirected projection.");
             })
             .WithDescription("Run algorithm scenarios.");
 
@@ -218,6 +250,162 @@ internal static partial class GraphCli
         }
 
         return directed;
+    }
+
+    private static UndirectedEdge NormalizeUndirectedEdge(string source, string target) =>
+        string.CompareOrdinal(source, target) <= 0
+            ? new UndirectedEdge(source, target)
+            : new UndirectedEdge(target, source);
+
+    private static IReadOnlyList<UndirectedEdge> GetNormalizedUndirectedEdges(LoadedGraph graph)
+    {
+        var edges = new HashSet<UndirectedEdge>();
+        foreach (var edge in graph.Edges)
+        {
+            edges.Add(NormalizeUndirectedEdge(edge.Source, edge.Target));
+        }
+
+        return edges
+            .OrderBy(edge => edge.Source, StringComparer.Ordinal)
+            .ThenBy(edge => edge.Target, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private static UndirectedConnectivityAnalysis AnalyzeUndirectedConnectivity(LoadedGraph graph)
+    {
+        var vertices = graph.Vertices
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(vertex => vertex, StringComparer.Ordinal)
+            .ToArray();
+        var edges = GetNormalizedUndirectedEdges(graph);
+
+        var adjacency = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (var vertex in vertices)
+        {
+            adjacency[vertex] = [];
+        }
+
+        foreach (var edge in edges)
+        {
+            adjacency[edge.Source].Add(edge.Target);
+            if (!string.Equals(edge.Source, edge.Target, StringComparison.Ordinal))
+            {
+                adjacency[edge.Target].Add(edge.Source);
+            }
+        }
+
+        foreach (var entry in adjacency)
+        {
+            entry.Value.Sort(StringComparer.Ordinal);
+        }
+
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        var parent = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var discovery = new Dictionary<string, int>(StringComparer.Ordinal);
+        var lowLink = new Dictionary<string, int>(StringComparer.Ordinal);
+        var articulationPoints = new HashSet<string>(StringComparer.Ordinal);
+        var bridges = new HashSet<UndirectedEdge>();
+        var time = 0;
+
+        foreach (var root in vertices)
+        {
+            if (visited.Contains(root))
+            {
+                continue;
+            }
+
+            parent[root] = null;
+            DepthFirst(root);
+        }
+
+        var orderedArticulationPoints = articulationPoints
+            .OrderBy(vertex => vertex, StringComparer.Ordinal)
+            .ToArray();
+        var orderedBridges = bridges
+            .OrderBy(edge => edge.Source, StringComparer.Ordinal)
+            .ThenBy(edge => edge.Target, StringComparer.Ordinal)
+            .ToArray();
+
+        return new UndirectedConnectivityAnalysis(
+            orderedArticulationPoints,
+            orderedBridges);
+
+        void DepthFirst(string vertex)
+        {
+            visited.Add(vertex);
+            time++;
+            discovery[vertex] = time;
+            lowLink[vertex] = time;
+            var childCount = 0;
+
+            foreach (var neighbor in adjacency[vertex])
+            {
+                if (!visited.Contains(neighbor))
+                {
+                    parent[neighbor] = vertex;
+                    childCount++;
+                    DepthFirst(neighbor);
+                    lowLink[vertex] = Math.Min(lowLink[vertex], lowLink[neighbor]);
+
+                    if (parent[vertex] is null)
+                    {
+                        if (childCount > 1)
+                        {
+                            articulationPoints.Add(vertex);
+                        }
+                    }
+                    else if (lowLink[neighbor] >= discovery[vertex])
+                    {
+                        articulationPoints.Add(vertex);
+                    }
+
+                    if (lowLink[neighbor] > discovery[vertex])
+                    {
+                        bridges.Add(NormalizeUndirectedEdge(vertex, neighbor));
+                    }
+
+                    continue;
+                }
+
+                if (parent[vertex] is null ||
+                    !string.Equals(neighbor, parent[vertex], StringComparison.Ordinal))
+                {
+                    lowLink[vertex] = Math.Min(lowLink[vertex], discovery[neighbor]);
+                }
+            }
+        }
+    }
+
+    private static IReadOnlyList<UndirectedEdge> ComputeGreedyMaximalMatching(LoadedGraph graph)
+    {
+        var edges = GetNormalizedUndirectedEdges(graph);
+        var matchedVertices = new HashSet<string>(StringComparer.Ordinal);
+        var matching = new List<UndirectedEdge>();
+
+        foreach (var edge in edges)
+        {
+            if (matchedVertices.Contains(edge.Source) || matchedVertices.Contains(edge.Target))
+            {
+                continue;
+            }
+
+            matching.Add(edge);
+            matchedVertices.Add(edge.Source);
+            matchedVertices.Add(edge.Target);
+        }
+
+        return matching;
+    }
+
+    private static IReadOnlyList<IReadOnlyList<string>> NormalizeComponents(
+        IReadOnlyList<IReadOnlyList<string>> components)
+    {
+        return components
+            .Select(component => component.OrderBy(vertex => vertex, StringComparer.Ordinal).ToArray())
+            .OrderBy(component => component.Length == 0 ? string.Empty : component[0], StringComparer.Ordinal)
+            .ThenBy(component => component.Length)
+            .Cast<IReadOnlyList<string>>()
+            .ToArray();
     }
 
     private static async Task<int> RenderWithGraphvizAsync(
@@ -657,6 +845,405 @@ internal static partial class GraphCli
             }
         }
 
+        public int RunTraversal(
+            string input,
+            string start,
+            string strategy,
+            bool json)
+        {
+            try
+            {
+                var graph = LoadGraph(input);
+                var directedGraph = AsDirectedGraph(graph);
+
+                if (!directedGraph.ContainsVertex(start))
+                {
+                    _console.WriteErrorLine($"Start vertex '{start}' was not found.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                try
+                {
+                    var normalizedStrategy = strategy.ToLowerInvariant();
+                    IReadOnlyList<string> visitOrder = normalizedStrategy switch
+                    {
+                        "bfs" => directedGraph.Algorithms().Traversal().BreadthFirst(start).VisitOrder,
+                        "dfs" => directedGraph.Algorithms().Traversal().DepthFirst(start).VisitOrder,
+                        _ => throw new CliUsageException("Traversal strategy must be one of: bfs, dfs.")
+                    };
+
+                    var result = new TraversalCommandResult
+                    {
+                        Strategy = normalizedStrategy,
+                        Start = start,
+                        VisitOrder = visitOrder
+                    };
+
+                    if (json)
+                    {
+                        _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    }
+                    else
+                    {
+                        _console.WriteLine($"strategy: {result.Strategy}");
+                        _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                        _console.WriteLine($"start: {result.Start}");
+                        _console.WriteLine($"visited: {result.VisitOrder.Count}");
+                        _console.WriteLine($"visitOrder: {string.Join(" -> ", result.VisitOrder)}");
+                    }
+
+                    return ExitCodes.Success;
+                }
+                catch (CliUsageException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+                catch (ArgumentException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+        }
+
+        public int RunTopologicalSort(string input, bool json)
+        {
+            try
+            {
+                var graph = LoadGraph(input);
+                if (!graph.IsDirected)
+                {
+                    _console.WriteErrorLine("Topological sort requires a directed input graph.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                var result = graph.DirectedGraph!
+                    .Algorithms()
+                    .Structure()
+                    .TopologicalSort(StringComparer.Ordinal);
+
+                var payload = new TopologicalSortCommandResult
+                {
+                    HasCycle = result.HasCycle,
+                    Order = result.Order.ToArray(),
+                    CycleVertices = result.CycleVertices
+                        .OrderBy(vertex => vertex, StringComparer.Ordinal)
+                        .ToArray()
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"hasCycle: {payload.HasCycle.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"orderCount: {payload.Order.Count}");
+                    _console.WriteLine($"order: {string.Join(" -> ", payload.Order)}");
+                    if (payload.HasCycle)
+                    {
+                        _console.WriteLine($"cycleVertices: {string.Join(", ", payload.CycleVertices)}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+        }
+
+        public int RunComponents(string input, string kind, bool json)
+        {
+            try
+            {
+                var graph = LoadGraph(input);
+                var directedGraph = AsDirectedGraph(graph);
+                var normalizedKind = kind.ToLowerInvariant();
+
+                IReadOnlyList<IReadOnlyList<string>> components = normalizedKind switch
+                {
+                    "weak" => NormalizeComponents(
+                        directedGraph
+                            .Algorithms()
+                            .Structure()
+                            .WeaklyConnectedComponents(StringComparer.Ordinal)
+                            .Components),
+                    "strong" => NormalizeComponents(
+                        directedGraph
+                            .Algorithms()
+                            .Structure()
+                            .StronglyConnectedComponents(StringComparer.Ordinal)
+                            .Components),
+                    _ => throw new CliUsageException("Component kind must be one of: weak, strong.")
+                };
+
+                var result = new ComponentsCommandResult
+                {
+                    Kind = normalizedKind,
+                    Components = components
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"kind: {result.Kind}");
+                    _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"componentCount: {result.Components.Count}");
+                    for (var index = 0; index < result.Components.Count; index++)
+                    {
+                        _console.WriteLine($"component[{index}]: {string.Join(", ", result.Components[index])}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+        }
+
+        public int RunCutVertices(string input, bool json)
+        {
+            try
+            {
+                var graph = LoadGraph(input);
+                var analysis = AnalyzeUndirectedConnectivity(graph);
+                var result = new CutVerticesCommandResult
+                {
+                    InputDirected = graph.IsDirected,
+                    Vertices = analysis.ArticulationPoints
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"cutVertexCount: {result.Vertices.Count}");
+                    _console.WriteLine($"cutVertices: {string.Join(", ", result.Vertices)}");
+                }
+
+                return ExitCodes.Success;
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+        }
+
+        public int RunBridges(string input, bool json)
+        {
+            try
+            {
+                var graph = LoadGraph(input);
+                var analysis = AnalyzeUndirectedConnectivity(graph);
+                var result = new BridgesCommandResult
+                {
+                    InputDirected = graph.IsDirected,
+                    Bridges = analysis.Bridges
+                        .Select(edge => new UndirectedEdgeCommandResult { Source = edge.Source, Target = edge.Target })
+                        .ToArray()
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"bridgeCount: {result.Bridges.Count}");
+                    foreach (var edge in result.Bridges)
+                    {
+                        _console.WriteLine($"bridge: {edge.Source} -- {edge.Target}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+        }
+
+        public int RunMaximalMatching(string input, bool json)
+        {
+            try
+            {
+                var graph = LoadGraph(input);
+                var matching = ComputeGreedyMaximalMatching(graph);
+                var result = new MaximalMatchingCommandResult
+                {
+                    InputDirected = graph.IsDirected,
+                    Algorithm = "greedy",
+                    Edges = matching
+                        .Select(edge => new UndirectedEdgeCommandResult { Source = edge.Source, Target = edge.Target })
+                        .ToArray()
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"algorithm: {result.Algorithm}");
+                    _console.WriteLine($"matchingSize: {result.Edges.Count}");
+                    foreach (var edge in result.Edges)
+                    {
+                        _console.WriteLine($"match: {edge.Source} -- {edge.Target}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+        }
+
         private int ExecuteCommon(Func<int> execute)
         {
             try
@@ -821,6 +1408,72 @@ internal static partial class GraphCli
 
         public IReadOnlyList<string> NegativeCycleVertices { get; init; } = Array.Empty<string>();
     }
+
+    private sealed class TraversalCommandResult
+    {
+        public required string Strategy { get; init; }
+
+        public required string Start { get; init; }
+
+        public required IReadOnlyList<string> VisitOrder { get; init; }
+    }
+
+    private sealed class TopologicalSortCommandResult
+    {
+        public required bool HasCycle { get; init; }
+
+        public required IReadOnlyList<string> Order { get; init; }
+
+        public required IReadOnlyList<string> CycleVertices { get; init; }
+    }
+
+    private sealed class ComponentsCommandResult
+    {
+        public required string Kind { get; init; }
+
+        public required IReadOnlyList<IReadOnlyList<string>> Components { get; init; }
+    }
+
+    private sealed class CutVerticesCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required IReadOnlyList<string> Vertices { get; init; }
+    }
+
+    private sealed class BridgesCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required IReadOnlyList<UndirectedEdgeCommandResult> Bridges { get; init; }
+    }
+
+    private sealed class MaximalMatchingCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required string Algorithm { get; init; }
+
+        public required IReadOnlyList<UndirectedEdgeCommandResult> Edges { get; init; }
+    }
+
+    private sealed class UndirectedEdgeCommandResult
+    {
+        public required string Source { get; init; }
+
+        public required string Target { get; init; }
+    }
+
+    private sealed class UndirectedConnectivityAnalysis(
+        IReadOnlyList<string> articulationPoints,
+        IReadOnlyList<UndirectedEdge> bridges)
+    {
+        public IReadOnlyList<string> ArticulationPoints { get; } = articulationPoints;
+
+        public IReadOnlyList<UndirectedEdge> Bridges { get; } = bridges;
+    }
+
+    private readonly record struct UndirectedEdge(string Source, string Target);
 
     private static class ExitCodes
     {

@@ -1,0 +1,9 @@
+digraph WalksAndCycles {
+  graph [label="Walk/path/cycle playground"];
+
+  A -> B [weight=1];
+  B -> C [weight=1];
+  C -> A [weight=1];
+  C -> D [weight=2];
+  D -> E [weight=1];
+}

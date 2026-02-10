@@ -46,5 +46,11 @@ Goal:
 2. How does vertex/edge modeling affect your algorithm ergonomics?
 3. Which algorithm would you standardize on for your current domain?
 
+## Extended Challenges
+
+1. Run `inspect` on `docs/graph-theory/dot/types-complete-k4.dot` and infer its density.
+2. Render `docs/graph-theory/dot/walks-and-cycles.dot` to SVG and mark one cycle.
+3. Inspect `docs/graph-theory/dot/cut-vertex-bridge.dot` and manually identify one bridge before coding.
+
 Previous: [Shortest Paths](04-shortest-paths.md)  
-Back to overview: [Graph Theory Introduction](README.md)
+Next: [Types of Graphs](06-types-of-graphs.md)

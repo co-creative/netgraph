@@ -120,6 +120,22 @@ This plan extends:
 1. `graph` tool commands are covered by automated tests and stable exit codes.
 2. End-to-end examples are documented and validated in CI.
 
+## Phase 17: Graph Theory Coverage in Core API
+### Goals
+1. Promote high-value graph-theory concepts from CLI-only workflows into first-class core APIs.
+2. Keep CLI and library capabilities aligned so tutorial concepts are available both programmatically and from the tool.
+
+### Candidate Deliverables
+1. Core algorithms for articulation points (cut vertices) and bridges.
+2. Core matching APIs (at minimum greedy maximal matching, followed by maximum matching where feasible).
+3. Graph measurement APIs (degree utilities, eccentricity, radius, diameter) with deterministic result contracts.
+4. Facade integration and XML docs for all new algorithms.
+
+### Exit Criteria
+1. New algorithms are available in `Net.Code.Graph` facades with tests for class/struct parity.
+2. Tutorial workflows no longer rely on CLI-only implementations for these concepts.
+3. Roadmap and docs clearly state any remaining concept gaps.
+
 ## Dependency Notes
 1. Phase 11 should start immediately after Phase 10.
 2. Phase 12 should begin as soon as parity baselines for core algorithms are stable.
@@ -127,6 +143,7 @@ This plan extends:
 4. Phase 14 can run partly in parallel with Phase 13 using separate package boundaries.
 5. Phase 15 should harden during late Phase 13/14 and finalize before first non-preview release.
 6. Phase 16 can begin in parallel with late Phase 15 documentation/adoption work.
+7. Phase 17 should prioritize concepts currently demonstrated in docs via CLI-only implementations.
 
 ## Phase Gate Checklist (applies to every post-MVP phase)
 1. Tests added first where feasible; rationale documented when not feasible.

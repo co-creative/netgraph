@@ -6,7 +6,7 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
 ## Scope
 1. Deliver a `dotnet` CLI tool project in this repository.
 2. Support GraphML, DOT, and GML visualization and conversion workflows.
-3. Support algorithm scenarios on input graphs, starting with shortest-path.
+3. Support algorithm scenarios on input graphs.
 4. Keep behavior deterministic and script-friendly (stable output and exit codes).
 
 ## Non-Goals (Initial Version)
@@ -15,7 +15,7 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
 3. No broad importer set beyond GraphML, DOT, and GML in the first slice.
 4. No attempt to expose every library algorithm in the first tool release.
 
-## Command Surface (MVP)
+## Command Surface (Implemented)
 1. `graph render`
    - Input: GraphML, DOT, or GML file.
    - Output: DOT, SVG, or PNG.
@@ -39,8 +39,30 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
      - Supports `--algorithm dijkstra|bellman-ford|astar` (`dijkstra` default).
      - Reads edge weight from a configured GraphML edge data key (default: `weight`).
      - Returns stable non-zero exit code when source/target is unknown, graph is malformed, or weights are invalid.
+5. `graph run traversal`
+   - Input: GraphML, DOT, or GML file + start vertex id.
+   - Output: Visit order in text or JSON.
+   - Behavior:
+     - Supports `--strategy bfs|dfs` (`bfs` default).
+6. `graph run topological-sort`
+   - Input: Directed GraphML, DOT, or GML file.
+   - Output: Topological order and cycle diagnostics in text or JSON.
+7. `graph run components`
+   - Input: GraphML, DOT, or GML file.
+   - Output: Weak or strong components in text or JSON.
+   - Behavior:
+     - Supports `--kind weak|strong` (`weak` default).
+8. `graph run cut-vertices`
+   - Input: GraphML, DOT, or GML file.
+   - Output: Articulation points on undirected projection.
+9. `graph run bridges`
+   - Input: GraphML, DOT, or GML file.
+   - Output: Bridge edges on undirected projection.
+10. `graph run maximal-matching`
+   - Input: GraphML, DOT, or GML file.
+   - Output: Greedy maximal matching on undirected projection.
 
-## Algorithm Scenarios (Initial)
+## Algorithm Scenarios (Implemented)
 1. Route lookup
    - `graph run shortest-path --input city.graphml --source A --target B`
 2. Explicit algorithm selection
@@ -49,6 +71,16 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
    - `graph run shortest-path --input cost.graphml --weight-key travelTime --source X --target Y --json`
 4. Unreachable target diagnostics
    - `graph run shortest-path --input disconnected.graphml --source A --target Z --json`
+5. Traversal exploration
+   - `graph run traversal --input dependency.dot --start WebApp --strategy bfs --json`
+6. Structural diagnostics
+   - `graph run topological-sort --input dependency.dot --json`
+   - `graph run components --input graph.dot --kind strong --json`
+7. Connectivity-critical nodes/edges
+   - `graph run cut-vertices --input network.dot --json`
+   - `graph run bridges --input network.dot --json`
+8. Matching exploration
+   - `graph run maximal-matching --input bipartite.dot --json`
 
 ## UX and Reliability Rules
 1. Deterministic output ordering for generated DOT and JSON.
@@ -64,7 +96,7 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
 2. Dependencies
    - Reference `Net.Code.Graph`.
    - Reference `Net.Code.Graph.Graphviz`.
-   - Use `System.CommandLine` for parsing and help output.
+   - Use `Cocona` for command parsing and help output.
 3. Internal modules
    - `Commands/RenderCommand.cs`
    - `Commands/ConvertCommand.cs`
@@ -118,5 +150,5 @@ Each slice follows:
 ## Future Extensions
 1. `graph convert` DOT -> GraphML with parser integration.
 2. Additional import/export formats (`gexf`, `json`).
-3. Additional algorithm scenarios (`connected-components`, `topological-sort`, `max-flow`).
+3. Additional algorithm scenarios (`max-flow`, `minimum-spanning-tree`, `all-pairs-shortest-path`).
 4. Layout option presets and style templates.

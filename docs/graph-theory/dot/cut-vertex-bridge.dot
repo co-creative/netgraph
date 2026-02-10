@@ -1,0 +1,9 @@
+graph CutVertexBridge {
+  graph [label="Articulation points and bridges playground"];
+
+  A -- B;
+  B -- C;
+  C -- D;
+  C -- E;
+  E -- F;
+}

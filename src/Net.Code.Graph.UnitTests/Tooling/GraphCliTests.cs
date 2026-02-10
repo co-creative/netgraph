@@ -280,6 +280,135 @@ public sealed class GraphCliTests
     }
 
     [Fact]
+    public async Task Run_traversal_supports_bfs()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.dot", DirectedWeightedDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "traversal", "--input", inputPath, "--start", "A", "--strategy", "bfs", "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.Equal("bfs", document.RootElement.GetProperty("strategy").GetString());
+        var order = document.RootElement.GetProperty("visitOrder").EnumerateArray().Select(value => value.GetString()!).ToArray();
+        Assert.Equal(["A", "B", "C"], order);
+    }
+
+    [Fact]
+    public async Task Run_topological_sort_outputs_order_for_dag()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("dag.dot", DirectedAcyclicDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "topological-sort", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.False(document.RootElement.GetProperty("hasCycle").GetBoolean());
+        Assert.Equal(5, document.RootElement.GetProperty("order").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Run_components_supports_weak_and_strong_modes()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("components.dot", DirectedComponentsDot);
+        var weakConsole = new RecordingConsole();
+        var strongConsole = new RecordingConsole();
+
+        var weakExitCode = await GraphCli.RunAsync(
+            ["run", "components", "--input", inputPath, "--kind", "weak", "--json"],
+            weakConsole,
+            new FakeProcessRunner());
+        var strongExitCode = await GraphCli.RunAsync(
+            ["run", "components", "--input", inputPath, "--kind", "strong", "--json"],
+            strongConsole,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, weakExitCode);
+        Assert.Equal(0, strongExitCode);
+
+        using var weakDocument = JsonDocument.Parse(weakConsole.OutputText);
+        using var strongDocument = JsonDocument.Parse(strongConsole.OutputText);
+
+        Assert.Equal("weak", weakDocument.RootElement.GetProperty("kind").GetString());
+        Assert.Equal(2, weakDocument.RootElement.GetProperty("components").GetArrayLength());
+
+        Assert.Equal("strong", strongDocument.RootElement.GetProperty("kind").GetString());
+        Assert.Equal(4, strongDocument.RootElement.GetProperty("components").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Run_cut_vertices_returns_articulation_points()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("cut.dot", UndirectedCutVertexDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "cut-vertices", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        var vertices = document.RootElement.GetProperty("vertices").EnumerateArray().Select(value => value.GetString()!).ToArray();
+        Assert.Equal(["B", "C", "E"], vertices);
+    }
+
+    [Fact]
+    public async Task Run_bridges_returns_cut_edges()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("cut.dot", UndirectedCutVertexDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "bridges", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        var bridges = document.RootElement
+            .GetProperty("bridges")
+            .EnumerateArray()
+            .Select(value => $"{value.GetProperty("source").GetString()}-{value.GetProperty("target").GetString()}")
+            .ToArray();
+        Assert.Equal(["A-B", "B-C", "C-D", "C-E", "E-F"], bridges);
+    }
+
+    [Fact]
+    public async Task Run_maximal_matching_returns_greedy_matching()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("matching.dot", UndirectedMatchingDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "maximal-matching", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        var matches = document.RootElement
+            .GetProperty("edges")
+            .EnumerateArray()
+            .Select(value => $"{value.GetProperty("source").GetString()}-{value.GetProperty("target").GetString()}")
+            .ToArray();
+        Assert.Equal(["U1-V1", "U2-V2"], matches);
+    }
+
+    [Fact]
     public async Task Unknown_command_returns_usage_error()
     {
         var console = new RecordingConsole();
@@ -359,6 +488,45 @@ public sealed class GraphCliTests
           edge [ source "B" target "C" weight 2 ]
           edge [ source "A" target "C" weight 10 ]
         ]
+        """;
+
+    private const string DirectedAcyclicDot = """
+        digraph "G" {
+          WebApp -> Api;
+          WebApp -> Auth;
+          Api -> Domain;
+          Auth -> Domain;
+          Domain -> Persistence;
+        }
+        """;
+
+    private const string DirectedComponentsDot = """
+        digraph "G" {
+          A -> B;
+          B -> A;
+          B -> C;
+          D -> E;
+        }
+        """;
+
+    private const string UndirectedCutVertexDot = """
+        graph "G" {
+          A -- B;
+          B -- C;
+          C -- D;
+          C -- E;
+          E -- F;
+        }
+        """;
+
+    private const string UndirectedMatchingDot = """
+        graph "G" {
+          U1 -- V1;
+          U1 -- V2;
+          U2 -- V2;
+          U2 -- V3;
+          U3 -- V1;
+        }
         """;
 
     private sealed class RecordingConsole : IGraphToolConsole

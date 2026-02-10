@@ -29,15 +29,18 @@ var dfs = graph.Algorithms().Traversal().DepthFirst("WebApp");
 
 ## CLI Support in This Repository
 
-Current CLI focus is structural inspection and shortest paths, not BFS/DFS execution.
-
-Use it to validate your traversal input graph first:
+Use the CLI to run traversal scenarios directly:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy bfs --json
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy dfs --json
 ```
 
-Then run BFS/DFS in your application code for behavior-level testing.
+For DAG reachability plus ordering checks:
+
+```bash
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run topological-sort --input docs/graph-theory/dot/dependency-dag.dot --json
+```
 
 ## Practice
 

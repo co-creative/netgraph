@@ -1,0 +1,16 @@
+graph BipartiteExample {
+  graph [label="Bipartite graph with two partitions"];
+
+  U1 [partition="U"];
+  U2 [partition="U"];
+  U3 [partition="U"];
+  V1 [partition="V"];
+  V2 [partition="V"];
+  V3 [partition="V"];
+
+  U1 -- V1;
+  U1 -- V2;
+  U2 -- V2;
+  U2 -- V3;
+  U3 -- V1;
+}

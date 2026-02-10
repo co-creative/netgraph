@@ -1,0 +1,10 @@
+graph CompleteK4 {
+  graph [label="Complete graph K4"];
+
+  A -- B;
+  A -- C;
+  A -- D;
+  B -- C;
+  B -- D;
+  C -- D;
+}

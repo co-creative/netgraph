@@ -1,0 +1,9 @@
+graph MatchingBipartite {
+  graph [label="Bipartite matching playground"];
+
+  U1 -- V1;
+  U1 -- V2;
+  U2 -- V2;
+  U2 -- V3;
+  U3 -- V1;
+}

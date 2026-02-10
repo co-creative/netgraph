@@ -11,6 +11,7 @@
   ],
   "sources": [
     "AGENTS.md",
+    "docs/README.md",
     "docs/ARCHITECTURE.md",
     "docs/IMPLEMENTATION_PLAN.md",
     "docs/POST_MVP_PLAN.md",
@@ -21,7 +22,8 @@
     "docs/GRAPHVIZ.md",
     "docs/GRAPH_CLI.md",
     "docs/MSAGL_BRIDGE.md",
-    "docs/GRAPH_TOOL_PLAN.md"
+    "docs/GRAPH_TOOL_PLAN.md",
+    "docs/graph-theory/README.md"
   ],
   "phases": [
     {
@@ -640,6 +642,38 @@
           "id": "P16.12",
           "title": "Add DOT and GML CLI test coverage for inspect and shortest-path scenarios",
           "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "P17",
+      "name": "Graph Theory Coverage in Core API",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P17.1",
+          "title": "Add articulation points (cut vertices) algorithm to core library facade",
+          "status": "not_started"
+        },
+        {
+          "id": "P17.2",
+          "title": "Add bridge detection algorithm to core library facade",
+          "status": "not_started"
+        },
+        {
+          "id": "P17.3",
+          "title": "Add matching APIs (starting with maximal matching, then maximum matching where feasible)",
+          "status": "not_started"
+        },
+        {
+          "id": "P17.4",
+          "title": "Add graph measurement APIs (degree utilities, eccentricity, radius, diameter)",
+          "status": "not_started"
+        },
+        {
+          "id": "P17.5",
+          "title": "Replace CLI-only implementations in tutorials with first-class core API samples where available",
+          "status": "not_started"
         }
       ]
     }
