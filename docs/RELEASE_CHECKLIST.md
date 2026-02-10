@@ -19,9 +19,10 @@ Use this checklist before publishing a new package version.
 ## Package
 
 1. Run `dotnet pack src/Net.Code.Graph/Net.Code.Graph.csproj -c Release`.
-2. Validate package metadata (ID, description, repo URL, license).
-3. Inspect package contents for XML docs and symbols.
-4. Publish package and symbols.
+2. Run `dotnet pack src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -c Release` and validate tool package.
+3. Validate package metadata (ID, description, repo URL, license).
+4. Inspect package contents for XML docs and symbols.
+5. Publish package(s) and symbols.
 
 ## Post-release
 

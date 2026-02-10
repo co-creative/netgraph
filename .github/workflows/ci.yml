@@ -32,5 +32,11 @@ jobs:
       - name: Test
         run: dotnet test Net.Code.Graph.slnx --configuration Release --no-build
 
+      - name: Tool Smoke
+        run: dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj --configuration Release --no-build -- --help
+
+      - name: Tool Pack
+        run: dotnet pack src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj --configuration Release --no-build
+
       - name: Format
         run: dotnet format Net.Code.Graph.slnx --verify-no-changes --no-restore

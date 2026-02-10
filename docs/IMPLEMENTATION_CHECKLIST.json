@@ -19,6 +19,7 @@
     "docs/MAX_FLOW_MIN_CUT.md",
     "docs/GRAPHML.md",
     "docs/GRAPHVIZ.md",
+    "docs/GRAPH_CLI.md",
     "docs/MSAGL_BRIDGE.md",
     "docs/GRAPH_TOOL_PLAN.md"
   ],
@@ -578,57 +579,57 @@
     {
       "id": "P16",
       "name": "graph Console Tooling",
-      "status": "not_started",
+      "status": "completed",
       "items": [
         {
           "id": "P16.1",
           "title": "Create src/Net.Code.Graph.Tool as a dotnet console/tool project with command root graph",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.2",
           "title": "Implement graph inspect command with text and json output",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.3",
           "title": "Implement graph render command for GraphML to DOT",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.4",
           "title": "Implement graph render command for GraphML to SVG/PNG via Graphviz dot",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.5",
           "title": "Implement graph convert command for GraphML to DOT",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.6",
           "title": "Add command behavior tests including error and exit code contracts",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.7",
           "title": "Package tool for dotnet tool install and add CI smoke validation",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.8",
           "title": "Document CLI usage and visualization workflows in docs",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.9",
           "title": "Implement graph run shortest-path scenario for input GraphML graphs",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P16.10",
           "title": "Add shortest-path CLI scenario tests and JSON/text output docs",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     }

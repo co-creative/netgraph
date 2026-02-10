@@ -103,7 +103,8 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Current priority after MVP completion is post-MVP planning and execution using `docs/POST_MVP_PLAN.md` and post-MVP phases in `docs/IMPLEMENTATION_CHECKLIST.json`.
 - Track the `graph` .NET console tool plan in `docs/GRAPH_TOOL_PLAN.md` with implementation phase `P16`.
 - Include algorithm execution scenarios in `P16` (starting with `graph run shortest-path` on input GraphML files).
-- Current execution target is to complete full Phase `P15` (release automation + adoption docs/migration guidance + dry-run release validation), then execute Phase `P16` (`graph` console tooling + algorithm scenarios).
+- Phase `P16` (`graph` console tooling + algorithm scenarios) is implemented and tracked as completed.
+- Current execution target is to complete full Phase `P15` (release automation + adoption docs/migration guidance + dry-run release validation).
 
 ## Definition of Done (per feature)
 - Public API shape reviewed and documented.

@@ -12,6 +12,7 @@ Modern .NET graph library focused on practical API ergonomics and deterministic 
 - Minimum spanning trees: `docs/MINIMUM_SPANNING_TREES.md`
 - GraphML: `docs/GRAPHML.md`
 - Graphviz DOT interop: `docs/GRAPHVIZ.md`
+- Graph CLI: `docs/GRAPH_CLI.md`
 - MSAGL bridge boundary: `docs/MSAGL_BRIDGE.md`
 
 ## Build and Test

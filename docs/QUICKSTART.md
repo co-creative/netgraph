@@ -217,3 +217,13 @@ var imported = MsaglBridge.ImportDirected<MyMsaglGraph, int, Edge<int>>(
     int.Parse,
     (source, target) => new Edge<int>(source, target));
 ```
+
+## 10. Graph CLI workflows (optional tool package)
+
+Requires `Net.Code.Graph.Tool` and Graphviz (`dot`) for SVG/PNG output.
+
+```bash
+graph inspect --input sample.graphml --json
+graph render --input sample.graphml --format svg --output sample.svg
+graph run shortest-path --input weighted.graphml --source A --target C --algorithm dijkstra --json
+```
