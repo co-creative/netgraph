@@ -184,6 +184,37 @@ public sealed class GraphFacadeCreationTests
         Assert.Equal(3d, result.GetDistance(4));
     }
 
+    [Fact]
+    public void Algorithms_facade_exposes_all_pairs_shortest_path_chain()
+    {
+        var graph = Graph.CreateDirected<int, WeightedEdge>(
+        [
+            new(1, 2, 1),
+            new(2, 3, 2),
+            new(1, 3, 10)
+        ]);
+
+        var result = graph.Algorithms().ShortestPath().FloydWarshall(edge => edge.Capacity);
+
+        Assert.Equal(3d, result.GetDistance(1, 3));
+    }
+
+    [Fact]
+    public void Undirected_algorithms_facade_exposes_spanning_tree_chain()
+    {
+        var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>(
+        [
+            new(1, 2, 1),
+            new(2, 3, 2),
+            new(1, 3, 4)
+        ]);
+
+        var result = graph.Algorithms().SpanningTrees().Prim(edge => edge.Weight);
+
+        Assert.Equal(2, result.Edges.Count);
+        Assert.Equal(3d, result.TotalWeight);
+    }
+
     private sealed class WeightedEdge(int source, int target, double capacity) : IEdge<int>
     {
         public int Source { get; } = source;

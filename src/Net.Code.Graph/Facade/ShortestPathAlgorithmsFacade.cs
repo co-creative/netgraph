@@ -74,4 +74,26 @@ public sealed class ShortestPathAlgorithmsFacade<TVertex, TEdge>
         Func<TEdge, double> weightSelector,
         ShortestPathOptions<TVertex>? options = null) =>
         _graph.DagShortestPaths(source, weightSelector, options);
+
+    /// <summary>
+    /// Runs Floyd-Warshall all-pairs shortest paths.
+    /// </summary>
+    /// <param name="weightSelector">Edge weight selector.</param>
+    /// <param name="options">Algorithm options.</param>
+    /// <returns>All-pairs shortest-path result.</returns>
+    public AllPairsShortestPathResult<TVertex> FloydWarshall(
+        Func<TEdge, double> weightSelector,
+        ShortestPathOptions<TVertex>? options = null) =>
+        _graph.FloydWarshall(weightSelector, options);
+
+    /// <summary>
+    /// Runs Johnson all-pairs shortest paths.
+    /// </summary>
+    /// <param name="weightSelector">Edge weight selector.</param>
+    /// <param name="options">Algorithm options.</param>
+    /// <returns>All-pairs shortest-path result.</returns>
+    public AllPairsShortestPathResult<TVertex> Johnson(
+        Func<TEdge, double> weightSelector,
+        ShortestPathOptions<TVertex>? options = null) =>
+        _graph.Johnson(weightSelector, options);
 }

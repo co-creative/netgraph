@@ -44,6 +44,29 @@ public sealed class MinimumSpanningTreeTests
     }
 
     [Fact]
+    public void Prim_returns_expected_tree_for_record_struct_vertices_and_edges()
+    {
+        var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
+        var v1 = new VertexId(1);
+        var v2 = new VertexId(2);
+        var v3 = new VertexId(3);
+        var v4 = new VertexId(4);
+
+        graph.AddEdge(new WeightedStructEdge(v1, v2, 1));
+        graph.AddEdge(new WeightedStructEdge(v2, v3, 2));
+        graph.AddEdge(new WeightedStructEdge(v1, v3, 3));
+        graph.AddEdge(new WeightedStructEdge(v3, v4, 4));
+        graph.AddEdge(new WeightedStructEdge(v2, v4, 5));
+
+        var result = graph.PrimMinimumSpanningForest(edge => edge.Weight);
+
+        Assert.True(result.IsSpanningTree);
+        Assert.Equal(1, result.ComponentCount);
+        Assert.Equal(3, result.Edges.Count);
+        Assert.Equal(7d, result.TotalWeight);
+    }
+
+    [Fact]
     public void Kruskal_supports_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
@@ -67,6 +90,29 @@ public sealed class MinimumSpanningTreeTests
     }
 
     [Fact]
+    public void Prim_supports_class_vertices_and_class_edges()
+    {
+        var a = new VertexNode("A");
+        var b = new VertexNode("B");
+        var c = new VertexNode("C");
+        var d = new VertexNode("D");
+
+        var graph = Graph.CreateUndirected<VertexNode, WeightedNodeEdge>();
+        graph.AddEdge(new WeightedNodeEdge(a, b, 4));
+        graph.AddEdge(new WeightedNodeEdge(a, c, 1));
+        graph.AddEdge(new WeightedNodeEdge(c, b, 2));
+        graph.AddEdge(new WeightedNodeEdge(b, d, 3));
+        graph.AddEdge(new WeightedNodeEdge(c, d, 5));
+
+        var result = graph.PrimMinimumSpanningForest(edge => edge.Weight);
+
+        Assert.True(result.IsSpanningTree);
+        Assert.Equal(1, result.ComponentCount);
+        Assert.Equal(3, result.Edges.Count);
+        Assert.Equal(6d, result.TotalWeight);
+    }
+
+    [Fact]
     public void Kruskal_returns_minimum_spanning_forest_for_disconnected_graphs()
     {
         var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
@@ -75,6 +121,22 @@ public sealed class MinimumSpanningTreeTests
         graph.AddVertex(new VertexId(5));
 
         var result = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
+
+        Assert.False(result.IsSpanningTree);
+        Assert.Equal(3, result.ComponentCount);
+        Assert.Equal(2, result.Edges.Count);
+        Assert.Equal(3d, result.TotalWeight);
+    }
+
+    [Fact]
+    public void Prim_returns_minimum_spanning_forest_for_disconnected_graphs()
+    {
+        var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
+        graph.AddEdge(new WeightedStructEdge(new VertexId(1), new VertexId(2), 1));
+        graph.AddEdge(new WeightedStructEdge(new VertexId(3), new VertexId(4), 2));
+        graph.AddVertex(new VertexId(5));
+
+        var result = graph.PrimMinimumSpanningForest(edge => edge.Weight);
 
         Assert.False(result.IsSpanningTree);
         Assert.Equal(3, result.ComponentCount);
@@ -102,6 +164,31 @@ public sealed class MinimumSpanningTreeTests
         graph.AddEdge(e4);
 
         var result = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
+
+        Assert.Equal([e1, e2, e3], result.Edges);
+        Assert.Equal(3d, result.TotalWeight);
+    }
+
+    [Fact]
+    public void Prim_uses_insertion_order_for_equal_weight_ties()
+    {
+        var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
+        var v1 = new VertexId(1);
+        var v2 = new VertexId(2);
+        var v3 = new VertexId(3);
+        var v4 = new VertexId(4);
+
+        var e1 = new WeightedStructEdge(v1, v2, 1);
+        var e2 = new WeightedStructEdge(v1, v3, 1);
+        var e3 = new WeightedStructEdge(v2, v4, 1);
+        var e4 = new WeightedStructEdge(v3, v4, 1);
+
+        graph.AddEdge(e1);
+        graph.AddEdge(e2);
+        graph.AddEdge(e3);
+        graph.AddEdge(e4);
+
+        var result = graph.PrimMinimumSpanningForest(edge => edge.Weight);
 
         Assert.Equal([e1, e2, e3], result.Edges);
         Assert.Equal(3d, result.TotalWeight);

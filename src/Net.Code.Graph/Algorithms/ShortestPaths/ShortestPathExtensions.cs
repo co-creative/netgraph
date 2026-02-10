@@ -317,6 +317,297 @@ public static class ShortestPathExtensions
         return new ShortestPathResult<TVertex>(source, distances, predecessors, comparer);
     }
 
+    /// <summary>
+    /// Computes all-pairs shortest paths using the Floyd-Warshall algorithm.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <param name="weightSelector">Gets edge weight (finite, may be negative).</param>
+    /// <param name="options">Algorithm options.</param>
+    /// <returns>All-pairs shortest-path result.</returns>
+    public static AllPairsShortestPathResult<TVertex> FloydWarshall<TVertex, TEdge>(
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
+        Func<TEdge, double> weightSelector,
+        ShortestPathOptions<TVertex>? options = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(weightSelector);
+
+        var comparer = options?.VertexComparer ?? EqualityComparer<TVertex>.Default;
+        var vertices = GetOrderedVertices(graph, comparer);
+        var distances = new Dictionary<TVertex, Dictionary<TVertex, double>>(vertices.Count, comparer);
+        var next = new Dictionary<TVertex, Dictionary<TVertex, TVertex>>(vertices.Count, comparer);
+
+        foreach (var vertex in vertices)
+        {
+            distances[vertex] = new Dictionary<TVertex, double>(comparer)
+            {
+                [vertex] = 0d
+            };
+
+            next[vertex] = new Dictionary<TVertex, TVertex>(comparer)
+            {
+                [vertex] = vertex
+            };
+        }
+
+        foreach (var edge in graph.Edges)
+        {
+            var weight = weightSelector(edge);
+            EnsureFiniteWeight(weight, nameof(weightSelector));
+
+            var sourceRow = distances[edge.Source];
+            if (!sourceRow.TryGetValue(edge.Target, out var existing) || weight < existing)
+            {
+                sourceRow[edge.Target] = weight;
+                next[edge.Source][edge.Target] = edge.Target;
+            }
+        }
+
+        foreach (var pivot in vertices)
+        {
+            foreach (var source in vertices)
+            {
+                var sourceRow = distances[source];
+                if (!sourceRow.TryGetValue(pivot, out var sourceToPivot))
+                {
+                    continue;
+                }
+
+                foreach (var target in vertices)
+                {
+                    var pivotRow = distances[pivot];
+                    if (!pivotRow.TryGetValue(target, out var pivotToTarget))
+                    {
+                        continue;
+                    }
+
+                    var candidate = sourceToPivot + pivotToTarget;
+                    if (double.IsNaN(candidate) || double.IsInfinity(candidate))
+                    {
+                        continue;
+                    }
+
+                    if (!sourceRow.TryGetValue(target, out var current) || candidate < current)
+                    {
+                        sourceRow[target] = candidate;
+                        if (next[source].TryGetValue(pivot, out var nextHop))
+                        {
+                            next[source][target] = nextHop;
+                        }
+                    }
+                }
+            }
+        }
+
+        var hasNegativeCycle = vertices.Any(vertex =>
+            distances.TryGetValue(vertex, out var row) &&
+            row.TryGetValue(vertex, out var diagonal) &&
+            diagonal < 0d);
+
+        return CreateAllPairsResult(vertices, distances, next, comparer, hasNegativeCycle);
+    }
+
+    /// <summary>
+    /// Computes all-pairs shortest paths using Johnson's algorithm.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <param name="weightSelector">Gets edge weight (finite, may be negative).</param>
+    /// <param name="options">Algorithm options.</param>
+    /// <returns>All-pairs shortest-path result.</returns>
+    /// <exception cref="InvalidOperationException">The graph has a negative cycle.</exception>
+    public static AllPairsShortestPathResult<TVertex> Johnson<TVertex, TEdge>(
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
+        Func<TEdge, double> weightSelector,
+        ShortestPathOptions<TVertex>? options = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(weightSelector);
+
+        var comparer = options?.VertexComparer ?? EqualityComparer<TVertex>.Default;
+        var vertices = GetOrderedVertices(graph, comparer);
+        var weightedEdges = graph.Edges
+            .Select(edge =>
+            {
+                var weight = weightSelector(edge);
+                EnsureFiniteWeight(weight, nameof(weightSelector));
+                return new WeightedEdge<TVertex>(edge.Source, edge.Target, weight);
+            })
+            .ToArray();
+
+        var potentials = vertices.ToDictionary(vertex => vertex, _ => 0d, comparer);
+        for (var i = 0; i < vertices.Count - 1; i++)
+        {
+            var changed = false;
+            foreach (var edge in weightedEdges)
+            {
+                var sourcePotential = potentials[edge.Source];
+                var candidate = sourcePotential + edge.Weight;
+                if (candidate < potentials[edge.Target])
+                {
+                    potentials[edge.Target] = candidate;
+                    changed = true;
+                }
+            }
+
+            if (!changed)
+            {
+                break;
+            }
+        }
+
+        foreach (var edge in weightedEdges)
+        {
+            if (potentials[edge.Source] + edge.Weight < potentials[edge.Target])
+            {
+                throw new InvalidOperationException(
+                    "Johnson shortest paths require a graph without negative cycles.");
+            }
+        }
+
+        var distances = new Dictionary<TVertex, Dictionary<TVertex, double>>(vertices.Count, comparer);
+        var next = new Dictionary<TVertex, Dictionary<TVertex, TVertex>>(vertices.Count, comparer);
+        foreach (var vertex in vertices)
+        {
+            distances[vertex] = new Dictionary<TVertex, double>(comparer)
+            {
+                [vertex] = 0d
+            };
+
+            next[vertex] = new Dictionary<TVertex, TVertex>(comparer)
+            {
+                [vertex] = vertex
+            };
+        }
+
+        foreach (var source in vertices)
+        {
+            var shortestPaths = graph.Dijkstra(
+                source,
+                edge =>
+                {
+                    var weight = weightSelector(edge);
+                    EnsureFiniteWeight(weight, nameof(weightSelector));
+                    var reweighted = weight + potentials[edge.Source] - potentials[edge.Target];
+                    if (reweighted < 0d && reweighted > -1e-12d)
+                    {
+                        reweighted = 0d;
+                    }
+
+                    if (reweighted < 0d)
+                    {
+                        throw new InvalidOperationException(
+                            "Johnson reweighting produced a negative edge, indicating inconsistent input weights.");
+                    }
+
+                    return reweighted;
+                },
+                options);
+
+            var sourceDistances = distances[source];
+            foreach (var target in vertices)
+            {
+                if (!shortestPaths.Distances.TryGetValue(target, out var reweightedDistance))
+                {
+                    continue;
+                }
+
+                var originalDistance = reweightedDistance - potentials[source] + potentials[target];
+                sourceDistances[target] = originalDistance;
+
+                if (comparer.Equals(source, target))
+                {
+                    next[source][target] = target;
+                    continue;
+                }
+
+                if (shortestPaths.TryGetPath(target, out var path) && path.Count > 1)
+                {
+                    next[source][target] = path[1];
+                }
+            }
+        }
+
+        return CreateAllPairsResult(vertices, distances, next, comparer, hasNegativeCycle: false);
+    }
+
+    private static AllPairsShortestPathResult<TVertex> CreateAllPairsResult<TVertex>(
+        IReadOnlyList<TVertex> vertices,
+        IReadOnlyDictionary<TVertex, Dictionary<TVertex, double>> distances,
+        IReadOnlyDictionary<TVertex, Dictionary<TVertex, TVertex>> next,
+        IEqualityComparer<TVertex> comparer,
+        bool hasNegativeCycle)
+        where TVertex : notnull
+    {
+        var readOnlyDistances = new Dictionary<TVertex, IReadOnlyDictionary<TVertex, double>>(vertices.Count, comparer);
+        var readOnlyNext = new Dictionary<TVertex, IReadOnlyDictionary<TVertex, TVertex>>(vertices.Count, comparer);
+
+        foreach (var vertex in vertices)
+        {
+            if (!distances.TryGetValue(vertex, out var distanceRow))
+            {
+                distanceRow = new Dictionary<TVertex, double>(comparer);
+            }
+
+            if (!next.TryGetValue(vertex, out var nextRow))
+            {
+                nextRow = new Dictionary<TVertex, TVertex>(comparer);
+            }
+
+            readOnlyDistances[vertex] = new Dictionary<TVertex, double>(distanceRow, comparer);
+            readOnlyNext[vertex] = new Dictionary<TVertex, TVertex>(nextRow, comparer);
+        }
+
+        return new AllPairsShortestPathResult<TVertex>(
+            vertices.ToArray(),
+            readOnlyDistances,
+            readOnlyNext,
+            comparer,
+            hasNegativeCycle);
+    }
+
+    private static List<TVertex> GetOrderedVertices<TVertex, TEdge>(
+        IReadOnlyDirectedGraph<TVertex, TEdge> graph,
+        IEqualityComparer<TVertex> comparer)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var vertices = new List<TVertex>();
+        var seen = new HashSet<TVertex>(comparer);
+
+        foreach (var vertex in graph.Vertices)
+        {
+            if (seen.Add(vertex))
+            {
+                vertices.Add(vertex);
+            }
+        }
+
+        foreach (var edge in graph.Edges)
+        {
+            if (seen.Add(edge.Source))
+            {
+                vertices.Add(edge.Source);
+            }
+
+            if (seen.Add(edge.Target))
+            {
+                vertices.Add(edge.Target);
+            }
+        }
+
+        return vertices;
+    }
+
+    private readonly record struct WeightedEdge<TVertex>(TVertex Source, TVertex Target, double Weight);
+
     private static void EnsureNonNegative(double weight, string parameterName)
     {
         EnsureFiniteWeight(weight, parameterName);

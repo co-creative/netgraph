@@ -35,4 +35,10 @@ public sealed class UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Measurement facade.</returns>
     public UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements() => new(_graph);
+
+    /// <summary>
+    /// Gets minimum spanning tree algorithms.
+    /// </summary>
+    /// <returns>Spanning tree facade.</returns>
+    public UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge> SpanningTrees() => new(_graph);
 }

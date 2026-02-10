@@ -63,6 +63,132 @@ public static class MinimumSpanningTreeExtensions
             orderedVertices.Count);
     }
 
+    /// <summary>
+    /// Computes a minimum spanning forest using Prim's algorithm.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <param name="weightSelector">Gets the weight for each edge.</param>
+    /// <param name="vertexComparer">Optional vertex comparer.</param>
+    /// <returns>Minimum spanning forest result.</returns>
+    public static MinimumSpanningForestResult<TVertex, TEdge> PrimMinimumSpanningForest<TVertex, TEdge>(
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
+        Func<TEdge, double> weightSelector,
+        IEqualityComparer<TVertex>? vertexComparer = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(weightSelector);
+
+        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var orderedVertices = GetOrderedVertices(graph, comparer);
+        var adjacency = CreateAdjacency(graph, weightSelector, comparer);
+        var visited = new HashSet<TVertex>(comparer);
+        var selectedEdges = new List<TEdge>(Math.Max(0, orderedVertices.Count - 1));
+        var queue = new PriorityQueue<CandidateEdge<TVertex, TEdge>, (double Weight, int Sequence)>();
+        double totalWeight = 0d;
+        var componentCount = 0;
+
+        foreach (var root in orderedVertices)
+        {
+            if (!visited.Add(root))
+            {
+                continue;
+            }
+
+            componentCount++;
+            EnqueueCandidates(root);
+
+            while (queue.Count > 0)
+            {
+                if (!queue.TryDequeue(out var candidate, out _))
+                {
+                    break;
+                }
+
+                if (visited.Contains(candidate.Target))
+                {
+                    continue;
+                }
+
+                visited.Add(candidate.Target);
+                selectedEdges.Add(candidate.Edge);
+                totalWeight += candidate.Weight;
+                EnqueueCandidates(candidate.Target);
+            }
+        }
+
+        return new MinimumSpanningForestResult<TVertex, TEdge>(
+            selectedEdges,
+            totalWeight,
+            componentCount,
+            orderedVertices.Count);
+
+        void EnqueueCandidates(TVertex vertex)
+        {
+            if (!adjacency.TryGetValue(vertex, out var edges))
+            {
+                return;
+            }
+
+            foreach (var adjacent in edges)
+            {
+                if (visited.Contains(adjacent.Target))
+                {
+                    continue;
+                }
+
+                queue.Enqueue(
+                    new CandidateEdge<TVertex, TEdge>(
+                        adjacent.Edge,
+                        adjacent.Target,
+                        adjacent.Weight),
+                    (adjacent.Weight, adjacent.Sequence));
+            }
+        }
+    }
+
+    private static Dictionary<TVertex, List<AdjacentEdge<TVertex, TEdge>>> CreateAdjacency<TVertex, TEdge>(
+        IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
+        Func<TEdge, double> weightSelector,
+        IEqualityComparer<TVertex> comparer)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var adjacency = new Dictionary<TVertex, List<AdjacentEdge<TVertex, TEdge>>>(comparer);
+        var index = 0;
+        foreach (var edge in graph.Edges)
+        {
+            var weight = weightSelector(edge);
+            EnsureFinite(weight, nameof(weightSelector));
+
+            if (!adjacency.TryGetValue(edge.Source, out var sourceEdges))
+            {
+                sourceEdges = [];
+                adjacency[edge.Source] = sourceEdges;
+            }
+
+            sourceEdges.Add(new AdjacentEdge<TVertex, TEdge>(edge, edge.Target, weight, index));
+
+            if (!comparer.Equals(edge.Source, edge.Target))
+            {
+                if (!adjacency.TryGetValue(edge.Target, out var targetEdges))
+                {
+                    targetEdges = [];
+                    adjacency[edge.Target] = targetEdges;
+                }
+
+                targetEdges.Add(new AdjacentEdge<TVertex, TEdge>(edge, edge.Source, weight, index));
+            }
+
+            index++;
+        }
+
+        return adjacency;
+    }
+
     private static List<TVertex> GetOrderedVertices<TVertex, TEdge>(
         IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         IEqualityComparer<TVertex> comparer)
@@ -105,6 +231,8 @@ public static class MinimumSpanningTreeExtensions
     }
 
     private readonly record struct WeightedEdge<TEdge>(TEdge Edge, double Weight, int Sequence);
+    private readonly record struct AdjacentEdge<TVertex, TEdge>(TEdge Edge, TVertex Target, double Weight, int Sequence);
+    private readonly record struct CandidateEdge<TVertex, TEdge>(TEdge Edge, TVertex Target, double Weight);
 
     private sealed class DisjointSet<TVertex>
         where TVertex : notnull

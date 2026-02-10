@@ -680,22 +680,22 @@
     {
       "id": "P18",
       "name": "Advanced Theory Algorithms and Analytics",
-      "status": "not_started",
+      "status": "in_progress",
       "items": [
         {
           "id": "P18.1",
           "title": "Add Prim minimum spanning tree algorithm and facade integration",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P18.2",
           "title": "Add Floyd-Warshall all-pairs shortest path algorithm with result model",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P18.3",
           "title": "Add Johnson all-pairs shortest path algorithm for sparse weighted graphs",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P18.4",
