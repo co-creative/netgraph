@@ -1,17 +1,19 @@
 # `graph` Console Tool Plan
 
 ## Purpose
-Define an implementation plan for a first-party .NET console tool named `graph` that helps users visualize and transform graph data, with GraphML as the primary input.
+Define an implementation plan for a first-party .NET console tool named `graph` that helps users visualize, transform, and run algorithms on graph data, with GraphML as the primary input.
 
 ## Scope
 1. Deliver a `dotnet` CLI tool project in this repository.
 2. Support GraphML-driven visualization and conversion workflows.
-3. Keep behavior deterministic and script-friendly (stable output and exit codes).
+3. Support algorithm scenarios on input graphs, starting with shortest-path.
+4. Keep behavior deterministic and script-friendly (stable output and exit codes).
 
 ## Non-Goals (Initial Version)
 1. No interactive GUI.
 2. No layout engine implementation in core library.
 3. No broad importer set beyond GraphML and DOT in the first slice.
+4. No attempt to expose every library algorithm in the first tool release.
 
 ## Command Surface (MVP)
 1. `graph render`
@@ -30,6 +32,23 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
 3. `graph inspect`
    - Input: GraphML.
    - Output: Summary counts (`vertices`, `edges`, `isDirected`) in text or JSON.
+4. `graph run shortest-path`
+   - Input: GraphML file + source/target vertex ids.
+   - Output: Path result in text or JSON (`distance`, `vertices`, `edges`, `reachable`).
+   - Behavior:
+     - Supports `--algorithm dijkstra|bellman-ford|astar` (`dijkstra` default).
+     - Reads edge weight from a configured GraphML edge data key (default: `weight`).
+     - Returns stable non-zero exit code when source/target is unknown, graph is malformed, or weights are invalid.
+
+## Algorithm Scenarios (Initial)
+1. Route lookup
+   - `graph run shortest-path --input city.graphml --source A --target B`
+2. Explicit algorithm selection
+   - `graph run shortest-path --algorithm bellman-ford --input weighted.graphml --source s --target t`
+3. Custom weight key
+   - `graph run shortest-path --input cost.graphml --weight-key travelTime --source X --target Y --json`
+4. Unreachable target diagnostics
+   - `graph run shortest-path --input disconnected.graphml --source A --target Z --json`
 
 ## UX and Reliability Rules
 1. Deterministic output ordering for generated DOT and JSON.
@@ -55,10 +74,12 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
 4. Validation model
    - Command-level options validation before file I/O.
    - Graph parsing validation with explicit exception mapping.
+   - Algorithm precondition validation (weight/key availability, source/target existence).
 5. Testability
    - Abstract process execution behind interface for `dot` invocation tests.
    - Snapshot-like string tests for DOT/text output.
    - JSON output contract tests.
+   - Algorithm command fixtures with deterministic path expectations.
 
 ## Pragmatic TDD Execution Plan
 1. Slice 1: scaffold tool + help output + root command tests.
@@ -66,7 +87,8 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
 3. Slice 3: `render` GraphML -> DOT.
 4. Slice 4: `render` GraphML -> SVG/PNG via `dot`.
 5. Slice 5: `convert` GraphML -> DOT command.
-6. Slice 6: packaging/docs/CI smoke checks.
+6. Slice 6: `run shortest-path` command (Dijkstra first, then Bellman-Ford/A* options).
+7. Slice 7: packaging/docs/CI smoke checks.
 
 Each slice follows:
 1. Write failing tests.
@@ -82,6 +104,7 @@ Each slice follows:
 3. `graph render sample.graphml --format dot` generates deterministic DOT.
 4. `graph render sample.graphml --format svg` works when Graphviz is installed and returns clear error when not.
 5. Command docs include copy/paste examples and expected outputs.
+6. `graph run shortest-path --input sample.graphml --source s --target t --json` returns deterministic JSON with reachability and path.
 
 ## Risks and Mitigations
 1. Risk: Graphviz binary not installed.
@@ -90,8 +113,11 @@ Each slice follows:
    - Mitigation: keep MVP conversion one-way (GraphML -> DOT), track reverse conversion separately.
 3. Risk: CLI API churn.
    - Mitigation: freeze command names/options in tests before broader rollout.
+4. Risk: Ambiguous vertex/weight mapping from GraphML metadata.
+   - Mitigation: define explicit defaults and override flags (`--vertex-key`, `--weight-key`) with strict validation.
 
 ## Future Extensions
 1. `graph convert` DOT -> GraphML with parser integration.
 2. Additional import/export formats (`gexf`, `json`).
-3. Layout option presets and style templates.
+3. Additional algorithm scenarios (`connected-components`, `topological-sort`, `max-flow`).
+4. Layout option presets and style templates.

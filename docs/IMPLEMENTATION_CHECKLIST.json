@@ -619,6 +619,16 @@
           "id": "P16.8",
           "title": "Document CLI usage and visualization workflows in docs",
           "status": "not_started"
+        },
+        {
+          "id": "P16.9",
+          "title": "Implement graph run shortest-path scenario for input GraphML graphs",
+          "status": "not_started"
+        },
+        {
+          "id": "P16.10",
+          "title": "Add shortest-path CLI scenario tests and JSON/text output docs",
+          "status": "not_started"
         }
       ]
     }

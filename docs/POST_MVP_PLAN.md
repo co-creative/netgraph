@@ -113,6 +113,7 @@ This plan extends:
    - Rendering GraphML to visual artifacts (`svg`, `png`) through Graphviz.
    - Converting GraphML and DOT representations.
    - Inspecting graph metadata and structure counts.
+   - Running algorithm scenarios on input graphs (starting with `shortest-path`).
 3. User docs for install/use, including local tool manifest and `dotnet tool` packaging guidance.
 
 ### Exit Criteria
