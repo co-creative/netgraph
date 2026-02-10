@@ -4,6 +4,24 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <PackageId>Net.Code.Graph</PackageId>
+    <Version>0.1.0-alpha</Version>
+    <Authors>Net.Code.Graph Contributors</Authors>
+    <Description>Modern .NET graph library focused on usability, deterministic behavior, and algorithm breadth.</Description>
+    <PackageTags>graph;algorithms;dotnet</PackageTags>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/jhgbrt/graph</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
 </Project>

@@ -366,37 +366,37 @@
     {
       "id": "P9",
       "name": "Hardening and Release Readiness",
-      "status": "not_started",
+      "status": "completed",
       "items": [
         {
           "id": "P9.1",
           "title": "Add GitHub Actions CI for dotnet build and dotnet test",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P9.2",
           "title": "Add analyzer and formatting enforcement",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P9.3",
           "title": "Add public API compatibility checks",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P9.4",
           "title": "Publish quickstart docs for graph creation and algorithms",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P9.5",
           "title": "Harden package metadata and release checklist",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P9.6",
           "title": "Validate all documentation examples in CI",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     }
