@@ -91,6 +91,14 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - If behavior differs from QuikGraph, document rationale in `docs/decisions/`.
 - Do not introduce legacy TFMs or compatibility hacks unless explicitly requested.
 
+## User Workflow Overrides (2026-02-10)
+- Use `dotnet build` for build validation.
+- Use `dotnet test` for test validation.
+- Continue implementation work without pausing until a first working implementation exists (at minimum: graph structure + algorithm).
+- Ensure the implementation supports both value types and reference types for vertices and edges, including `(record) struct` and class-based models.
+- Commit after each completed phase before starting the next phase.
+- When new user instructions change workflow or constraints, update `AGENTS.md` in the same turn.
+
 ## Definition of Done (per feature)
 - Public API shape reviewed and documented.
 - Unit tests for success + failure + edge cases.
