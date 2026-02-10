@@ -307,27 +307,27 @@
     {
       "id": "P7",
       "name": "Minimum Spanning Tree",
-      "status": "not_started",
+      "status": "completed",
       "items": [
         {
           "id": "P7.1",
           "title": "Implement Kruskal and/or Prim",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P7.2",
           "title": "Add MST result model",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P7.3",
           "title": "Add MST fixture tests",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P7.4",
           "title": "Define disconnected graph behavior and add tests",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     },
