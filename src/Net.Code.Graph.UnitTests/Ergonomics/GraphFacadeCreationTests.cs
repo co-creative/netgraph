@@ -157,6 +157,39 @@ public sealed class GraphFacadeCreationTests
     }
 
     [Fact]
+    public void Undirected_algorithms_facade_exposes_hopcroft_karp_chain()
+    {
+        var graph = Graph.CreateUndirected<int>(
+        [
+            new(1, 4),
+            new(1, 5),
+            new(2, 4),
+            new(2, 6),
+            new(3, 5),
+            new(3, 6)
+        ]);
+
+        var matching = graph.Algorithms().Matching().HopcroftKarpMaximumBipartiteMatching(vertex => vertex <= 3);
+
+        Assert.Equal(3, matching.Size);
+    }
+
+    [Fact]
+    public void Undirected_algorithms_facade_exposes_eulerian_chain()
+    {
+        var graph = Graph.CreateUndirected<int>(
+        [
+            new(1, 2),
+            new(2, 3),
+            new(3, 1)
+        ]);
+
+        var traversal = graph.Algorithms().Structure().EulerianTraversal();
+
+        Assert.True(traversal.HasEulerianCircuit);
+    }
+
+    [Fact]
     public void Algorithms_facade_exposes_measurements_chain()
     {
         var graph = Graph.CreateDirected<int, WeightedEdge>(

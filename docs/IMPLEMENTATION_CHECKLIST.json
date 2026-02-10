@@ -700,12 +700,12 @@
         {
           "id": "P18.4",
           "title": "Add Hopcroft-Karp maximum bipartite matching API alongside maximal matching",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P18.5",
           "title": "Add Eulerian path/circuit detection and construction APIs",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P18.6",

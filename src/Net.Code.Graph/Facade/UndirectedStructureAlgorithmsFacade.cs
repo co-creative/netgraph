@@ -45,4 +45,31 @@ public sealed class UndirectedStructureAlgorithmsFacade<TVertex, TEdge>
     public IReadOnlyList<TEdge> Bridges(
         IEqualityComparer<TVertex>? vertexComparer = null) =>
         _graph.Bridges(vertexComparer);
+
+    /// <summary>
+    /// Computes Eulerian traversal details.
+    /// </summary>
+    /// <param name="vertexComparer">Optional vertex comparer.</param>
+    /// <returns>Eulerian traversal result.</returns>
+    public EulerianTraversalResult<TVertex, TEdge> EulerianTraversal(
+        IEqualityComparer<TVertex>? vertexComparer = null) =>
+        _graph.EulerianTraversal(vertexComparer);
+
+    /// <summary>
+    /// Determines whether an Eulerian path exists.
+    /// </summary>
+    /// <param name="vertexComparer">Optional vertex comparer.</param>
+    /// <returns><see langword="true"/> when an Eulerian path exists.</returns>
+    public bool HasEulerianPath(
+        IEqualityComparer<TVertex>? vertexComparer = null) =>
+        _graph.HasEulerianPath(vertexComparer);
+
+    /// <summary>
+    /// Determines whether an Eulerian circuit exists.
+    /// </summary>
+    /// <param name="vertexComparer">Optional vertex comparer.</param>
+    /// <returns><see langword="true"/> when an Eulerian circuit exists.</returns>
+    public bool HasEulerianCircuit(
+        IEqualityComparer<TVertex>? vertexComparer = null) =>
+        _graph.HasEulerianCircuit(vertexComparer);
 }

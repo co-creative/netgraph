@@ -1,4 +1,5 @@
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Structure;
 
 namespace Net.Code.Graph.UnitTests.Algorithms;
 
@@ -70,5 +71,88 @@ public sealed class UndirectedStructureAnalysisTests
 
         Assert.Equal(["C"], articulationPoints.Select(vertex => vertex.Id).ToArray());
         Assert.Equal(["C-D"], bridges.Select(edge => $"{edge.Source.Id}-{edge.Target.Id}").ToArray());
+    }
+
+    [Fact]
+    public void Eulerian_traversal_detects_and_constructs_circuit_for_record_struct_models()
+    {
+        var v1 = new VertexId(1);
+        var v2 = new VertexId(2);
+        var v3 = new VertexId(3);
+
+        var graph = Graph.CreateUndirected<VertexId, StructEdge>(
+        [
+            new(v1, v2),
+            new(v2, v3),
+            new(v3, v1)
+        ]);
+
+        var result = graph.Algorithms().Structure().EulerianTraversal();
+
+        Assert.True(result.HasEulerianPath);
+        Assert.True(result.HasEulerianCircuit);
+        Assert.Equal(3, result.EdgePath.Count);
+        Assert.Equal(4, result.VertexPath.Count);
+        Assert.Equal(result.VertexPath[0], result.VertexPath[^1]);
+    }
+
+    [Fact]
+    public void Eulerian_traversal_detects_path_when_exactly_two_odd_vertices_exist()
+    {
+        var v1 = new VertexId(1);
+        var v2 = new VertexId(2);
+        var v3 = new VertexId(3);
+        var v4 = new VertexId(4);
+
+        var graph = Graph.CreateUndirected<VertexId, StructEdge>(
+        [
+            new(v1, v2),
+            new(v2, v3),
+            new(v3, v4)
+        ]);
+
+        var result = graph.EulerianTraversal();
+
+        Assert.True(result.HasEulerianPath);
+        Assert.False(result.HasEulerianCircuit);
+        Assert.Equal([v1, v2, v3, v4], result.VertexPath);
+    }
+
+    [Fact]
+    public void Eulerian_traversal_reports_no_path_when_graph_has_more_than_two_odd_vertices()
+    {
+        var graph = Graph.CreateUndirected<VertexId, StructEdge>(
+        [
+            new(new VertexId(1), new VertexId(2)),
+            new(new VertexId(1), new VertexId(3)),
+            new(new VertexId(1), new VertexId(4))
+        ]);
+
+        var result = graph.EulerianTraversal();
+
+        Assert.False(result.HasEulerianPath);
+        Assert.False(result.HasEulerianCircuit);
+        Assert.Empty(result.EdgePath);
+        Assert.Empty(result.VertexPath);
+    }
+
+    [Fact]
+    public void Eulerian_traversal_supports_class_vertices_and_edges()
+    {
+        var a = new VertexNode("A");
+        var b = new VertexNode("B");
+        var c = new VertexNode("C");
+
+        var graph = Graph.CreateUndirected<VertexNode, NodeEdge>(
+        [
+            new(a, b),
+            new(b, c)
+        ]);
+
+        var result = graph.Algorithms().Structure().EulerianTraversal();
+
+        Assert.True(result.HasEulerianPath);
+        Assert.False(result.HasEulerianCircuit);
+        Assert.Equal(["A", "B", "C"], result.VertexPath.Select(vertex => vertex.Id).ToArray());
     }
 }
