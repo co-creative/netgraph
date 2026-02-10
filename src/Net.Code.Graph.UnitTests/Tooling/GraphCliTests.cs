@@ -290,7 +290,6 @@ public sealed class GraphCliTests
             new FakeProcessRunner());
 
         Assert.Equal(1, exitCode);
-        Assert.Contains("Unknown command", console.ErrorText, StringComparison.Ordinal);
     }
 
     private const string DirectedWeightedGraphMl = """

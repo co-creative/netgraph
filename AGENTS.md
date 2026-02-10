@@ -103,6 +103,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Track the `graph` .NET console tool plan in `docs/GRAPH_TOOL_PLAN.md` with implementation phase `P16`.
 - Include algorithm execution scenarios in `P16` (starting with `graph run shortest-path` on input GraphML files).
 - Keep CLI input format support for GraphML, DOT, and GML syntax (including algorithm scenarios).
+- Implement and maintain the `graph` tool command surface using Cocona.
 - Phase `P16` (`graph` console tooling + algorithm scenarios) is implemented and tracked as completed.
 - Current execution target is to complete full Phase `P15` (release automation + adoption docs/migration guidance + dry-run release validation).
 

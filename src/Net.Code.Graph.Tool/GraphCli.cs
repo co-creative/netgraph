@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
+using Cocona;
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Graphviz;
@@ -29,356 +30,46 @@ internal static partial class GraphCli
 
         var toolConsole = console ?? SystemGraphToolConsole.Instance;
         var runner = processRunner ?? new SystemProcessRunner();
+        var runtime = new CommandRuntime(toolConsole, runner);
 
-        if (args.Length == 0 || IsHelpToken(args[0]))
-        {
-            WriteRootHelp(toolConsole);
-            return ExitCodes.Success;
-        }
+        var builder = CoconaApp.CreateBuilder(args);
+        var app = builder.Build();
 
-        var command = args[0];
-        var commandArgs = args[1..];
+        app.AddCommand(
+                "inspect",
+                (string input, bool json = false) => runtime.Inspect(input, json))
+            .WithDescription("Summarize graph structure and metadata.");
 
-        try
-        {
-            if (command.Equals("inspect", StringComparison.OrdinalIgnoreCase))
+        app.AddCommand(
+                "render",
+                (string input, string format = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null) =>
+                    runtime.RenderAsync(input, format, output, graphName, vertexLabelKey, edgeLabelKey, cancellationToken))
+            .WithDescription("Render graph input to DOT, SVG, or PNG.");
+
+        app.AddCommand(
+                "convert",
+                (string input, string to = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null) =>
+                    runtime.Convert(input, to, output, graphName, vertexLabelKey, edgeLabelKey))
+            .WithDescription("Convert graph input to DOT.");
+
+        app.AddSubCommand(
+            "run",
+            run =>
             {
-                return HandleInspect(commandArgs, toolConsole);
-            }
+                run.AddCommand(
+                        "shortest-path",
+                        (string input, string source, string target, string algorithm = "dijkstra", string weightKey = "weight", string? heuristicKey = null, bool json = false) =>
+                            runtime.RunShortestPath(input, source, target, algorithm, weightKey, heuristicKey, json))
+                    .WithDescription("Run shortest-path scenario on graph input.");
+            })
+            .WithDescription("Run algorithm scenarios.");
 
-            if (command.Equals("render", StringComparison.OrdinalIgnoreCase))
-            {
-                return await HandleRenderAsync(commandArgs, toolConsole, runner, cancellationToken)
-                    .ConfigureAwait(false);
-            }
-
-            if (command.Equals("convert", StringComparison.OrdinalIgnoreCase))
-            {
-                return HandleConvert(commandArgs, toolConsole);
-            }
-
-            if (command.Equals("run", StringComparison.OrdinalIgnoreCase))
-            {
-                return HandleRun(commandArgs, toolConsole);
-            }
-
-            toolConsole.WriteErrorLine($"Unknown command '{command}'.");
-            WriteRootHelp(toolConsole);
-            return ExitCodes.UsageError;
-        }
-        catch (CliUsageException exception)
-        {
-            toolConsole.WriteErrorLine(exception.Message);
-            return ExitCodes.UsageError;
-        }
-        catch (FormatException exception)
-        {
-            toolConsole.WriteErrorLine(exception.Message);
-            return ExitCodes.GraphParseError;
-        }
-        catch (NotSupportedException exception)
-        {
-            toolConsole.WriteErrorLine(exception.Message);
-            return ExitCodes.GraphParseError;
-        }
-        catch (IOException exception)
-        {
-            toolConsole.WriteErrorLine(exception.Message);
-            return ExitCodes.IoError;
-        }
-        catch (UnauthorizedAccessException exception)
-        {
-            toolConsole.WriteErrorLine(exception.Message);
-            return ExitCodes.IoError;
-        }
+        Environment.ExitCode = ExitCodes.Success;
+        await app.RunAsync(cancellationToken).ConfigureAwait(false);
+        return Environment.ExitCode;
     }
 
-    private static int HandleInspect(
-        IReadOnlyList<string> args,
-        IGraphToolConsole console)
-    {
-        var parsed = ParseArguments(args);
-        EnsureAllowedOptions(parsed, "input", "json", "help");
-        EnsureNoPositionals(parsed, "inspect");
-
-        if (HasFlag(parsed, "help"))
-        {
-            WriteInspectHelp(console);
-            return ExitCodes.Success;
-        }
-
-        var inputPath = GetRequiredOption(parsed, "input");
-        var asJson = HasFlag(parsed, "json");
-        var graph = LoadGraph(inputPath);
-
-        if (asJson)
-        {
-            var payload = new
-            {
-                isDirected = graph.IsDirected,
-                vertexCount = graph.VertexCount,
-                edgeCount = graph.EdgeCount,
-                dataKeys = graph.DataKeys
-                    .OrderBy(key => key.Id, StringComparer.Ordinal)
-                    .Select(key => new
-                    {
-                        id = key.Id,
-                        target = key.Target.ToString().ToLowerInvariant(),
-                        attributeName = key.AttributeName,
-                        attributeType = key.AttributeType
-                    })
-                    .ToArray(),
-                graphData = ToOrderedDictionary(graph.GraphData)
-            };
-
-            console.WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
-            return ExitCodes.Success;
-        }
-
-        console.WriteLine($"isDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
-        console.WriteLine($"vertices: {graph.VertexCount}");
-        console.WriteLine($"edges: {graph.EdgeCount}");
-        console.WriteLine($"dataKeys: {graph.DataKeys.Count}");
-        console.WriteLine($"graphData: {graph.GraphData.Count}");
-
-        return ExitCodes.Success;
-    }
-
-    private static async Task<int> HandleRenderAsync(
-        IReadOnlyList<string> args,
-        IGraphToolConsole console,
-        IProcessRunner processRunner,
-        CancellationToken cancellationToken)
-    {
-        var parsed = ParseArguments(args);
-        EnsureAllowedOptions(
-            parsed,
-            "input",
-            "format",
-            "output",
-            "graph-name",
-            "vertex-label-key",
-            "edge-label-key",
-            "help");
-        EnsureNoPositionals(parsed, "render");
-
-        if (HasFlag(parsed, "help"))
-        {
-            WriteRenderHelp(console);
-            return ExitCodes.Success;
-        }
-
-        var inputPath = GetRequiredOption(parsed, "input");
-        var format = GetOptionalOption(parsed, "format") ?? "dot";
-        var graphName = GetOptionalOption(parsed, "graph-name") ?? "G";
-        var vertexLabelKey = GetOptionalOption(parsed, "vertex-label-key");
-        var edgeLabelKey = GetOptionalOption(parsed, "edge-label-key");
-
-        if (!IsSupportedRenderFormat(format))
-        {
-            throw new CliUsageException("Render format must be one of: dot, svg, png.");
-        }
-
-        var graph = LoadGraph(inputPath);
-        var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
-        var outputPath = GetOptionalOption(parsed, "output")
-            ?? Path.ChangeExtension(inputPath, format);
-
-        if (format.Equals("dot", StringComparison.OrdinalIgnoreCase))
-        {
-            WriteTextFile(outputPath, dot);
-            console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
-            return ExitCodes.Success;
-        }
-
-        return await RenderWithGraphvizAsync(
-                dot,
-                outputPath,
-                format,
-                processRunner,
-                console,
-                cancellationToken)
-            .ConfigureAwait(false);
-    }
-
-    private static int HandleConvert(
-        IReadOnlyList<string> args,
-        IGraphToolConsole console)
-    {
-        var parsed = ParseArguments(args);
-        EnsureAllowedOptions(
-            parsed,
-            "input",
-            "to",
-            "output",
-            "graph-name",
-            "vertex-label-key",
-            "edge-label-key",
-            "help");
-        EnsureNoPositionals(parsed, "convert");
-
-        if (HasFlag(parsed, "help"))
-        {
-            WriteConvertHelp(console);
-            return ExitCodes.Success;
-        }
-
-        var inputPath = GetRequiredOption(parsed, "input");
-        var toFormat = GetOptionalOption(parsed, "to") ?? "dot";
-        if (!toFormat.Equals("dot", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new CliUsageException("Only conversion to DOT is supported in this version.");
-        }
-
-        var graphName = GetOptionalOption(parsed, "graph-name") ?? "G";
-        var vertexLabelKey = GetOptionalOption(parsed, "vertex-label-key");
-        var edgeLabelKey = GetOptionalOption(parsed, "edge-label-key");
-        var outputPath = GetOptionalOption(parsed, "output")
-            ?? Path.ChangeExtension(inputPath, "dot");
-
-        var graph = LoadGraph(inputPath);
-        var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
-        WriteTextFile(outputPath, dot);
-        console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
-        return ExitCodes.Success;
-    }
-
-    private static int HandleRun(
-        IReadOnlyList<string> args,
-        IGraphToolConsole console)
-    {
-        if (args.Count == 0)
-        {
-            WriteRunHelp(console);
-            return ExitCodes.UsageError;
-        }
-
-        if (IsHelpToken(args[0]))
-        {
-            WriteRunHelp(console);
-            return ExitCodes.Success;
-        }
-
-        var scenario = args[0];
-        var scenarioArgs = args.Skip(1).ToArray();
-
-        if (scenario.Equals("shortest-path", StringComparison.OrdinalIgnoreCase))
-        {
-            return HandleRunShortestPath(scenarioArgs, console);
-        }
-
-        console.WriteErrorLine($"Unknown run scenario '{scenario}'.");
-        WriteRunHelp(console);
-        return ExitCodes.UsageError;
-    }
-
-    private static int HandleRunShortestPath(
-        IReadOnlyList<string> args,
-        IGraphToolConsole console)
-    {
-        var parsed = ParseArguments(args);
-        EnsureAllowedOptions(
-            parsed,
-            "input",
-            "source",
-            "target",
-            "algorithm",
-            "weight-key",
-            "heuristic-key",
-            "json",
-            "help");
-        EnsureNoPositionals(parsed, "run shortest-path");
-
-        if (HasFlag(parsed, "help"))
-        {
-            WriteRunShortestPathHelp(console);
-            return ExitCodes.Success;
-        }
-
-        var inputPath = GetRequiredOption(parsed, "input");
-        var source = GetRequiredOption(parsed, "source");
-        var target = GetRequiredOption(parsed, "target");
-        var algorithm = (GetOptionalOption(parsed, "algorithm") ?? "dijkstra")
-            .ToLowerInvariant();
-        var weightKey = GetOptionalOption(parsed, "weight-key") ?? "weight";
-        var heuristicKey = GetOptionalOption(parsed, "heuristic-key");
-        var asJson = HasFlag(parsed, "json");
-
-        var graph = LoadGraph(inputPath);
-        var directedGraph = AsDirectedGraph(graph);
-
-        if (!directedGraph.ContainsVertex(source))
-        {
-            console.WriteErrorLine($"Source vertex '{source}' was not found.");
-            return ExitCodes.AlgorithmError;
-        }
-
-        if (!directedGraph.ContainsVertex(target))
-        {
-            console.WriteErrorLine($"Target vertex '{target}' was not found.");
-            return ExitCodes.AlgorithmError;
-        }
-
-        try
-        {
-            var result = RunShortestPath(
-                directedGraph,
-                graph.VertexDataById,
-                source,
-                target,
-                algorithm,
-                weightKey,
-                heuristicKey);
-
-            if (asJson)
-            {
-                console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-            }
-            else
-            {
-                console.WriteLine($"algorithm: {result.Algorithm}");
-                console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
-                console.WriteLine($"source: {result.Source}");
-                console.WriteLine($"target: {result.Target}");
-                console.WriteLine($"reachable: {result.Reachable.ToString().ToLowerInvariant()}");
-                if (result.Reachable)
-                {
-                    console.WriteLine($"distance: {result.Distance!.Value.ToString("R", CultureInfo.InvariantCulture)}");
-                    console.WriteLine($"path: {string.Join(" -> ", result.Path)}");
-                }
-
-                if (result.HasNegativeCycle)
-                {
-                    console.WriteLine("hasNegativeCycle: true");
-                    console.WriteLine($"negativeCycleVertices: {string.Join(", ", result.NegativeCycleVertices)}");
-                }
-            }
-
-            return ExitCodes.Success;
-        }
-        catch (CliUsageException exception)
-        {
-            console.WriteErrorLine(exception.Message);
-            return ExitCodes.AlgorithmError;
-        }
-        catch (ArgumentOutOfRangeException exception)
-        {
-            console.WriteErrorLine(exception.Message);
-            return ExitCodes.AlgorithmError;
-        }
-        catch (ArgumentException exception)
-        {
-            console.WriteErrorLine(exception.Message);
-            return ExitCodes.AlgorithmError;
-        }
-        catch (InvalidOperationException exception)
-        {
-            console.WriteErrorLine(exception.Message);
-            return ExitCodes.AlgorithmError;
-        }
-    }
-
-    private static ShortestPathCommandResult RunShortestPath(
+    private static ShortestPathCommandResult ComputeShortestPath(
         DirectedAdjacencyGraph<string, CliEdge> graph,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
         string source,
@@ -753,199 +444,284 @@ internal static partial class GraphCli
         format.Equals("svg", StringComparison.OrdinalIgnoreCase) ||
         format.Equals("png", StringComparison.OrdinalIgnoreCase);
 
-    private static ParsedArguments ParseArguments(IReadOnlyList<string> args)
+    private sealed class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner)
     {
-        var options = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-        var positionals = new List<string>();
+        private readonly IGraphToolConsole _console = console;
+        private readonly IProcessRunner _processRunner = processRunner;
 
-        for (var index = 0; index < args.Count; index++)
-        {
-            var token = args[index];
-
-            if (token.Equals("-h", StringComparison.OrdinalIgnoreCase) ||
-                token.Equals("--help", StringComparison.OrdinalIgnoreCase))
+        public int Inspect(string input, bool json) =>
+            ExecuteCommon(() =>
             {
-                if (!options.TryAdd("help", null))
+                var graph = LoadGraph(input);
+
+                if (json)
                 {
-                    throw new CliUsageException("Option '--help' was provided more than once.");
+                    var payload = new
+                    {
+                        isDirected = graph.IsDirected,
+                        vertexCount = graph.VertexCount,
+                        edgeCount = graph.EdgeCount,
+                        dataKeys = graph.DataKeys
+                            .OrderBy(key => key.Id, StringComparer.Ordinal)
+                            .Select(key => new
+                            {
+                                id = key.Id,
+                                target = key.Target.ToString().ToLowerInvariant(),
+                                attributeName = key.AttributeName,
+                                attributeType = key.AttributeType
+                            })
+                            .ToArray(),
+                        graphData = ToOrderedDictionary(graph.GraphData)
+                    };
+
+                    _console.WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
+                    return ExitCodes.Success;
                 }
 
-                continue;
-            }
+                _console.WriteLine($"isDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"vertices: {graph.VertexCount}");
+                _console.WriteLine($"edges: {graph.EdgeCount}");
+                _console.WriteLine($"dataKeys: {graph.DataKeys.Count}");
+                _console.WriteLine($"graphData: {graph.GraphData.Count}");
 
-            if (!token.StartsWith("--", StringComparison.Ordinal))
-            {
-                positionals.Add(token);
-                continue;
-            }
+                return ExitCodes.Success;
+            });
 
-            var optionToken = token[2..];
-            if (string.IsNullOrWhiteSpace(optionToken))
+        public Task<int> RenderAsync(
+            string input,
+            string format,
+            string? output,
+            string graphName,
+            string? vertexLabelKey,
+            string? edgeLabelKey,
+            CancellationToken cancellationToken) =>
+            ExecuteCommonAsync(async () =>
             {
-                throw new CliUsageException("Invalid option token '--'.");
-            }
-
-            string name;
-            string? value = null;
-
-            var equalsIndex = optionToken.IndexOf('=', StringComparison.Ordinal);
-            if (equalsIndex >= 0)
-            {
-                name = optionToken[..equalsIndex];
-                value = optionToken[(equalsIndex + 1)..];
-            }
-            else
-            {
-                name = optionToken;
-                if (index + 1 < args.Count && !args[index + 1].StartsWith("--", StringComparison.Ordinal))
+                if (!IsSupportedRenderFormat(format))
                 {
-                    value = args[index + 1];
-                    index++;
+                    throw new CliUsageException("Render format must be one of: dot, svg, png.");
+                }
+
+                var graph = LoadGraph(input);
+                var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
+                var outputPath = output ?? Path.ChangeExtension(input, format);
+
+                if (format.Equals("dot", StringComparison.OrdinalIgnoreCase))
+                {
+                    WriteTextFile(outputPath, dot);
+                    _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
+                    return ExitCodes.Success;
+                }
+
+                return await RenderWithGraphvizAsync(
+                        dot,
+                        outputPath,
+                        format,
+                        _processRunner,
+                        _console,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+            });
+
+        public int Convert(
+            string input,
+            string to,
+            string? output,
+            string graphName,
+            string? vertexLabelKey,
+            string? edgeLabelKey) =>
+            ExecuteCommon(() =>
+            {
+                if (!to.Equals("dot", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new CliUsageException("Only conversion to DOT is supported in this version.");
+                }
+
+                var graph = LoadGraph(input);
+                var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
+                var outputPath = output ?? Path.ChangeExtension(input, "dot");
+
+                WriteTextFile(outputPath, dot);
+                _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
+                return ExitCodes.Success;
+            });
+
+        public int RunShortestPath(
+            string input,
+            string source,
+            string target,
+            string algorithm,
+            string weightKey,
+            string? heuristicKey,
+            bool json)
+        {
+            try
+            {
+                var graph = LoadGraph(input);
+                var directedGraph = AsDirectedGraph(graph);
+
+                if (!directedGraph.ContainsVertex(source))
+                {
+                    _console.WriteErrorLine($"Source vertex '{source}' was not found.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                if (!directedGraph.ContainsVertex(target))
+                {
+                    _console.WriteErrorLine($"Target vertex '{target}' was not found.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                try
+                {
+                    var result = ComputeShortestPath(
+                        directedGraph,
+                        graph.VertexDataById,
+                        source,
+                        target,
+                        algorithm.ToLowerInvariant(),
+                        weightKey,
+                        heuristicKey);
+
+                    if (json)
+                    {
+                        _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    }
+                    else
+                    {
+                        _console.WriteLine($"algorithm: {result.Algorithm}");
+                        _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                        _console.WriteLine($"source: {result.Source}");
+                        _console.WriteLine($"target: {result.Target}");
+                        _console.WriteLine($"reachable: {result.Reachable.ToString().ToLowerInvariant()}");
+                        if (result.Reachable)
+                        {
+                            _console.WriteLine($"distance: {result.Distance!.Value.ToString("R", CultureInfo.InvariantCulture)}");
+                            _console.WriteLine($"path: {string.Join(" -> ", result.Path)}");
+                        }
+
+                        if (result.HasNegativeCycle)
+                        {
+                            _console.WriteLine("hasNegativeCycle: true");
+                            _console.WriteLine($"negativeCycleVertices: {string.Join(", ", result.NegativeCycleVertices)}");
+                        }
+                    }
+
+                    return ExitCodes.Success;
+                }
+                catch (CliUsageException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+                catch (ArgumentOutOfRangeException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+                catch (ArgumentException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+                catch (InvalidOperationException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
                 }
             }
-
-            if (string.IsNullOrWhiteSpace(name))
+            catch (CliUsageException exception)
             {
-                throw new CliUsageException($"Invalid option '{token}'.");
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
             }
-
-            if (!options.TryAdd(name, value))
+            catch (FormatException exception)
             {
-                throw new CliUsageException($"Option '--{name}' was provided more than once.");
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
             }
-        }
-
-        return new ParsedArguments(options, positionals);
-    }
-
-    private static void EnsureNoPositionals(ParsedArguments args, string command)
-    {
-        if (args.Positionals.Count == 0)
-        {
-            return;
-        }
-
-        throw new CliUsageException(
-            $"Unexpected positional arguments for '{command}': {string.Join(", ", args.Positionals)}");
-    }
-
-    private static void EnsureAllowedOptions(ParsedArguments args, params string[] allowed)
-    {
-        var allowedSet = new HashSet<string>(allowed, StringComparer.OrdinalIgnoreCase);
-        foreach (var option in args.Options.Keys)
-        {
-            if (!allowedSet.Contains(option))
+            catch (NotSupportedException exception)
             {
-                throw new CliUsageException($"Unknown option '--{option}'.");
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
             }
         }
-    }
 
-    private static bool HasFlag(ParsedArguments args, string optionName)
-    {
-        if (!args.Options.TryGetValue(optionName, out var value))
+        private int ExecuteCommon(Func<int> execute)
         {
-            return false;
+            try
+            {
+                return execute();
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
         }
 
-        if (value is not null)
+        private async Task<int> ExecuteCommonAsync(Func<Task<int>> execute)
         {
-            throw new CliUsageException($"Option '--{optionName}' does not take a value.");
+            try
+            {
+                return await execute().ConfigureAwait(false);
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
         }
-
-        return true;
-    }
-
-    private static string GetRequiredOption(ParsedArguments args, string optionName)
-    {
-        var value = GetOptionalOption(args, optionName);
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new CliUsageException($"Option '--{optionName}' is required.");
-        }
-
-        return value;
-    }
-
-    private static string? GetOptionalOption(ParsedArguments args, string optionName)
-    {
-        if (!args.Options.TryGetValue(optionName, out var value))
-        {
-            return null;
-        }
-
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new CliUsageException($"Option '--{optionName}' requires a non-empty value.");
-        }
-
-        return value;
-    }
-
-    private static bool IsHelpToken(string token) =>
-        token.Equals("help", StringComparison.OrdinalIgnoreCase) ||
-        token.Equals("-h", StringComparison.OrdinalIgnoreCase) ||
-        token.Equals("--help", StringComparison.OrdinalIgnoreCase);
-
-    private static void WriteRootHelp(IGraphToolConsole console)
-    {
-        console.WriteLine("graph - Net.Code.Graph CLI");
-        console.WriteLine(string.Empty);
-        console.WriteLine("Usage:");
-        console.WriteLine("  graph inspect --input <graph.(graphml|dot|gml)> [--json]");
-        console.WriteLine("  graph render --input <graph.(graphml|dot|gml)> [--format dot|svg|png] [--output <path>]");
-        console.WriteLine("  graph convert --input <graph.(graphml|dot|gml)> [--to dot] [--output <path>]");
-        console.WriteLine("  graph run shortest-path --input <graph.(graphml|dot|gml)> --source <id> --target <id> [options]");
-        console.WriteLine(string.Empty);
-        console.WriteLine("Use '--help' on a command for details.");
-    }
-
-    private static void WriteInspectHelp(IGraphToolConsole console)
-    {
-        console.WriteLine("Usage: graph inspect --input <graph.(graphml|dot|gml)> [--json]");
-        console.WriteLine("Summarizes graph structure and metadata from GraphML, DOT, or GML.");
-    }
-
-    private static void WriteRenderHelp(IGraphToolConsole console)
-    {
-        console.WriteLine("Usage: graph render --input <graph.(graphml|dot|gml)> [--format dot|svg|png] [--output <path>]");
-        console.WriteLine("Optional:");
-        console.WriteLine("  --graph-name <name>");
-        console.WriteLine("  --vertex-label-key <key>");
-        console.WriteLine("  --edge-label-key <key>");
-    }
-
-    private static void WriteConvertHelp(IGraphToolConsole console)
-    {
-        console.WriteLine("Usage: graph convert --input <graph.(graphml|dot|gml)> [--to dot] [--output <path>]");
-        console.WriteLine("Converts GraphML, DOT, or GML input to DOT.");
-    }
-
-    private static void WriteRunHelp(IGraphToolConsole console)
-    {
-        console.WriteLine("Usage: graph run <scenario> [options]");
-        console.WriteLine("Scenarios:");
-        console.WriteLine("  shortest-path");
-    }
-
-    private static void WriteRunShortestPathHelp(IGraphToolConsole console)
-    {
-        console.WriteLine("Usage:");
-        console.WriteLine("  graph run shortest-path --input <graph.(graphml|dot|gml)> --source <id> --target <id> [options]");
-        console.WriteLine("Options:");
-        console.WriteLine("  --algorithm dijkstra|bellman-ford|astar (default: dijkstra)");
-        console.WriteLine("  --weight-key <key> (default: weight)");
-        console.WriteLine("  --heuristic-key <key> (used by astar)");
-        console.WriteLine("  --json");
-    }
-
-    private sealed class ParsedArguments(
-        IReadOnlyDictionary<string, string?> options,
-        IReadOnlyList<string> positionals)
-    {
-        public IReadOnlyDictionary<string, string?> Options { get; } = options;
-
-        public IReadOnlyList<string> Positionals { get; } = positionals;
     }
 
     private sealed class CliUsageException(string message) : Exception(message);
