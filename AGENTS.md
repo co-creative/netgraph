@@ -1,0 +1,98 @@
+# AGENTS.md
+
+## Mission
+Build a modern .NET graph library in this repository (`D:\dev\jhgbrt\graph`), inspired by QuikGraph, but not constrained by QuikGraph's legacy architecture.
+
+Primary reference: `D:\dev\jhgbrt\QuikGraph\SUMMARY.md` (2026-02-10).
+Treat QuikGraph as a behavioral reference and test oracle, not as a code template.
+
+## Current Repository State
+- Solution: `Net.Code.Graph.sln.slnx`
+- Library project: `src/Net.Code.Graph` (`net10.0`, nullable enabled)
+- Unit tests: `src/Net.Code.Graph.UnitTests` (`xUnit`, `net10.0`)
+- Docs folder exists: `docs/`
+
+## Product Direction
+- New package identity and API surface.
+- Focus on usability first, with expert extensibility second.
+- Modern .NET only (`net10.0` baseline).
+- Correct naming and terminology (e.g., Breadth, Condensed, Predicate).
+
+## Non-Goals (for MVP)
+- No backward-compatibility layer for QuikGraph.
+- No direct architecture port from QuikGraph internals.
+- No Graphviz/MSAGL/Petri packages initially.
+
+## API Design Rules
+1. Favor scenario-first APIs over low-level ceremony.
+2. Keep advanced controls available, but behind overloads/options.
+3. Prefer explicit result objects over delegate-heavy return styles.
+4. Optimize for "time to first graph" and "time to first algorithm".
+5. Keep naming consistent and IntelliSense-friendly.
+
+## Suggested Public Surface (MVP)
+- Construction entry points:
+  - `Graph.CreateDirected<TVertex>()`
+  - `Graph.CreateUndirected<TVertex>()`
+  - `Graph.FromEdges(...)`
+- Core abstractions:
+  - `IEdge<TVertex>`
+  - Directed/undirected read-only and mutable graph interfaces
+- Core implementations:
+  - Directed adjacency graph
+  - Undirected graph
+- Algorithms (first wave):
+  - BFS, DFS
+  - Dijkstra, A*
+  - Bellman-Ford
+  - Topological sort
+  - Connected components (strong/weak)
+  - Kruskal and/or Prim MST
+- Serialization baseline:
+  - GraphML
+
+## Engineering Standards
+- Keep `<Nullable>enable</Nullable>`.
+- Prefer immutable/publicly safe return types where practical.
+- Add XML docs for public APIs.
+- Keep allocations predictable in hot paths.
+- Use deterministic behavior where reasonable (especially tests).
+
+## Testing Strategy
+1. Default to pragmatic TDD: red -> green -> refactor.
+2. Start with behavior-first tests from day one.
+3. Mine QuikGraph tests for contract/edge-case parity where useful.
+4. Add ergonomic tests for common user workflows.
+5. Add property/invariant tests for graph consistency.
+6. Add performance benchmarks after core algorithms stabilize.
+
+## Pragmatic TDD Rules
+- Default workflow for feature and bug work:
+  1. Write the smallest failing test that describes the behavior.
+  2. Implement the minimal code needed to pass.
+  3. Refactor with tests green.
+- Keep slices small. Prefer one behavior at a time over large speculative implementation.
+- For bug fixes, reproduce first with a failing test before fixing when technically feasible.
+- Pragmatic exception: for trivial scaffolding/wiring (for example namespace moves, project file wiring, mechanical renames), test-after is acceptable if tests are added in the same change set.
+- Run targeted tests during development and run the relevant full test project before considering a slice done.
+- If a behavior cannot be tested immediately, document why in the PR/commit notes and add a clear follow-up test task.
+
+## Suggested Execution Plan
+1. Write `docs/ARCHITECTURE.md` (modules, namespaces, package boundaries).
+2. Replace placeholder `Class1` with core abstractions and graph types.
+3. Draft API for graph creation + BFS/DFS/Dijkstra/A*.
+4. Implement first algorithm slice and tests.
+5. Add CI pipeline (build + tests + formatting + API checks).
+6. Write quickstart docs in `docs/` with copy/paste examples.
+
+## Working Conventions for Agents
+- Preserve repository cleanliness and coherent commits.
+- Prefer small vertical slices: test -> API -> implementation -> refactor -> docs.
+- If behavior differs from QuikGraph, document rationale in `docs/decisions/`.
+- Do not introduce legacy TFMs or compatibility hacks unless explicitly requested.
+
+## Definition of Done (per feature)
+- Public API shape reviewed and documented.
+- Unit tests for success + failure + edge cases.
+- Performance considerations assessed for algorithmic complexity.
+- Docs updated with at least one runnable example.

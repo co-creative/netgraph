@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Net.Code.Graph.UnitTests/Net.Code.Graph.UnitTests.csproj" />
+    <Project Path="src/Net.Code.Graph/Net.Code.Graph.csproj" />
+  </Folder>
+</Solution>
