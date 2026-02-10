@@ -1,0 +1,26 @@
+using Net.Code.Graph.Abstractions;
+
+namespace Net.Code.Graph;
+
+/// <summary>
+/// Algorithm groups for an undirected graph.
+/// </summary>
+/// <typeparam name="TVertex">The vertex type.</typeparam>
+/// <typeparam name="TEdge">The edge type.</typeparam>
+public sealed class UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
+    where TVertex : notnull
+    where TEdge : IEdge<TVertex>
+{
+    private readonly IReadOnlyUndirectedGraph<TVertex, TEdge> _graph;
+
+    internal UndirectedGraphAlgorithmsFacade(IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+    {
+        _graph = graph;
+    }
+
+    /// <summary>
+    /// Gets structure-analysis algorithms.
+    /// </summary>
+    /// <returns>Structure-analysis facade.</returns>
+    public UndirectedStructureAlgorithmsFacade<TVertex, TEdge> Structure() => new(_graph);
+}

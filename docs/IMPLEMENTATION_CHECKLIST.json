@@ -648,17 +648,17 @@
     {
       "id": "P17",
       "name": "Graph Theory Coverage in Core API",
-      "status": "not_started",
+      "status": "in_progress",
       "items": [
         {
           "id": "P17.1",
           "title": "Add articulation points (cut vertices) algorithm to core library facade",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P17.2",
           "title": "Add bridge detection algorithm to core library facade",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P17.3",

@@ -77,6 +77,13 @@ T:Net.Code.Graph.Algorithms.Structure.TopologicalSortResult<TVertex>
 M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> CycleVertices
 M:Property:System.Boolean HasCycle
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Order
+T:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge>
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Bridges
+T:Net.Code.Graph.Algorithms.Structure.UndirectedStructureAnalysisExtensions
+M:Method:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyList<TEdge> Bridges<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.Algorithms.Traversal.BreadthFirstSearchExtensions
 M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex> BreadthFirst<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex startVertex)
 M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex> BreadthFirst<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex startVertex, Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex> options)
@@ -108,6 +115,7 @@ M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, Net.Code.Grap
 M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, TEdge> FromEdges<TVertex, TEdge>(System.Collections.Generic.IEnumerable<TEdge> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.GraphAlgorithmsExtensions
 M:Method:Net.Code.Graph.GraphAlgorithmsFacade<TVertex, TEdge> Algorithms<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
+M:Method:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge> Algorithms<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 T:Net.Code.Graph.GraphAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge> Flow()
 M:Method:Net.Code.Graph.ShortestPathAlgorithmsFacade<TVertex, TEdge> ShortestPath()
@@ -192,3 +200,9 @@ M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex
 M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex> BreadthFirst(TVertex startVertex, Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex> options)
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex)
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex, Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex> options)
+T:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge> Structure()
+T:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyList<TEdge> Bridges(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)

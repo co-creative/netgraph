@@ -127,6 +127,21 @@ public sealed class GraphFacadeCreationTests
     }
 
     [Fact]
+    public void Undirected_algorithms_facade_exposes_structure_chain()
+    {
+        var graph = Graph.CreateUndirected<int>(
+        [
+            new(1, 2),
+            new(2, 3),
+            new(3, 4)
+        ]);
+
+        var cutVertices = graph.Algorithms().Structure().ArticulationPoints();
+
+        Assert.Equal([2, 3], cutVertices);
+    }
+
+    [Fact]
     public void Algorithms_facade_exposes_dag_shortest_path_chain()
     {
         var graph = Graph.CreateDirected<int, WeightedEdge>();
