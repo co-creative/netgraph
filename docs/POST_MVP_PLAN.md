@@ -102,12 +102,30 @@ This plan extends:
 1. Dry-run release is reproducible from CI.
 2. Public release checklist is complete and verifiable.
 
+## Phase 16: `graph` Console Tool (GraphML Visualization and Conversion)
+### Goals
+1. Provide a first-party `dotnet` CLI tool named `graph` for GraphML-centric workflows.
+2. Make Graph visualization and format conversion reproducible without writing custom code.
+
+### Deliverables
+1. New console/tool project (`src/Net.Code.Graph.Tool`) with command root `graph`.
+2. Command set for:
+   - Rendering GraphML to visual artifacts (`svg`, `png`) through Graphviz.
+   - Converting GraphML and DOT representations.
+   - Inspecting graph metadata and structure counts.
+3. User docs for install/use, including local tool manifest and `dotnet tool` packaging guidance.
+
+### Exit Criteria
+1. `graph` tool commands are covered by automated tests and stable exit codes.
+2. End-to-end examples are documented and validated in CI.
+
 ## Dependency Notes
 1. Phase 11 should start immediately after Phase 10.
 2. Phase 12 should begin as soon as parity baselines for core algorithms are stable.
 3. Phase 13 priorities should be selected from parity gaps and user-demand signals.
 4. Phase 14 can run partly in parallel with Phase 13 using separate package boundaries.
 5. Phase 15 should harden during late Phase 13/14 and finalize before first non-preview release.
+6. Phase 16 can begin in parallel with late Phase 15 documentation/adoption work.
 
 ## Phase Gate Checklist (applies to every post-MVP phase)
 1. Tests added first where feasible; rationale documented when not feasible.

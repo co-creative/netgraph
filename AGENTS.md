@@ -101,7 +101,8 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Maintain a JSON progress checklist at `docs/IMPLEMENTATION_CHECKLIST.json` and update task statuses as work advances.
 - After each completed phase, execute the `/compact` command before continuing.
 - Current priority after MVP completion is post-MVP planning and execution using `docs/POST_MVP_PLAN.md` and post-MVP phases in `docs/IMPLEMENTATION_CHECKLIST.json`.
-- Current execution target is to complete full Phase `P15` (release automation + adoption docs/migration guidance + dry-run release validation) after Phase `P14` completion.
+- Track the `graph` .NET console tool plan in `docs/GRAPH_TOOL_PLAN.md` with implementation phase `P16`.
+- Current execution target is to complete full Phase `P15` (release automation + adoption docs/migration guidance + dry-run release validation), then execute Phase `P16` (`graph` console tooling).
 
 ## Definition of Done (per feature)
 - Public API shape reviewed and documented.
