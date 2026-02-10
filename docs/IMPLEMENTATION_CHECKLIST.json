@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "project": "Net.Code.Graph",
+  "lastUpdated": "2026-02-10",
+  "statusValues": [
+    "not_started",
+    "in_progress",
+    "completed",
+    "blocked",
+    "deferred"
+  ],
+  "sources": [
+    "AGENTS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/IMPLEMENTATION_PLAN.md"
+  ],
+  "phases": [
+    {
+      "id": "P0",
+      "name": "Foundation and Repository Hygiene",
+      "status": "completed",
+      "items": [
+        {
+          "id": "P0.1",
+          "title": "Align source folder layout with architecture",
+          "status": "completed"
+        },
+        {
+          "id": "P0.2",
+          "title": "Replace template Class1 with a real facade entry type",
+          "status": "completed"
+        },
+        {
+          "id": "P0.3",
+          "title": "Segment test folders into Structures/Algorithms/Contracts/Ergonomics",
+          "status": "completed"
+        },
+        {
+          "id": "P0.4",
+          "title": "Add decision log scaffold in docs/decisions",
+          "status": "completed"
+        },
+        {
+          "id": "P0.5",
+          "title": "Add baseline repo hygiene files (.gitignore)",
+          "status": "completed"
+        },
+        {
+          "id": "P0.6",
+          "title": "Validate baseline with dotnet build and dotnet test",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "name": "Core Abstractions and Basic Structures",
+      "status": "in_progress",
+      "items": [
+        {
+          "id": "P1.1",
+          "title": "Define IEdge<TVertex>",
+          "status": "completed"
+        },
+        {
+          "id": "P1.2",
+          "title": "Define IReadOnlyDirectedGraph<TVertex, TEdge>",
+          "status": "completed"
+        },
+        {
+          "id": "P1.3",
+          "title": "Define IMutableDirectedGraph<TVertex, TEdge>",
+          "status": "completed"
+        },
+        {
+          "id": "P1.4",
+          "title": "Implement default Edge<TVertex> as a record struct",
+          "status": "completed"
+        },
+        {
+          "id": "P1.5",
+          "title": "Implement DirectedAdjacencyGraph<TVertex, TEdge>",
+          "status": "completed"
+        },
+        {
+          "id": "P1.6",
+          "title": "Define read-only and mutable undirected graph interfaces",
+          "status": "not_started"
+        },
+        {
+          "id": "P1.7",
+          "title": "Implement UndirectedGraph<TVertex, TEdge>",
+          "status": "not_started"
+        },
+        {
+          "id": "P1.8",
+          "title": "Add undirected invariants and mutation tests",
+          "status": "not_started"
+        },
+        {
+          "id": "P1.9",
+          "title": "Ensure comparer-aware constructors/options for all graph structures",
+          "status": "in_progress"
+        },
+        {
+          "id": "P1.10",
+          "title": "Document complexity characteristics for core structure operations",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Facade and Construction APIs",
+      "status": "in_progress",
+      "items": [
+        {
+          "id": "P2.1",
+          "title": "Implement Graph.CreateDirected<TVertex>()",
+          "status": "completed"
+        },
+        {
+          "id": "P2.2",
+          "title": "Implement Graph.CreateDirected<TVertex, TEdge>()",
+          "status": "completed"
+        },
+        {
+          "id": "P2.3",
+          "title": "Implement Graph.FromEdges<TVertex, TEdge>()",
+          "status": "completed"
+        },
+        {
+          "id": "P2.4",
+          "title": "Implement Graph.CreateUndirected<TVertex>()",
+          "status": "not_started"
+        },
+        {
+          "id": "P2.5",
+          "title": "Implement Graph.CreateUndirected<TVertex, TEdge>()",
+          "status": "not_started"
+        },
+        {
+          "id": "P2.6",
+          "title": "Add additional Graph.FromEdges overloads for common defaults",
+          "status": "not_started"
+        },
+        {
+          "id": "P2.7",
+          "title": "Introduce algorithm facade entrypoint (graph.Algorithms())",
+          "status": "not_started"
+        },
+        {
+          "id": "P2.8",
+          "title": "Add ergonomics tests for graph creation paths",
+          "status": "in_progress"
+        },
+        {
+          "id": "P2.9",
+          "title": "Ensure facade naming consistency and XML docs coverage",
+          "status": "in_progress"
+        },
+        {
+          "id": "P2.10",
+          "title": "Support collection initializer syntax for DirectedAdjacencyGraph",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Traversal Algorithms (BFS, DFS)",
+      "status": "in_progress",
+      "items": [
+        {
+          "id": "P3.1",
+          "title": "Implement BFS traversal",
+          "status": "completed"
+        },
+        {
+          "id": "P3.2",
+          "title": "Add BFS traversal result type",
+          "status": "completed"
+        },
+        {
+          "id": "P3.3",
+          "title": "Add BFS tests for record struct/class vertex and edge combinations",
+          "status": "completed"
+        },
+        {
+          "id": "P3.4",
+          "title": "Implement DFS traversal",
+          "status": "not_started"
+        },
+        {
+          "id": "P3.5",
+          "title": "Add DFS tests for disconnected and cyclic graphs",
+          "status": "not_started"
+        },
+        {
+          "id": "P3.6",
+          "title": "Add traversal options and deterministic ordering contract",
+          "status": "not_started"
+        },
+        {
+          "id": "P3.7",
+          "title": "Document traversal preconditions and edge-case behavior",
+          "status": "in_progress"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Shortest Path (Dijkstra, A*)",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P4.1",
+          "title": "Add shortest path result models",
+          "status": "not_started"
+        },
+        {
+          "id": "P4.2",
+          "title": "Implement Dijkstra",
+          "status": "not_started"
+        },
+        {
+          "id": "P4.3",
+          "title": "Add Dijkstra tests (known weights, ties, unreachable)",
+          "status": "not_started"
+        },
+        {
+          "id": "P4.4",
+          "title": "Implement A*",
+          "status": "not_started"
+        },
+        {
+          "id": "P4.5",
+          "title": "Add A* tests (admissible and zero heuristic)",
+          "status": "not_started"
+        },
+        {
+          "id": "P4.6",
+          "title": "Define and test deterministic tie-breaking behavior",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Bellman-Ford",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P5.1",
+          "title": "Implement Bellman-Ford",
+          "status": "not_started"
+        },
+        {
+          "id": "P5.2",
+          "title": "Add negative-edge shortest path tests",
+          "status": "not_started"
+        },
+        {
+          "id": "P5.3",
+          "title": "Add negative cycle detection and reporting",
+          "status": "not_started"
+        },
+        {
+          "id": "P5.4",
+          "title": "Document behavior for negative cycle scenarios",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "name": "Topological Sort and Connected Components",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P6.1",
+          "title": "Implement topological sort",
+          "status": "not_started"
+        },
+        {
+          "id": "P6.2",
+          "title": "Add topological sort tests for DAG and cycle cases",
+          "status": "not_started"
+        },
+        {
+          "id": "P6.3",
+          "title": "Implement weak connected components",
+          "status": "not_started"
+        },
+        {
+          "id": "P6.4",
+          "title": "Implement strongly connected components",
+          "status": "not_started"
+        },
+        {
+          "id": "P6.5",
+          "title": "Add component partition and stability tests",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "name": "Minimum Spanning Tree",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P7.1",
+          "title": "Implement Kruskal and/or Prim",
+          "status": "not_started"
+        },
+        {
+          "id": "P7.2",
+          "title": "Add MST result model",
+          "status": "not_started"
+        },
+        {
+          "id": "P7.3",
+          "title": "Add MST fixture tests",
+          "status": "not_started"
+        },
+        {
+          "id": "P7.4",
+          "title": "Define disconnected graph behavior and add tests",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "name": "GraphML Serialization",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P8.1",
+          "title": "Implement GraphML writer",
+          "status": "not_started"
+        },
+        {
+          "id": "P8.2",
+          "title": "Implement GraphML reader",
+          "status": "not_started"
+        },
+        {
+          "id": "P8.3",
+          "title": "Add GraphML round-trip tests",
+          "status": "not_started"
+        },
+        {
+          "id": "P8.4",
+          "title": "Add malformed and unsupported GraphML input tests",
+          "status": "not_started"
+        },
+        {
+          "id": "P8.5",
+          "title": "Document supported GraphML subset and limitations",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P9",
+      "name": "Hardening and Release Readiness",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P9.1",
+          "title": "Add GitHub Actions CI for dotnet build and dotnet test",
+          "status": "not_started"
+        },
+        {
+          "id": "P9.2",
+          "title": "Add analyzer and formatting enforcement",
+          "status": "not_started"
+        },
+        {
+          "id": "P9.3",
+          "title": "Add public API compatibility checks",
+          "status": "not_started"
+        },
+        {
+          "id": "P9.4",
+          "title": "Publish quickstart docs for graph creation and algorithms",
+          "status": "not_started"
+        },
+        {
+          "id": "P9.5",
+          "title": "Harden package metadata and release checklist",
+          "status": "not_started"
+        },
+        {
+          "id": "P9.6",
+          "title": "Validate all documentation examples in CI",
+          "status": "not_started"
+        }
+      ]
+    }
+  ],
+  "crossCutting": [
+    {
+      "id": "C1",
+      "title": "Maintain QuikGraph behavior parity backlog",
+      "status": "in_progress"
+    },
+    {
+      "id": "C2",
+      "title": "Port high-value QuikGraph contract tests",
+      "status": "not_started"
+    },
+    {
+      "id": "C3",
+      "title": "Add benchmark project after shortest path stabilization",
+      "status": "not_started"
+    },
+    {
+      "id": "C4",
+      "title": "Keep docs updated after each major feature slice",
+      "status": "in_progress"
+    },
+    {
+      "id": "C5",
+      "title": "Record architecture tradeoffs as ADRs in docs/decisions",
+      "status": "in_progress"
+    },
+    {
+      "id": "C6",
+      "title": "Enforce class and struct support in all new API and algorithm tests",
+      "status": "in_progress"
+    },
+    {
+      "id": "C7",
+      "title": "Commit after each completed phase",
+      "status": "in_progress"
+    },
+    {
+      "id": "C8",
+      "title": "Use dotnet build and dotnet test at each phase gate",
+      "status": "in_progress"
+    }
+  ]
+}

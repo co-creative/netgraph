@@ -98,6 +98,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Ensure the implementation supports both value types and reference types for vertices and edges, including `(record) struct` and class-based models.
 - Commit after each completed phase before starting the next phase.
 - When new user instructions change workflow or constraints, update `AGENTS.md` in the same turn.
+- Maintain a JSON progress checklist at `docs/IMPLEMENTATION_CHECKLIST.json` and update task statuses as work advances.
 
 ## Definition of Done (per feature)
 - Public API shape reviewed and documented.
