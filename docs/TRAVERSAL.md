@@ -4,27 +4,20 @@ This document defines current traversal behavior for directed graphs.
 
 ## Supported Algorithms
 
-- Breadth-first search (BFS)
-- Depth-first search (DFS, pre-order)
+The traversal surface currently supports breadth-first search (BFS) and depth-first search (DFS, pre-order).
 
 ## Preconditions
 
-- The start vertex must already exist in the graph.
-- If the start vertex does not exist, traversal throws `ArgumentException` with parameter name `startVertex`.
+The start vertex must already exist in the graph. If it does not, traversal throws `ArgumentException` with parameter name `startVertex`.
 
 ## Deterministic Order Contract
 
-- Traversal order follows the graph's outgoing edge enumeration order.
-- In `DirectedAdjacencyGraph`, this corresponds to edge insertion order.
-- DFS preserves this ordering contract by reversing push order on the internal stack.
+Traversal order follows the graph's outgoing-edge enumeration order. In `DirectedAdjacencyGraph`, that means insertion order. DFS preserves the same public ordering contract by reversing push order on its internal stack.
 
 ## Visited-Set Behavior
 
-- Traversal visits each vertex at most once.
-- Cycles are handled safely by visited-set checks.
-- `TraversalOptions<TVertex>.VertexComparer` controls vertex equality semantics in the visited set.
+Traversal visits each vertex at most once, and cycles are handled safely through visited-set checks. `TraversalOptions<TVertex>.VertexComparer` controls vertex equality semantics for that visited state.
 
 ## Scope
 
-- Current traversal starts from a single start vertex and returns only reachable vertices.
-- Disconnected components are not automatically traversed by these methods.
+Current traversal starts from one start vertex and returns only reachable vertices. Disconnected components are not traversed automatically by these methods.

@@ -40,16 +40,7 @@ Longer term, matching APIs should make scope explicit: maximal vs maximum, bipar
 
 ## Practical Mapping to `Net.Code.Graph`
 
-1. Already implemented:
-   - Articulation points and bridges.
-   - Greedy maximal matching.
-   - Degree/eccentricity/radius/diameter measurements.
-2. Planned next wave:
-   - Prim (MST complement to Kruskal).
-   - Floyd-Warshall and Johnson (all-pairs shortest paths).
-   - Hopcroft-Karp (maximum bipartite matching).
-   - Connectivity metrics (`k`-connectivity style).
-   - Coloring heuristics and ranking metrics.
+The currently implemented baseline includes articulation points and bridges, greedy maximal matching, and measurement APIs for degree/eccentricity/radius/diameter. The planned next wave focuses on Prim as a complement to Kruskal, Floyd-Warshall and Johnson for all-pairs shortest paths, Hopcroft-Karp for maximum bipartite matching, connectivity metrics in the `k`-connectivity family, and coloring/ranking algorithm slices.
 
 These roadmap items are tracked in `docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`.
 

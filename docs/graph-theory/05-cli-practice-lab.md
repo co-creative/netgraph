@@ -13,8 +13,7 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspe
 
 Goal:
 
-1. Confirm `isDirected` differs between undirected and directed graphs.
-2. Confirm vertex and edge counts match what you see in each DOT file.
+Confirm that `isDirected` differs between undirected and directed graphs, and verify that vertex/edge counts match what you expect from each DOT file.
 
 Treat this as a model-validation step. If counts or directedness are wrong here, every downstream algorithm result will be misleading.
 
@@ -37,10 +36,9 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run s
 
 Goal:
 
-1. Compare returned `path` and `distance`.
-2. Confirm A* consumes `h` node attributes successfully.
+Compare returned `path` and `distance`, and confirm that A* consumes `h` node attributes successfully.
 
-When both algorithms return the same optimal path, that is expected for admissible heuristics. Differences in explored states or performance are still meaningful, especially on larger graphs.
+When both algorithms return the same optimal path, that is expected for admissible heuristics. Differences in explored states or performance are still meaningful, especially on larger graphs, because they reflect search efficiency rather than correctness.
 
 ## Step 4: Modify and Re-Run
 

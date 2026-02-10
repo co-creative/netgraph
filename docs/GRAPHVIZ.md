@@ -4,15 +4,11 @@
 
 ## Package Boundary
 
-- Package: `Net.Code.Graph.Graphviz`
-- Core dependency: `Net.Code.Graph`
-- No dependency from `Net.Code.Graph` back to Graphviz package.
+The package boundary is one-way: `Net.Code.Graph.Graphviz` depends on `Net.Code.Graph`, and `Net.Code.Graph` does not depend back on the Graphviz package.
 
 ## Supported API
 
-- `DotSerializer.WriteDirected(...)`
-- `DotSerializer.WriteUndirected(...)`
-- `DotWriteOptions<TVertex, TEdge>`
+The primary API consists of `DotSerializer.WriteDirected(...)`, `DotSerializer.WriteUndirected(...)`, and `DotWriteOptions<TVertex, TEdge>`.
 
 ## Example
 
@@ -33,13 +29,8 @@ var dot = DotSerializer.WriteDirected(
 
 ## Output Rules
 
-- Directed graphs use `digraph` and `->`.
-- Undirected graphs use `graph` and `--`.
-- Vertex ids are quoted and must be non-empty and unique.
-- Attributes are emitted deterministically (ordinal key order).
-- Labels can be supplied via selectors in `DotWriteOptions`.
+Directed graphs emit `digraph` and `->`, while undirected graphs emit `graph` and `--`. Vertex ids are quoted and must be non-empty and unique. Attributes are emitted deterministically in ordinal key order, and labels can be supplied through selectors in `DotWriteOptions`.
 
 ## Failure Behavior
 
-- Blank/duplicate vertex ids: `ArgumentException`.
-- Invalid attribute payloads (blank key / null value): `ArgumentException`.
+Blank or duplicate vertex ids raise `ArgumentException`, and invalid attribute payloads (blank key or null value) also raise `ArgumentException`.

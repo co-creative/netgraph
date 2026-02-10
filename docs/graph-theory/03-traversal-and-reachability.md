@@ -2,40 +2,25 @@
 
 Traversal answers: "What can I reach from this start vertex?"
 
-1. BFS explores by layers (fewest edges first).
-2. DFS explores depth-first (following one branch before backtracking).
+BFS explores by layers (fewest edges first), while DFS explores depth-first by following one branch before backtracking.
 
 ## Algorithm Intuition
 
 ### BFS
 
-1. Use a queue.
-2. Visit the start vertex first.
-3. Repeatedly dequeue one vertex and enqueue unvisited neighbors.
+The BFS process is queue-driven: visit the start vertex, repeatedly dequeue one vertex, and enqueue unvisited neighbors.
 
-Consequence:
-
-1. Vertices are visited in non-decreasing number of hops from the start.
-2. On unweighted graphs, BFS gives shortest paths by edge count.
+As a consequence, vertices are visited in non-decreasing number of hops from the start. On unweighted graphs, this gives shortest paths measured by edge count.
 
 ### DFS
 
-1. Use a stack (or recursion).
-2. Follow one branch as far as possible.
-3. Backtrack when no unvisited neighbor remains.
+DFS is stack- (or recursion-) driven: follow one branch as far as possible, then backtrack when no unvisited neighbor remains.
 
-Consequence:
-
-1. DFS is excellent for structural checks (cycle detection, connected components, articulation points, bridges).
-2. Visit order is sensitive to neighbor ordering.
+This makes DFS a strong foundation for structural checks such as cycle detection, connected components, articulation points, and bridges. Visit order remains sensitive to neighbor ordering.
 
 ## Complexity
 
-For adjacency-list graphs:
-
-1. BFS time: `O(|V| + |E|)`.
-2. DFS time: `O(|V| + |E|)`.
-3. Extra space: `O(|V|)` for visited state + queue/stack.
+For adjacency-list graphs, BFS and DFS both run in `O(|V| + |E|)` time and use `O(|V|)` extra space for visited state plus queue/stack.
 
 ## Practical Example (Dependency Graph)
 
@@ -59,10 +44,7 @@ var dfs = graph.Algorithms().Traversal().DepthFirst("WebApp");
 // dfs.VisitOrder: depth-first discovery
 ```
 
-Interpretation:
-
-1. BFS helps answer "what becomes reachable first?"
-2. DFS helps answer "what structure do I encounter along deep branches?"
+Interpretation is practical: BFS helps answer “what becomes reachable first?”, while DFS helps answer “what structure do I encounter along deep branches?”.
 
 ## CLI Support in This Repository
 

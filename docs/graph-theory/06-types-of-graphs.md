@@ -4,26 +4,15 @@ This chapter expands the "types of graphs" part of graph-theory fundamentals wit
 
 ## Core Types You Should Recognize
 
-1. Directed graph: edges have direction (`u -> v`).
-2. Undirected graph: edges are symmetric (`u -- v`).
-3. Weighted graph: edges carry a cost (`weight`).
-4. Complete graph: every pair of distinct vertices has an edge.
-5. Bipartite graph: vertices can be split into two sets, with edges only across sets.
-6. DAG: directed acyclic graph (no directed cycle).
+A directed graph has directional edges (`u -> v`), while an undirected graph has symmetric edges (`u -- v`). A weighted graph attaches cost values to edges (for example `weight`). A complete graph contains an edge between every pair of distinct vertices. A bipartite graph can be split into two vertex sets with edges only across sets. A DAG is a directed acyclic graph with no directed cycle.
 
 ## Why Graph Type Is an Algorithm Constraint
 
-1. Topological sort only applies to DAGs.
-2. Minimum spanning tree is defined for undirected weighted graphs.
-3. Strongly connected components are a directed-graph concept.
-4. Bipartite structure enables specialized matching algorithms.
-5. Complete graphs are dense; representation and algorithm choices can change for dense workloads.
+Topological sort only applies to DAGs, minimum spanning trees are defined for undirected weighted graphs, and strongly connected components are a directed-graph concept. Bipartite structure enables specialized matching algorithms, while complete graphs are dense enough that representation and algorithm choices can shift compared to sparse workloads.
 
 ## DOT Visuals
 
-1. Complete graph: [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot)
-2. Bipartite graph: [`dot/types-bipartite.dot`](dot/types-bipartite.dot)
-3. DAG example: [`dot/dependency-dag.dot`](dot/dependency-dag.dot)
+Use these DOT files for visual grounding: [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot) for a complete graph, [`dot/types-bipartite.dot`](dot/types-bipartite.dot) for a bipartite graph, and [`dot/dependency-dag.dot`](dot/dependency-dag.dot) for a DAG.
 
 ## Model the Same Graph Types in `Net.Code.Graph`
 
@@ -69,10 +58,7 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspe
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
 ```
 
-You can quickly confirm:
-
-1. Directed vs undirected by `isDirected`.
-2. Dense vs sparse by comparing `edgeCount` to `vertexCount`.
+You can quickly confirm directed versus undirected behavior through `isDirected`, and get a first density signal by comparing `edgeCount` to `vertexCount`.
 
 ## Practice
 

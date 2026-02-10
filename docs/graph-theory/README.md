@@ -6,40 +6,22 @@ Use this guide when you want to learn concepts and immediately apply them in cod
 
 ## Learning Path
 
-1. [Core Concepts](01-core-concepts.md)
-2. [Modeling Graphs in .NET](02-modeling-graphs-in-net-code-graph.md)
-3. [Traversal and Reachability](03-traversal-and-reachability.md)
-4. [Shortest Paths](04-shortest-paths.md)
-5. [CLI Practice Lab](05-cli-practice-lab.md)
-6. [Types of Graphs](06-types-of-graphs.md)
-7. [Graph Representations](07-graph-representations.md)
-8. [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md)
-9. [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md)
-10. [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md)
-11. [Advanced Concepts and Algorithm Roadmap](11-advanced-concepts-and-algorithm-roadmap.md)
+Follow this order for progressive learning: [Core Concepts](01-core-concepts.md), [Modeling Graphs in .NET](02-modeling-graphs-in-net-code-graph.md), [Traversal and Reachability](03-traversal-and-reachability.md), [Shortest Paths](04-shortest-paths.md), [CLI Practice Lab](05-cli-practice-lab.md), [Types of Graphs](06-types-of-graphs.md), [Graph Representations](07-graph-representations.md), [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md), [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md), [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md), and [Advanced Concepts and Algorithm Roadmap](11-advanced-concepts-and-algorithm-roadmap.md).
 
 ## Included DOT Examples
 
-1. [`dot/social-network.dot`](dot/social-network.dot) (undirected)
-2. [`dot/dependency-dag.dot`](dot/dependency-dag.dot) (directed acyclic graph)
-3. [`dot/route-map.dot`](dot/route-map.dot) (directed weighted graph with A* heuristics)
-4. [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot) (complete graph)
-5. [`dot/types-bipartite.dot`](dot/types-bipartite.dot) (bipartite graph)
-6. [`dot/walks-and-cycles.dot`](dot/walks-and-cycles.dot) (walk/path/cycle playground)
-7. [`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot) (articulation/bridge playground)
-8. [`dot/matching-bipartite.dot`](dot/matching-bipartite.dot) (matching playground)
+This folder includes reusable DOT playgrounds for core graph concepts: [`dot/social-network.dot`](dot/social-network.dot) for undirected social links, [`dot/dependency-dag.dot`](dot/dependency-dag.dot) for DAG dependency flow, [`dot/route-map.dot`](dot/route-map.dot) for weighted shortest-path experiments, [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot) and [`dot/types-bipartite.dot`](dot/types-bipartite.dot) for graph-type exploration, [`dot/walks-and-cycles.dot`](dot/walks-and-cycles.dot) for cycle/path reasoning, and [`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot) with [`dot/matching-bipartite.dot`](dot/matching-bipartite.dot) for structure/matching exercises.
 
 ## Prerequisites
 
-1. .NET SDK installed (`net10.0` target in this repository).
-2. Build and test from repo root:
+Install the .NET SDK (the repository targets `net10.0`), then build and test from the repo root:
 
 ```bash
 dotnet build
 dotnet test
 ```
 
-3. CLI available (from source):
+You can run the CLI directly from source:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- --help
@@ -56,26 +38,10 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run s
 
 This expanded tutorial is aligned with the GeeksforGeeks graph-theory tutorial sequence and related concept pages:
 
-1. [Graph Theory Tutorial](https://www.geeksforgeeks.org/dsa/graph-theory-tutorial/)
-2. [Graph and its representations](https://www.geeksforgeeks.org/graph-and-its-representations/)
-3. [Walks, Trails, Paths, Cycles and Circuits](https://www.geeksforgeeks.org/walks-trails-paths-cycles-and-circuits-in-graph/)
-4. [Graph Measurements](https://www.geeksforgeeks.org/graph-measurements-length-distance-diameter-eccentricity-radius-center/)
-5. [Cut Vertices / Articulation Points](https://www.geeksforgeeks.org/dsa/articulation-points-or-cut-vertices-in-a-graph/)
-6. [Bridges in a graph](https://www.geeksforgeeks.org/bridge-in-a-graph/)
-7. [Independent sets, vertex cover, and matching](https://www.geeksforgeeks.org/dsa/properties-of-a-graph-and-its-applications/)
+Key references are [Graph Theory Tutorial](https://www.geeksforgeeks.org/dsa/graph-theory-tutorial/), [Graph and its representations](https://www.geeksforgeeks.org/graph-and-its-representations/), [Walks, Trails, Paths, Cycles and Circuits](https://www.geeksforgeeks.org/walks-trails-paths-cycles-and-circuits-in-graph/), [Graph Measurements](https://www.geeksforgeeks.org/graph-measurements-length-distance-diameter-eccentricity-radius-center/), [Cut Vertices / Articulation Points](https://www.geeksforgeeks.org/dsa/articulation-points-or-cut-vertices-in-a-graph/), [Bridges in a graph](https://www.geeksforgeeks.org/bridge-in-a-graph/), and [Independent sets, vertex cover, and matching](https://www.geeksforgeeks.org/dsa/properties-of-a-graph-and-its-applications/).
 
 Additional conceptual coverage and algorithm taxonomy are cross-checked with Tutorialspoint's graph-theory index and linked pages:
 
-1. [Graph Theory Index](https://www.tutorialspoint.com/graph_theory/index.htm)
-2. [Graph Traversability](https://www.tutorialspoint.com/graph_theory/graph_theory_traversability.htm)
-3. [Graph Matchings](https://www.tutorialspoint.com/graph_theory/graph_theory_matchings.htm)
-4. [Floyd-Warshall Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_floydwarshall_algorithm.htm)
-5. [Johnson's Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_johnsons_algorithm.htm)
-6. [Prim's Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_prims_algorithm.htm)
-7. [Hopcroft-Karp Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_hopcroftkarp_algorithm.htm)
-8. [Graph Coloring](https://www.tutorialspoint.com/graph_theory/graph_theory_graph_coloring.htm)
-9. [Graph Isomorphism](https://www.tutorialspoint.com/graph_theory/graph_theory_isomorphism.htm)
-10. [PageRank Centrality](https://www.tutorialspoint.com/graph_theory/graph_theory_page_rank_centrality.htm)
-11. [Graph Connectivity](https://www.tutorialspoint.com/graph_theory/graph_theory_connectivity.htm)
+Supplementary Tutorialspoint references include the [Graph Theory Index](https://www.tutorialspoint.com/graph_theory/index.htm), [Graph Traversability](https://www.tutorialspoint.com/graph_theory/graph_theory_traversability.htm), [Graph Matchings](https://www.tutorialspoint.com/graph_theory/graph_theory_matchings.htm), [Floyd-Warshall Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_floydwarshall_algorithm.htm), [Johnson's Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_johnsons_algorithm.htm), [Prim's Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_prims_algorithm.htm), [Hopcroft-Karp Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_hopcroftkarp_algorithm.htm), [Graph Coloring](https://www.tutorialspoint.com/graph_theory/graph_theory_graph_coloring.htm), [Graph Isomorphism](https://www.tutorialspoint.com/graph_theory/graph_theory_isomorphism.htm), [PageRank Centrality](https://www.tutorialspoint.com/graph_theory/graph_theory_page_rank_centrality.htm), and [Graph Connectivity](https://www.tutorialspoint.com/graph_theory/graph_theory_connectivity.htm).
 
 Continue with [Core Concepts](01-core-concepts.md).

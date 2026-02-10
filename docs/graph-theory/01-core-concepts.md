@@ -2,50 +2,28 @@
 
 Graph theory models relationships.
 
-1. A `vertex` (or node) is an entity.
-2. An `edge` is a relationship between two vertices.
-3. A `directed edge` has an arrow (`A -> B`).
-4. An `undirected edge` has no arrow (`A -- B`).
-5. A `path` is a sequence of connected vertices.
-6. A `cycle` is a path that returns to its start.
+A `vertex` (or node) represents an entity, and an `edge` represents a relationship between two entities. If the relationship has direction, the edge is directed (`A -> B`); if it does not, the edge is undirected (`A -- B`). A `path` is a sequence of connected vertices, and a `cycle` is a path that eventually returns to its starting vertex.
 
 ## Formal Model
 
-A graph is commonly written as `G = (V, E)`:
-
-1. `V` is the set of vertices.
-2. `E` is the set of edges.
+A graph is commonly written as `G = (V, E)`, where `V` is the set of vertices and `E` is the set of edges.
 
 For a directed graph, each edge is an ordered pair `(u, v)`.
 For an undirected graph, each edge is an unordered pair `{u, v}`.
 
-In practice:
-
-1. Vertex identity should be stable because algorithms rely on equality.
-2. Edge meaning should be explicit (dependency, route, capacity, similarity, ...).
+In practice, vertex identity should be stable because algorithms rely on equality, and edge meaning should be explicit (for example dependency, route, capacity, or similarity) so algorithm output is interpretable.
 
 ## Core Terminology You Will Reuse
 
-1. Adjacent vertices: vertices joined by one edge.
-2. Degree: number of incident edges (or in/out degree for directed graphs).
-3. Reachability: whether a vertex can be reached from another by following edges.
-4. Connectedness:
-   - Undirected: one connected component means every vertex can reach every other.
-   - Directed: use weak/strong connected components.
+Adjacent vertices are vertices joined by one edge. Degree describes the number of incident edges (or in/out degree for directed graphs). Reachability describes whether one vertex can be reached from another by following edges. Connectedness depends on graph type: in undirected graphs, one connected component means every vertex can reach every other vertex, while in directed graphs you reason with weak and strong connected components.
 
 ## Why These Concepts Matter for Algorithms
 
-1. Direction decides which paths are legal.
-2. Weights decide what "shortest" means.
-3. Connectedness tells you whether a solution can exist at all.
-4. Acyclic vs cyclic structure changes which algorithms apply (for example topological sort requires acyclicity).
+Direction decides which paths are legal, weights decide what “shortest” means, and connectedness tells you whether a solution can exist at all. Acyclic versus cyclic structure also changes which algorithms apply; for example, topological sorting requires acyclicity.
 
 ## Visual Intuition with DOT
 
-Open the included files:
-
-1. [`social-network.dot`](dot/social-network.dot): undirected friendships.
-2. [`dependency-dag.dot`](dot/dependency-dag.dot): directed build dependencies.
+Open the included files to build intuition: [`social-network.dot`](dot/social-network.dot) shows undirected friendships, while [`dependency-dag.dot`](dot/dependency-dag.dot) shows directed build dependencies.
 
 ## Build the Same Idea in `Net.Code.Graph`
 
@@ -78,11 +56,7 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspe
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
 ```
 
-Interpretation:
-
-1. `isDirected: false` means undirected relationships.
-2. `isDirected: true` means arrow-based relationships.
-3. `vertices` and `edges` help you sanity-check the model before algorithm work.
+Interpretation is straightforward: `isDirected: false` means undirected relationships, `isDirected: true` means arrow-based relationships, and the `vertices`/`edges` counts help sanity-check the model before algorithm work.
 
 ## Practice
 

@@ -51,9 +51,7 @@ var graph = Graph.CreateDirected<City, Road>(
 
 ## Modeling Heuristics
 
-1. Keep `TVertex` immutable whenever possible.
-2. Put algorithm-specific data on edges (for example `Weight`, `Capacity`).
-3. If using class vertices, ensure equality behavior matches your domain.
+Keep `TVertex` immutable whenever possible, place algorithm-specific data on edges (for example `Weight` or `Capacity`), and make class-vertex equality behavior an explicit domain decision instead of an accidental default.
 
 In practice, start from the simplest stable model that preserves domain meaning. If the graph is primarily computational, value models are often enough. If the graph is tightly coupled to a rich domain model, classes may be more natural. Either way, avoid hidden mutable state on identity-bearing fields once vertices are inside graph structures.
 
@@ -61,8 +59,7 @@ In practice, start from the simplest stable model that preserves domain meaning.
 
 Your CLI inputs are text-based models of the same concepts.
 
-1. Vertex identity in DOT/GML/GraphML maps to `TVertex`.
-2. Edge attributes such as `weight` map to edge metadata used by algorithms.
+Vertex identity in DOT/GML/GraphML maps to `TVertex`, and edge attributes such as `weight` map naturally to edge metadata consumed by algorithms.
 
 Try this:
 

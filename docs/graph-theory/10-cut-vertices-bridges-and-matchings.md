@@ -2,24 +2,15 @@
 
 This chapter covers three high-value theory topics often referenced with connectivity analysis.
 
-1. Cut vertex (articulation point): removing it increases connected components.
-2. Bridge (cut edge): removing it increases connected components.
-3. Matching: a set of edges with no shared endpoint.
+A cut vertex (articulation point) is a vertex whose removal increases connected components. A bridge (cut edge) is an edge whose removal increases connected components. A matching is a set of edges with no shared endpoint.
 
 ## Theory: Why Cut Vertices and Bridges Matter
 
-1. They identify single points of failure in connectivity.
-2. In infrastructure or dependency networks, they highlight fragile joins.
-3. In DFS-based analysis, they are detected using discovery times and low-link values.
+These structures identify single points of failure in connectivity. In infrastructure or dependency networks, they reveal fragile joins where one removed element can partition the graph. In DFS-based analysis they are detected using discovery times and low-link values.
 
 Low-link intuition:
 
-1. `disc(v)`: DFS discovery timestamp of vertex `v`.
-2. `low(v)`: earliest reachable discovery timestamp from `v`'s DFS subtree via tree or back edges.
-3. Bridge condition (tree edge `v -> to`): `low(to) > disc(v)`.
-4. Articulation condition:
-   - DFS root with more than one child
-   - Non-root vertex `v` where some child `to` has `low(to) >= disc(v)`
+`disc(v)` is the DFS discovery timestamp of vertex `v`, and `low(v)` is the earliest discovery timestamp reachable from `v`'s DFS subtree via tree or back edges. A tree edge `v -> to` is a bridge when `low(to) > disc(v)`. A vertex is an articulation point when it is a DFS root with more than one child, or when it is a non-root vertex `v` with a child `to` satisfying `low(to) >= disc(v)`.
 
 Reference graph:
 [`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot)
@@ -68,10 +59,7 @@ var matching = bipartite.Algorithms().Matching().GreedyMaximalMatching();
 
 Theory distinction:
 
-1. Maximal matching: cannot add one more edge without conflict.
-2. Maximum matching: has the largest possible number of edges.
-
-Every maximum matching is maximal, but not every maximal matching is maximum.
+A maximal matching cannot be extended by adding one more non-conflicting edge. A maximum matching has the largest possible number of edges. Every maximum matching is maximal, but not every maximal matching is maximum.
 
 ## CLI Illustration
 

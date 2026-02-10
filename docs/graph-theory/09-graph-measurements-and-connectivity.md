@@ -2,30 +2,15 @@
 
 Common graph measurements:
 
-1. Degree (undirected): number of incident edges.
-2. In-degree / out-degree (directed): incoming and outgoing edges.
-3. Distance: shortest path cost between two vertices.
-4. Eccentricity: max distance from one vertex to any reachable vertex.
-5. Radius: minimum eccentricity.
-6. Diameter: maximum eccentricity.
+Degree (undirected) is the number of incident edges, while in-degree and out-degree are the incoming and outgoing counts in directed graphs. Distance is shortest-path cost between vertices. Eccentricity is the maximum distance from one vertex to any reachable vertex, radius is the minimum eccentricity, and diameter is the maximum eccentricity.
 
 Connectivity concepts:
 
-1. Weakly connected components (ignoring direction).
-2. Strongly connected components (respecting direction).
+Weakly connected components ignore direction, while strongly connected components respect direction and require mutual reachability.
 
 ## Measurement Theory
 
-1. Eccentricity of vertex `v`: farthest distance from `v` to any reachable vertex.
-2. Radius: minimum eccentricity across vertices.
-3. Diameter: maximum eccentricity across vertices.
-4. Center: vertices whose eccentricity equals the radius.
-
-Interpretation:
-
-1. Radius indicates best-case worst-case distance.
-2. Diameter indicates global spread of the graph.
-3. Centers are natural hub candidates under distance-based criteria.
+Eccentricity of vertex `v` is the farthest distance from `v` to any reachable vertex. Radius is the minimum eccentricity across vertices, diameter is the maximum eccentricity, and centers are vertices whose eccentricity equals the radius. Radius gives a best-case bound on worst-case travel, diameter captures global spread, and centers are useful hub candidates under distance-based criteria.
 
 ## Example: Degrees and Distances in Code
 
@@ -62,9 +47,7 @@ var centers = distanceMetrics.Centers;
 
 ## Connectivity Theory
 
-1. Weak connectivity asks: "Is the graph connected if we ignore edge direction?"
-2. Strong connectivity asks: "Can every vertex reach every other vertex following directions?"
-3. Strong components partition directed graphs into maximal mutually reachable groups.
+Weak connectivity asks whether the graph is connected when direction is ignored. Strong connectivity asks whether every vertex can reach every other vertex following direction. Strong components partition directed graphs into maximal mutually reachable groups.
 
 ## Example: Weak and Strong Components
 

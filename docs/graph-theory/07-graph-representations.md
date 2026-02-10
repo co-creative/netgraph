@@ -2,17 +2,13 @@
 
 Graph-theory courses usually introduce two baseline internal representations:
 
-1. Adjacency list
-2. Adjacency matrix
+adjacency lists and adjacency matrices.
 
 `Net.Code.Graph` uses adjacency-list style structures (`DirectedAdjacencyGraph` and `UndirectedGraph`) because they scale well for sparse graphs.
 
 ## Why It Matters
 
-1. Adjacency list space is typically proportional to vertices + edges.
-2. Adjacency matrix space is proportional to vertices squared.
-3. Matrix checks for "is there an edge?" are constant-time by index lookup.
-4. List traversal of neighbors is natural for BFS, DFS, and shortest paths.
+Adjacency-list space is typically proportional to vertices plus edges, while adjacency-matrix space is proportional to the square of the vertex count. Matrices make direct edge-existence checks constant-time by index lookup, but adjacency lists make neighbor traversal much more natural for BFS, DFS, and shortest-path algorithms.
 
 ## Quick Complexity Comparison
 
@@ -22,10 +18,7 @@ Graph-theory courses usually introduce two baseline internal representations:
 | Enumerate neighbors of `v` | `O(deg(v))` | `O(|V|)` |
 | Check edge `(u, v)` | `O(deg(u))` worst-case | `O(1)` |
 
-Practical takeaway:
-
-1. Sparse graphs usually prefer adjacency lists.
-2. Very dense graphs or heavy edge-existence queries may benefit from matrix forms.
+Practical takeaway: sparse graphs usually prefer adjacency lists, while very dense graphs or workloads dominated by edge-existence checks may benefit from matrix-style representations.
 
 ## Convert a Graph to Adjacency List and Matrix Views
 
