@@ -64,4 +64,19 @@ public sealed class GraphFacadeCreationTests
 
         Assert.Equal([1, 2, 3, 4], result.VisitOrder);
     }
+
+    [Fact]
+    public void Algorithms_facade_exposes_structure_chain()
+    {
+        var graph = Graph.FromEdges(
+            new Edge<int>(1, 2),
+            new Edge<int>(2, 3),
+            new Edge<int>(4, 5));
+
+        var result = graph.Algorithms().Structure().WeaklyConnectedComponents();
+
+        Assert.Equal(2, result.ComponentCount);
+        Assert.Equal([1, 2, 3], result.Components[0]);
+        Assert.Equal([4, 5], result.Components[1]);
+    }
 }

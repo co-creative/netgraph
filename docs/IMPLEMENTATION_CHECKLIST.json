@@ -275,32 +275,32 @@
     {
       "id": "P6",
       "name": "Topological Sort and Connected Components",
-      "status": "not_started",
+      "status": "completed",
       "items": [
         {
           "id": "P6.1",
           "title": "Implement topological sort",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P6.2",
           "title": "Add topological sort tests for DAG and cycle cases",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P6.3",
           "title": "Implement weak connected components",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P6.4",
           "title": "Implement strongly connected components",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P6.5",
           "title": "Add component partition and stability tests",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     },

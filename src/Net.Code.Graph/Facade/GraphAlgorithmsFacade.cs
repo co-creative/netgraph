@@ -30,4 +30,10 @@ public sealed class GraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Shortest path facade.</returns>
     public ShortestPathAlgorithmsFacade<TVertex, TEdge> ShortestPath() => new(_graph);
+
+    /// <summary>
+    /// Gets structure-analysis algorithms.
+    /// </summary>
+    /// <returns>Structure-analysis facade.</returns>
+    public StructureAlgorithmsFacade<TVertex, TEdge> Structure() => new(_graph);
 }
