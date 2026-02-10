@@ -29,4 +29,10 @@ public sealed class UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Matching facade.</returns>
     public UndirectedMatchingAlgorithmsFacade<TVertex, TEdge> Matching() => new(_graph);
+
+    /// <summary>
+    /// Gets measurement algorithms.
+    /// </summary>
+    /// <returns>Measurement facade.</returns>
+    public UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements() => new(_graph);
 }

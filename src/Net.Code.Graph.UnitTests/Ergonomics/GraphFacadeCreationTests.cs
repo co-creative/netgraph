@@ -157,6 +157,20 @@ public sealed class GraphFacadeCreationTests
     }
 
     [Fact]
+    public void Algorithms_facade_exposes_measurements_chain()
+    {
+        var graph = Graph.CreateDirected<int, WeightedEdge>(
+        [
+            new(1, 2, 1),
+            new(2, 3, 2)
+        ]);
+
+        var diameter = graph.Algorithms().Measurements().Diameter(edge => edge.Capacity);
+
+        Assert.Equal(3d, diameter);
+    }
+
+    [Fact]
     public void Algorithms_facade_exposes_dag_shortest_path_chain()
     {
         var graph = Graph.CreateDirected<int, WeightedEdge>();

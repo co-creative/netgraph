@@ -44,6 +44,27 @@ T:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge>
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> MatchedVertices
 M:Property:System.Int32 Size
+T:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex>
+M:Method:System.Double GetEccentricity(TVertex vertex)
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Centers
+M:Property:System.Double Diameter
+M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Double> Eccentricities
+M:Property:System.Double Radius
+T:Net.Code.Graph.Algorithms.Measurements.GraphMeasurementExtensions
+M:Method:System.Int32 Degree<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex vertex, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Degrees<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Double Diameter<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
+M:Method:System.Double Diameter<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
+M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Double Eccentricity<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
+M:Method:System.Double Eccentricity<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex source, System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Int32 InDegree<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex vertex, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> InDegrees<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Int32 OutDegree<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex vertex, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> OutDegrees<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
+M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.Algorithms.ShortestPaths.BellmanFordResult<TVertex>
 M:Method:System.Double GetDistance(TVertex vertex)
 M:Method:System.Boolean TryGetPath(TVertex target, out System.Collections.Generic.IReadOnlyList<TVertex> path)
@@ -105,6 +126,15 @@ M:Property:System.Collections.Generic.IReadOnlyList<TVertex> VisitOrder
 T:Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex>
 M:Constructor:Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex>()
 M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
+T:Net.Code.Graph.DirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
+M:Method:System.Double Diameter(System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
+M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics(System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
+M:Method:System.Double Eccentricity(TVertex source, System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
+M:Method:System.Int32 InDegree(TVertex vertex, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> InDegrees(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Int32 OutDegree(TVertex vertex, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> OutDegrees(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Double Radius(System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
 T:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.Graph
@@ -124,6 +154,7 @@ M:Method:Net.Code.Graph.GraphAlgorithmsFacade<TVertex, TEdge> Algorithms<TVertex
 M:Method:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge> Algorithms<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 T:Net.Code.Graph.GraphAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge> Flow()
+M:Method:Net.Code.Graph.DirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements()
 M:Method:Net.Code.Graph.ShortestPathAlgorithmsFacade<TVertex, TEdge> ShortestPath()
 M:Method:Net.Code.Graph.StructureAlgorithmsFacade<TVertex, TEdge> Structure()
 M:Method:Net.Code.Graph.TraversalAlgorithmsFacade<TVertex, TEdge> Traversal()
@@ -208,9 +239,17 @@ M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> 
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex, Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex> options)
 T:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge> Matching()
+M:Method:Net.Code.Graph.UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements()
 M:Method:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge> Structure()
 T:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+T:Net.Code.Graph.UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
+M:Method:System.Int32 Degree(TVertex vertex, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Degrees(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Double Diameter(System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics(System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Double Eccentricity(TVertex source, System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Double Radius(System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)

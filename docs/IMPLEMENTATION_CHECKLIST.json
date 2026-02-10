@@ -668,7 +668,7 @@
         {
           "id": "P17.4",
           "title": "Add graph measurement APIs (degree utilities, eccentricity, radius, diameter)",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P17.5",

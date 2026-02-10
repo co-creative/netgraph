@@ -1,4 +1,5 @@
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Measurements;
 using Net.Code.Graph.Algorithms.Traversal;
 
 namespace Net.Code.Graph;
@@ -42,4 +43,10 @@ public sealed class GraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Flow facade.</returns>
     public FlowAlgorithmsFacade<TVertex, TEdge> Flow() => new(_graph);
+
+    /// <summary>
+    /// Gets measurement algorithms.
+    /// </summary>
+    /// <returns>Measurement facade.</returns>
+    public DirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements() => new(_graph);
 }
