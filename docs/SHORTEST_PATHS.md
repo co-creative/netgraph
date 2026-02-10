@@ -7,6 +7,7 @@ This document describes shortest-path behavior in the current MVP implementation
 - Dijkstra
 - A*
 - Bellman-Ford
+- DAG shortest paths (single-source)
 
 ## Preconditions
 
@@ -14,6 +15,8 @@ This document describes shortest-path behavior in the current MVP implementation
 - A* goal vertex must exist; otherwise `ArgumentException` (`goal`).
 - Edge weights must be finite and non-negative; otherwise `ArgumentOutOfRangeException` (`weightSelector`).
 - A* heuristic values must be finite; otherwise `ArgumentOutOfRangeException` (`heuristicSelector`).
+- DAG shortest paths require an acyclic directed graph; otherwise `InvalidOperationException`.
+- DAG shortest paths accept finite weights (including negative values).
 
 ## Result Contract
 

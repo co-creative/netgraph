@@ -36,4 +36,10 @@ public sealed class GraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Structure-analysis facade.</returns>
     public StructureAlgorithmsFacade<TVertex, TEdge> Structure() => new(_graph);
+
+    /// <summary>
+    /// Gets flow algorithms.
+    /// </summary>
+    /// <returns>Flow facade.</returns>
+    public FlowAlgorithmsFacade<TVertex, TEdge> Flow() => new(_graph);
 }

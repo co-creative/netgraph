@@ -86,3 +86,49 @@ var graph = Graph.FromEdges(
 var xml = GraphMlSerializer.WriteDirected(graph, value => value.ToString());
 var roundTripped = GraphMlSerializer.ReadDirected(xml, int.Parse);
 ```
+
+## 6. DAG shortest paths
+
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Abstractions;
+
+var graph = Graph.CreateDirected<int, WeightedEdge>();
+graph.AddEdge(new WeightedEdge(1, 2, 2));
+graph.AddEdge(new WeightedEdge(1, 3, 5));
+graph.AddEdge(new WeightedEdge(2, 3, -1));
+graph.AddEdge(new WeightedEdge(3, 4, 2));
+
+var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Weight);
+// result.GetDistance(4) == 3
+
+sealed class WeightedEdge(int source, int target, double weight) : IEdge<int>
+{
+    public int Source { get; } = source;
+    public int Target { get; } = target;
+    public double Weight { get; } = weight;
+}
+```
+
+## 7. Maximum flow / minimum cut
+
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Abstractions;
+
+var graph = Graph.CreateDirected<int, CapacityEdge>();
+graph.AddEdge(new CapacityEdge(1, 2, 3));
+graph.AddEdge(new CapacityEdge(1, 3, 2));
+graph.AddEdge(new CapacityEdge(2, 4, 3));
+graph.AddEdge(new CapacityEdge(3, 4, 3));
+
+var flow = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
+// flow.MaxFlow == 5
+
+sealed class CapacityEdge(int source, int target, double capacity) : IEdge<int>
+{
+    public int Source { get; } = source;
+    public int Target { get; } = target;
+    public double Capacity { get; } = capacity;
+}
+```

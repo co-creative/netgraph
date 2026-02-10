@@ -31,7 +31,16 @@ Status legend:
 | A* negative weight rejection | `Algorithms/ShortestPath/AStarShortestPathAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Contracts/QuikGraphParityTraversalAndShortestPathTests.cs` | parity | Throws `ArgumentOutOfRangeException`. |
 | A* finite-heuristic enforcement | A* heuristic contract (runtime safety) | `src/Net.Code.Graph.UnitTests/Contracts/QuikGraphParityTraversalAndShortestPathTests.cs` | parity | Non-finite heuristic values rejected. |
 | Bellman-Ford negative-cycle detection | `Algorithms/ShortestPath/BellmanFordShortestPathAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Contracts/QuikGraphParityTraversalAndShortestPathTests.cs` | parity | Reachable negative cycle detection verified. |
+| DAG shortest paths | `Algorithms/ShortestPath/DagShortestPathAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Contracts/QuikGraphParityFlowAndDagShortestPathTests.cs` | parity | Acyclic precondition and path behavior covered. |
 | Distances collection shape for unreachable vertices | QuikGraph exposes full distance map including unreachable | `src/Net.Code.Graph/Algorithms/ShortestPaths/ShortestPathResult.cs` | intentional_divergence | `Distances` stores reached vertices; `GetDistance` returns `PositiveInfinity` for unreachable targets. |
+
+## Maximum Flow / Minimum Cut
+
+| Category | QuikGraph reference | Net.Code.Graph coverage | Status | Notes |
+|---|---|---|---|---|
+| Edmonds-Karp simple flow behavior | `Algorithms/MaximumFlow/EdmondsKarpMaximumFlowAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Contracts/QuikGraphParityFlowAndDagShortestPathTests.cs` | parity | Max-flow value and basic scenario parity covered. |
+| Negative capacity rejection | `Algorithms/MaximumFlow/EdmondsKarpMaximumFlowAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Algorithms/MaximumFlowAlgorithmsTests.cs` | parity | Rejects non-finite/negative capacities. |
+| Source/sink validation | `Algorithms/MaximumFlow/EdmondsKarpMaximumFlowAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Algorithms/MaximumFlowAlgorithmsTests.cs` | parity | Missing vertices and same source/sink checks covered. |
 
 ## Follow-up Backlog
 

@@ -61,4 +61,17 @@ public sealed class ShortestPathAlgorithmsFacade<TVertex, TEdge>
         Func<TEdge, double> weightSelector,
         ShortestPathOptions<TVertex>? options = null) =>
         _graph.BellmanFord(source, weightSelector, options);
+
+    /// <summary>
+    /// Runs single-source shortest paths on a directed acyclic graph.
+    /// </summary>
+    /// <param name="source">Source vertex.</param>
+    /// <param name="weightSelector">Edge weight selector.</param>
+    /// <param name="options">Algorithm options.</param>
+    /// <returns>Shortest path result.</returns>
+    public ShortestPathResult<TVertex> DagShortestPaths(
+        TVertex source,
+        Func<TEdge, double> weightSelector,
+        ShortestPathOptions<TVertex>? options = null) =>
+        _graph.DagShortestPaths(source, weightSelector, options);
 }

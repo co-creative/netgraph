@@ -14,7 +14,9 @@
     "docs/ARCHITECTURE.md",
     "docs/IMPLEMENTATION_PLAN.md",
     "docs/POST_MVP_PLAN.md",
-    "docs/PARITY_MATRIX.md"
+    "docs/PARITY_MATRIX.md",
+    "docs/P13_ALGORITHM_PRIORITIZATION.md",
+    "docs/MAX_FLOW_MIN_CUT.md"
   ],
   "phases": [
     {
@@ -486,32 +488,32 @@
     {
       "id": "P13",
       "name": "API and Algorithm Expansion",
-      "status": "not_started",
+      "status": "completed",
       "items": [
         {
           "id": "P13.1",
           "title": "Prioritize high-value algorithms from parity and demand signals",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P13.2",
           "title": "Implement maximum flow/minimum cut algorithm slice",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P13.3",
           "title": "Implement at least one additional shortest-path variant",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P13.4",
           "title": "Expand facade APIs with explicit result objects and XML docs",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P13.5",
           "title": "Add class/struct parity tests for all new APIs and algorithms",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     },

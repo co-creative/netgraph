@@ -1,4 +1,5 @@
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Flow;
 using Net.Code.Graph.Algorithms.Traversal;
 using Net.Code.Graph.Structures;
 
@@ -78,5 +79,42 @@ public sealed class GraphFacadeCreationTests
         Assert.Equal(2, result.ComponentCount);
         Assert.Equal([1, 2, 3], result.Components[0]);
         Assert.Equal([4, 5], result.Components[1]);
+    }
+
+    [Fact]
+    public void Algorithms_facade_exposes_flow_chain()
+    {
+        var graph = Graph.CreateDirected<int, WeightedEdge>();
+        graph.AddEdge(new WeightedEdge(1, 2, 3));
+        graph.AddEdge(new WeightedEdge(1, 3, 2));
+        graph.AddEdge(new WeightedEdge(2, 4, 3));
+        graph.AddEdge(new WeightedEdge(3, 4, 3));
+
+        var result = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
+
+        Assert.Equal(5d, result.MaxFlow);
+    }
+
+    [Fact]
+    public void Algorithms_facade_exposes_dag_shortest_path_chain()
+    {
+        var graph = Graph.CreateDirected<int, WeightedEdge>();
+        graph.AddEdge(new WeightedEdge(1, 2, 2));
+        graph.AddEdge(new WeightedEdge(1, 3, 5));
+        graph.AddEdge(new WeightedEdge(2, 4, 1));
+        graph.AddEdge(new WeightedEdge(3, 4, 3));
+
+        var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Capacity);
+
+        Assert.Equal(3d, result.GetDistance(4));
+    }
+
+    private sealed class WeightedEdge(int source, int target, double capacity) : IEdge<int>
+    {
+        public int Source { get; } = source;
+
+        public int Target { get; } = target;
+
+        public double Capacity { get; } = capacity;
     }
 }

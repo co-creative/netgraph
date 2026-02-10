@@ -1,4 +1,5 @@
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Structure;
 
 namespace Net.Code.Graph.Algorithms.ShortestPaths;
 
@@ -247,6 +248,68 @@ public static class ShortestPathExtensions
                     EnsureFiniteHeuristic(heuristic, nameof(heuristicSelector));
                     var score = tentative + heuristic;
                     queue.Enqueue(target, (score, sequence++));
+                }
+            }
+        }
+
+        return new ShortestPathResult<TVertex>(source, distances, predecessors, comparer);
+    }
+
+    /// <summary>
+    /// Computes shortest paths from a source in a directed acyclic graph.
+    /// </summary>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <param name="source">The source vertex.</param>
+    /// <param name="weightSelector">Gets the edge weight (finite, may be negative).</param>
+    /// <param name="options">Algorithm options.</param>
+    /// <returns>Shortest path result.</returns>
+    public static ShortestPathResult<TVertex> DagShortestPaths<TVertex, TEdge>(
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
+        TVertex source,
+        Func<TEdge, double> weightSelector,
+        ShortestPathOptions<TVertex>? options = null)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(weightSelector);
+
+        if (!graph.ContainsVertex(source))
+        {
+            throw new ArgumentException("The source vertex must exist in the graph.", nameof(source));
+        }
+
+        var comparer = options?.VertexComparer ?? EqualityComparer<TVertex>.Default;
+        var topologicalSort = graph.TopologicalSort(comparer);
+        if (topologicalSort.HasCycle)
+        {
+            throw new InvalidOperationException("DAG shortest paths require an acyclic directed graph.");
+        }
+
+        var distances = new Dictionary<TVertex, double>(comparer) { [source] = 0d };
+        var predecessors = new Dictionary<TVertex, TVertex>(comparer);
+
+        foreach (var vertex in topologicalSort.Order)
+        {
+            if (!distances.TryGetValue(vertex, out var currentDistance))
+            {
+                continue;
+            }
+
+            foreach (var edge in graph.OutEdges(vertex))
+            {
+                var weight = weightSelector(edge);
+                EnsureFiniteWeight(weight, nameof(weightSelector));
+
+                var tentative = currentDistance + weight;
+                var target = edge.Target;
+                if (!distances.TryGetValue(target, out var existing) || tentative < existing)
+                {
+                    distances[target] = tentative;
+                    predecessors[target] = vertex;
                 }
             }
         }

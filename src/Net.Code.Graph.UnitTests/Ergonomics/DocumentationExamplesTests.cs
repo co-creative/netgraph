@@ -1,4 +1,5 @@
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Flow;
 using Net.Code.Graph.Algorithms.SpanningTrees;
 using Net.Code.Graph.Serialization.GraphMl;
 using Net.Code.Graph.Structures;
@@ -14,6 +15,15 @@ public sealed class DocumentationExamplesTests
         public int Target { get; } = target;
 
         public double Weight { get; } = weight;
+    }
+
+    private sealed class CapacityEdge(int source, int target, double capacity) : IEdge<int>
+    {
+        public int Source { get; } = source;
+
+        public int Target { get; } = target;
+
+        public double Capacity { get; } = capacity;
     }
 
     private readonly record struct WeightedUndirectedEdge(int Source, int Target, double Weight) : IEdge<int>;
@@ -83,5 +93,33 @@ public sealed class DocumentationExamplesTests
 
         Assert.Equal(3, roundTripped.VertexCount);
         Assert.Equal(2, roundTripped.EdgeCount);
+    }
+
+    [Fact]
+    public void Quickstart_dag_shortest_path_example_runs()
+    {
+        var graph = Graph.CreateDirected<int, WeightedEdge>();
+        graph.AddEdge(new WeightedEdge(1, 2, 2));
+        graph.AddEdge(new WeightedEdge(1, 3, 5));
+        graph.AddEdge(new WeightedEdge(2, 3, -1));
+        graph.AddEdge(new WeightedEdge(3, 4, 2));
+
+        var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Weight);
+
+        Assert.Equal(3d, result.GetDistance(4));
+    }
+
+    [Fact]
+    public void Quickstart_max_flow_example_runs()
+    {
+        var graph = Graph.CreateDirected<int, CapacityEdge>();
+        graph.AddEdge(new CapacityEdge(1, 2, 3));
+        graph.AddEdge(new CapacityEdge(1, 3, 2));
+        graph.AddEdge(new CapacityEdge(2, 4, 3));
+        graph.AddEdge(new CapacityEdge(3, 4, 3));
+
+        var result = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
+
+        Assert.Equal(5d, result.MaxFlow);
     }
 }
