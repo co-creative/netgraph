@@ -14,6 +14,19 @@ Connectivity concepts:
 1. Weakly connected components (ignoring direction).
 2. Strongly connected components (respecting direction).
 
+## Measurement Theory
+
+1. Eccentricity of vertex `v`: farthest distance from `v` to any reachable vertex.
+2. Radius: minimum eccentricity across vertices.
+3. Diameter: maximum eccentricity across vertices.
+4. Center: vertices whose eccentricity equals the radius.
+
+Interpretation:
+
+1. Radius indicates best-case worst-case distance.
+2. Diameter indicates global spread of the graph.
+3. Centers are natural hub candidates under distance-based criteria.
+
 ## Example: Degrees and Distances in Code
 
 ```csharp
@@ -46,6 +59,12 @@ var centers = distanceMetrics.Centers;
 ```
 
 `DistanceMetrics` ignores unreachable vertices when evaluating each source eccentricity.
+
+## Connectivity Theory
+
+1. Weak connectivity asks: "Is the graph connected if we ignore edge direction?"
+2. Strong connectivity asks: "Can every vertex reach every other vertex following directions?"
+3. Strong components partition directed graphs into maximal mutually reachable groups.
 
 ## Example: Weak and Strong Components
 

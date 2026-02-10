@@ -11,6 +11,14 @@ This chapter expands the "types of graphs" part of graph-theory fundamentals wit
 5. Bipartite graph: vertices can be split into two sets, with edges only across sets.
 6. DAG: directed acyclic graph (no directed cycle).
 
+## Why Graph Type Is an Algorithm Constraint
+
+1. Topological sort only applies to DAGs.
+2. Minimum spanning tree is defined for undirected weighted graphs.
+3. Strongly connected components are a directed-graph concept.
+4. Bipartite structure enables specialized matching algorithms.
+5. Complete graphs are dense; representation and algorithm choices can change for dense workloads.
+
 ## DOT Visuals
 
 1. Complete graph: [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot)

@@ -7,6 +7,13 @@ These terms are close but different:
 3. Path: walk with no repeated vertex.
 4. Cycle (directed): path that starts and ends at the same vertex.
 
+## Theory Notes
+
+1. Length of a walk/path is the number of edges, not vertices.
+2. Every path is a trail, and every trail is a walk.
+3. Not every walk is a trail/path because repetition may occur.
+4. A DAG has no directed cycles, which is exactly why topological ordering exists.
+
 Use this playground DOT graph:
 [`dot/walks-and-cycles.dot`](dot/walks-and-cycles.dot)
 
@@ -29,6 +36,12 @@ if (topo.HasCycle)
     Console.WriteLine("Graph contains at least one directed cycle.");
 }
 ```
+
+Cycle intuition:
+
+1. Topological ordering requires at least one vertex with in-degree zero.
+2. In a directed cycle, every vertex has a predecessor in the cycle.
+3. So a pure cycle prevents full topological ordering.
 
 ## Code Example: Path Query via Shortest Path Result
 

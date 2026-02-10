@@ -14,6 +14,19 @@ Graph-theory courses usually introduce two baseline internal representations:
 3. Matrix checks for "is there an edge?" are constant-time by index lookup.
 4. List traversal of neighbors is natural for BFS, DFS, and shortest paths.
 
+## Quick Complexity Comparison
+
+| Operation | Adjacency List | Adjacency Matrix |
+|---|---|---|
+| Space | `O(|V| + |E|)` | `O(|V|^2)` |
+| Enumerate neighbors of `v` | `O(deg(v))` | `O(|V|)` |
+| Check edge `(u, v)` | `O(deg(u))` worst-case | `O(1)` |
+
+Practical takeaway:
+
+1. Sparse graphs usually prefer adjacency lists.
+2. Very dense graphs or heavy edge-existence queries may benefit from matrix forms.
+
 ## Convert a Graph to Adjacency List and Matrix Views
 
 ```csharp

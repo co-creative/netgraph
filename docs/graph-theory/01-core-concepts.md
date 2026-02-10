@@ -9,6 +9,37 @@ Graph theory models relationships.
 5. A `path` is a sequence of connected vertices.
 6. A `cycle` is a path that returns to its start.
 
+## Formal Model
+
+A graph is commonly written as `G = (V, E)`:
+
+1. `V` is the set of vertices.
+2. `E` is the set of edges.
+
+For a directed graph, each edge is an ordered pair `(u, v)`.
+For an undirected graph, each edge is an unordered pair `{u, v}`.
+
+In practice:
+
+1. Vertex identity should be stable because algorithms rely on equality.
+2. Edge meaning should be explicit (dependency, route, capacity, similarity, ...).
+
+## Core Terminology You Will Reuse
+
+1. Adjacent vertices: vertices joined by one edge.
+2. Degree: number of incident edges (or in/out degree for directed graphs).
+3. Reachability: whether a vertex can be reached from another by following edges.
+4. Connectedness:
+   - Undirected: one connected component means every vertex can reach every other.
+   - Directed: use weak/strong connected components.
+
+## Why These Concepts Matter for Algorithms
+
+1. Direction decides which paths are legal.
+2. Weights decide what "shortest" means.
+3. Connectedness tells you whether a solution can exist at all.
+4. Acyclic vs cyclic structure changes which algorithms apply (for example topological sort requires acyclicity).
+
 ## Visual Intuition with DOT
 
 Open the included files:

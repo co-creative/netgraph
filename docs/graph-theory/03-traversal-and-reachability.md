@@ -5,6 +5,38 @@ Traversal answers: "What can I reach from this start vertex?"
 1. BFS explores by layers (fewest edges first).
 2. DFS explores depth-first (following one branch before backtracking).
 
+## Algorithm Intuition
+
+### BFS
+
+1. Use a queue.
+2. Visit the start vertex first.
+3. Repeatedly dequeue one vertex and enqueue unvisited neighbors.
+
+Consequence:
+
+1. Vertices are visited in non-decreasing number of hops from the start.
+2. On unweighted graphs, BFS gives shortest paths by edge count.
+
+### DFS
+
+1. Use a stack (or recursion).
+2. Follow one branch as far as possible.
+3. Backtrack when no unvisited neighbor remains.
+
+Consequence:
+
+1. DFS is excellent for structural checks (cycle detection, connected components, articulation points, bridges).
+2. Visit order is sensitive to neighbor ordering.
+
+## Complexity
+
+For adjacency-list graphs:
+
+1. BFS time: `O(|V| + |E|)`.
+2. DFS time: `O(|V| + |E|)`.
+3. Extra space: `O(|V|)` for visited state + queue/stack.
+
 ## Practical Example (Dependency Graph)
 
 Use [`dependency-dag.dot`](dot/dependency-dag.dot) as the conceptual picture, then run traversal in code:
@@ -26,6 +58,11 @@ var dfs = graph.Algorithms().Traversal().DepthFirst("WebApp");
 // bfs.VisitOrder: level-based discovery
 // dfs.VisitOrder: depth-first discovery
 ```
+
+Interpretation:
+
+1. BFS helps answer "what becomes reachable first?"
+2. DFS helps answer "what structure do I encounter along deep branches?"
 
 ## CLI Support in This Repository
 
