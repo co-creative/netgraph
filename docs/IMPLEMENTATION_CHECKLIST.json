@@ -169,7 +169,7 @@
     {
       "id": "P3",
       "name": "Traversal Algorithms (BFS, DFS)",
-      "status": "in_progress",
+      "status": "completed",
       "items": [
         {
           "id": "P3.1",
@@ -189,22 +189,22 @@
         {
           "id": "P3.4",
           "title": "Implement DFS traversal",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P3.5",
           "title": "Add DFS tests for disconnected and cyclic graphs",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P3.6",
           "title": "Add traversal options and deterministic ordering contract",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P3.7",
           "title": "Document traversal preconditions and edge-case behavior",
-          "status": "in_progress"
+          "status": "completed"
         }
       ]
     },

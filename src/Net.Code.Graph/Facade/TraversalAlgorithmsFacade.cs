@@ -26,4 +26,34 @@ public sealed class TraversalAlgorithmsFacade<TVertex, TEdge>
     /// <returns>Traversal result.</returns>
     public BreadthFirstTraversalResult<TVertex> BreadthFirst(TVertex startVertex) =>
         _graph.BreadthFirst(startVertex);
+
+    /// <summary>
+    /// Runs breadth-first traversal from a start vertex with options.
+    /// </summary>
+    /// <param name="startVertex">The start vertex.</param>
+    /// <param name="options">Traversal options.</param>
+    /// <returns>Traversal result.</returns>
+    public BreadthFirstTraversalResult<TVertex> BreadthFirst(
+        TVertex startVertex,
+        TraversalOptions<TVertex>? options) =>
+        _graph.BreadthFirst(startVertex, options);
+
+    /// <summary>
+    /// Runs depth-first traversal from a start vertex.
+    /// </summary>
+    /// <param name="startVertex">The start vertex.</param>
+    /// <returns>Traversal result.</returns>
+    public DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex) =>
+        _graph.DepthFirst(startVertex);
+
+    /// <summary>
+    /// Runs depth-first traversal from a start vertex with options.
+    /// </summary>
+    /// <param name="startVertex">The start vertex.</param>
+    /// <param name="options">Traversal options.</param>
+    /// <returns>Traversal result.</returns>
+    public DepthFirstTraversalResult<TVertex> DepthFirst(
+        TVertex startVertex,
+        TraversalOptions<TVertex>? options) =>
+        _graph.DepthFirst(startVertex, options);
 }
