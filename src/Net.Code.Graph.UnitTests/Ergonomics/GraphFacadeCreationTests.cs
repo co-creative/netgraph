@@ -43,6 +43,37 @@ public sealed class GraphFacadeCreationTests
     }
 
     [Fact]
+    public void Create_undirected_supports_collection_expression_edges()
+    {
+        var k4 = Graph.CreateUndirected<string>(
+        [
+            new("A", "B"),
+            new("A", "C"),
+            new("A", "D"),
+            new("B", "C"),
+            new("B", "D"),
+            new("C", "D")
+        ]);
+
+        Assert.Equal(4, k4.VertexCount);
+        Assert.Equal(6, k4.EdgeCount);
+    }
+
+    [Fact]
+    public void Create_undirected_supports_collection_expression_custom_edges()
+    {
+        var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>(
+        [
+            new(1, 2, 1),
+            new(2, 3, 2),
+            new(1, 3, 3)
+        ]);
+
+        Assert.Equal(3, graph.VertexCount);
+        Assert.Equal(3, graph.EdgeCount);
+    }
+
+    [Fact]
     public void From_edges_default_overload_creates_directed_graph()
     {
         var graph = Graph.FromEdges(
@@ -117,4 +148,6 @@ public sealed class GraphFacadeCreationTests
 
         public double Capacity { get; } = capacity;
     }
+
+    private readonly record struct WeightedUndirectedEdge(int Source, int Target, double Weight) : IEdge<int>;
 }

@@ -95,9 +95,13 @@ M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
 T:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.Graph
+M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> CreateDirected<TVertex>(System.Collections.Generic.IEnumerable<Net.Code.Graph.Structures.Edge<TVertex>> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> CreateDirected<TVertex>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, TEdge> CreateDirected<TVertex, TEdge>(System.Collections.Generic.IEnumerable<TEdge> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, TEdge> CreateDirected<TVertex, TEdge>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Structures.UndirectedGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> CreateUndirected<TVertex>(System.Collections.Generic.IEnumerable<Net.Code.Graph.Structures.Edge<TVertex>> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.Structures.UndirectedGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> CreateUndirected<TVertex>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Structures.UndirectedGraph<TVertex, TEdge> CreateUndirected<TVertex, TEdge>(System.Collections.Generic.IEnumerable<TEdge> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.Structures.UndirectedGraph<TVertex, TEdge> CreateUndirected<TVertex, TEdge>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> FromEdges<TVertex>(Net.Code.Graph.Structures.Edge<TVertex>[] edges)
 M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> FromEdges<TVertex>(System.Collections.Generic.IEnumerable<Net.Code.Graph.Structures.Edge<TVertex>> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
