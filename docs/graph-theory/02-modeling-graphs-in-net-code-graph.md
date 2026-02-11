@@ -62,7 +62,7 @@ var canReach = result.TryGetPath(new City("C"), out var path);
 Then validate your serialized input shape with CLI:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/route-map.dot --json
+ inspect --input docs/graph-theory/dot/route-map.dot --json
 ```
 
 If identity semantics and algorithm output both look stable, your model is a good baseline.

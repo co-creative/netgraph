@@ -30,14 +30,14 @@ dotnet test
 You can run the CLI directly from source:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- --help
+ --help
 ```
 
 ## First 2 Commands to Try
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/social-network.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --json
+ inspect --input docs/graph-theory/dot/social-network.dot --json
+ run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --json
 ```
 
 ## Topic Sources

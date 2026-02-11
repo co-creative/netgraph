@@ -28,29 +28,29 @@ The same vertices and edges can be expressed in DOT, GML, or GraphML and inspect
 Start with shape validation:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/social-network.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
+ inspect --input docs/graph-theory/dot/social-network.dot --json
+ inspect --input docs/graph-theory/dot/dependency-dag.dot --json
 ```
 
 Then render when visual checks are useful:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- render --input docs/graph-theory/dot/dependency-dag.dot --format svg --output docs/graph-theory/dot/dependency-dag.svg
+ render --input docs/graph-theory/dot/dependency-dag.dot --format svg --output docs/graph-theory/dot/dependency-dag.svg
 ```
 
 Run algorithm scenarios:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm astar --heuristic-key h --json
+ run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
+ run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm astar --heuristic-key h --json
 ```
 
 Add structure and risk diagnostics:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run components --input docs/graph-theory/dot/walks-and-cycles.dot --kind strong --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run cut-vertices --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+ run components --input docs/graph-theory/dot/walks-and-cycles.dot --kind strong --json
+ run cut-vertices --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+ run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
 ```
 
 Finally, modify one graph property and re-run to observe causal change:

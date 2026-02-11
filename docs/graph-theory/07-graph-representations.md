@@ -51,9 +51,9 @@ foreach (var edge in graph.Edges)
 Use CLI to inspect candidate graphs and estimate sparsity before selecting internal strategy.
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/types-complete-k4.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- convert --input docs/graph-theory/dot/dependency-dag.dot --to dot --output docs/graph-theory/dot/dependency-dag.normalized.dot
+ inspect --input docs/graph-theory/dot/types-complete-k4.dot --json
+ inspect --input docs/graph-theory/dot/dependency-dag.dot --json
+ convert --input docs/graph-theory/dot/dependency-dag.dot --to dot --output docs/graph-theory/dot/dependency-dag.normalized.dot
 ```
 
 If density is low, adjacency-list structures are typically the right default. If density is high and direct edge existence dominates, matrix-style views may be justified for specific workloads.

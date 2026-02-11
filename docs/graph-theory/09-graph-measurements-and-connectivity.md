@@ -79,10 +79,10 @@ var vertexConnectivity = resilience.VertexConnectivity;
 CLI checks:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/route-map.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source B --target F --algorithm dijkstra --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run components --input docs/graph-theory/dot/walks-and-cycles.dot --kind strong --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+ inspect --input docs/graph-theory/dot/route-map.dot --json
+ run shortest-path --input docs/graph-theory/dot/route-map.dot --source B --target F --algorithm dijkstra --json
+ run components --input docs/graph-theory/dot/walks-and-cycles.dot --kind strong --json
+ run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
 ```
 
 ## Practice

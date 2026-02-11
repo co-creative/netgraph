@@ -60,9 +60,9 @@ var reachable = result.TryGetPath("E", out var path);
 CLI equivalent:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/walks-and-cycles.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/walks-and-cycles.dot --source A --target E --algorithm dijkstra --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run topological-sort --input docs/graph-theory/dot/walks-and-cycles.dot --json
+ inspect --input docs/graph-theory/dot/walks-and-cycles.dot --json
+ run shortest-path --input docs/graph-theory/dot/walks-and-cycles.dot --source A --target E --algorithm dijkstra --json
+ run topological-sort --input docs/graph-theory/dot/walks-and-cycles.dot --json
 ```
 
 ## Practice

@@ -45,9 +45,9 @@ var weighted = Graph.CreateDirected<string, WeightedEdge>(
 Use inspection to validate type assumptions from files before selecting algorithms.
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/types-complete-k4.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/types-bipartite.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
+ inspect --input docs/graph-theory/dot/types-complete-k4.dot --json
+ inspect --input docs/graph-theory/dot/types-bipartite.dot --json
+ inspect --input docs/graph-theory/dot/dependency-dag.dot --json
 ```
 
 Then apply a type-specific algorithm. For example, run topological sorting on the DAG and matching on the bipartite graph.

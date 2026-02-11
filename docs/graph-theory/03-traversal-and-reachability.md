@@ -37,9 +37,9 @@ var dfs = graph.Algorithms().Traversal().DepthFirst("WebApp");
 Use CLI to reproduce the same analysis quickly:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy bfs --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy dfs --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run topological-sort --input docs/graph-theory/dot/dependency-dag.dot --json
+ run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy bfs --json
+ run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy dfs --json
+ run topological-sort --input docs/graph-theory/dot/dependency-dag.dot --json
 ```
 
 In practice, BFS highlights immediate blast radius first, while DFS reveals deep dependency chains and structural shape.

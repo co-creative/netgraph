@@ -61,10 +61,10 @@ In this example, vertices starting with `U` are treated as the left partition an
 Run equivalent CLI checks:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run cut-vertices --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run bridges --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run maximal-matching --input docs/graph-theory/dot/matching-bipartite.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- render --input docs/graph-theory/dot/matching-bipartite.dot --format svg --output docs/graph-theory/dot/matching-bipartite.svg
+ run cut-vertices --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+ run bridges --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+ run maximal-matching --input docs/graph-theory/dot/matching-bipartite.dot --json
+ render --input docs/graph-theory/dot/matching-bipartite.dot --format svg --output docs/graph-theory/dot/matching-bipartite.svg
 ```
 
 The CLI currently exposes greedy maximal matching as the command-line baseline. Use the core API for Hopcroft-Karp maximum matching when exact bipartite cardinality matters.

@@ -102,11 +102,11 @@ Use this decision flow when prioritizing advanced analytics:
 Use CLI for fast operational checks:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run pagerank --input docs/graph-theory/dot/social-network.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run centrality --input docs/graph-theory/dot/social-network.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run maximal-matching --input docs/graph-theory/dot/matching-bipartite.dot --json
+ run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
+ run pagerank --input docs/graph-theory/dot/social-network.dot --json
+ run centrality --input docs/graph-theory/dot/social-network.dot --json
+ run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+ run maximal-matching --input docs/graph-theory/dot/matching-bipartite.dot --json
 ```
 
 For advanced scenarios such as Floyd-Warshall/Johnson, Hopcroft-Karp maximum matching, and Eulerian traversal, use the core library APIs shown above.

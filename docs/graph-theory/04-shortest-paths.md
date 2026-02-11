@@ -45,9 +45,9 @@ var distance = dijkstra.GetDistance("F");
 Use CLI to compare Dijkstra, A*, and Bellman-Ford quickly:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm astar --heuristic-key h --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm bellman-ford --json
+ run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
+ run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm astar --heuristic-key h --json
+ run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm bellman-ford --json
 ```
 
 In this library, Dijkstra and A* reject negative weights, while Bellman-Ford reports negative-cycle metadata.
