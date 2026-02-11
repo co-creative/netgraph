@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-How should a team model airports, roads, or services so graph algorithms stay correct when data grows and objects are reused across the application?
+Why do route and dependency reports change after a data import even though the business entities look unchanged?
 
 ## Concept
 

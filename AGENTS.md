@@ -111,6 +111,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Prefer paragraph-first documentation style across `docs/` for explanatory content; reserve lists primarily for checklists, command catalogs, and compact API inventories.
 - Expand acronyms on first use in each documentation page (for example "breadth-first search (BFS)") and keep shared acronym definitions in `docs/ACRONYMS.md`.
 - For concept-oriented documentation, introduce each new concept by first stating a concrete real-life question it solves, then explain the concept, then show how to model it with `Net.Code.Graph`, and finally show how the question is solved with code and/or CLI.
+- Phrase those "real-life questions" in direct business language (for example route cost, outage impact, assignment optimization, resilience risk), avoiding meta phrasing such as "how can a team model..." or "how can we answer reachability questions".
 - When documentation introduces a concept and the CLI can reasonably support it, implement that CLI capability immediately in the same phase.
 - When a documented concept is not yet supported as a first-class core library API, add it explicitly to the implementation roadmap (`docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`).
 - Keep documentation consolidated with `docs/README.md` as the primary index, updating links as docs evolve.

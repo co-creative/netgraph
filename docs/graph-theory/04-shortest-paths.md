@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-What is the cheapest route from warehouse `A` to customer zone `F`, and how do we detect when edge weights make one algorithm unsafe?
+What is the lowest-cost route from warehouse `A` to customer zone `F`, and how does that decision change when discounts or penalties introduce negative costs?
 
 ## Concept
 

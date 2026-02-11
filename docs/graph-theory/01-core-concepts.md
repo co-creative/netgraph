@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-How can a team model both friendship links and service dependencies so it can answer reachability questions like "who can reach whom" before writing algorithm-heavy code?
+If the `Payments` service goes down, which customer-facing systems are impacted immediately and which are not affected at all?
 
 ## Concept
 

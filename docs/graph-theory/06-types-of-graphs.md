@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-How can you pick the correct algorithm for a dependency pipeline, a social network, and a two-sided assignment problem without accidentally violating assumptions?
+Is this workload a delivery sequence, a mutual relationship network, or a two-sided assignment, and which algorithm class should be used to avoid wrong business decisions?
 
 ## Concept
 

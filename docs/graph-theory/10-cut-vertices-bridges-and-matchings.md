@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-Which station or link failures would split a network, and how can we pair demand and supply without assigning the same endpoint twice?
+Which station or link failures would split the network, and which demand-supply pairings maximize assignments without endpoint conflicts?
 
 ## Concept
 

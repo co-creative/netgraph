@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-When a graph gets large, should your team store and process it as adjacency lists or adjacency matrices to keep memory and runtime practical?
+As the network grows to millions of links, which representation keeps planning jobs within memory limits and overnight processing windows?
 
 ## Concept
 

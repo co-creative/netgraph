@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-How can an engineer validate graph assumptions quickly, before committing to algorithm code that might be based on a wrong model?
+Before a release, is the routing and dependency data in source files valid enough for a go/no-go decision?
 
 ## Concept
 

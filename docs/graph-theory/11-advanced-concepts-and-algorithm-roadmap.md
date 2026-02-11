@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-After baseline graph analytics are in place, which advanced algorithms should a product team prioritize next to solve real problems in routing, ranking, resilience, and structural comparison?
+With baseline analytics already live, which next capability should be funded first for the highest business return: better routing, stronger risk analysis, influence ranking, or structural deduplication?
 
 ## Concept
 

@@ -2,7 +2,7 @@
 
 ## Real-Life Question
 
-Why does a deployment workflow keep looping or stalling, and how can you prove whether the issue is a true dependency cycle or just a longer valid route?
+Why is the release pipeline stuck in loops, and is there still a valid sequence of steps to reach production?
 
 ## Concept
 

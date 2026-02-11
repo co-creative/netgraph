@@ -2,11 +2,11 @@
 
 ## Real-Life Question
 
-If a core service fails, which downstream services are affected first, and which are only discovered after deeper dependency traversal?
+If checkout fails in production, which downstream services and user journeys break first, and which break later through dependency chains?
 
 ## Concept
 
-Traversal answers reachability questions from a chosen start vertex. Breadth-first search (BFS) explores by layers and therefore reveals vertices in non-decreasing hop count. Depth-first search (DFS) follows one branch as far as possible before backtracking, which makes it useful for structural reasoning such as cycle detection, component discovery, articulation points, and bridges.
+Traversal determines impact spread from a chosen start vertex. Breadth-first search (BFS) explores by layers and therefore reveals vertices in non-decreasing hop count. Depth-first search (DFS) follows one branch as far as possible before backtracking, which makes it useful for structural reasoning such as cycle detection, component discovery, articulation points, and bridges.
 
 For adjacency-list graphs, both algorithms run in `O(|V| + |E|)` time with `O(|V|)` extra space for visited state and traversal frontier. The difference is not asymptotic complexity but traversal order and the kind of insight that order gives.
 
