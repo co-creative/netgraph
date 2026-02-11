@@ -1,14 +1,14 @@
 # Minimum Spanning Trees Behavior
 
-This document describes current MST behavior in the MVP implementation.
+This document describes current minimum spanning tree (MST) behavior in the MVP implementation.
 
 ## Supported Algorithm
 
-The current implementation provides Kruskal minimum spanning forest on `IReadOnlyUndirectedGraph<TVertex, TEdge>`.
+The current implementation provides Kruskal and Prim minimum spanning forest algorithms on `IReadOnlyUndirectedGraph<TVertex, TEdge>`.
 
 ## API
 
-Use `KruskalMinimumSpanningForest(weightSelector, vertexComparer?)`, which returns `MinimumSpanningForestResult<TVertex, TEdge>`.
+Use `KruskalMinimumSpanningForest(weightSelector, vertexComparer?)` or `PrimMinimumSpanningForest(weightSelector, vertexComparer?)`, which both return `MinimumSpanningForestResult<TVertex, TEdge>`.
 
 ## Result Contract
 

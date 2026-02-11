@@ -55,7 +55,7 @@ Keep `TVertex` immutable whenever possible, place algorithm-specific data on edg
 
 In practice, start from the simplest stable model that preserves domain meaning. If the graph is primarily computational, value models are often enough. If the graph is tightly coupled to a rich domain model, classes may be more natural. Either way, avoid hidden mutable state on identity-bearing fields once vertices are inside graph structures.
 
-## CLI Tie-In
+## Command-Line Interface (CLI) Tie-In
 
 Your CLI inputs are text-based models of the same concepts.
 

@@ -1,7 +1,7 @@
 # Graph CLI
 
 `graph` is the first-party .NET tool for `Net.Code.Graph` graph workflows.
-It is implemented with the Cocona CLI framework.
+It is implemented with the Cocona command-line interface (CLI) framework.
 
 ## Capabilities
 

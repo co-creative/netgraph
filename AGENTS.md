@@ -109,6 +109,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - For graph-theory onboarding docs, keep content in linked Markdown files under `docs/graph-theory/`, include practical `Net.Code.Graph` code samples plus `graph` CLI walkthroughs, and version accompanying DOT inputs.
 - For graph-theory documentation expansions, use Tutorialspoint's Graph Theory index (`https://www.tutorialspoint.com/graph_theory/index.htm`) and relevant linked pages as secondary source material, and prefer paragraph-style conceptual explanations over terse bullet-only summaries.
 - Prefer paragraph-first documentation style across `docs/` for explanatory content; reserve lists primarily for checklists, command catalogs, and compact API inventories.
+- Expand acronyms on first use in each documentation page (for example "breadth-first search (BFS)") and keep shared acronym definitions in `docs/ACRONYMS.md`.
 - When documentation introduces a concept and the CLI can reasonably support it, implement that CLI capability immediately in the same phase.
 - When a documented concept is not yet supported as a first-class core library API, add it explicitly to the implementation roadmap (`docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`).
 - Keep documentation consolidated with `docs/README.md` as the primary index, updating links as docs evolve.

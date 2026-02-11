@@ -2,6 +2,8 @@
 
 This subfolder is a practical introduction to graph theory using the `Net.Code.Graph` library and the `graph` CLI.
 
+If you encounter unfamiliar shorthand (for example `BFS`, `DFS`, or `DAG`), use the repository-wide [Acronym Glossary](../ACRONYMS.md).
+
 Use this guide when you want to learn concepts and immediately apply them in code and command-line workflows. The material is organized so each concept moves from intuition, to a model, to runnable examples. Early chapters focus on core graph vocabulary and everyday algorithms. Later chapters expand into structural and advanced topics such as articulation points, matchings, graph measurements, and an implementation roadmap for additional algorithm families.
 
 ## Learning Path

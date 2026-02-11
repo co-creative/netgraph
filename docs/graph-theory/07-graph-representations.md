@@ -8,7 +8,7 @@ adjacency lists and adjacency matrices.
 
 ## Why It Matters
 
-Adjacency-list space is typically proportional to vertices plus edges, while adjacency-matrix space is proportional to the square of the vertex count. Matrices make direct edge-existence checks constant-time by index lookup, but adjacency lists make neighbor traversal much more natural for BFS, DFS, and shortest-path algorithms.
+Adjacency-list space is typically proportional to vertices plus edges, while adjacency-matrix space is proportional to the square of the vertex count. Matrices make direct edge-existence checks constant-time by index lookup, but adjacency lists make neighbor traversal much more natural for breadth-first search (BFS), depth-first search (DFS), and shortest-path algorithms.
 
 ## Quick Complexity Comparison
 

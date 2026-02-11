@@ -4,7 +4,7 @@ This index consolidates the main documentation entry points.
 
 ## Start Here
 
-Begin with [Quickstart](QUICKSTART.md), then continue with the [Graph Theory Introduction](graph-theory/README.md) and the [Graph CLI](GRAPH_CLI.md) reference.
+Begin with [Quickstart](QUICKSTART.md), then continue with the [Graph Theory Introduction](graph-theory/README.md), the [Graph CLI](GRAPH_CLI.md) reference, and the [Acronym Glossary](ACRONYMS.md).
 
 ## Core Concepts and Algorithms
 

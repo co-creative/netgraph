@@ -33,4 +33,4 @@ var result = graph.EdmondsKarpMaxFlow(source, sink, edge => edge.Capacity);
 
 ## Determinism Notes
 
-Augmenting paths are discovered with BFS over outgoing residual arcs. Edge exploration follows graph edge enumeration order, which maps to edge insertion order in `DirectedAdjacencyGraph`.
+Augmenting paths are discovered with breadth-first search (BFS) over outgoing residual arcs. Edge exploration follows graph edge enumeration order, which maps to edge insertion order in `DirectedAdjacencyGraph`.

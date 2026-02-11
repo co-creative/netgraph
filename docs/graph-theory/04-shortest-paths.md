@@ -66,7 +66,7 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run s
 
 ## Choosing an Algorithm
 
-Use Dijkstra when all weights are non-negative, Bellman-Ford when negative weights may appear, and A* when you have a high-quality admissible heuristic. If the graph is acyclic, DAG shortest paths are typically the best choice because they allow linear-time relaxation over topological order.
+Use Dijkstra when all weights are non-negative, Bellman-Ford when negative weights may appear, and A-star (A*) when you have a high-quality admissible heuristic. If the graph is acyclic, directed acyclic graph (DAG) shortest paths are typically the best choice because they allow linear-time relaxation over topological order.
 
 ## Practice
 

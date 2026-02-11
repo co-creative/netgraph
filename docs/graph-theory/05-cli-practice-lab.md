@@ -1,6 +1,6 @@
 # CLI Practice Lab
 
-This lab uses the DOT files in this folder to reinforce graph theory with fast feedback.
+This command-line interface (CLI) lab uses the DOT files in this folder to reinforce graph theory with fast feedback.
 
 The intent is to shorten the loop between theory and observation. Instead of reading definitions in isolation, you can run a command, inspect concrete output, edit the graph, and rerun immediately. That loop builds intuition quickly and helps verify assumptions before writing production algorithm code.
 

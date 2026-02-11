@@ -49,7 +49,7 @@ var dependencies = Graph.CreateDirected<string>(
 
 The collection initializer works because graph types expose `Add(TEdge)`.
 
-## See the Concepts Through the CLI
+## See the Concepts Through the Command-Line Interface (CLI)
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/social-network.dot

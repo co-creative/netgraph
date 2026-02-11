@@ -2,17 +2,17 @@
 
 Traversal answers: "What can I reach from this start vertex?"
 
-BFS explores by layers (fewest edges first), while DFS explores depth-first by following one branch before backtracking.
+Breadth-first search (BFS) explores by layers (fewest edges first), while depth-first search (DFS) explores depth-first by following one branch before backtracking.
 
 ## Algorithm Intuition
 
-### BFS
+### Breadth-First Search (BFS)
 
 The BFS process is queue-driven: visit the start vertex, repeatedly dequeue one vertex, and enqueue unvisited neighbors.
 
 As a consequence, vertices are visited in non-decreasing number of hops from the start. On unweighted graphs, this gives shortest paths measured by edge count.
 
-### DFS
+### Depth-First Search (DFS)
 
 DFS is stack- (or recursion-) driven: follow one branch as far as possible, then backtrack when no unvisited neighbor remains.
 
@@ -48,14 +48,14 @@ Interpretation is practical: BFS helps answer â€œwhat becomes reachable first?â€
 
 ## CLI Support in This Repository
 
-Use the CLI to run traversal scenarios directly:
+Use the command-line interface (CLI) to run traversal scenarios directly:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy bfs --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy dfs --json
 ```
 
-For DAG reachability plus ordering checks:
+For directed acyclic graph (DAG) reachability plus ordering checks:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run topological-sort --input docs/graph-theory/dot/dependency-dag.dot --json

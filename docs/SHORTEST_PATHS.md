@@ -4,7 +4,7 @@ This document describes shortest-path behavior in the current MVP implementation
 
 ## Supported Algorithms
 
-The current surface supports Dijkstra, A*, Bellman-Ford, and DAG single-source shortest paths.
+The current surface supports Dijkstra, A-star (A*), Bellman-Ford, and directed acyclic graph (DAG) single-source shortest paths.
 
 ## Preconditions
 

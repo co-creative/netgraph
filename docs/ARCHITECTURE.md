@@ -35,7 +35,7 @@ Examples: directed adjacency graph, undirected graph.
 
 3. `Algorithms`
 Purpose: graph algorithms implemented against abstractions.
-Examples: traversal, shortest paths, topological sort, components, MST.
+Examples: traversal, shortest paths, topological sort, components, minimum spanning tree (MST).
 
 4. `Serialization` (MVP: GraphML only)
 Purpose: import/export adapters that depend on abstractions, not concrete internals.
@@ -100,8 +100,8 @@ Use a discoverable facade rather than many disconnected static helpers:
 
 ## Algorithm Modules (MVP Order)
 1. Traversal
-- BFS
-- DFS
+- Breadth-first search (BFS)
+- Depth-first search (DFS)
 
 2. Shortest Path
 - Dijkstra

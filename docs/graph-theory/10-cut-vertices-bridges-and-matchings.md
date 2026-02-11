@@ -6,7 +6,7 @@ A cut vertex (articulation point) is a vertex whose removal increases connected 
 
 ## Theory: Why Cut Vertices and Bridges Matter
 
-These structures identify single points of failure in connectivity. In infrastructure or dependency networks, they reveal fragile joins where one removed element can partition the graph. In DFS-based analysis they are detected using discovery times and low-link values.
+These structures identify single points of failure in connectivity. In infrastructure or dependency networks, they reveal fragile joins where one removed element can partition the graph. In depth-first search (DFS)-based analysis they are detected using discovery times and low-link values.
 
 Low-link intuition:
 
