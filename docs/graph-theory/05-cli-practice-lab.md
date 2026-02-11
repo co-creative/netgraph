@@ -1,64 +1,63 @@
 # CLI Practice Lab
 
-This command-line interface (CLI) lab uses the DOT files in this folder to reinforce graph theory with fast feedback.
+## Real-Life Question
 
-The intent is to shorten the loop between theory and observation. Instead of reading definitions in isolation, you can run a command, inspect concrete output, edit the graph, and rerun immediately. That loop builds intuition quickly and helps verify assumptions before writing production algorithm code.
+How can an engineer validate graph assumptions quickly, before committing to algorithm code that might be based on a wrong model?
 
-## Step 1: Inspect Graph Shape
+## Concept
+
+The fastest learning loop in graph work is inspect, change, and re-run. A command-line interface (CLI) makes that loop cheap because you can check directedness, counts, connectivity, and algorithm outputs directly on source files. This helps separate modeling mistakes from algorithm mistakes early, which is one of the most valuable habits in graph engineering.
+
+## Model It with `Net.Code.Graph`
+
+The CLI and library share the same conceptual model, so you can move between them without translation friction.
+
+```csharp
+using Net.Code.Graph;
+
+var graph = Graph.CreateDirected<string>(
+[
+    new("A", "B"),
+    new("B", "C"),
+    new("A", "C")
+]);
+```
+
+The same vertices and edges can be expressed in DOT, GML, or GraphML and inspected via CLI.
+
+## Solve the Question
+
+Start with shape validation:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/social-network.dot --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
 ```
 
-Goal:
-
-Confirm that `isDirected` differs between undirected and directed graphs, and verify that vertex/edge counts match what you expect from each DOT file.
-
-Treat this as a model-validation step. If counts or directedness are wrong here, every downstream algorithm result will be misleading.
-
-## Step 2: Render to SVG for Visual Review
+Then render when visual checks are useful:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- render --input docs/graph-theory/dot/dependency-dag.dot --format svg --output docs/graph-theory/dot/dependency-dag.svg
 ```
 
-Requirement: Graphviz `dot` must be available on `PATH`.
-
-Rendering is especially useful when a graph is small enough to reason about visually. It helps catch accidental disconnected regions, unexpected cycles, or mislabeled edges before deeper analysis.
-
-## Step 3: Run Shortest Path Scenarios
+Run algorithm scenarios:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm astar --heuristic-key h --json
 ```
 
-Goal:
-
-Compare returned `path` and `distance`, and confirm that A* consumes `h` node attributes successfully.
-
-When both algorithms return the same optimal path, that is expected for admissible heuristics. Differences in explored states or performance are still meaningful, especially on larger graphs, because they reflect search efficiency rather than correctness.
-
-## Step 4: Modify and Re-Run
+Finally, modify one graph property and re-run to observe causal change:
 
 1. Edit `docs/graph-theory/dot/route-map.dot` and add a cheaper route.
 2. Re-run shortest-path commands.
 3. Explain why the chosen path changed.
 
-This is the core learning mechanism: alter one structural property, then verify how algorithm behavior responds. Small controlled edits make causality obvious.
-
 ## Suggested Reflection Questions
 
-1. Which concepts are easiest to see in DOT first, then code?
-2. How does vertex/edge modeling affect your algorithm ergonomics?
-3. Which algorithm would you standardize on for your current domain?
-
-## Extended Challenges
-
-1. Run `inspect` on `docs/graph-theory/dot/types-complete-k4.dot` and infer its density.
-2. Render `docs/graph-theory/dot/walks-and-cycles.dot` to SVG and mark one cycle.
-3. Inspect `docs/graph-theory/dot/cut-vertex-bridge.dot` and manually identify one bridge before coding.
+1. Which concepts are easiest to validate in CLI before writing code?
+2. Which mismatches between expected and actual outputs indicate modeling problems?
+3. Which algorithm command would you automate in your normal workflow?
 
 Previous: [Shortest Paths](04-shortest-paths.md)  
 Next: [Types of Graphs](06-types-of-graphs.md)

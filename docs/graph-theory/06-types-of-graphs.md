@@ -1,27 +1,21 @@
 # Types of Graphs
 
-This chapter expands the "types of graphs" part of graph-theory fundamentals with runnable examples.
+## Real-Life Question
 
-## Core Types You Should Recognize
+How can you pick the correct algorithm for a dependency pipeline, a social network, and a two-sided assignment problem without accidentally violating assumptions?
 
-A directed graph has directional edges (`u -> v`), while an undirected graph has symmetric edges (`u -- v`). A weighted graph attaches cost values to edges (for example `weight`). A complete graph contains an edge between every pair of distinct vertices. A bipartite graph can be split into two vertex sets with edges only across sets. A DAG is a directed acyclic graph with no directed cycle.
+## Concept
 
-## Why Graph Type Is an Algorithm Constraint
+Graph type is an algorithm constraint, not just a label. Directed graphs model one-way relations, undirected graphs model symmetric relations, weighted graphs introduce cost, complete graphs are maximally dense, bipartite graphs encode two disjoint sides, and a directed acyclic graph (DAG) guarantees no directed cycle.
 
-Topological sort only applies to DAGs, minimum spanning trees are defined for undirected weighted graphs, and strongly connected components are a directed-graph concept. Bipartite structure enables specialized matching algorithms, while complete graphs are dense enough that representation and algorithm choices can shift compared to sparse workloads.
+These distinctions determine which results are meaningful. Topological sort requires a DAG, minimum spanning trees require weighted undirected structure, and strong connectivity is a directed-graph property. Ignoring type can produce outputs that look plausible but are invalid for the business question.
 
-## DOT Visuals
-
-Use these DOT files for visual grounding: [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot) for a complete graph, [`dot/types-bipartite.dot`](dot/types-bipartite.dot) for a bipartite graph, and [`dot/dependency-dag.dot`](dot/dependency-dag.dot) for a DAG.
-
-## Model the Same Graph Types in `Net.Code.Graph`
+## Model It with `Net.Code.Graph`
 
 ```csharp
 using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
-using Net.Code.Graph.Structures;
 
-// Undirected + complete K4.
 var k4 = Graph.CreateUndirected<string>(
 [
     new("A", "B"),
@@ -32,7 +26,6 @@ var k4 = Graph.CreateUndirected<string>(
     new("C", "D")
 ]);
 
-// Directed DAG.
 var dag = Graph.CreateDirected<string>(
 [
     new("Build", "Test"),
@@ -40,7 +33,6 @@ var dag = Graph.CreateDirected<string>(
     new("Package", "Deploy")
 ]);
 
-// Weighted directed graph (record struct edge type).
 readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
 var weighted = Graph.CreateDirected<string, WeightedEdge>(
 [
@@ -50,7 +42,9 @@ var weighted = Graph.CreateDirected<string, WeightedEdge>(
 ]);
 ```
 
-## Use the CLI to Inspect Type Characteristics
+## Solve the Question
+
+Use inspection to validate type assumptions from files before selecting algorithms.
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/types-complete-k4.dot --json
@@ -58,11 +52,13 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspe
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
 ```
 
-You can quickly confirm directed versus undirected behavior through `isDirected`, and get a first density signal by comparing `edgeCount` to `vertexCount`.
+Then apply a type-specific algorithm. For example, run topological sorting on the DAG and matching on the bipartite graph.
+
+Relevant visuals: [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot), [`dot/types-bipartite.dot`](dot/types-bipartite.dot), and [`dot/dependency-dag.dot`](dot/dependency-dag.dot).
 
 ## Practice
 
-1. Add one missing edge in `types-bipartite.dot` that violates bipartite partitioning.
+1. Add one edge inside the same partition in `types-bipartite.dot`.
 2. Re-render the graph and explain why it is no longer bipartite.
 
 Previous: [CLI Practice Lab](05-cli-practice-lab.md)  

@@ -1,16 +1,14 @@
 # Graph Representations
 
-Graph-theory courses usually introduce two baseline internal representations:
+## Real-Life Question
 
-adjacency lists and adjacency matrices.
+When a graph gets large, should your team store and process it as adjacency lists or adjacency matrices to keep memory and runtime practical?
 
-`Net.Code.Graph` uses adjacency-list style structures (`DirectedAdjacencyGraph` and `UndirectedGraph`) because they scale well for sparse graphs.
+## Concept
 
-## Why It Matters
+Representation is a performance decision with algorithm consequences. Adjacency lists store only existing edges and usually require `O(|V| + |E|)` space, which is ideal for sparse graphs. Adjacency matrices allocate `O(|V|^2)` space but allow direct `O(1)` edge lookup by index, which can help dense graphs or edge-existence-heavy workloads.
 
-Adjacency-list space is typically proportional to vertices plus edges, while adjacency-matrix space is proportional to the square of the vertex count. Matrices make direct edge-existence checks constant-time by index lookup, but adjacency lists make neighbor traversal much more natural for breadth-first search (BFS), depth-first search (DFS), and shortest-path algorithms.
-
-## Quick Complexity Comparison
+`Net.Code.Graph` uses adjacency-list style structures (`DirectedAdjacencyGraph` and `UndirectedGraph`) because most production graphs are sparse and most core algorithms repeatedly enumerate neighbors.
 
 | Operation | Adjacency List | Adjacency Matrix |
 |---|---|---|
@@ -18,27 +16,24 @@ Adjacency-list space is typically proportional to vertices plus edges, while adj
 | Enumerate neighbors of `v` | `O(deg(v))` | `O(|V|)` |
 | Check edge `(u, v)` | `O(deg(u))` worst-case | `O(1)` |
 
-Practical takeaway: sparse graphs usually prefer adjacency lists, while very dense graphs or workloads dominated by edge-existence checks may benefit from matrix-style representations.
-
-## Convert a Graph to Adjacency List and Matrix Views
+## Model It with `Net.Code.Graph`
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Structures;
 
-var graph = Graph.FromEdges(
-    new Edge<string>("A", "B"),
-    new Edge<string>("A", "C"),
-    new Edge<string>("B", "D"),
-    new Edge<string>("C", "D"));
+var graph = Graph.CreateDirected<string>(
+[
+    new("A", "B"),
+    new("A", "C"),
+    new("B", "D"),
+    new("C", "D")
+]);
 
-// Adjacency list view.
 var adjacency = graph.Vertices.ToDictionary(
     v => v,
     v => graph.OutEdges(v).Select(e => e.Target).ToArray(),
     StringComparer.Ordinal);
 
-// Adjacency matrix view (0/1 reachability by one edge).
 var vertices = graph.Vertices.OrderBy(v => v, StringComparer.Ordinal).ToArray();
 var indexByVertex = vertices
     .Select((vertex, index) => (vertex, index))
@@ -51,26 +46,23 @@ foreach (var edge in graph.Edges)
 }
 ```
 
-## CLI as Representation Interop
+## Solve the Question
 
-The CLI can parse GraphML, DOT, and GML as external representations:
+Use CLI to inspect candidate graphs and estimate sparsity before selecting internal strategy.
 
 ```bash
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/types-complete-k4.dot --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- convert --input docs/graph-theory/dot/dependency-dag.dot --to dot --output docs/graph-theory/dot/dependency-dag.normalized.dot
 ```
 
-Then render a visual representation for review:
-
-```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- render --input docs/graph-theory/dot/dependency-dag.dot --format svg --output docs/graph-theory/dot/dependency-dag.svg
-```
+If density is low, adjacency-list structures are typically the right default. If density is high and direct edge existence dominates, matrix-style views may be justified for specific workloads.
 
 ## Practice
 
-1. Use `inspect` on `types-complete-k4.dot`.
-2. Estimate adjacency matrix density from `vertexCount` and `edgeCount`.
-3. Compare with `dependency-dag.dot` and explain which is sparser.
+1. Compare `types-complete-k4.dot` with `dependency-dag.dot` using `inspect`.
+2. Estimate matrix fill ratio for both.
+3. Explain which representation you would prioritize and why.
 
 Previous: [Types of Graphs](06-types-of-graphs.md)  
 Next: [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md)

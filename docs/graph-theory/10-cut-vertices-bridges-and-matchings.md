@@ -1,25 +1,23 @@
 # Cut Vertices, Bridges, and Matching
 
-This chapter covers three high-value theory topics often referenced with connectivity analysis.
+## Real-Life Question
 
-A cut vertex (articulation point) is a vertex whose removal increases connected components. A bridge (cut edge) is an edge whose removal increases connected components. A matching is a set of edges with no shared endpoint.
+Which station or link failures would split a network, and how can we pair demand and supply without assigning the same endpoint twice?
 
-## Theory: Why Cut Vertices and Bridges Matter
+## Concept
 
-These structures identify single points of failure in connectivity. In infrastructure or dependency networks, they reveal fragile joins where one removed element can partition the graph. In depth-first search (DFS)-based analysis they are detected using discovery times and low-link values.
+A cut vertex (articulation point) is a vertex whose removal increases connected components, and a bridge is an edge with the same property. Both identify single points of failure. They are typically detected with depth-first search discovery and low-link values, where `low(to) > disc(v)` signals a bridge on tree edge `v -> to`.
 
-Low-link intuition:
+A matching is a set of edges with no shared endpoint. A maximal matching cannot be extended by one more compatible edge, while a maximum matching has the largest possible cardinality. This distinction is essential when capacity guarantees matter.
 
-`disc(v)` is the DFS discovery timestamp of vertex `v`, and `low(v)` is the earliest discovery timestamp reachable from `v`'s DFS subtree via tree or back edges. A tree edge `v -> to` is a bridge when `low(to) > disc(v)`. A vertex is an articulation point when it is a DFS root with more than one child, or when it is a non-root vertex `v` with a child `to` satisfying `low(to) >= disc(v)`.
+Reference graphs: [`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot) and [`dot/matching-bipartite.dot`](dot/matching-bipartite.dot).
 
-Reference graph:
-[`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot)
-
-## Cut Vertices and Bridges in Code
+## Model It with `Net.Code.Graph`
 
 ```csharp
 using Net.Code.Graph;
-var graph = Graph.CreateUndirected<string>(
+
+var resilienceGraph = Graph.CreateUndirected<string>(
 [
     new("A", "B"),
     new("B", "C"),
@@ -27,20 +25,6 @@ var graph = Graph.CreateUndirected<string>(
     new("C", "E"),
     new("E", "F")
 ]);
-
-var structure = graph.Algorithms().Structure();
-var cutVertices = structure.ArticulationPoints();
-var bridges = structure.Bridges();
-```
-
-These APIs return deterministic, insertion-order-aligned results for stable testing and reproducible outputs.
-
-## Matching in Code
-
-Use [`dot/matching-bipartite.dot`](dot/matching-bipartite.dot).
-
-```csharp
-using Net.Code.Graph;
 
 var bipartite = Graph.CreateUndirected<string>(
 [
@@ -51,17 +35,21 @@ var bipartite = Graph.CreateUndirected<string>(
     new("U3", "V1"),
     new("U3", "V3")
 ]);
+```
+
+## Solve the Question
+
+Find fragile points and candidate pairings:
+
+```csharp
+var structure = resilienceGraph.Algorithms().Structure();
+var cutVertices = structure.ArticulationPoints();
+var bridges = structure.Bridges();
 
 var matching = bipartite.Algorithms().Matching().GreedyMaximalMatching();
 ```
 
-`GreedyMaximalMatching` guarantees maximality, but not maximum cardinality.
-
-Theory distinction:
-
-A maximal matching cannot be extended by adding one more non-conflicting edge. A maximum matching has the largest possible number of edges. Every maximum matching is maximal, but not every maximal matching is maximum.
-
-## CLI Illustration
+Run equivalent CLI checks:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run cut-vertices --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
@@ -73,7 +61,7 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- rende
 ## Practice
 
 1. Add an extra edge in `matching-bipartite.dot` that enables a larger matching.
-2. Re-run your greedy matcher and compare cardinality.
+2. Re-run greedy matching and compare cardinality.
 3. Validate visually by rendering to SVG.
 
 Previous: [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md)  

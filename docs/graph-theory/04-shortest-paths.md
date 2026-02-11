@@ -1,28 +1,16 @@
 # Shortest Paths
 
-Shortest-path algorithms minimize total path cost.
+## Real-Life Question
 
-Use [`route-map.dot`](dot/route-map.dot), where each edge has `weight=<number>`.
+What is the cheapest route from warehouse `A` to customer zone `F`, and how do we detect when edge weights make one algorithm unsafe?
 
-## Core Theory
+## Concept
 
-Path cost is the sum of edge weights along a route. Single-source shortest path (SSSP) computes distances from one source to all reachable vertices, and point-to-point shortest path is typically derived from that result by extracting a target path.
+Shortest-path algorithms minimize total path cost, where cost is the sum of edge weights on a route. Single-source shortest path computes distances from one source to all reachable vertices, and point-to-point routing is then extracted from that result.
 
-## Algorithm Selection and Guarantees
+Dijkstra is optimal for non-negative weights and runs in `O((|V| + |E|) log |V|)` with a binary heap. Bellman-Ford handles negative weights and detects negative cycles with `O(|V| * |E|)` complexity. A-star (A*) uses `f(n) = g(n) + h(n)` and remains optimal when the heuristic `h` is admissible; when `h = 0`, it degenerates to Dijkstra.
 
-### Dijkstra
-
-Dijkstra requires non-negative edge weights. Its greedy invariant is that once a vertex is removed from the priority queue with minimal tentative distance, that distance is final. A typical binary-heap implementation runs in `O((|V| + |E|) log |V|)`.
-
-### Bellman-Ford
-
-Bellman-Ford supports negative weights by repeatedly relaxing all edges for `|V| - 1` rounds. One extra round detects reachable negative cycles. Typical complexity is `O(|V| * |E|)`.
-
-### A*
-
-A* uses `f(n) = g(n) + h(n)`, where `g(n)` is known cost from source to `n` and `h(n)` is an estimated remaining cost to the goal. If `h` is admissible (never overestimates), A* remains optimal. With `h = 0`, A* behaves like Dijkstra.
-
-## In Library Code
+## Model It with `Net.Code.Graph`
 
 ```csharp
 using Net.Code.Graph;
@@ -42,37 +30,35 @@ var graph = Graph.CreateDirected<string, WeightedEdge>(
     new("D", "F", 7),
     new("E", "F", 1)
 ]);
+```
 
+This mirrors [`route-map.dot`](dot/route-map.dot), where `weight` attributes represent route cost.
+
+## Solve the Question
+
+Use Dijkstra for the baseline route:
+
+```csharp
 var dijkstra = graph.Algorithms().ShortestPath().Dijkstra("A", edge => edge.Weight);
 var hasPath = dijkstra.TryGetPath("F", out var path);
 var distance = dijkstra.GetDistance("F");
 ```
 
-In this library, Dijkstra and A* reject negative edge weights, while Bellman-Ford reports negative-cycle information through result metadata.
-
-## In the CLI
-
-Run Dijkstra directly on DOT input:
+Use CLI to compare Dijkstra, A*, and Bellman-Ford quickly:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
-```
-
-Run A* with vertex heuristic key `h` (defined on DOT nodes):
-
-```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm astar --heuristic-key h --json
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm bellman-ford --json
 ```
 
-## Choosing an Algorithm
-
-Use Dijkstra when all weights are non-negative, Bellman-Ford when negative weights may appear, and A-star (A*) when you have a high-quality admissible heuristic. If the graph is acyclic, directed acyclic graph (DAG) shortest paths are typically the best choice because they allow linear-time relaxation over topological order.
+In this library, Dijkstra and A* reject negative weights, while Bellman-Ford reports negative-cycle metadata.
 
 ## Practice
 
 1. Increase `A -> C` weight in `route-map.dot` and re-run Dijkstra.
 2. Add a cheaper alternate edge and compare the returned path.
-3. Run `bellman-ford` in CLI and compare output shape with Dijkstra.
+3. Run Bellman-Ford and compare output shape with Dijkstra.
 
 Previous: [Traversal and Reachability](03-traversal-and-reachability.md)  
 Next: [CLI Practice Lab](05-cli-practice-lab.md)

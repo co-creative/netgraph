@@ -1,65 +1,50 @@
 # Traversal and Reachability
 
-Traversal answers: "What can I reach from this start vertex?"
+## Real-Life Question
 
-Breadth-first search (BFS) explores by layers (fewest edges first), while depth-first search (DFS) explores depth-first by following one branch before backtracking.
+If a core service fails, which downstream services are affected first, and which are only discovered after deeper dependency traversal?
 
-## Algorithm Intuition
+## Concept
 
-### Breadth-First Search (BFS)
+Traversal answers reachability questions from a chosen start vertex. Breadth-first search (BFS) explores by layers and therefore reveals vertices in non-decreasing hop count. Depth-first search (DFS) follows one branch as far as possible before backtracking, which makes it useful for structural reasoning such as cycle detection, component discovery, articulation points, and bridges.
 
-The BFS process is queue-driven: visit the start vertex, repeatedly dequeue one vertex, and enqueue unvisited neighbors.
+For adjacency-list graphs, both algorithms run in `O(|V| + |E|)` time with `O(|V|)` extra space for visited state and traversal frontier. The difference is not asymptotic complexity but traversal order and the kind of insight that order gives.
 
-As a consequence, vertices are visited in non-decreasing number of hops from the start. On unweighted graphs, this gives shortest paths measured by edge count.
-
-### Depth-First Search (DFS)
-
-DFS is stack- (or recursion-) driven: follow one branch as far as possible, then backtrack when no unvisited neighbor remains.
-
-This makes DFS a strong foundation for structural checks such as cycle detection, connected components, articulation points, and bridges. Visit order remains sensitive to neighbor ordering.
-
-## Complexity
-
-For adjacency-list graphs, BFS and DFS both run in `O(|V| + |E|)` time and use `O(|V|)` extra space for visited state plus queue/stack.
-
-## Practical Example (Dependency Graph)
-
-Use [`dependency-dag.dot`](dot/dependency-dag.dot) as the conceptual picture, then run traversal in code:
+## Model It with `Net.Code.Graph`
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Structures;
 
-var graph = Graph.FromEdges(
-    new Edge<string>("WebApp", "Api"),
-    new Edge<string>("WebApp", "Auth"),
-    new Edge<string>("Api", "Domain"),
-    new Edge<string>("Auth", "Domain"),
-    new Edge<string>("Domain", "Persistence"));
-
-var bfs = graph.Algorithms().Traversal().BreadthFirst("WebApp");
-var dfs = graph.Algorithms().Traversal().DepthFirst("WebApp");
-
-// bfs.VisitOrder: level-based discovery
-// dfs.VisitOrder: depth-first discovery
+var graph = Graph.CreateDirected<string>(
+[
+    new("WebApp", "Api"),
+    new("WebApp", "Auth"),
+    new("Api", "Domain"),
+    new("Auth", "Domain"),
+    new("Domain", "Persistence")
+]);
 ```
 
-Interpretation is practical: BFS helps answer “what becomes reachable first?”, while DFS helps answer “what structure do I encounter along deep branches?”.
+This model matches the directed dependency semantics in [`dependency-dag.dot`](dot/dependency-dag.dot).
 
-## CLI Support in This Repository
+## Solve the Question
 
-Use the command-line interface (CLI) to run traversal scenarios directly:
+Run both traversals from the failing root service and compare visit order.
+
+```csharp
+var bfs = graph.Algorithms().Traversal().BreadthFirst("WebApp");
+var dfs = graph.Algorithms().Traversal().DepthFirst("WebApp");
+```
+
+Use CLI to reproduce the same analysis quickly:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy bfs --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run traversal --input docs/graph-theory/dot/dependency-dag.dot --start WebApp --strategy dfs --json
-```
-
-For directed acyclic graph (DAG) reachability plus ordering checks:
-
-```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run topological-sort --input docs/graph-theory/dot/dependency-dag.dot --json
 ```
+
+In practice, BFS highlights immediate blast radius first, while DFS reveals deep dependency chains and structural shape.
 
 ## Practice
 
