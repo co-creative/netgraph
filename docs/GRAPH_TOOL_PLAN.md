@@ -3,6 +3,8 @@
 ## Purpose
 Define an implementation plan for a first-party .NET console tool named `graph` that helps users visualize, transform, and run algorithms on graph data, with GraphML, DOT, and GML input support.
 
+Phase status: the baseline plan in this document has been implemented, and the command surface has expanded with additional `run` scenarios.
+
 ## Scope
 1. Deliver a `dotnet` CLI tool project in this repository.
 2. Support GraphML, DOT, and GML visualization and conversion workflows.
@@ -27,7 +29,7 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
    - Input: GraphML, DOT, or GML.
    - Output: DOT.
    - Behavior:
-     - GraphML/DOT/GML -> DOT supported in MVP.
+     - GraphML/DOT/GML -> DOT is supported.
      - DOT/GML -> GraphML deferred unless robust parsers/writers are added.
 3. `graph inspect`
    - Input: GraphML, DOT, or GML.
@@ -61,6 +63,18 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
 10. `graph run maximal-matching`
    - Input: GraphML, DOT, or GML file.
    - Output: Greedy maximal matching on undirected projection.
+11. `graph run coloring`
+   - Input: GraphML, DOT, or GML file.
+   - Output: Deterministic greedy coloring on undirected projection.
+12. `graph run resilience`
+   - Input: GraphML, DOT, or GML file.
+   - Output: Edge and vertex connectivity baselines on undirected projection.
+13. `graph run pagerank`
+   - Input: GraphML, DOT, or GML file.
+   - Output: PageRank scores and convergence metadata.
+14. `graph run centrality`
+   - Input: GraphML, DOT, or GML file.
+   - Output: Closeness and betweenness centrality metrics.
 
 ## Algorithm Scenarios (Implemented)
 1. Route lookup
@@ -81,6 +95,12 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
    - `graph run bridges --input network.dot --json`
 8. Matching exploration
    - `graph run maximal-matching --input bipartite.dot --json`
+9. Coloring and resilience diagnostics
+   - `graph run coloring --input network.dot --json`
+   - `graph run resilience --input network.dot --json`
+10. Ranking and centrality analysis
+   - `graph run pagerank --input influence.dot --json`
+   - `graph run centrality --input influence.dot --json`
 
 ## UX and Reliability Rules
 1. Deterministic output ordering for generated DOT and JSON.
@@ -98,11 +118,10 @@ Define an implementation plan for a first-party .NET console tool named `graph` 
    - Reference `Net.Code.Graph.Graphviz`.
    - Use `Cocona` for command parsing and help output.
 3. Internal modules
-   - `Commands/RenderCommand.cs`
-   - `Commands/ConvertCommand.cs`
-   - `Commands/InspectCommand.cs`
-   - `Infrastructure/ProcessRunner.cs` (Graphviz invocation)
-   - `Infrastructure/JsonOutput.cs`
+   - `Program.cs` (tool entrypoint)
+   - `GraphCli.cs` (command wiring and runtime orchestration)
+   - `GraphCli.InputParsers.cs` (GraphML/DOT/GML parsing)
+   - `Infrastructure/` (console/process abstractions and implementations)
 4. Validation model
    - Command-level options validation before file I/O.
    - Graph parsing validation with explicit exception mapping.
@@ -141,7 +160,7 @@ Each slice follows:
 1. Risk: Graphviz binary not installed.
    - Mitigation: preflight detection + clear install guidance.
 2. Risk: DOT import complexity.
-   - Mitigation: keep MVP conversion one-way (GraphML -> DOT), track reverse conversion separately.
+   - Mitigation: keep conversion one-way into DOT for now, track reverse conversion separately.
 3. Risk: CLI API churn.
    - Mitigation: freeze command names/options in tests before broader rollout.
 4. Risk: Ambiguous vertex/weight mapping from GraphML metadata.

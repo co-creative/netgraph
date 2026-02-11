@@ -1,23 +1,41 @@
 # Documentation Index
 
-This index consolidates the main documentation entry points.
+This index organizes the documentation by goal so you can find the right starting point quickly.
 
-## Start Here
+## Start by Goal
 
-Begin with [Quickstart](QUICKSTART.md), then continue with the [Graph Theory Introduction](graph-theory/README.md), the [Graph CLI](GRAPH_CLI.md) reference, and the [Acronym Glossary](ACRONYMS.md).
+If you want to write code immediately, start with [Quickstart](QUICKSTART.md).  
+If you want concept-first learning, use [Graph Theory Introduction](graph-theory/README.md).  
+If you want command-line usage, use [Graph CLI](GRAPH_CLI.md).  
+If you encounter shorthand, use [Acronym Glossary](ACRONYMS.md).
 
-## Core Concepts and Algorithms
+## API and Behavior Reference
 
-For architecture and algorithm contracts, use [Architecture](ARCHITECTURE.md), [Complexity Notes](COMPLEXITY.md), [Traversal](TRAVERSAL.md), [Shortest Paths](SHORTEST_PATHS.md), [Structure Analysis](STRUCTURE_ANALYSIS.md), [Minimum Spanning Trees](MINIMUM_SPANNING_TREES.md), and [Maximum Flow / Minimum Cut](MAX_FLOW_MIN_CUT.md).
+Use [Architecture](ARCHITECTURE.md) for package and namespace boundaries.  
+Use [Complexity Notes](COMPLEXITY.md) for structure-level complexity expectations.  
+Use algorithm behavior contracts:
 
-## Serialization and Interop
+- [Traversal](TRAVERSAL.md)
+- [Shortest Paths](SHORTEST_PATHS.md)
+- [Structure Analysis](STRUCTURE_ANALYSIS.md)
+- [Minimum Spanning Trees](MINIMUM_SPANNING_TREES.md)
+- [Maximum Flow / Minimum Cut](MAX_FLOW_MIN_CUT.md)
 
-For format and ecosystem integrations, see [GraphML](GRAPHML.md), [Graphviz](GRAPHVIZ.md), and [MSAGL Bridge](MSAGL_BRIDGE.md).
+## Formats and Interop
 
-## Planning and Roadmap
+Use [GraphML](GRAPHML.md) for supported read/write subset and contracts.  
+Use [Graphviz](GRAPHVIZ.md) for DOT export package behavior.  
+Use [MSAGL Bridge](MSAGL_BRIDGE.md) for adapter-boundary guidance.
 
-For planning and execution status, use [Implementation Plan](IMPLEMENTATION_PLAN.md), [Implementation Checklist](IMPLEMENTATION_CHECKLIST.json), [Post-MVP Plan](POST_MVP_PLAN.md), [Graph Tool Plan](GRAPH_TOOL_PLAN.md), [Release Checklist](RELEASE_CHECKLIST.md), [Parity Matrix](PARITY_MATRIX.md), and [Algorithm Prioritization (P13)](P13_ALGORITHM_PRIORITIZATION.md).
+## Planning and Delivery
+
+Use [Implementation Plan](IMPLEMENTATION_PLAN.md) for MVP history and phase definitions.  
+Use [Post-MVP Plan](POST_MVP_PLAN.md) for roadmap sequencing beyond MVP.  
+Use [Implementation Checklist](IMPLEMENTATION_CHECKLIST.json) for current phase status.  
+Use [Graph Tool Plan](GRAPH_TOOL_PLAN.md) for CLI delivery scope and decisions.  
+Use [Release Checklist](RELEASE_CHECKLIST.md) for release operations.  
+Use [Parity Matrix](PARITY_MATRIX.md) and [Algorithm Prioritization (P13)](P13_ALGORITHM_PRIORITIZATION.md) for parity and prioritization rationale.
 
 ## Decisions
 
-Decision records are indexed in [ADR Index](decisions/README.md).
+Architecture decision records are indexed in [ADR Index](decisions/README.md).

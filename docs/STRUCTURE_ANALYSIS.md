@@ -17,3 +17,9 @@ Weak components treat each directed edge as bidirectional, while strong componen
 ## Deterministic Ordering
 
 Component discovery starts from graph vertex enumeration order; in `DirectedAdjacencyGraph`, this corresponds to insertion order. Neighbor traversal order also follows edge insertion order.
+
+## See Also
+
+- [Traversal](TRAVERSAL.md)
+- [Minimum Spanning Trees](MINIMUM_SPANNING_TREES.md)
+- [Graph Theory: Cut Vertices, Bridges, and Matching](graph-theory/10-cut-vertices-bridges-and-matchings.md)

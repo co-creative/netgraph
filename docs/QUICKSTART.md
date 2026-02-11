@@ -1,29 +1,41 @@
 # Quickstart
 
-This guide shows the most common workflows with `Net.Code.Graph`.
-If you want a concept-first learning path, start with `docs/graph-theory/README.md`.
-For a consolidated docs map, see `docs/README.md`.
+This guide covers the most common `Net.Code.Graph` workflows with copy/paste-friendly examples.
 
-## 1. Create a graph and run traversal
+For concept-first learning, use `docs/graph-theory/README.md`.  
+For command-line usage, use `docs/GRAPH_CLI.md`.  
+For the full docs map, use `docs/README.md`.
+
+## Prerequisites
+
+```bash
+dotnet build
+dotnet test
+```
+
+## 1. Create a graph and run breadth-first traversal
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Structures;
 
-var graph = Graph.FromEdges(
-    new Edge<int>(1, 2),
-    new Edge<int>(1, 3),
-    new Edge<int>(2, 4));
+var graph = Graph.CreateDirected<int>(
+[
+    new(1, 2),
+    new(1, 3),
+    new(2, 4)
+]);
 
 var bfs = graph.Algorithms().Traversal().BreadthFirst(1);
 // bfs.VisitOrder == [1, 2, 3, 4]
 ```
 
-## 2. Shortest path with Dijkstra
+## 2. Run shortest path (Dijkstra)
 
 ```csharp
 using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
+
+readonly record struct WeightedEdge(int Source, int Target, double Weight) : IEdge<int>;
 
 var graph = Graph.CreateDirected<int, WeightedEdge>(
 [
@@ -32,38 +44,34 @@ var graph = Graph.CreateDirected<int, WeightedEdge>(
     new(1, 3, 10)
 ]);
 
-var paths = graph.Algorithms().ShortestPath().Dijkstra(1, edge => edge.Weight);
-paths.TryGetPath(3, out var path); // path == [1, 2, 3]
-
-sealed class WeightedEdge(int source, int target, double weight) : IEdge<int>
-{
-    public int Source { get; } = source;
-    public int Target { get; } = target;
-    public double Weight { get; } = weight;
-}
+var result = graph.Algorithms().ShortestPath().Dijkstra(1, edge => edge.Weight);
+var reachable = result.TryGetPath(3, out var path);
+// path == [1, 2, 3]
 ```
 
-## 3. Structural analysis
+## 3. Analyze graph structure
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Structures;
 
-var graph = Graph.FromEdges(
-    new Edge<int>(1, 2),
-    new Edge<int>(2, 3),
-    new Edge<int>(4, 5));
+var graph = Graph.CreateDirected<int>(
+[
+    new(1, 2),
+    new(2, 3),
+    new(4, 5)
+]);
 
 var components = graph.Algorithms().Structure().WeaklyConnectedComponents();
 // components.ComponentCount == 2
 ```
 
-## 4. Minimum spanning forest (Kruskal)
+## 4. Build a minimum spanning forest
 
 ```csharp
 using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
-using Net.Code.Graph.Algorithms.SpanningTrees;
+
+readonly record struct WeightedUndirectedEdge(int Source, int Target, double Weight) : IEdge<int>;
 
 var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>(
 [
@@ -72,33 +80,56 @@ var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>(
     new(1, 3, 5)
 ]);
 
-var mst = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
-// mst.TotalWeight == 3
-
-readonly record struct WeightedUndirectedEdge(int Source, int Target, double Weight) : IEdge<int>;
+var kruskal = graph.Algorithms().SpanningTrees().Kruskal(edge => edge.Weight);
+var prim = graph.Algorithms().SpanningTrees().Prim(edge => edge.Weight);
 ```
 
-## 5. GraphML write/read
+## 5. Compute max-flow / min-cut
+
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Abstractions;
+
+readonly record struct CapacityEdge(int Source, int Target, double Capacity) : IEdge<int>;
+
+var graph = Graph.CreateDirected<int, CapacityEdge>(
+[
+    new(1, 2, 3),
+    new(1, 3, 2),
+    new(2, 4, 3),
+    new(3, 4, 3)
+]);
+
+var flow = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
+// flow.MaxFlow == 5
+```
+
+## 6. Write/read GraphML
 
 ```csharp
 using Net.Code.Graph;
 using Net.Code.Graph.Serialization.GraphMl;
-using Net.Code.Graph.Structures;
 
-var graph = Graph.FromEdges(
-    new Edge<int>(1, 2),
-    new Edge<int>(2, 3));
+var graph = Graph.CreateDirected<int>(
+[
+    new(1, 2),
+    new(2, 3)
+]);
 
 var xml = GraphMlSerializer.WriteDirected(graph, value => value.ToString());
 var roundTripped = GraphMlSerializer.ReadDirected(xml, int.Parse);
 ```
 
-## 5b. GraphML data keys and metadata-aware read
+## 7. Write/read GraphML with data keys
 
 ```csharp
+using System.Collections.Generic;
 using Net.Code.Graph;
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Serialization.GraphMl;
+
+readonly record struct Vertex(string Id, string Label);
+readonly record struct LabeledEdge(Vertex Source, Vertex Target, string Kind) : IEdge<Vertex>;
 
 var graph = Graph.CreateDirected<Vertex, LabeledEdge>(
 [
@@ -123,68 +154,9 @@ var read = GraphMlSerializer.ReadDirectedWithData<Vertex, LabeledEdge>(
     xml,
     (id, data) => new Vertex(id, data["nodeLabel"]),
     (source, target, data) => new LabeledEdge(source, target, data["edgeKind"]));
-
-readonly record struct Vertex(string Id, string Label);
-
-sealed class LabeledEdge(Vertex source, Vertex target, string kind) : IEdge<Vertex>
-{
-    public Vertex Source { get; } = source;
-    public Vertex Target { get; } = target;
-    public string Kind { get; } = kind;
-}
 ```
 
-## 6. DAG shortest paths
-
-```csharp
-using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
-
-var graph = Graph.CreateDirected<int, WeightedEdge>(
-[
-    new(1, 2, 2),
-    new(1, 3, 5),
-    new(2, 3, -1),
-    new(3, 4, 2)
-]);
-
-var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Weight);
-// result.GetDistance(4) == 3
-
-sealed class WeightedEdge(int source, int target, double weight) : IEdge<int>
-{
-    public int Source { get; } = source;
-    public int Target { get; } = target;
-    public double Weight { get; } = weight;
-}
-```
-
-## 7. Maximum flow / minimum cut
-
-```csharp
-using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
-
-var graph = Graph.CreateDirected<int, CapacityEdge>(
-[
-    new(1, 2, 3),
-    new(1, 3, 2),
-    new(2, 4, 3),
-    new(3, 4, 3)
-]);
-
-var flow = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
-// flow.MaxFlow == 5
-
-sealed class CapacityEdge(int source, int target, double capacity) : IEdge<int>
-{
-    public int Source { get; } = source;
-    public int Target { get; } = target;
-    public double Capacity { get; } = capacity;
-}
-```
-
-## 8. Graphviz DOT export (optional package)
+## 8. Export Graphviz DOT (optional package)
 
 Requires `Net.Code.Graph.Graphviz`.
 
@@ -193,9 +165,11 @@ using Net.Code.Graph;
 using Net.Code.Graph.Graphviz;
 using Net.Code.Graph.Structures;
 
-var graph = Graph.FromEdges(
-    new Edge<int>(1, 2),
-    new Edge<int>(2, 3));
+var graph = Graph.CreateDirected<int>(
+[
+    new(1, 2),
+    new(2, 3)
+]);
 
 var dot = DotSerializer.WriteDirected(
     graph,
@@ -207,7 +181,7 @@ var dot = DotSerializer.WriteDirected(
     });
 ```
 
-## 9. MSAGL bridge boundary (optional package)
+## 9. Use the MSAGL bridge boundary (optional package)
 
 Requires `Net.Code.Graph.Msagl` and an adapter implementation.
 
@@ -216,9 +190,11 @@ using Net.Code.Graph;
 using Net.Code.Graph.Msagl;
 using Net.Code.Graph.Structures;
 
-var graph = Graph.FromEdges(
-    new Edge<int>(1, 2),
-    new Edge<int>(2, 3));
+var graph = Graph.CreateDirected<int>(
+[
+    new(1, 2),
+    new(2, 3)
+]);
 
 var adapter = new MyMsaglAdapter();
 var native = MsaglBridge.ExportDirected(graph, value => value.ToString(), adapter);
@@ -230,10 +206,15 @@ var imported = MsaglBridge.ImportDirected<MyMsaglGraph, int, Edge<int>>(
     (source, target) => new Edge<int>(source, target));
 ```
 
-## 10. Graph CLI workflows (optional tool package)
+## 10. Run the `graph` CLI
 
-Requires `Net.Code.Graph.Tool` and Graphviz (`dot`) for SVG/PNG output.
-Input formats supported by the CLI are GraphML, DOT, and GML.
+Run from source:
+
+```bash
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/social-network.dot --json
+```
+
+Run as installed tool:
 
 ```bash
 graph inspect --input sample.graphml --json

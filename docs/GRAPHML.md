@@ -33,3 +33,9 @@ Invalid subset inputs fail with `FormatException`.
 Unsupported features include multiple `<graph>` elements in one document, hyperedges (`<hyperedge>`), ports/endpoints (`<port>`, `<endpoint>`), GraphML key targets outside `graph|node|edge|all`, and any structures outside the supported subset above.
 
 Unsupported inputs fail with `NotSupportedException`.
+
+## See Also
+
+- [Graph CLI](GRAPH_CLI.md)
+- [Graphviz DOT Interop](GRAPHVIZ.md)
+- [Graph Theory Introduction](graph-theory/README.md)

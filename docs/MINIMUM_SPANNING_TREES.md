@@ -1,6 +1,6 @@
 # Minimum Spanning Trees Behavior
 
-This document describes current minimum spanning tree (MST) behavior in the MVP implementation.
+This document describes current minimum spanning tree (MST) behavior in the current implementation.
 
 ## Supported Algorithm
 
@@ -21,3 +21,9 @@ Edge weights must be finite (`NaN`/`Infinity` are rejected), but negative weight
 ## Disconnected Graph Semantics
 
 Disconnected graphs produce a minimum spanning forest. In that case `IsSpanningTree` is `false`, and `ComponentCount` reflects all components, including isolated vertices.
+
+## See Also
+
+- [Structure Analysis](STRUCTURE_ANALYSIS.md)
+- [Complexity Notes](COMPLEXITY.md)
+- [Graph Theory: Types of Graphs](graph-theory/06-types-of-graphs.md)

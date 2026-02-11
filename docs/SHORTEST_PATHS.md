@@ -1,6 +1,6 @@
 # Shortest Path Behavior
 
-This document describes shortest-path behavior in the current MVP implementation.
+This document describes shortest-path behavior in the current implementation.
 
 ## Supported Algorithms
 
@@ -17,3 +17,9 @@ The source vertex must exist (otherwise `ArgumentException` on `source`), and A*
 ## Deterministic Tie Behavior
 
 When equal-cost alternatives exist, the first discovered path is retained. Discovery order is based on outgoing-edge enumeration order, which maps to edge insertion order in `DirectedAdjacencyGraph`.
+
+## See Also
+
+- [Complexity Notes](COMPLEXITY.md)
+- [Maximum Flow / Minimum Cut](MAX_FLOW_MIN_CUT.md)
+- [Graph Theory: Shortest Paths](graph-theory/04-shortest-paths.md)

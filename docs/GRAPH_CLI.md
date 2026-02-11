@@ -3,17 +3,21 @@
 `graph` is the first-party .NET tool for `Net.Code.Graph` graph workflows.
 It is implemented with the Cocona command-line interface (CLI) framework.
 
-## Capabilities
+## Input and Output Support
 
-The tool can inspect GraphML, DOT, and GML files, render them to DOT/SVG/PNG, and convert supported inputs to DOT. It also runs algorithm scenarios directly from input graphs, including shortest paths, traversal (`bfs`/`dfs`), topological sort, component analysis, ranking analytics (`pagerank`, `centrality`), and undirected-projection analyses for cut vertices, bridges, greedy maximal matching, deterministic greedy coloring, and resilience metrics.
+Input formats: GraphML, DOT, GML.  
+Render outputs: DOT, SVG, PNG.  
+Convert outputs: DOT.
 
-## Build and run from source
+Algorithm scenarios are available through `graph run` for shortest path, traversal, topological sort, components, cut vertices, bridges, maximal matching, coloring, resilience, PageRank, and centrality.
+
+## Run from Source
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- --help
 ```
 
-## Install as a local dotnet tool
+## Install as a Local Tool
 
 ```bash
 dotnet pack src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -c Release
@@ -22,9 +26,14 @@ dotnet tool install --local --add-source src/Net.Code.Graph.Tool/bin/Release Net
 dotnet tool run graph -- --help
 ```
 
-## Commands
+## Top-Level Commands
 
-### Inspect
+- `graph inspect`
+- `graph render`
+- `graph convert`
+- `graph run ...`
+
+## `inspect`
 
 ```bash
 graph inspect --input sample.graphml
@@ -32,7 +41,7 @@ graph inspect --input sample.dot --json
 graph inspect --input sample.gml --json
 ```
 
-### Render
+## `render`
 
 ```bash
 graph render --input sample.graphml --format dot --output sample.dot
@@ -42,7 +51,7 @@ graph render --input sample.gml --format png --output sample.png
 
 For `svg/png`, Graphviz must be installed and `dot` must be available on `PATH`.
 
-### Convert
+## `convert`
 
 ```bash
 graph convert --input sample.graphml --to dot --output sample.dot
@@ -50,7 +59,7 @@ graph convert --input sample.dot --to dot --output normalized.dot
 graph convert --input sample.gml --to dot --output sample.dot
 ```
 
-### Run algorithm scenario: shortest-path
+## `run shortest-path`
 
 ```bash
 graph run shortest-path --input weighted.graphml --source A --target C
@@ -58,39 +67,33 @@ graph run shortest-path --input weighted.dot --source A --target C --algorithm b
 graph run shortest-path --input weighted.gml --source A --target C --algorithm astar --heuristic-key h --json
 ```
 
-Defaults:
+Defaults: `--algorithm dijkstra`, `--weight-key weight`.
 
-By default, shortest-path uses `--algorithm dijkstra` and `--weight-key weight`.
-
-### Run algorithm scenario: traversal
+## `run traversal`
 
 ```bash
 graph run traversal --input dependency.dot --start WebApp --strategy bfs --json
 graph run traversal --input dependency.dot --start WebApp --strategy dfs
 ```
 
-Defaults:
+Default: `--strategy bfs`.
 
-By default, traversal uses `--strategy bfs`.
-
-### Run algorithm scenario: topological-sort
+## `run topological-sort`
 
 ```bash
 graph run topological-sort --input dependency.dot --json
 ```
 
-### Run algorithm scenario: components
+## `run components`
 
 ```bash
 graph run components --input graph.dot --kind weak --json
 graph run components --input graph.dot --kind strong
 ```
 
-Defaults:
+Default: `--kind weak`.
 
-By default, components uses `--kind weak`.
-
-### Run algorithm scenario: cut-vertices / bridges / maximal-matching
+## `run cut-vertices`, `run bridges`, `run maximal-matching`
 
 ```bash
 graph run cut-vertices --input undirected.dot --json
@@ -98,22 +101,21 @@ graph run bridges --input undirected.dot --json
 graph run maximal-matching --input bipartite.dot --json
 ```
 
-Notes:
+These commands operate on the undirected projection of the input graph.  
+`maximal-matching` is greedy, so it returns a maximal matching, not necessarily a maximum matching.
 
-These commands operate on the undirected projection of the input graph. `maximal-matching` uses a greedy strategy, so the result is maximal but not guaranteed to be maximum.
-
-### Run algorithm scenario: coloring / resilience
+## `run coloring`, `run resilience`
 
 ```bash
 graph run coloring --input undirected.dot --json
 graph run resilience --input undirected.dot --json
 ```
 
-Notes:
+These commands operate on the undirected projection of the input graph.  
+`coloring` uses deterministic greedy coloring (not guaranteed optimal).  
+`resilience` reports baseline edge and vertex connectivity values.
 
-These commands operate on the undirected projection of the input graph. `coloring` uses a deterministic greedy strategy, so color count is not guaranteed to be optimal. `resilience` reports baseline edge and vertex connectivity values.
-
-### Run algorithm scenario: pagerank / centrality
+## `run pagerank`, `run centrality`
 
 ```bash
 graph run pagerank --input directed.dot --json
@@ -122,9 +124,8 @@ graph run centrality --input directed.dot --json
 graph run centrality --input undirected.dot --json
 ```
 
-Notes:
-
-`pagerank` supports both directed and undirected inputs and reports convergence state and iteration count. `centrality` reports closeness and betweenness values.
+`pagerank` supports directed and undirected input and reports convergence plus iteration count.  
+`centrality` reports closeness and betweenness.
 
 ## Exit codes
 

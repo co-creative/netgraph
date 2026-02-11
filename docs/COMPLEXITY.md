@@ -1,6 +1,6 @@
 # Complexity Reference
 
-This document captures expected time complexity for core in-memory graph structures in the current MVP implementation.
+This document captures expected time complexity for core in-memory graph structures in the current implementation.
 
 ## DirectedAdjacencyGraph
 

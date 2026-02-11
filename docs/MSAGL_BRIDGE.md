@@ -1,6 +1,6 @@
-# MSAGL Bridge Boundary (Prototype)
+# MSAGL Bridge Boundary
 
-This document captures the Phase `P14` prototype boundary for MSAGL integration.
+This document captures the Phase `P14` package boundary for MSAGL integration.
 
 ## Decision
 
@@ -40,8 +40,14 @@ Use an adapter-based optional package (`Net.Code.Graph.Msagl`) rather than coupl
 - Directionality validation during import.
 - Failure-path validation for malformed adapter payloads.
 
-## Explicit Non-Goals (Current Prototype)
+## Explicit Non-Goals (Current Boundary)
 
 - No hard dependency on MSAGL assemblies yet.
 - No styling/layout feature mapping yet.
 - No GraphML-to-MSAGL direct converter in this phase.
+
+## See Also
+
+- [Graphviz DOT Interop](GRAPHVIZ.md)
+- [GraphML Support](GRAPHML.md)
+- [ADR 0002](decisions/0002-msagl-bridge-package-boundary.md)
