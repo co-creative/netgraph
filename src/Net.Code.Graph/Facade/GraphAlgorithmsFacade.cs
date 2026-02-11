@@ -49,4 +49,10 @@ public sealed class GraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Measurement facade.</returns>
     public DirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements() => new(_graph);
+
+    /// <summary>
+    /// Gets ranking and centrality algorithms.
+    /// </summary>
+    /// <returns>Ranking facade.</returns>
+    public DirectedRankingAlgorithmsFacade<TVertex, TEdge> Ranking() => new(_graph);
 }

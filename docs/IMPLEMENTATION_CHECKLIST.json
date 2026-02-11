@@ -710,17 +710,17 @@
         {
           "id": "P18.6",
           "title": "Add baseline graph coloring API (deterministic greedy coloring)",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P18.7",
           "title": "Add connectivity resilience metrics (edge and vertex connectivity baselines)",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P18.8",
           "title": "Add ranking/analytics algorithms (PageRank and centrality metrics)",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P18.9",

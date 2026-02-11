@@ -41,4 +41,22 @@ public sealed class UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Spanning tree facade.</returns>
     public UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge> SpanningTrees() => new(_graph);
+
+    /// <summary>
+    /// Gets coloring algorithms.
+    /// </summary>
+    /// <returns>Coloring facade.</returns>
+    public UndirectedColoringAlgorithmsFacade<TVertex, TEdge> Coloring() => new(_graph);
+
+    /// <summary>
+    /// Gets connectivity resilience algorithms.
+    /// </summary>
+    /// <returns>Resilience facade.</returns>
+    public UndirectedResilienceAlgorithmsFacade<TVertex, TEdge> Resilience() => new(_graph);
+
+    /// <summary>
+    /// Gets ranking and centrality algorithms.
+    /// </summary>
+    /// <returns>Ranking facade.</returns>
+    public UndirectedRankingAlgorithmsFacade<TVertex, TEdge> Ranking() => new(_graph);
 }

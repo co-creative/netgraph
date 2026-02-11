@@ -21,6 +21,12 @@ M:Property:System.Int32 EdgeCount
 M:Property:System.Collections.Generic.IEnumerable<TEdge> Edges
 M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IEnumerable<TVertex> Vertices
+T:Net.Code.Graph.Algorithms.Coloring.ColoringExtensions
+M:Method:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex> GreedyColoring<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+T:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex>
+M:Method:System.Int32 GetColor(TVertex vertex)
+M:Property:System.Int32 ColorCount
+M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Colors
 T:Net.Code.Graph.Algorithms.Flow.EdgeFlow<TEdge>
 M:Constructor:Net.Code.Graph.Algorithms.Flow.EdgeFlow<TEdge>(TEdge Edge, System.Double Flow)
 M:Method:System.Void Deconstruct(out TEdge Edge, out System.Double Flow)
@@ -66,6 +72,35 @@ M:Method:System.Int32 OutDegree<TVertex, TEdge>(Net.Code.Graph.Abstractions.IRea
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> OutDegrees<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
 M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+T:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex>
+M:Method:System.Double GetBetweenness(TVertex vertex)
+M:Method:System.Double GetCloseness(TVertex vertex)
+M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Double> Betweenness
+M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Double> Closeness
+T:Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex>
+M:Constructor:Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex>()
+M:Property:System.Double DampingFactor
+M:Property:System.Int32 MaxIterations
+M:Property:System.Double Tolerance
+M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
+T:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex>
+M:Method:System.Double GetScore(TVertex vertex)
+M:Property:System.Boolean Converged
+M:Property:System.Int32 IterationCount
+M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Double> Scores
+T:Net.Code.Graph.Algorithms.Ranking.RankingExtensions
+M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
+M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
+T:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex>
+M:Property:System.Int32 EdgeConnectivity
+M:Property:System.Boolean IsConnected
+M:Property:System.Int32 VertexConnectivity
+T:Net.Code.Graph.Algorithms.Resilience.ResilienceExtensions
+M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> ConnectivityResilience<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Int32 EdgeConnectivity<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Int32 VertexConnectivity<TVertex, TEdge>(Net.Code.Graph.Abstractions.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.Algorithms.ShortestPaths.AllPairsShortestPathResult<TVertex>
 M:Method:System.Double GetDistance(TVertex source, TVertex target)
 M:Method:System.Boolean TryGetDistance(TVertex source, TVertex target, out System.Double distance)
@@ -154,6 +189,9 @@ M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> I
 M:Method:System.Int32 OutDegree(TVertex vertex, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> OutDegrees(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:System.Double Radius(System.Func<TEdge, System.Double> weightSelector, Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathOptions<TVertex> options)
+T:Net.Code.Graph.DirectedRankingAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
 T:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.Graph
@@ -174,6 +212,7 @@ M:Method:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge> Algorith
 T:Net.Code.Graph.GraphAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge> Flow()
 M:Method:Net.Code.Graph.DirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements()
+M:Method:Net.Code.Graph.DirectedRankingAlgorithmsFacade<TVertex, TEdge> Ranking()
 M:Method:Net.Code.Graph.ShortestPathAlgorithmsFacade<TVertex, TEdge> ShortestPath()
 M:Method:Net.Code.Graph.StructureAlgorithmsFacade<TVertex, TEdge> Structure()
 M:Method:Net.Code.Graph.TraversalAlgorithmsFacade<TVertex, TEdge> Traversal()
@@ -258,9 +297,14 @@ M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex
 M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex> BreadthFirst(TVertex startVertex, Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex> options)
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex)
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex, Net.Code.Graph.Algorithms.Traversal.TraversalOptions<TVertex> options)
+T:Net.Code.Graph.UndirectedColoringAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex> Greedy(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.UndirectedColoringAlgorithmsFacade<TVertex, TEdge> Coloring()
 M:Method:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge> Matching()
 M:Method:Net.Code.Graph.UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements()
+M:Method:Net.Code.Graph.UndirectedRankingAlgorithmsFacade<TVertex, TEdge> Ranking()
+M:Method:Net.Code.Graph.UndirectedResilienceAlgorithmsFacade<TVertex, TEdge> Resilience()
 M:Method:Net.Code.Graph.UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge> SpanningTrees()
 M:Method:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge> Structure()
 T:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
@@ -273,6 +317,13 @@ M:Method:System.Double Diameter(System.Func<TEdge, System.Double> weightSelector
 M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics(System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:System.Double Eccentricity(TVertex source, System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:System.Double Radius(System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+T:Net.Code.Graph.UndirectedRankingAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
+T:Net.Code.Graph.UndirectedResilienceAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> Connectivity(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Int32 EdgeConnectivity(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Int32 VertexConnectivity(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 T:Net.Code.Graph.UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge> Kruskal(System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge> Prim(System.Func<TEdge, System.Double> weightSelector, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)

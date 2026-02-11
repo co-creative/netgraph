@@ -190,6 +190,53 @@ public sealed class GraphFacadeCreationTests
     }
 
     [Fact]
+    public void Undirected_algorithms_facade_exposes_coloring_chain()
+    {
+        var graph = Graph.CreateUndirected<int>(
+        [
+            new(1, 2),
+            new(2, 3),
+            new(3, 1)
+        ]);
+
+        var coloring = graph.Algorithms().Coloring().Greedy();
+
+        Assert.Equal(3, coloring.ColorCount);
+    }
+
+    [Fact]
+    public void Undirected_algorithms_facade_exposes_resilience_chain()
+    {
+        var graph = Graph.CreateUndirected<int>(
+        [
+            new(1, 2),
+            new(2, 3),
+            new(3, 4)
+        ]);
+
+        var resilience = graph.Algorithms().Resilience().Connectivity();
+
+        Assert.Equal(1, resilience.EdgeConnectivity);
+        Assert.Equal(1, resilience.VertexConnectivity);
+    }
+
+    [Fact]
+    public void Algorithms_facade_exposes_ranking_chain()
+    {
+        var graph = Graph.CreateDirected<int>(
+        [
+            new(1, 2),
+            new(2, 1),
+            new(1, 3)
+        ]);
+
+        var pageRank = graph.Algorithms().Ranking().PageRank();
+
+        Assert.True(pageRank.Converged);
+        Assert.True(pageRank.GetScore(1) > pageRank.GetScore(3));
+    }
+
+    [Fact]
     public void Algorithms_facade_exposes_measurements_chain()
     {
         var graph = Graph.CreateDirected<int, WeightedEdge>(
