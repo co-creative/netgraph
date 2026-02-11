@@ -5,7 +5,7 @@ It is implemented with the Cocona CLI framework.
 
 ## Capabilities
 
-The tool can inspect GraphML, DOT, and GML files, render them to DOT/SVG/PNG, and convert supported inputs to DOT. It also runs algorithm scenarios directly from input graphs, including shortest paths, traversal (`bfs`/`dfs`), topological sort, component analysis, and undirected-projection analyses for cut vertices, bridges, and greedy maximal matching.
+The tool can inspect GraphML, DOT, and GML files, render them to DOT/SVG/PNG, and convert supported inputs to DOT. It also runs algorithm scenarios directly from input graphs, including shortest paths, traversal (`bfs`/`dfs`), topological sort, component analysis, ranking analytics (`pagerank`, `centrality`), and undirected-projection analyses for cut vertices, bridges, greedy maximal matching, deterministic greedy coloring, and resilience metrics.
 
 ## Build and run from source
 
@@ -101,6 +101,30 @@ graph run maximal-matching --input bipartite.dot --json
 Notes:
 
 These commands operate on the undirected projection of the input graph. `maximal-matching` uses a greedy strategy, so the result is maximal but not guaranteed to be maximum.
+
+### Run algorithm scenario: coloring / resilience
+
+```bash
+graph run coloring --input undirected.dot --json
+graph run resilience --input undirected.dot --json
+```
+
+Notes:
+
+These commands operate on the undirected projection of the input graph. `coloring` uses a deterministic greedy strategy, so color count is not guaranteed to be optimal. `resilience` reports baseline edge and vertex connectivity values.
+
+### Run algorithm scenario: pagerank / centrality
+
+```bash
+graph run pagerank --input directed.dot --json
+graph run pagerank --input directed.dot --max-iterations 2000 --damping 0.85 --tolerance 1e-9
+graph run centrality --input directed.dot --json
+graph run centrality --input undirected.dot --json
+```
+
+Notes:
+
+`pagerank` supports both directed and undirected inputs and reports convergence state and iteration count. `centrality` reports closeness and betweenness values.
 
 ## Exit codes
 

@@ -680,7 +680,7 @@
     {
       "id": "P18",
       "name": "Advanced Theory Algorithms and Analytics",
-      "status": "in_progress",
+      "status": "completed",
       "items": [
         {
           "id": "P18.1",
@@ -725,7 +725,7 @@
         {
           "id": "P18.9",
           "title": "Document feasibility constraints for Hamiltonian and full isomorphism capabilities",
-          "status": "not_started"
+          "status": "completed"
         }
       ]
     }

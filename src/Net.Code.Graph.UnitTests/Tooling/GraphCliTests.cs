@@ -409,6 +409,86 @@ public sealed class GraphCliTests
     }
 
     [Fact]
+    public async Task Run_coloring_returns_deterministic_greedy_coloring()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("coloring.dot", UndirectedCutVertexDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "coloring", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.Equal(2, document.RootElement.GetProperty("colorCount").GetInt32());
+        var colors = document.RootElement.GetProperty("colors");
+        Assert.Equal(colors.GetProperty("A").GetInt32(), colors.GetProperty("C").GetInt32());
+        Assert.NotEqual(colors.GetProperty("A").GetInt32(), colors.GetProperty("B").GetInt32());
+    }
+
+    [Fact]
+    public async Task Run_resilience_returns_connectivity_metrics()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("resilience.dot", UndirectedCutVertexDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "resilience", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.True(document.RootElement.GetProperty("isConnected").GetBoolean());
+        Assert.Equal(1, document.RootElement.GetProperty("edgeConnectivity").GetInt32());
+        Assert.Equal(1, document.RootElement.GetProperty("vertexConnectivity").GetInt32());
+    }
+
+    [Fact]
+    public async Task Run_pagerank_outputs_scores()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("pagerank.dot", DirectedPageRankDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "pagerank", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.True(document.RootElement.GetProperty("converged").GetBoolean());
+        var scores = document.RootElement.GetProperty("scores");
+        var a = scores.GetProperty("A").GetDouble();
+        var b = scores.GetProperty("B").GetDouble();
+        Assert.True(a > b);
+    }
+
+    [Fact]
+    public async Task Run_centrality_outputs_closeness_and_betweenness()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("centrality.dot", UndirectedCutVertexDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "centrality", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        var closeness = document.RootElement.GetProperty("closeness");
+        var betweenness = document.RootElement.GetProperty("betweenness");
+        Assert.True(closeness.GetProperty("C").GetDouble() > closeness.GetProperty("A").GetDouble());
+        Assert.True(betweenness.GetProperty("C").GetDouble() > betweenness.GetProperty("A").GetDouble());
+    }
+
+    [Fact]
     public async Task Unknown_command_returns_usage_error()
     {
         var console = new RecordingConsole();
@@ -526,6 +606,17 @@ public sealed class GraphCliTests
           U2 -- V2;
           U2 -- V3;
           U3 -- V1;
+        }
+        """;
+
+    private const string DirectedPageRankDot = """
+        digraph "G" {
+          A -> B;
+          A -> C;
+          A -> D;
+          B -> A;
+          C -> A;
+          D -> A;
         }
         """;
 

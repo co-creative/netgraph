@@ -26,6 +26,14 @@ Graph isomorphism asks whether two graphs are structurally the same up to vertex
 
 This project should treat isomorphism as a staged roadmap topic: start with deterministic invariant utilities, then evaluate adding a full matcher API only after real usage pressure justifies maintenance cost.
 
+## Feasibility Constraints: Hamiltonian and Full Isomorphism
+
+Hamiltonian path and cycle problems are fundamentally harder than Eulerian checks in the general case. That difference is not just academic: it materially affects API contracts, performance predictability, and user expectations in production systems. A first-class Hamiltonian API that appears deterministic and "always practical" would be misleading for large or unconstrained inputs, because worst-case behavior can grow exponentially.
+
+For `Net.Code.Graph`, the practical path is to treat Hamiltonian support as an explicitly constrained capability, not a default baseline algorithm. In concrete terms, this means any future Hamiltonian API should require one of three contract styles: bounded-size exact search, special-graph-class guarantees, or heuristic mode with explicit non-optimality and non-completeness caveats. The roadmap should avoid exposing an unconstrained "find Hamiltonian cycle" method without these guardrails.
+
+Full graph isomorphism has similar product constraints even though modern algorithms and practical heuristics perform well on many real datasets. The key issue is contract clarity. A complete matcher API should only be added once the project is ready to maintain canonical labeling strategy choices, witness mappings, and fallback behavior. Until then, invariant utilities and staged matching pipelines provide better operational predictability than a monolithic black-box isomorphism call.
+
 ## All-Pairs Shortest Paths and Ranking Metrics
 
 Single-source shortest path is already covered by Dijkstra, A*, Bellman-Ford, and DAG shortest paths. Many analytical workloads, however, need distances between all vertex pairs. Floyd-Warshall provides a dense-graph dynamic-programming baseline, while Johnson's algorithm is often better for sparse graphs with possible negative weights but no negative cycles.
@@ -40,7 +48,9 @@ Longer term, matching APIs should make scope explicit: maximal vs maximum, bipar
 
 ## Practical Mapping to `Net.Code.Graph`
 
-The currently implemented baseline includes articulation points and bridges, greedy maximal matching, and measurement APIs for degree/eccentricity/radius/diameter. The planned next wave focuses on Prim as a complement to Kruskal, Floyd-Warshall and Johnson for all-pairs shortest paths, Hopcroft-Karp for maximum bipartite matching, connectivity metrics in the `k`-connectivity family, and coloring/ranking algorithm slices.
+The currently implemented baseline now includes articulation points and bridges, Eulerian path/circuit analysis, greedy maximal matching and Hopcroft-Karp bipartite maximum matching, Prim and Kruskal minimum spanning forest variants, Floyd-Warshall and Johnson all-pairs shortest paths, deterministic greedy coloring, connectivity resilience baselines (edge/vertex connectivity), and ranking analytics (PageRank plus closeness/betweenness centrality).
+
+The remaining roadmap emphasis is therefore no longer the first implementation of these families, but iterative quality improvements such as richer result witnesses, stronger algorithm variants (for example more advanced coloring heuristics), and explicit constrained APIs for hard classes such as Hamiltonian and full isomorphism workflows.
 
 These roadmap items are tracked in `docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`.
 

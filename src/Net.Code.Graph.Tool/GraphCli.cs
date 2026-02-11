@@ -5,6 +5,7 @@ using System.Xml.Linq;
 using Cocona;
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.ShortestPaths;
+using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Graphviz;
 using Net.Code.Graph.Serialization.GraphMl;
 using Net.Code.Graph.Structures;
@@ -93,6 +94,27 @@ internal static partial class GraphCli
                         "maximal-matching",
                         (string input, bool json = false) => runtime.RunMaximalMatching(input, json))
                     .WithDescription("Compute a greedy maximal matching on the undirected projection.");
+
+                run.AddCommand(
+                        "coloring",
+                        (string input, bool json = false) => runtime.RunColoring(input, json))
+                    .WithDescription("Compute deterministic greedy coloring on the undirected projection.");
+
+                run.AddCommand(
+                        "resilience",
+                        (string input, bool json = false) => runtime.RunResilience(input, json))
+                    .WithDescription("Compute edge/vertex connectivity resilience on the undirected projection.");
+
+                run.AddCommand(
+                        "pagerank",
+                        (string input, int maxIterations = 1000, double damping = 0.85, double tolerance = 1e-8, bool json = false) =>
+                            runtime.RunPageRank(input, maxIterations, damping, tolerance, json))
+                    .WithDescription("Compute PageRank scores.");
+
+                run.AddCommand(
+                        "centrality",
+                        (string input, bool json = false) => runtime.RunCentrality(input, json))
+                    .WithDescription("Compute closeness and betweenness centrality.");
             })
             .WithDescription("Run algorithm scenarios.");
 
@@ -250,6 +272,27 @@ internal static partial class GraphCli
         }
 
         return directed;
+    }
+
+    private static UndirectedGraph<string, CliEdge> AsUndirectedGraph(LoadedGraph graph)
+    {
+        if (!graph.IsDirected)
+        {
+            return graph.UndirectedGraph!;
+        }
+
+        var undirected = Graph.CreateUndirected<string, CliEdge>(StringComparer.Ordinal);
+        foreach (var vertex in graph.Vertices)
+        {
+            undirected.AddVertex(vertex);
+        }
+
+        foreach (var edge in graph.Edges)
+        {
+            undirected.AddEdge(new CliEdge(edge.Source, edge.Target, edge.Data));
+        }
+
+        return undirected;
     }
 
     private static UndirectedEdge NormalizeUndirectedEdge(string source, string target) =>
@@ -1244,6 +1287,175 @@ internal static partial class GraphCli
             }
         }
 
+        public int RunColoring(string input, bool json)
+        {
+            return ExecuteCommon(() =>
+            {
+                var graph = LoadGraph(input);
+                var undirected = AsUndirectedGraph(graph);
+                var coloring = undirected.Algorithms().Coloring().Greedy(StringComparer.Ordinal);
+                var result = new ColoringCommandResult
+                {
+                    InputDirected = graph.IsDirected,
+                    ColorCount = coloring.ColorCount,
+                    Colors = coloring.Colors
+                        .OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                        .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal)
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"colorCount: {result.ColorCount}");
+                    foreach (var entry in result.Colors)
+                    {
+                        _console.WriteLine($"color: {entry.Key} -> {entry.Value}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            });
+        }
+
+        public int RunResilience(string input, bool json)
+        {
+            return ExecuteCommon(() =>
+            {
+                var graph = LoadGraph(input);
+                var undirected = AsUndirectedGraph(graph);
+                var resilience = undirected.Algorithms().Resilience().Connectivity(StringComparer.Ordinal);
+                var result = new ResilienceCommandResult
+                {
+                    InputDirected = graph.IsDirected,
+                    IsConnected = resilience.IsConnected,
+                    EdgeConnectivity = resilience.EdgeConnectivity,
+                    VertexConnectivity = resilience.VertexConnectivity
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"isConnected: {result.IsConnected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"edgeConnectivity: {result.EdgeConnectivity}");
+                    _console.WriteLine($"vertexConnectivity: {result.VertexConnectivity}");
+                }
+
+                return ExitCodes.Success;
+            });
+        }
+
+        public int RunPageRank(
+            string input,
+            int maxIterations,
+            double damping,
+            double tolerance,
+            bool json)
+        {
+            return ExecuteCommon(() =>
+            {
+                if (maxIterations <= 0)
+                {
+                    throw new CliUsageException("max-iterations must be a positive integer.");
+                }
+
+                if (damping < 0d || damping > 1d)
+                {
+                    throw new CliUsageException("damping must be between 0 and 1.");
+                }
+
+                if (tolerance <= 0d || double.IsNaN(tolerance) || double.IsInfinity(tolerance))
+                {
+                    throw new CliUsageException("tolerance must be a positive finite number.");
+                }
+
+                var graph = LoadGraph(input);
+                var options = new PageRankOptions<string>
+                {
+                    VertexComparer = StringComparer.Ordinal,
+                    MaxIterations = maxIterations,
+                    DampingFactor = damping,
+                    Tolerance = tolerance
+                };
+
+                var pageRank = graph.IsDirected
+                    ? graph.DirectedGraph!.Algorithms().Ranking().PageRank(options)
+                    : graph.UndirectedGraph!.Algorithms().Ranking().PageRank(options);
+                var result = new PageRankCommandResult
+                {
+                    InputDirected = graph.IsDirected,
+                    Converged = pageRank.Converged,
+                    IterationCount = pageRank.IterationCount,
+                    Scores = pageRank.Scores
+                        .OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                        .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal)
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"converged: {result.Converged.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"iterationCount: {result.IterationCount}");
+                    foreach (var entry in result.Scores)
+                    {
+                        _console.WriteLine($"rank: {entry.Key} -> {entry.Value.ToString("G17", CultureInfo.InvariantCulture)}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            });
+        }
+
+        public int RunCentrality(string input, bool json)
+        {
+            return ExecuteCommon(() =>
+            {
+                var graph = LoadGraph(input);
+                var centrality = graph.IsDirected
+                    ? graph.DirectedGraph!.Algorithms().Ranking().CentralityMetrics(StringComparer.Ordinal)
+                    : graph.UndirectedGraph!.Algorithms().Ranking().CentralityMetrics(StringComparer.Ordinal);
+                var result = new CentralityCommandResult
+                {
+                    InputDirected = graph.IsDirected,
+                    Closeness = centrality.Closeness
+                        .OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                        .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal),
+                    Betweenness = centrality.Betweenness
+                        .OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                        .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal)
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    foreach (var vertex in result.Closeness.Keys)
+                    {
+                        var closeness = result.Closeness[vertex];
+                        var betweenness = result.Betweenness.TryGetValue(vertex, out var score) ? score : 0d;
+                        _console.WriteLine(
+                            $"centrality: {vertex} -> closeness={closeness.ToString("G17", CultureInfo.InvariantCulture)}, betweenness={betweenness.ToString("G17", CultureInfo.InvariantCulture)}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            });
+        }
+
         private int ExecuteCommon(Func<int> execute)
         {
             try
@@ -1455,6 +1667,46 @@ internal static partial class GraphCli
         public required string Algorithm { get; init; }
 
         public required IReadOnlyList<UndirectedEdgeCommandResult> Edges { get; init; }
+    }
+
+    private sealed class ColoringCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required int ColorCount { get; init; }
+
+        public required IReadOnlyDictionary<string, int> Colors { get; init; }
+    }
+
+    private sealed class ResilienceCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required bool IsConnected { get; init; }
+
+        public required int EdgeConnectivity { get; init; }
+
+        public required int VertexConnectivity { get; init; }
+    }
+
+    private sealed class PageRankCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required bool Converged { get; init; }
+
+        public required int IterationCount { get; init; }
+
+        public required IReadOnlyDictionary<string, double> Scores { get; init; }
+    }
+
+    private sealed class CentralityCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required IReadOnlyDictionary<string, double> Closeness { get; init; }
+
+        public required IReadOnlyDictionary<string, double> Betweenness { get; init; }
     }
 
     private sealed class UndirectedEdgeCommandResult
