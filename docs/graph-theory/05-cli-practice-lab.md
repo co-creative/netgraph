@@ -45,6 +45,14 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run s
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm astar --heuristic-key h --json
 ```
 
+Add structure and risk diagnostics:
+
+```bash
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run components --input docs/graph-theory/dot/walks-and-cycles.dot --kind strong --json
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run cut-vertices --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+```
+
 Finally, modify one graph property and re-run to observe causal change:
 
 1. Edit `docs/graph-theory/dot/route-map.dot` and add a cheaper route.

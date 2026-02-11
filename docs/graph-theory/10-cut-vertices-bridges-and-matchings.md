@@ -47,6 +47,17 @@ var bridges = structure.Bridges();
 var matching = bipartite.Algorithms().Matching().GreedyMaximalMatching();
 ```
 
+When partition membership is known, use Hopcroft-Karp to compute a maximum bipartite matching:
+
+```csharp
+using System;
+
+var maximum = bipartite.Algorithms().Matching().HopcroftKarpMaximumBipartiteMatching(
+    vertex => vertex.StartsWith("U", StringComparison.Ordinal));
+```
+
+In this example, vertices starting with `U` are treated as the left partition and `V` vertices as the right partition.
+
 Run equivalent CLI checks:
 
 ```bash
@@ -55,6 +66,8 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run b
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run maximal-matching --input docs/graph-theory/dot/matching-bipartite.dot --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- render --input docs/graph-theory/dot/matching-bipartite.dot --format svg --output docs/graph-theory/dot/matching-bipartite.svg
 ```
+
+The CLI currently exposes greedy maximal matching as the command-line baseline. Use the core API for Hopcroft-Karp maximum matching when exact bipartite cardinality matters.
 
 ## Practice
 

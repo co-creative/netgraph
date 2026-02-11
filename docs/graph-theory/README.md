@@ -6,6 +6,8 @@ If you encounter unfamiliar shorthand (for example `BFS`, `DFS`, or `DAG`), use 
 
 Use this guide when you want to learn concepts and immediately apply them in code and command-line workflows. The material is organized so each concept starts with a concrete business question, then explains the theory, then maps it to `Net.Code.Graph`, and finally solves the question with runnable code and command examples. Early chapters focus on core graph vocabulary and everyday algorithms. Later chapters expand into structural and advanced topics such as articulation points, matchings, graph measurements, and an implementation roadmap for additional algorithm families.
 
+Work through each chapter with the same rhythm: read the question, run the provided code sample, run the CLI command against the DOT sample, then modify one edge or vertex and observe what changed. That loop makes each concept concrete and helps you build intuition that transfers to real production graphs.
+
 ## Learning Path
 
 Follow this order for progressive learning: [Core Concepts](01-core-concepts.md), [Modeling Graphs in .NET](02-modeling-graphs-in-net-code-graph.md), [Traversal and Reachability](03-traversal-and-reachability.md), [Shortest Paths](04-shortest-paths.md), [CLI Practice Lab](05-cli-practice-lab.md), [Types of Graphs](06-types-of-graphs.md), [Graph Representations](07-graph-representations.md), [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md), [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md), [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md), and [Advanced Concepts and Algorithm Roadmap](11-advanced-concepts-and-algorithm-roadmap.md).
@@ -13,6 +15,8 @@ Follow this order for progressive learning: [Core Concepts](01-core-concepts.md)
 ## Included DOT Examples
 
 This folder includes reusable DOT playgrounds for core graph concepts: [`dot/social-network.dot`](dot/social-network.dot) for undirected social links, [`dot/dependency-dag.dot`](dot/dependency-dag.dot) for DAG dependency flow, [`dot/route-map.dot`](dot/route-map.dot) for weighted shortest-path experiments, [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot) and [`dot/types-bipartite.dot`](dot/types-bipartite.dot) for graph-type exploration, [`dot/walks-and-cycles.dot`](dot/walks-and-cycles.dot) for cycle/path reasoning, and [`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot) with [`dot/matching-bipartite.dot`](dot/matching-bipartite.dot) for structure/matching exercises.
+
+Later chapters also use these same files for advanced analysis so you can compare algorithm outputs on familiar graphs instead of constantly switching datasets.
 
 ## Prerequisites
 

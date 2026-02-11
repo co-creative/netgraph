@@ -17,6 +17,8 @@ Representation is a performance decision with algorithm consequences. Adjacency 
 ## Model It with `Net.Code.Graph`
 
 ```csharp
+using System;
+using System.Linq;
 using Net.Code.Graph;
 
 var graph = Graph.CreateDirected<string>(

@@ -60,12 +60,29 @@ var weak = connectivityGraph.Algorithms().Structure().WeaklyConnectedComponents(
 var strong = connectivityGraph.Algorithms().Structure().StronglyConnectedComponents();
 ```
 
+For explicit failure-tolerance baselines, evaluate edge and vertex connectivity on an undirected projection:
+
+```csharp
+var resilienceGraph = Graph.CreateUndirected<string>(
+[
+    new("A", "B"),
+    new("B", "C"),
+    new("C", "D"),
+    new("B", "D")
+]);
+
+var resilience = resilienceGraph.Algorithms().Resilience().Connectivity();
+var edgeConnectivity = resilience.EdgeConnectivity;
+var vertexConnectivity = resilience.VertexConnectivity;
+```
+
 CLI checks:
 
 ```bash
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/route-map.dot --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run shortest-path --input docs/graph-theory/dot/route-map.dot --source B --target F --algorithm dijkstra --json
 dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run components --input docs/graph-theory/dot/walks-and-cycles.dot --kind strong --json
+dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
 ```
 
 ## Practice
