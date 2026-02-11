@@ -1,8 +1,8 @@
 # Core Concepts
 
-## Real-Life Question
+If the `Payments` service goes down, which customer-facing systems are impacted immediately and which are not affected at all? What is the fastest route to deliver an order across multiple warehouses and transit hubs? Which supplier-to-customer assignments maximize fulfilled demand without over-allocating any supplier?
 
-If the `Payments` service goes down, which customer-facing systems are impacted immediately and which are not affected at all?
+Graph theory helps answer these kinds of business questions by modeling entities as vertices and relationships as edges, then applying algorithms that compute impact, route cost, reachability, structure, and optimal pairings.
 
 ## Concept
 
@@ -52,3 +52,4 @@ For visual intuition, compare [`social-network.dot`](dot/social-network.dot) and
 2. Run `inspect` again and confirm the counts changed as expected.
 
 Next: [Modeling Graphs in .NET](02-modeling-graphs-in-net-code-graph.md)
+

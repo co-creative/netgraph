@@ -1,7 +1,5 @@
 # Modeling Graphs in .NET
 
-## Real-Life Question
-
 Why do route and dependency reports change after a data import even though the business entities look unchanged?
 
 ## Concept
@@ -71,3 +69,4 @@ If identity semantics and algorithm output both look stable, your model is a goo
 
 Previous: [Core Concepts](01-core-concepts.md)  
 Next: [Traversal and Reachability](03-traversal-and-reachability.md)
+

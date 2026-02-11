@@ -1,7 +1,5 @@
 # Graph Measurements and Connectivity
 
-## Real-Life Question
-
 Where should a response hub be placed in a transport network, and which regions become isolated if key links fail?
 
 ## Concept
@@ -78,3 +76,4 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run c
 
 Previous: [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md)  
 Next: [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md)
+

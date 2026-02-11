@@ -1,7 +1,5 @@
 # Traversal and Reachability
 
-## Real-Life Question
-
 If checkout fails in production, which downstream services and user journeys break first, and which break later through dependency chains?
 
 ## Concept
@@ -54,3 +52,4 @@ In practice, BFS highlights immediate blast radius first, while DFS reveals deep
 
 Previous: [Modeling Graphs in .NET](02-modeling-graphs-in-net-code-graph.md)  
 Next: [Shortest Paths](04-shortest-paths.md)
+

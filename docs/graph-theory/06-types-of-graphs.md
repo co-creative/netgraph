@@ -1,7 +1,5 @@
 # Types of Graphs
 
-## Real-Life Question
-
 Is this workload a delivery sequence, a mutual relationship network, or a two-sided assignment, and which algorithm class should be used to avoid wrong business decisions?
 
 ## Concept
@@ -63,3 +61,4 @@ Relevant visuals: [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot), [`do
 
 Previous: [CLI Practice Lab](05-cli-practice-lab.md)  
 Next: [Graph Representations](07-graph-representations.md)
+

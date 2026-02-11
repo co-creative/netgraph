@@ -1,7 +1,5 @@
 # Walks, Paths, and Cycles
 
-## Real-Life Question
-
 Why is the release pipeline stuck in loops, and is there still a valid sequence of steps to reach production?
 
 ## Concept
@@ -75,3 +73,4 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run t
 
 Previous: [Graph Representations](07-graph-representations.md)  
 Next: [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md)
+

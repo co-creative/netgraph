@@ -1,7 +1,5 @@
 # Graph Representations
 
-## Real-Life Question
-
 As the network grows to millions of links, which representation keeps planning jobs within memory limits and overnight processing windows?
 
 ## Concept
@@ -66,3 +64,4 @@ If density is low, adjacency-list structures are typically the right default. If
 
 Previous: [Types of Graphs](06-types-of-graphs.md)  
 Next: [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md)
+

@@ -1,7 +1,5 @@
 # Advanced Concepts and Algorithm Roadmap
 
-## Real-Life Question
-
 With baseline analytics already live, which next capability should be funded first for the highest business return: better routing, stronger risk analysis, influence ranking, or structural deduplication?
 
 ## Concept
@@ -42,3 +40,4 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- run r
 
 Previous: [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md)  
 Back to overview: [Graph Theory Introduction](README.md)
+

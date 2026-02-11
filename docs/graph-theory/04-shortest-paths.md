@@ -1,7 +1,5 @@
 # Shortest Paths
 
-## Real-Life Question
-
 What is the lowest-cost route from warehouse `A` to customer zone `F`, and how does that decision change when discounts or penalties introduce negative costs?
 
 ## Concept
@@ -62,3 +60,4 @@ In this library, Dijkstra and A* reject negative weights, while Bellman-Ford rep
 
 Previous: [Traversal and Reachability](03-traversal-and-reachability.md)  
 Next: [CLI Practice Lab](05-cli-practice-lab.md)
+

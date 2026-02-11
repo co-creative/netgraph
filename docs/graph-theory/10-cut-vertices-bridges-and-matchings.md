@@ -1,7 +1,5 @@
 # Cut Vertices, Bridges, and Matching
 
-## Real-Life Question
-
 Which station or link failures would split the network, and which demand-supply pairings maximize assignments without endpoint conflicts?
 
 ## Concept
@@ -66,3 +64,4 @@ dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- rende
 
 Previous: [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md)  
 Next: [Advanced Concepts and Algorithm Roadmap](11-advanced-concepts-and-algorithm-roadmap.md)
+

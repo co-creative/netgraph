@@ -1,7 +1,5 @@
 # CLI Practice Lab
 
-## Real-Life Question
-
 Before a release, is the routing and dependency data in source files valid enough for a go/no-go decision?
 
 ## Concept
@@ -61,3 +59,4 @@ Finally, modify one graph property and re-run to observe causal change:
 
 Previous: [Shortest Paths](04-shortest-paths.md)  
 Next: [Types of Graphs](06-types-of-graphs.md)
+
