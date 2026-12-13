@@ -813,7 +813,7 @@
         },
         {
           "id": "P20.4",
-          "title": "Live mode for graphs above the route limit (local server answering route queries with the library)",
+          "title": "Large graphs: live mode for graphs above the route limit (local server answering route queries with the library) and a WebGL renderer for graphs above about 20,000 edges (2D canvas measured at about 8 fps for 20,000 vertices, seconds per frame at 100,000)",
           "status": "not_started"
         }
       ]

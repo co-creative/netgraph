@@ -12,7 +12,6 @@ internal sealed record ViewModel(
     int[] EdgeSource,
     int[] EdgeTarget,
     double[]? EdgeWeight,
-    string[]? EdgeLabels,
     Analysis Analysis,
     Routes Routes);
 
@@ -26,7 +25,7 @@ internal sealed record Analysis(
     int[]? Layers,
     int[] SpanningTree,
     double SpanningTreeWeight,
-    int[] Colors,
+    int[]? Colors,
     int ColorCount);
 
 /// <summary>

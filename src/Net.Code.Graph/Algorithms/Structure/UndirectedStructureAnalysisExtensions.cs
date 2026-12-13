@@ -1,6 +1,6 @@
 using Net.Code.Graph.Abstractions;
-
 using Net.Code.Graph.Algorithms.Structure;
+using Net.Code.Graph.Core;
 
 namespace Net.Code.Graph;
 
@@ -23,115 +23,28 @@ public static class UndirectedStructureAnalysisExtensions
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = graph.VertexComparer;
-        var orderedVertices = GetOrderedVertices(graph, comparer);
-        var adjacency = CreateVertexAdjacency(orderedVertices, comparer);
-        var indexedEdges = graph.Edges.Select((edge, index) => new IndexedEdge<TEdge>(edge, index)).ToArray();
+        var topology = Topology<TVertex, TEdge>.Of(graph);
+        var (isArticulation, isBridge) = ConnectivityCore.Analyze(topology);
 
-        foreach (var indexedEdge in indexedEdges)
-        {
-            var edge = indexedEdge.Edge;
-            if (!adjacency.TryGetValue(edge.Source, out var sourceAdjacency))
-            {
-                sourceAdjacency = [];
-                adjacency[edge.Source] = sourceAdjacency;
-                orderedVertices.Add(edge.Source);
-            }
-
-            sourceAdjacency.Add(new AdjacentVertex<TVertex>(indexedEdge.Index, edge.Target));
-
-            if (comparer.Equals(edge.Source, edge.Target))
-            {
-                continue;
-            }
-
-            if (!adjacency.TryGetValue(edge.Target, out var targetAdjacency))
-            {
-                targetAdjacency = [];
-                adjacency[edge.Target] = targetAdjacency;
-                orderedVertices.Add(edge.Target);
-            }
-
-            targetAdjacency.Add(new AdjacentVertex<TVertex>(indexedEdge.Index, edge.Source));
-        }
-
-        var visited = new HashSet<TVertex>(comparer);
-        var discoveredAt = new Dictionary<TVertex, int>(comparer);
-        var lowLink = new Dictionary<TVertex, int>(comparer);
-        var articulationSet = new HashSet<TVertex>(comparer);
         var articulationPoints = new List<TVertex>();
-        var bridgeByIndex = new bool[indexedEdges.Length];
-        var time = 0;
-
-        foreach (var root in orderedVertices)
+        for (var v = 0; v < topology.VertexCount; v++)
         {
-            if (visited.Contains(root))
+            if (isArticulation[v])
             {
-                continue;
+                articulationPoints.Add(topology.Vertices[v]);
             }
-
-            DepthFirst(root, -1);
         }
 
-        articulationPoints = orderedVertices
-            .Where(articulationSet.Contains)
-            .ToList();
-
-        var bridges = indexedEdges
-            .Where(indexedEdge => bridgeByIndex[indexedEdge.Index])
-            .Select(indexedEdge => indexedEdge.Edge)
-            .ToArray();
+        var bridges = new List<TEdge>();
+        for (var e = 0; e < topology.EdgeCount; e++)
+        {
+            if (isBridge[e])
+            {
+                bridges.Add(topology.Edges[e]);
+            }
+        }
 
         return new UndirectedConnectivityResult<TVertex, TEdge>(articulationPoints, bridges);
-
-        void DepthFirst(TVertex vertex, int parentEdgeIndex)
-        {
-            visited.Add(vertex);
-            time++;
-            discoveredAt[vertex] = time;
-            lowLink[vertex] = time;
-
-            var childCount = 0;
-            foreach (var adjacent in adjacency[vertex])
-            {
-                if (adjacent.EdgeIndex == parentEdgeIndex)
-                {
-                    continue;
-                }
-
-                var neighbor = adjacent.Vertex;
-                if (!visited.Contains(neighbor))
-                {
-                    childCount++;
-                    DepthFirst(neighbor, adjacent.EdgeIndex);
-                    lowLink[vertex] = Math.Min(lowLink[vertex], lowLink[neighbor]);
-
-                    if (parentEdgeIndex >= 0 && lowLink[neighbor] >= discoveredAt[vertex])
-                    {
-                        AddArticulationPoint(vertex);
-                    }
-
-                    if (lowLink[neighbor] > discoveredAt[vertex])
-                    {
-                        bridgeByIndex[adjacent.EdgeIndex] = true;
-                    }
-                }
-                else
-                {
-                    lowLink[vertex] = Math.Min(lowLink[vertex], discoveredAt[neighbor]);
-                }
-            }
-
-            if (parentEdgeIndex < 0 && childCount > 1)
-            {
-                AddArticulationPoint(vertex);
-            }
-        }
-
-        void AddArticulationPoint(TVertex vertex)
-        {
-            articulationSet.Add(vertex);
-        }
     }
 
     /// <summary>

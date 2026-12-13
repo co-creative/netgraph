@@ -20,7 +20,8 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--abyss-deep); color: var(--foam); font: 14px/1.45 var(--face); font-variant-numeric: tabular-nums; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none;
+    background: radial-gradient(circle at 42% 38%, #0e2d3d, #061821 70%); }
   canvas.dragging { cursor: grabbing; }
   canvas.over-node { cursor: pointer; }
 
@@ -172,11 +173,12 @@
   const strongSize = a.strong ? (() => { const s = new Int32Array(n); a.strong.forEach(c => s[c]++); return s; })() : null;
   const cyclic = new Uint8Array(n);
   if (a.strong) for (let v = 0; v < n; v++) if (strongSize[a.strong[v]] > 1) cyclic[v] = 1;
-  for (let e = 0; e < m; e++) if (es[e] === et[e]) cyclic[es[e]] = 1;
+  if (data.directed) for (let e = 0; e < m; e++) if (es[e] === et[e]) cyclic[es[e]] = 1; // a self-loop is a cycle of length one
   const cut = new Uint8Array(n); a.cutVertices.forEach(v => (cut[v] = 1));
   const bridge = new Uint8Array(m); a.bridges.forEach(e => (bridge[e] = 1));
   const inTree = new Uint8Array(m); a.spanningTree.forEach(e => (inTree[e] = 1));
-  const layerCount = a.layers ? Math.max(0, ...a.layers) + 1 : 0;
+  const maxOf = values => { let max = 0; for (const value of values) if (value > max) max = value; return max; };
+  const layerCount = a.layers ? maxOf(a.layers) + 1 : 0;
 
   // ---------- Palette -------------------------------------------------------------------------------------------
   const hues = ["#6ee7f0", "#f6a5c0", "#b7e36f", "#ffc857", "#a8a3ff", "#ff9e6d", "#5fd3a6", "#e7b6ff", "#7fb4ff", "#f2e27a"];
@@ -201,7 +203,8 @@
     const r = 4 * Math.sqrt(v + 0.5), t = v * 2.399963;
     x[v] = r * Math.cos(t); y[v] = r * Math.sin(t);
   }
-  let alpha = 1, layered = false;
+  let alpha = 1, layered = false, layerMotion = 0;
+  let easing = true, dirty = true; // redraw flags: visual easing still running / something changed
   const layerX = new Float32Array(n), layerY = new Float32Array(n);
 
   function layoutLayers() {
@@ -215,7 +218,11 @@
     });
   }
 
-  // Barnes-Hut quadtree for repulsion on larger graphs.
+  // Barnes-Hut quadtree for repulsion on larger graphs; its buffers are allocated once, not per tick.
+  const quadtree = (() => {
+    const cap = n > 350 ? n * 4 + 16 : 0;
+    return { cap, cx: new Float32Array(cap), cy: new Float32Array(cap), mass: new Float32Array(cap), body: new Int32Array(cap), child: new Int32Array(cap * 4), ox: new Float32Array(cap), oy: new Float32Array(cap), w: new Float32Array(cap), stack: new Int32Array(cap) };
+  })();
   function repulse(strength) {
     if (n <= 350) {
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
@@ -230,9 +237,8 @@
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (let i = 0; i < n; i++) { if (x[i] < minX) minX = x[i]; if (x[i] > maxX) maxX = x[i]; if (y[i] < minY) minY = y[i]; if (y[i] > maxY) maxY = y[i]; }
     const size = Math.max(maxX - minX, maxY - minY) + 1;
-    const cap = n * 4 + 16;
-    const cx = new Float32Array(cap), cy = new Float32Array(cap), mass = new Float32Array(cap), body = new Int32Array(cap).fill(-1), child = new Int32Array(cap * 4).fill(-1);
-    const ox = new Float32Array(cap), oy = new Float32Array(cap), w = new Float32Array(cap);
+    const { cap, cx, cy, mass, body, child, ox, oy, w, stack } = quadtree;
+    cx.fill(0); cy.fill(0); mass.fill(0); body.fill(-1); child.fill(-1);
     let count = 1; ox[0] = minX; oy[0] = minY; w[0] = size;
     const quadrant = (node, i) => (x[i] >= ox[node] + w[node] / 2 ? 1 : 0) + (y[i] >= oy[node] + w[node] / 2 ? 2 : 0);
     const split = (node, q) => {
@@ -254,7 +260,6 @@
         const q = quadrant(node, i); node = child[node * 4 + q] >= 0 ? child[node * 4 + q] : split(node, q); depth++;
       }
     }
-    const stack = new Int32Array(cap);
     for (let i = 0; i < n; i++) {
       let top = 0; stack[top++] = 0;
       while (top) {
@@ -276,7 +281,11 @@
 
   function tick() {
     if (layered) {
-      for (let v = 0; v < n; v++) if (!fixed[v]) { x[v] += (layerX[v] - x[v]) * 0.12; y[v] += (layerY[v] - y[v]) * 0.12; }
+      layerMotion = 0;
+      for (let v = 0; v < n; v++) if (!fixed[v]) {
+        const dx = layerX[v] - x[v], dy = layerY[v] - y[v];
+        x[v] += dx * 0.12; y[v] += dy * 0.12; layerMotion = Math.max(layerMotion, Math.abs(dx) + Math.abs(dy));
+      }
       return;
     }
     if (alpha < 0.004) return;
@@ -305,7 +314,7 @@
     { key: "weak", name: "Weak points", available: n > 0 },
     { key: "layers", name: "Layers", available: !!a.layers, why: data.directed ? "Layers need a graph without cycles." : "Layers apply to directed graphs." },
     { key: "tree", name: "Spanning tree", available: m > 0 },
-    { key: "coloring", name: "Coloring", available: n > 0 },
+    { key: "coloring", name: "Coloring", available: n > 0 && !!a.colors, why: "A graph with a self-loop has no proper coloring." },
   ];
   let lens = "structure";
 
@@ -325,6 +334,7 @@
       radiusGoal[v] = r; visibilityGoal[v] = vis;
       colorGoal[v * 3] = c[0]; colorGoal[v * 3 + 1] = c[1]; colorGoal[v * 3 + 2] = c[2];
     }
+    easing = true; dirty = true;
     const wasLayered = layered;
     layered = lens === "layers";
     if (layered && !wasLayered) layoutLayers();
@@ -337,23 +347,24 @@
     const el = document.getElementById("legend");
     const plural = (k, one, many) => `${k.toLocaleString()} ${k === 1 ? one : many}`;
     const swatches = k => `<div class="swatches">${hues.slice(0, Math.min(k, hues.length)).map(h => `<span style="background:${h}"></span>`).join("")}</div>`;
-    const largest = Math.max(0, ...componentSize);
-    const text = {
-      structure: `Vertex size follows degree. Click a vertex to see how far everything else is from it.`,
-      components: a.componentCount === 1
+    const largest = maxOf(componentSize);
+    const legends = {
+      structure: () => `Vertex size follows degree. Click a vertex to see how far everything else is from it.`,
+      components: () => a.componentCount === 1
         ? `<strong>One component.</strong> Every vertex can reach every other${data.directed ? " if edge direction is ignored" : ""}.`
         : `<strong>${plural(a.componentCount, "component", "components")}.</strong> The largest has ${plural(largest, "vertex", "vertices")}.${swatches(a.componentCount)}`,
-      cycles: (() => { const groups = new Set(); for (let v = 0; v < n; v++) if (cyclic[v]) groups.add(a.strong[v]); return groups.size
+      cycles: () => { const groups = new Set(); for (let v = 0; v < n; v++) if (cyclic[v]) groups.add(a.strong[v]); return groups.size
         ? `<strong>${plural(groups.size, "cycle group", "cycle groups")}.</strong> Each colour is a strongly connected component: its vertices can all reach each other. Grey vertices are on no cycle.`
-        : `<strong>No cycles.</strong> This graph is a DAG, so the Layers view can order it.`; })(),
-      influence: `Size and warmth follow PageRank. <strong>${escapeHtml(data.labels[rankOrder[0]] ?? "")}</strong> ranks highest.`,
-      weak: a.cutVertices.length || a.bridges.length
+        : `<strong>No cycles.</strong> This graph is a DAG, so the Layers view can order it.`; },
+      influence: () => `Size and warmth follow PageRank. <strong>${escapeHtml(data.labels[rankOrder[0]] ?? "")}</strong> ranks highest.`,
+      weak: () => a.cutVertices.length || a.bridges.length
         ? `<strong>${plural(a.cutVertices.length, "cut vertex", "cut vertices")}, ${plural(a.bridges.length, "bridge", "bridges")}.</strong> Removing any one of them splits the graph${data.directed ? " (edge direction ignored)" : ""}.`
         : `<strong>No single point of failure.</strong> No vertex or edge removal splits the graph.`,
-      layers: `<strong>${plural(layerCount, "layer", "layers")}.</strong> Every edge points to a later layer, so this is a valid execution order.`,
-      tree: `<strong>Minimum spanning ${a.componentCount > 1 ? "forest" : "tree"}</strong>, ${plural(a.spanningTree.length, "edge", "edges")}${data.weighted ? `, total weight ${fmt(a.spanningTreeWeight)}` : ""}. It connects every vertex at the lowest total cost${data.directed ? " (edge direction ignored)" : ""}.`,
-      coloring: `<strong>${plural(a.colorCount, "colour", "colours")}.</strong> No edge joins two vertices of the same colour (greedy, not always the minimum).${swatches(a.colorCount)}`,
-    }[lens];
+      layers: () => `<strong>${plural(layerCount, "layer", "layers")}.</strong> Every edge points to a later layer, so this is a valid execution order.`,
+      tree: () => `<strong>Minimum spanning ${a.componentCount > 1 ? "forest" : "tree"}</strong>, ${plural(a.spanningTree.length, "edge", "edges")}${data.weighted ? `, total weight ${fmt(a.spanningTreeWeight)}` : ""}. It connects every vertex at the lowest total cost${data.directed ? " (edge direction ignored)" : ""}.`,
+      coloring: () => `<strong>${plural(a.colorCount, "colour", "colours")}.</strong> No edge joins two vertices of the same colour (greedy, not always the minimum).${swatches(a.colorCount)}`,
+    };
+    const text = legends[lens]();
     el.innerHTML = text;
   }
 
@@ -379,7 +390,7 @@
   function parentEdge(source, v) { return routeParent[source * n + v]; }
 
   function select(v) {
-    selected = v; routeTo = -1; visited.clear();
+    selected = v; routeTo = -1; visited.clear(); easing = true; dirty = true;
     if (v >= 0 && routes.available) {
       let max = 0;
       for (let u = 0; u < n; u++) { const d = distance(v, u); if (!Number.isNaN(d) && d > max) max = d; }
@@ -439,6 +450,7 @@
 
   function renderRoute() {
     const el = document.getElementById("route");
+    dirty = true;
     if (selected < 0 || routeTo < 0) { el.classList.remove("open"); return; }
     const path = routeVertices(selected, routeTo);
     if (!path) {
@@ -502,17 +514,20 @@
       camera.k = flight.from.k * Math.pow(flight.to.k / flight.from.k, e);
       if (p >= 1) flight = null;
     }
-    for (let v = 0; v < n; v++) { // ease visual properties toward the lens goals
-      radius[v] += (radiusGoal[v] - radius[v]) * 0.14;
-      visibility[v] += (visibilityGoal[v] - visibility[v]) * 0.14;
-      for (let k = 0; k < 3; k++) color[v * 3 + k] += (colorGoal[v * 3 + k] - color[v * 3 + k]) * 0.14;
-      glow[v] *= 0.93;
+    if (easing) { // ease visual properties toward the lens goals; stop once everything has arrived
+      let change = 0;
+      for (let v = 0; v < n; v++) {
+        const dr = radiusGoal[v] - radius[v], dv = visibilityGoal[v] - visibility[v];
+        radius[v] += dr * 0.14; visibility[v] += dv * 0.14;
+        change = Math.max(change, Math.abs(dr), Math.abs(dv) * 10);
+        for (let k = 0; k < 3; k++) { const dc = colorGoal[v * 3 + k] - color[v * 3 + k]; color[v * 3 + k] += dc * 0.14; change = Math.max(change, Math.abs(dc) / 10); }
+        glow[v] *= 0.93; if (glow[v] > 0.02) change = 1;
+      }
+      easing = change > 0.02;
     }
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bg = ctx.createRadialGradient(width * 0.42, height * 0.38, 0, width * 0.5, height * 0.5, Math.hypot(width, height) * 0.7);
-    bg.addColorStop(0, "#0e2d3d"); bg.addColorStop(1, "#061821");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, width, height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height); // the backdrop is CSS, so it is not repainted every frame
 
     ctx.setTransform(dpr * camera.k, 0, 0, dpr * camera.k, dpr * (width / 2 - camera.x * camera.k), dpr * (height / 2 - camera.y * camera.k));
     const px = 1 / camera.k; // one screen pixel in world units
@@ -525,10 +540,14 @@
     const quietAlpha = Math.max(0.05, Math.min(0.28, 60 / Math.sqrt(m + 1) * 0.03 + 0.06)) * (wave ? 0.55 : 1);
     ctx.lineWidth = Math.max(0.6, 1.1 * px);
     ctx.strokeStyle = lens === "tree" ? "rgba(143,177,187,0.07)" : `rgba(143,177,187,${quietAlpha})`;
+    // Stroked in chunks: one translucent path with thousands of crossing segments is very slow to rasterise,
+    // because the browser has to resolve every overlap inside it.
     ctx.beginPath();
     for (let e = 0; e < m; e++) {
-      const s = es[e], d = et[e]; if (s === d) continue;
-      ctx.moveTo(x[s], y[s]); ctx.lineTo(x[d], y[d]);
+      const s = es[e], d = et[e];
+      if (s === d) { const lr = drawn(s) * 0.8 + 5 * px; ctx.moveTo(x[s] + lr, y[s] - lr); ctx.arc(x[s], y[s] - lr, lr, 0, Math.PI * 2); } // self-loop
+      else { ctx.moveTo(x[s], y[s]); ctx.lineTo(x[d], y[d]); }
+      if ((e & 255) === 255) { ctx.stroke(); ctx.beginPath(); }
     }
     ctx.stroke();
 
@@ -548,7 +567,7 @@
         if (front <= dp) continue;
         const f = front === Infinity || dv <= dp ? 1 : Math.min(1, (front - dp) / (dv - dp));
         ctx.moveTo(x[p], y[p]); ctx.lineTo(x[p] + (x[v] - x[p]) * f, y[p] + (y[v] - y[p]) * f);
-        if (f >= 1 && glow[v] < 0.05 && front !== Infinity && !visited.has(v)) { visited.add(v); glow[v] = 1; }
+        if (f >= 1 && glow[v] < 0.05 && front !== Infinity && !visited.has(v)) { visited.add(v); glow[v] = 1; easing = true; }
       }
       ctx.stroke();
       if (front !== Infinity) { // the ping ring itself, centred on the source
@@ -574,7 +593,8 @@
 
     if (data.directed && camera.k > 0.6 && m < 6000) drawArrows(routeSet, px);
 
-    // Vertices.
+    // Vertices, batched into one path per (quantised) colour.
+    const batches = new Map();
     for (let v = 0; v < n; v++) {
       let c = nodeColor(v), al = visibility[v];
       const r = drawn(v);
@@ -588,8 +608,19 @@
         ctx.fillStyle = rgb(SONAR, glow[v] * 0.35);
         ctx.beginPath(); ctx.arc(x[v], y[v], r + 10 * glow[v] * px + 4 * px, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = rgb(c, al);
-      ctx.beginPath(); ctx.arc(x[v], y[v], Math.max(r, 2.6 * px), 0, Math.PI * 2); ctx.fill();
+      const key = `rgba(${c[0] & ~7},${c[1] & ~7},${c[2] & ~7},${Math.round(al * 20) / 20})`;
+      let batch = batches.get(key); if (!batch) batches.set(key, (batch = []));
+      batch.push(v, Math.max(r, 2.6 * px));
+    }
+    for (const [style, batch] of batches) {
+      ctx.fillStyle = style; ctx.beginPath();
+      for (let i = 0; i < batch.length; i += 2) {
+        const v = batch[i], r = batch[i + 1];
+        // A vertex a few pixels wide looks the same as a square, and fillRect skips path tessellation.
+        if (r * camera.k < 2.5) ctx.fillRect(x[v] - r, y[v] - r, r * 2, r * 2);
+        else { ctx.moveTo(x[v] + r, y[v]); ctx.arc(x[v], y[v], r, 0, Math.PI * 2); }
+      }
+      ctx.fill();
     }
     for (const [v, ring] of [[selected, SONAR], [routeTo, SIGNAL], [hovered, FOAM]]) {
       if (v < 0) continue;
@@ -598,13 +629,17 @@
     }
 
     drawLabels(px, neighbourhood, routeSet);
-    requestAnimationFrame(frame);
   }
   function mix(c, d, f) { return [c[0] + (d[0] - c[0]) * f, c[1] + (d[1] - c[1]) * f, c[2] + (d[2] - c[2]) * f]; }
 
   function strokeEdges(list, style, lineWidth) {
     ctx.lineWidth = lineWidth; ctx.strokeStyle = style; ctx.beginPath();
-    for (const e of list) { const s = es[e], d = et[e]; if (s !== d) { ctx.moveTo(x[s], y[s]); ctx.lineTo(x[d], y[d]); } }
+    let count = 0;
+    for (const e of list) {
+      const s = es[e], d = et[e]; if (s === d) continue;
+      ctx.moveTo(x[s], y[s]); ctx.lineTo(x[d], y[d]);
+      if ((++count & 255) === 0) { ctx.stroke(); ctx.beginPath(); }
+    }
     ctx.stroke();
   }
 
@@ -665,11 +700,28 @@
   }
 
   let lastFit = 0;
+  const timings = { tick: 0, draw: 0, gap: 0, last: 0 };
+  let lastDraw = 0;
+  // Layout takes at most two steps and about 10 ms per frame: small graphs visibly unfold,
+  // big graphs settle more slowly instead of freezing the page.
+  // Nothing is drawn while nothing changes.
   function frame() {
-    const steps = alpha > 0.2 && n < 3000 ? 2 : 1;
-    for (let i = 0; i < steps; i++) tick();
-    if (autoFit && now() - lastFit > 120) { lastFit = now(); const target = fitTarget(); camera.x += (target.x - camera.x) * 0.25; camera.y += (target.y - camera.y) * 0.25; camera.k *= Math.pow(target.k / camera.k, 0.25); if (alpha < 0.03) autoFit = false; }
-    draw();
+    const start = now();
+    timings.gap = start - timings.last; timings.last = start;
+    let steps = 0;
+    if (layered || alpha >= 0.004) do tick(); while (++steps < 2 && !layered && alpha >= 0.004 && now() - start < 10);
+    if (autoFit && now() - lastFit > 120) {
+      lastFit = now(); const target = fitTarget();
+      camera.x += (target.x - camera.x) * 0.25; camera.y += (target.y - camera.y) * 0.25; camera.k *= Math.pow(target.k / camera.k, 0.25);
+      const arrived = Math.abs(Math.log(target.k / camera.k)) < 0.02 && Math.hypot(target.x - camera.x, target.y - camera.y) * camera.k < 4;
+      if (alpha < 0.03 && arrived) autoFit = false;
+    }
+    const moving = alpha >= 0.004 || layerMotion > 0.05 || flight || easing || autoFit || (wave && waveFront() !== Infinity) || (routeTo >= 0 && !reduceMotion);
+    const ticked = now();
+    const quietLayout = reduceMotion && alpha >= 0.004 && now() - lastDraw < 1000; // no animation under reduced motion
+    if ((moving || dirty) && !(quietLayout && !dirty)) { dirty = false; lastDraw = now(); draw(); }
+    timings.tick = ticked - start; timings.draw = now() - ticked;
+    requestAnimationFrame(frame);
   }
 
   // ---------- Interaction -----------------------------------------------------------------------------------------
@@ -776,7 +828,14 @@
   document.getElementById("fit").addEventListener("click", () => flyTo(fitTarget()));
   document.getElementById("help").addEventListener("click", () => document.getElementById("keys").showModal());
   document.getElementById("save").addEventListener("click", () => {
-    canvas.toBlob(blob => {
+    // The exported image needs the backdrop that the page draws with CSS.
+    const image = document.createElement("canvas");
+    image.width = canvas.width; image.height = canvas.height;
+    const g = image.getContext("2d");
+    const bg = g.createRadialGradient(image.width * 0.42, image.height * 0.38, 0, image.width * 0.42, image.height * 0.38, Math.hypot(image.width, image.height) * 0.7);
+    bg.addColorStop(0, "#0e2d3d"); bg.addColorStop(1, "#061821");
+    g.fillStyle = bg; g.fillRect(0, 0, image.width, image.height); g.drawImage(canvas, 0, 0);
+    image.toBlob(blob => {
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = `${(data.title || "graph").replace(/[^\w.-]+/g, "-")}.png`;
@@ -795,13 +854,17 @@
   hint.textContent = n ? "Click a vertex to send a wave through the graph" : "This graph has no vertices.";
   if (!routes.available && n) hint.textContent = "Click a vertex to inspect it";
 
+  for (const type of ["pointermove", "pointerdown", "pointerup", "wheel", "keydown", "resize"]) addEventListener(type, () => { dirty = true; }, { capture: true, passive: true });
   buildLensButtons();
   resize(); addEventListener("resize", resize);
   for (let v = 0; v < n; v++) { radius[v] = 0.5; color.set(QUIET, v * 3); }
   applyLens();
-  if (reduceMotion) { while (alpha >= 0.004) tick(); autoFit = false; Object.assign(camera, fitTarget()); }
+  if (reduceMotion) { // settle out of sight for up to a second; a big graph finishes in the background, redrawn once a second
+    const until = now() + 1000; while (alpha >= 0.004 && now() < until) tick(); autoFit = false; Object.assign(camera, fitTarget());
+  }
   else { const target = fitTarget(); camera.x = target.x; camera.y = target.y; camera.k = target.k * 2.2; }
-  window.graphView = { data, select: v => select(v), route: v => { routeTo = v; renderRoute(); }, lens: k => { lens = k; applyLens(); }, settled: () => alpha < 0.004 };
+  // A small handle for automation and debugging; the page does not depend on it.
+  window.graphView = { data, select: v => select(v), route: v => { routeTo = v; renderRoute(); }, lens: k => { lens = k; applyLens(); }, settled: () => alpha < 0.004, screenOf: v => toScreen(x[v], y[v]), timings };
   requestAnimationFrame(frame);
 })();
 </script>

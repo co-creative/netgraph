@@ -123,6 +123,18 @@ public sealed class GraphViewTests
     }
 
     [Fact]
+    public void Self_loops_turn_off_coloring_but_keep_the_other_analyses()
+    {
+        var graph = Graph.CreateUndirected<string>([("a", "a"), ("a", "b"), ("b", "c")]);
+
+        var analysis = Data(GraphView.ToHtml(graph)).GetProperty("analysis");
+
+        Assert.False(analysis.TryGetProperty("colors", out _));
+        Assert.Equal(1, analysis.GetProperty("componentCount").GetInt32());
+        Assert.Equal(2, analysis.GetProperty("bridges").GetArrayLength());
+    }
+
+    [Fact]
     public void Non_finite_weights_are_rejected()
     {
         var graph = Graph.CreateDirected<string, Road>([new("a", "b", double.NaN)]);

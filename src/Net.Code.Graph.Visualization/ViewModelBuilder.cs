@@ -48,13 +48,9 @@ internal static class ViewModelBuilder
             index[vertices[v]] = v;
         }
 
-        DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>>? digraph = null;
-        if (directed)
-        {
-            digraph = new DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>>(n, indexed.Length, comparer);
-            digraph.AddVertices(vertices);
-            digraph.AddEdges(indexed);
-        }
+        var digraph = new DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>>(n, indexed.Length, comparer);
+        digraph.AddVertices(vertices);
+        digraph.AddEdges(indexed);
 
         var labelOf = options.VertexLabel ?? GraphView.FormatVertex;
         var labels = new string[n];
@@ -71,16 +67,14 @@ internal static class ViewModelBuilder
             EdgeSource: [.. indexed.Select(e => index[e.Source])],
             EdgeTarget: [.. indexed.Select(e => index[e.Target])],
             EdgeWeight: options.EdgeWeight is null ? null : [.. indexed.Select(e => e.Weight)],
-            EdgeLabels: options.EdgeLabel is null ? null : [.. edges.Select(options.EdgeLabel)],
-            Analysis: Analyze(digraph, undirected, index),
-            Routes: n > options.RouteVertexLimit
-                ? new(false, $"Routes are precomputed for graphs of up to {options.RouteVertexLimit} vertices; this one has {n}.", null, null)
-                : digraph is not null ? BuildRoutes(digraph, vertices) : BuildRoutes(undirected, vertices));
+            Analysis: Analyze(directed, digraph, undirected, index),
+            Routes: BuildRoutes(directed, digraph, undirected, indexed, options.RouteVertexLimit));
         return model;
     }
 
     private static Analysis Analyze<TVertex>(
-        DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>>? digraph,
+        bool directed,
+        DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> digraph,
         UndirectedGraph<TVertex, IndexedEdge<TVertex>> undirected,
         Dictionary<TVertex, int> index)
         where TVertex : notnull
@@ -88,28 +82,14 @@ internal static class ViewModelBuilder
         var vertices = undirected.Vertices;
         var n = vertices.Count;
 
-        var components = new int[n];
-        Array.Fill(components, -1);
-        var componentCount = 0;
-        for (var v = 0; v < n; v++)
-        {
-            if (components[v] >= 0)
-            {
-                continue;
-            }
-
-            foreach (var reached in undirected.BreadthFirst(vertices[v]))
-            {
-                components[index[reached]] = componentCount;
-            }
-
-            componentCount++;
-        }
+        // Weak components of the directed copy are the connected components of the undirected graph.
+        var weak = digraph.WeaklyConnectedComponents();
+        int[] components = [.. vertices.Select(weak.GetComponentIndex)];
 
         int[]? strong = null;
         int[]? layers = null;
         double[] pageRank;
-        if (digraph is not null)
+        if (directed)
         {
             var scc = digraph.StronglyConnectedComponents();
             strong = [.. vertices.Select(scc.GetComponentIndex)];
@@ -138,11 +118,13 @@ internal static class ViewModelBuilder
         }
 
         var tree = undirected.KruskalMinimumSpanningForest(edge => edge.Weight);
-        var coloring = undirected.GreedyColoring();
+        // A vertex with a self-loop would need a colour different from its own, so no proper coloring exists.
+        var hasSelfLoop = undirected.Edges.Any(edge => undirected.VertexComparer.Equals(edge.Source, edge.Target));
+        var coloring = hasSelfLoop ? null : undirected.GreedyColoring();
 
         return new Analysis(
             Components: components,
-            ComponentCount: componentCount,
+            ComponentCount: weak.ComponentCount,
             Strong: strong,
             PageRank: pageRank,
             CutVertices: [.. undirected.ArticulationPoints().Select(vertex => index[vertex])],
@@ -150,26 +132,55 @@ internal static class ViewModelBuilder
             Layers: layers,
             SpanningTree: [.. tree.Edges.Select(edge => edge.Id)],
             SpanningTreeWeight: tree.TotalWeight,
-            Colors: [.. vertices.Select(coloring.GetColor)],
-            ColorCount: coloring.ColorCount);
+            Colors: coloring is null ? null : [.. vertices.Select(coloring.GetColor)],
+            ColorCount: coloring?.ColorCount ?? 0);
     }
 
     private static Routes BuildRoutes<TVertex>(
-        DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> graph,
-        IReadOnlyList<TVertex> vertices)
-        where TVertex : notnull =>
-        PackRoutes(vertices, source => graph.ShortestPaths(source, edge => edge.Weight), source => graph.BellmanFord(source, edge => edge.Weight));
+        bool directed,
+        DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> digraph,
+        UndirectedGraph<TVertex, IndexedEdge<TVertex>> undirected,
+        IndexedEdge<TVertex>[] edges,
+        int limit)
+        where TVertex : notnull
+    {
+        var vertices = undirected.Vertices;
+        if (vertices.Count > limit)
+        {
+            return new(false, $"Routes are precomputed for graphs of up to {limit} vertices; this one has {vertices.Count}.", null, null);
+        }
 
-    private static Routes BuildRoutes<TVertex>(
-        UndirectedGraph<TVertex, IndexedEdge<TVertex>> graph,
-        IReadOnlyList<TVertex> vertices)
-        where TVertex : notnull =>
-        PackRoutes(vertices, source => graph.ShortestPaths(source, edge => edge.Weight), fallback: null);
+        var hasNegativeWeight = Array.Exists(edges, edge => edge.Weight < 0);
+        if (!directed)
+        {
+            return hasNegativeWeight
+                ? new(false, "Routes are not shown because an undirected graph with a negative weight has no shortest paths.", null, null)
+                : PackRoutes(vertices, s => undirected.ShortestPaths(vertices[s], edge => edge.Weight));
+        }
+
+        if (!hasNegativeWeight)
+        {
+            return PackRoutes(vertices, s => digraph.ShortestPaths(vertices[s], edge => edge.Weight));
+        }
+
+        var trees = new Algorithms.ShortestPaths.ShortestPathResult<TVertex, IndexedEdge<TVertex>, double>[vertices.Count];
+        for (var s = 0; s < trees.Length; s++)
+        {
+            var bellmanFord = digraph.BellmanFord(vertices[s], edge => edge.Weight);
+            if (bellmanFord.HasNegativeCycle)
+            {
+                return new(false, "Routes are not shown because the graph has a negative cycle.", null, null);
+            }
+
+            trees[s] = bellmanFord.Paths;
+        }
+
+        return PackRoutes(vertices, s => trees[s]);
+    }
 
     private static Routes PackRoutes<TVertex>(
         IReadOnlyList<TVertex> vertices,
-        Func<TVertex, Algorithms.ShortestPaths.ShortestPathResult<TVertex, IndexedEdge<TVertex>, double>> dijkstra,
-        Func<TVertex, Algorithms.ShortestPaths.BellmanFordResult<TVertex, IndexedEdge<TVertex>, double>>? fallback)
+        Func<int, Algorithms.ShortestPaths.ShortestPathResult<TVertex, IndexedEdge<TVertex>, double>> shortestPaths)
         where TVertex : notnull
     {
         var n = vertices.Count;
@@ -177,26 +188,7 @@ internal static class ViewModelBuilder
         var distances = new byte[n * n * sizeof(float)];
         for (var s = 0; s < n; s++)
         {
-            Algorithms.ShortestPaths.ShortestPathResult<TVertex, IndexedEdge<TVertex>, double> result;
-            try
-            {
-                result = dijkstra(vertices[s]);
-            }
-            catch (ArgumentOutOfRangeException) when (fallback is not null)
-            {
-                var bellmanFord = fallback(vertices[s]);
-                if (bellmanFord.HasNegativeCycle)
-                {
-                    return new(false, "Routes are not shown because the graph has a negative cycle.", null, null);
-                }
-
-                result = bellmanFord.Paths;
-            }
-            catch (ArgumentOutOfRangeException)
-            {
-                return new(false, "Routes are not shown because an undirected graph with a negative weight has no shortest paths.", null, null);
-            }
-
+            var result = shortestPaths(s);
             for (var v = 0; v < n; v++)
             {
                 var cell = (s * n) + v;

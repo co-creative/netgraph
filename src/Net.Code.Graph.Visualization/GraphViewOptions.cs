@@ -20,9 +20,6 @@ public sealed class GraphViewOptions<TVertex, TEdge>
     /// <summary>Gets the text shown for a vertex. Defaults to the vertex's culture-invariant string form.</summary>
     public Func<TVertex, string>? VertexLabel { get; init; }
 
-    /// <summary>Gets the text shown for an edge, or <see langword="null"/> to show none.</summary>
-    public Func<TEdge, string>? EdgeLabel { get; init; }
-
     /// <summary>
     /// Gets the weight of an edge, used for routes and the spanning tree. When <see langword="null"/>, every edge
     /// counts as one step.
