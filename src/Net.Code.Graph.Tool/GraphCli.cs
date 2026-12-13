@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Cocona;
+using Cocona.Application;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Formats;
@@ -50,8 +51,12 @@ internal static partial class GraphCli
 
         app.AddCommand(
                 "view",
-                ([Argument("file", Description = "Graph file: GraphML, DOT or GML; or use --input")] string? file = null, [Option(Description = "Graph file, as for the other commands")] string? input = null, string? output = null, bool noOpen = false, string? title = null, string? weightKey = null, string? vertexLabelKey = null) =>
-                    runtime.View(file, input, output, noOpen, title, weightKey, vertexLabelKey))
+                async ([FromService] ICoconaAppContextAccessor context, [Argument("file", Description = "Graph file: GraphML, DOT or GML; or use --input")] string? file = null, [Option(Description = "Graph file, as for the other commands")] string? input = null, string? output = null, bool noOpen = false, string? title = null, string? weightKey = null, string? vertexLabelKey = null, [Option(Description = "Serve the page from this machine and compute routes on demand, at any size, until Ctrl+C")] bool live = false, [Option(Description = "auto, canvas or webgl")] string renderer = "auto") =>
+                {
+                    // Ctrl+C cancels Cocona's token; tests cancel the token passed to RunAsync.
+                    using var stop = CancellationTokenSource.CreateLinkedTokenSource(context.Current?.CancellationToken ?? default, cancellationToken);
+                    return await runtime.ViewAsync(new ViewRequest(file, input, output, noOpen, title, weightKey, vertexLabelKey, live, renderer), stop.Token).ConfigureAwait(false);
+                })
             .WithDescription("Open an interactive view of the graph in the browser: layout, routes, components, influence and more.");
 
         app.AddCommand(

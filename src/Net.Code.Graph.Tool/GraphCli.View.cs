@@ -5,36 +5,90 @@ namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
 {
+    /// <summary>The options of <c>graph view</c>.</summary>
+    private sealed record ViewRequest(
+        string? File,
+        string? Input,
+        string? Output,
+        bool NoOpen,
+        string? Title,
+        string? WeightKey,
+        string? VertexLabelKey,
+        bool Live,
+        string Renderer);
+
     private sealed partial class CommandRuntime
     {
-        public int View(string? file, string? inputOption, string? output, bool noOpen, string? title, string? weightKey, string? vertexLabelKey) =>
-            ExecuteCommon(() =>
+        public Task<int> ViewAsync(ViewRequest request, CancellationToken cancellationToken) =>
+            ExecuteCommonAsync(async () =>
             {
-                var input = ResolveViewInput(file, inputOption);
-                var graph = LoadGraph(input);
-                var outputPath = Path.GetFullPath(output ?? Path.ChangeExtension(input, ".html"));
-                var weight = ResolveViewWeight(graph, weightKey);
-                var label = CreateVertexLabelSelector(graph.VertexDataById, vertexLabelKey);
-                var options = new GraphViewOptions<string, AttributedEdge>
+                var input = ResolveViewInput(request.File, request.Input);
+                var renderer = ParseRenderer(request.Renderer);
+                if (request.Live && request.Output is not null)
                 {
-                    Title = title ?? Path.GetFileNameWithoutExtension(input),
-                    VertexLabel = label is null ? null : vertex => label(vertex) ?? vertex,
-                    EdgeWeight = weight,
-                };
-
-                var html = graph.IsDirected
-                    ? GraphView.ToHtml(graph.DirectedGraph!, options)
-                    : GraphView.ToHtml(graph.UndirectedGraph!, options);
-                WriteTextFile(outputPath, html);
-                _console.WriteLine($"Wrote '{outputPath}'.");
-
-                if (!noOpen && !_browser.TryOpen(outputPath))
-                {
-                    _console.WriteErrorLine("Could not start a browser; open the file above manually.");
+                    throw new CliUsageException("--output does not apply with --live: the page is served, not written to a file.");
                 }
 
-                return ExitCodes.Success;
+                var graph = LoadGraph(input);
+                var weight = ResolveViewWeight(graph, request.WeightKey);
+                var label = CreateVertexLabelSelector(graph.VertexDataById, request.VertexLabelKey);
+                var options = new GraphViewOptions<string, AttributedEdge>
+                {
+                    Title = request.Title ?? Path.GetFileNameWithoutExtension(input),
+                    VertexLabel = label is null ? null : vertex => label(vertex) ?? vertex,
+                    EdgeWeight = weight,
+                    Renderer = renderer,
+                };
+
+                return request.Live
+                    ? await ServeAsync(graph, options, request.NoOpen, cancellationToken).ConfigureAwait(false)
+                    : WritePage(graph, options, Path.GetFullPath(request.Output ?? Path.ChangeExtension(input, ".html")), request.NoOpen);
             });
+
+        private int WritePage(GraphDocument graph, GraphViewOptions<string, AttributedEdge> options, string outputPath, bool noOpen)
+        {
+            var html = graph.IsDirected
+                ? GraphView.ToHtml(graph.DirectedGraph!, options)
+                : GraphView.ToHtml(graph.UndirectedGraph!, options);
+            WriteTextFile(outputPath, html);
+            _console.WriteLine($"Wrote '{outputPath}'.");
+
+            if (!noOpen && !_browser.TryOpen(outputPath))
+            {
+                _console.WriteErrorLine("Could not start a browser; open the file above manually.");
+            }
+
+            return ExitCodes.Success;
+        }
+
+        /// <summary>Serves the page with routes on demand until the command is cancelled (Ctrl+C).</summary>
+        private async Task<int> ServeAsync(GraphDocument graph, GraphViewOptions<string, AttributedEdge> options, bool noOpen, CancellationToken cancellationToken)
+        {
+            var server = graph.IsDirected
+                ? GraphViewServer.Start(graph.DirectedGraph!, options)
+                : GraphViewServer.Start(graph.UndirectedGraph!, options);
+            await using (server.ConfigureAwait(false))
+            {
+                _console.WriteLine($"Serving the graph view at {server.Url.AbsoluteUri}");
+                _console.WriteLine("Routes are computed on demand. Press Ctrl+C to stop.");
+                if (!noOpen && !_browser.TryOpen(server.Url.AbsoluteUri))
+                {
+                    _console.WriteErrorLine("Could not start a browser; open the address above manually.");
+                }
+
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Ctrl+C: stop serving and exit normally.
+                }
+            }
+
+            _console.WriteLine("Stopped.");
+            return ExitCodes.Success;
+        }
 
         /// <summary>The input file comes either as the positional argument or with <c>--input</c>, exactly once.</summary>
         private static string ResolveViewInput(string? file, string? inputOption) => (file, inputOption) switch
@@ -42,6 +96,14 @@ internal static partial class GraphCli
             (null, null) => throw new CliUsageException("Specify the input file, either as an argument or with --input."),
             (not null, not null) => throw new CliUsageException("Specify the input file either as an argument or with --input, not both."),
             _ => file ?? inputOption!,
+        };
+
+        private static GraphViewRenderer ParseRenderer(string renderer) => renderer.ToLowerInvariant() switch
+        {
+            "auto" => GraphViewRenderer.Automatic,
+            "canvas" => GraphViewRenderer.Canvas,
+            "webgl" => GraphViewRenderer.WebGL,
+            _ => throw new CliUsageException("Renderer must be one of: auto, canvas, webgl."),
         };
 
         /// <summary>
