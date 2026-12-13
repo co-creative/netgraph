@@ -17,6 +17,9 @@ M:Property:System.Double MaxFlow
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> MinCutEdges
 M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> SinkPartition
 M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> SourcePartition
+T:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex>
+M:Property:System.Boolean IsIsomorphic
+M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex> Mapping
 T:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge>
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> MatchedVertices
@@ -264,6 +267,13 @@ M:Property:System.Collections.Generic.IEnumerable<TEdge> Edges
 M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
 M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IEnumerable<TVertex> Vertices
+T:Net.Code.Graph.IsomorphismExtensions
+M:Method:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex> FindIsomorphism<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex> FindIsomorphism<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex>> FindSubgraphIsomorphisms<TVertex, TEdge, TPatternEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TPatternEdge> pattern, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TPatternEdge, TEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex>> FindSubgraphIsomorphisms<TVertex, TEdge, TPatternEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TPatternEdge> pattern, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TPatternEdge, TEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Boolean IsIsomorphicTo<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Boolean IsIsomorphicTo<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.MatchingExtensions
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Boolean> isLeftPartition)
@@ -451,6 +461,9 @@ M:Method:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, TEd
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, TEdge, TCost> ShortestPaths<TVertex, TEdge, TCost>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, System.Func<TEdge, TCost> weight)
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, TEdge, TCost> ShortestPaths<TVertex, TEdge, TCost>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex source, System.Func<TEdge, TCost> weight)
 T:Net.Code.Graph.StructureAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex> FindIsomorphism<TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex>> FindSubgraphIsomorphisms<TPatternEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TPatternEdge> pattern, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TPatternEdge, TEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Boolean IsIsomorphicTo<TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> StronglyConnectedComponents()
 M:Method:Net.Code.Graph.Algorithms.Structure.TopologicalSortResult<TVertex> TopologicalSort()
 M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> WeaklyConnectedComponents()
@@ -532,8 +545,11 @@ M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints()
 M:Method:System.Collections.Generic.IReadOnlyList<TEdge> Bridges()
 M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> ConnectedComponents()
 M:Method:Net.Code.Graph.Algorithms.Structure.EulerianTraversalResult<TVertex, TEdge> EulerianTraversal()
+M:Method:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex> FindIsomorphism<TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex>> FindSubgraphIsomorphisms<TPatternEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TPatternEdge> pattern, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TPatternEdge, TEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 M:Method:System.Boolean HasEulerianCircuit()
 M:Method:System.Boolean HasEulerianPath()
+M:Method:System.Boolean IsIsomorphicTo<TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedStructureAnalysisExtensions
 M:Method:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)

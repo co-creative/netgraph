@@ -486,6 +486,61 @@ public sealed partial class GraphCliTests
     }
 
     [Fact]
+    public async Task Run_isomorphism_prints_the_vertex_mapping()
+    {
+        using var temp = new TempDirectory();
+        var firstPath = temp.WriteFile("first.dot", "digraph { a -> b; b -> c; c -> a; }");
+        var secondPath = temp.WriteFile("second.gml", "graph [ directed 1 node [ id 1 ] node [ id 2 ] node [ id 3 ] edge [ source 2 target 1 ] edge [ source 3 target 2 ] edge [ source 1 target 3 ] ]");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "isomorphism", firstPath, secondPath],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Empty(console.ErrorLines);
+        Assert.Equal(["inputDirected: true", "isIsomorphic: true", "map: a -> 1", "map: b -> 3", "map: c -> 2"], console.OutputLines);
+    }
+
+    [Fact]
+    public async Task Run_isomorphism_json_reports_graphs_that_differ()
+    {
+        using var temp = new TempDirectory();
+        var cyclePath = temp.WriteFile("cycle.dot", "graph { a -- b; b -- c; c -- d; d -- e; e -- f; f -- a; }");
+        var trianglesPath = temp.WriteFile("triangles.dot", "graph { a -- b; b -- c; c -- a; d -- e; e -- f; f -- d; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "isomorphism", cyclePath, trianglesPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.False(document.RootElement.GetProperty("inputDirected").GetBoolean());
+        Assert.False(document.RootElement.GetProperty("isIsomorphic").GetBoolean());
+        Assert.Empty(document.RootElement.GetProperty("mapping").EnumerateObject());
+    }
+
+    [Fact]
+    public async Task Run_isomorphism_rejects_a_directed_and_an_undirected_graph()
+    {
+        using var temp = new TempDirectory();
+        var directedPath = temp.WriteFile("directed.dot", "digraph { a -> b; }");
+        var undirectedPath = temp.WriteFile("undirected.dot", "graph { a -- b; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "isomorphism", directedPath, undirectedPath],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(4, exitCode);
+        Assert.Contains("Both graphs must be directed, or both undirected.", console.ErrorLines);
+    }
+
+    [Fact]
     public async Task Run_coloring_returns_deterministic_greedy_coloring()
     {
         using var temp = new TempDirectory();

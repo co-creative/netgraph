@@ -20,7 +20,7 @@ Two smaller ideas are worth noting. Guava's `common.graph` package in Java separ
 
 Net.Code.Graph combines a typed, generic public API, as in QuikGraph and JGraphT, with a dense integer core and a cached compressed sparse row topology, as in igraph and rustworkx. Costs are generic numbers, as in petgraph and the BGL, results are objects rather than visitor callbacks, and the `Search` module provides implicit search over neighbor functions. rustworkx is the closest relative. On the benchmarks in [Performance](PERFORMANCE.md) it is 1.8 to 13 times as fast as QuikGraph.
 
-Compared with the libraries above, it has no community detection or isomorphism yet. [What's next](ROADMAP.md) lists what is planned.
+Compared with the libraries above, it has no community detection yet. [What's next](ROADMAP.md) lists what is planned.
 
 ## What to take and what to leave
 

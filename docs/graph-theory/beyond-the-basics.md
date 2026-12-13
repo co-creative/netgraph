@@ -151,7 +151,7 @@ Console.WriteLine(streets.GreedyColoring().ColorCount); // 3
 
 ## What comes next
 
-Some famous problems are hard in a precise sense: no algorithm is known that solves every instance quickly. Deciding whether a graph has a Hamiltonian cycle, which visits every vertex exactly once, is one of them, and so is finding the smallest number of colors. Deciding whether two graphs are the same up to renaming, graph isomorphism, is neither known to be hard in that sense nor known to be easy. These need explicit contracts, such as time limits and partial answers, before they belong in a library; [What's next](../ROADMAP.md) lists them with the other algorithm families still to come.
+Some famous problems are hard in a precise sense: no algorithm is known that solves every instance quickly. Deciding whether a graph has a Hamiltonian cycle, which visits every vertex exactly once, is one of them, and so is finding the smallest number of colors. These need explicit contracts, such as time limits and partial answers, before they belong in a library; [What's next](../ROADMAP.md) lists them with the other algorithm families still to come. Deciding whether two graphs are the same up to renaming, graph isomorphism, is neither known to be hard in that sense nor known to be easy. On typical graphs a search with good pruning answers it quickly, and the library offers it as [isomorphism](../ISOMORPHISM.md), with a cancellation token for the rare input that takes long.
 
 ## Try it
 

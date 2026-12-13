@@ -4,7 +4,7 @@ This page lists planned work. It has no dates, and the order can change; the [re
 
 ## Graph model
 
-Long-running algorithms will accept a `CancellationToken`, and the algorithms that are expensive and easy to split will run in parallel above a measured size: all-pairs shortest paths, betweenness and closeness centrality, and PageRank.
+More long-running algorithms will accept a `CancellationToken`, as all-pairs shortest paths, k shortest paths and isomorphism do today, and betweenness and closeness centrality and PageRank will run in parallel above a measured size, as all-pairs shortest paths do.
 
 ## Algorithms
 
@@ -13,7 +13,6 @@ These algorithm families are planned:
 | Family | What it answers |
 |---|---|
 | Community detection (Louvain, Leiden) | Which groups of vertices are more connected to each other than to the rest. |
-| Graph isomorphism (VF2) | Whether two graphs are the same up to renaming their vertices. |
 
 Hard problems, such as a Hamiltonian cycle or the smallest number of colors, need a contract that general algorithms do not: a time limit and a best answer so far. They will be added only with that contract.
 
