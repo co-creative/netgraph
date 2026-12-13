@@ -383,6 +383,64 @@ public sealed partial class GraphCliTests
         Assert.Equal(["B", "C", "E"], vertices);
     }
 
+    [Theory]
+    [InlineData("shortest-path", "--source", "A", "--target", "B", "--algorithm", "nonsense")]
+    [InlineData("traversal", "--start", "A", "--strategy", "nonsense")]
+    [InlineData("components", "--kind", "nonsense")]
+    public async Task Run_with_an_unknown_option_value_is_a_usage_error(string command, params string[] options)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("route.dot", "digraph { A -> B [weight=1]; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", command, "--input", inputPath, .. options],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(1, exitCode);
+    }
+
+    [Fact]
+    public async Task Run_bridges_never_reports_a_parallel_edge()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("parallel.dot", "graph { A -- B; A -- B; B -- C; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "bridges", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        var bridges = document.RootElement
+            .GetProperty("bridges")
+            .EnumerateArray()
+            .Select(value => $"{value.GetProperty("source").GetString()}-{value.GetProperty("target").GetString()}")
+            .ToArray();
+        Assert.Equal(["B-C"], bridges);
+    }
+
+    [Fact]
+    public async Task Run_cut_vertices_handles_a_long_chain()
+    {
+        using var temp = new TempDirectory();
+        var chain = string.Join(" ", Enumerable.Range(0, 200_000).Select(index => $"v{index} -- v{index + 1};"));
+        var inputPath = temp.WriteFile("chain.dot", $"graph {{ {chain} }}");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "cut-vertices", "--input", inputPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.Equal(199_999, document.RootElement.GetProperty("vertices").GetArrayLength());
+    }
+
     [Fact]
     public async Task Run_bridges_returns_cut_edges()
     {

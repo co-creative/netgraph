@@ -36,7 +36,7 @@ graph view big.gml --output report.html --no-open
 | `--output` | Where to write the page. Default: the input name with `.html`, next to the input. |
 | `--no-open` | Write the page without opening it. |
 | `--title` | The title shown on the page. |
-| `--weight-key` | The edge attribute that holds the weight. Default: `weight`. |
+| `--weight-key` | The edge attribute that holds the weight; it must be on every edge. Without it, the view uses `weight` when every edge has a numeric `weight`, and counts steps otherwise. |
 | `--vertex-label-key` | The vertex attribute to show as its label. |
 
 The page is self-contained and works offline. [Interactive graph view](VISUALIZATION.md) describes what it can do.
@@ -72,7 +72,7 @@ graph run pagerank --input social-network.dot --damping 0.9
 | `traversal` | `--start`; `--strategy` `bfs` (default) or `dfs`; `--reverse` to follow edges backwards | The vertices in visit order. |
 | `topological-sort` | | An order in which every edge points forward, or the vertices on and behind a cycle. |
 | `components` | `--kind` `weak` (default) or `strong` | The connected components. |
-| `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. |
+| `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. Parallel edges back each other up, so they are never bridges. |
 | `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. |
 | `coloring` | | A greedy coloring and the number of colors it uses. |
 | `resilience` | | Whether the graph is connected, and its edge and vertex connectivity. |
@@ -102,9 +102,10 @@ The tool also exits with a non-zero code when it cannot read a file or a command
 | Code | Meaning |
 |---|---|
 | 0 | Success. |
-| 1 | The command or its options are wrong. |
-| 2 | A file cannot be read or written. |
+| 1 | A required option is missing or has an invalid value, or the input file does not exist. |
+| 2 | A file exists but cannot be read, or the output cannot be written. |
 | 3 | The input cannot be parsed, or uses a feature the reader does not support. |
-| 4 | The algorithm cannot run on this input, for example because a vertex is missing. |
+| 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight, or the graph is of the wrong kind, such as an undirected file for `topological-sort`. |
 | 5 | A required program is missing, such as Graphviz `dot` for SVG and PNG. |
 | 6 | An external program failed. |
+| 129 | Help was shown, or the command line has an unknown command or option. This code comes from Cocona, the command-line library the tool uses. |

@@ -206,19 +206,19 @@ internal static partial class GraphCli
     {
         if (!edge.Data.TryGetValue(weightKey, out var rawWeight))
         {
-            throw new CliUsageException(
+            throw new GraphDataException(
                 $"Edge '{edge.Source}' -> '{edge.Target}' is missing required weight key '{weightKey}'.");
         }
 
         if (!double.TryParse(rawWeight, NumberStyles.Float, CultureInfo.InvariantCulture, out var weight))
         {
-            throw new CliUsageException(
+            throw new GraphDataException(
                 $"Edge '{edge.Source}' -> '{edge.Target}' has non-numeric weight '{rawWeight}' for key '{weightKey}'.");
         }
 
         if (double.IsNaN(weight) || double.IsInfinity(weight))
         {
-            throw new CliUsageException(
+            throw new GraphDataException(
                 $"Edge '{edge.Source}' -> '{edge.Target}' has non-finite weight '{rawWeight}' for key '{weightKey}'.");
         }
 
@@ -232,24 +232,24 @@ internal static partial class GraphCli
     {
         if (!vertexDataById.TryGetValue(vertex, out var data))
         {
-            throw new CliUsageException($"Vertex '{vertex}' is missing node data.");
+            throw new GraphDataException($"Vertex '{vertex}' is missing node data.");
         }
 
         if (!data.TryGetValue(heuristicKey, out var rawHeuristic))
         {
-            throw new CliUsageException(
+            throw new GraphDataException(
                 $"Vertex '{vertex}' is missing heuristic key '{heuristicKey}'.");
         }
 
         if (!double.TryParse(rawHeuristic, NumberStyles.Float, CultureInfo.InvariantCulture, out var heuristic))
         {
-            throw new CliUsageException(
+            throw new GraphDataException(
                 $"Vertex '{vertex}' has non-numeric heuristic '{rawHeuristic}' for key '{heuristicKey}'.");
         }
 
         if (double.IsNaN(heuristic) || double.IsInfinity(heuristic))
         {
-            throw new CliUsageException(
+            throw new GraphDataException(
                 $"Vertex '{vertex}' has non-finite heuristic '{rawHeuristic}' for key '{heuristicKey}'.");
         }
 
@@ -318,145 +318,23 @@ internal static partial class GraphCli
             ? new UndirectedEdge(source, target)
             : new UndirectedEdge(target, source);
 
-    private static IReadOnlyList<UndirectedEdge> GetNormalizedUndirectedEdges(GraphDocument graph)
-    {
-        var edges = new HashSet<UndirectedEdge>();
-        foreach (var edge in graph.Edges)
-        {
-            edges.Add(NormalizeUndirectedEdge(edge.Source, edge.Target));
-        }
-
-        return edges
-            .OrderBy(edge => edge.Source, StringComparer.Ordinal)
-            .ThenBy(edge => edge.Target, StringComparer.Ordinal)
-            .ToArray();
-    }
-
     private static UndirectedConnectivityAnalysis AnalyzeUndirectedConnectivity(GraphDocument graph)
     {
-        var vertices = graph.Vertices
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(vertex => vertex, StringComparer.Ordinal)
-            .ToArray();
-        var edges = GetNormalizedUndirectedEdges(graph);
+        var analysis = AsUndirectedGraph(graph).AnalyzeConnectivity();
+        return new UndirectedConnectivityAnalysis(
+            analysis.ArticulationPoints.Order(StringComparer.Ordinal).ToArray(),
+            SortUndirectedEdges(analysis.Bridges));
+    }
 
-        var adjacency = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        foreach (var vertex in vertices)
-        {
-            adjacency[vertex] = [];
-        }
+    private static IReadOnlyList<UndirectedEdge> ComputeGreedyMaximalMatching(GraphDocument graph) =>
+        SortUndirectedEdges(AsUndirectedGraph(graph).GreedyMaximalMatching().Edges);
 
-        foreach (var edge in edges)
-        {
-            adjacency[edge.Source].Add(edge.Target);
-            if (!string.Equals(edge.Source, edge.Target, StringComparison.Ordinal))
-            {
-                adjacency[edge.Target].Add(edge.Source);
-            }
-        }
-
-        foreach (var entry in adjacency)
-        {
-            entry.Value.Sort(StringComparer.Ordinal);
-        }
-
-        var visited = new HashSet<string>(StringComparer.Ordinal);
-        var parent = new Dictionary<string, string?>(StringComparer.Ordinal);
-        var discovery = new Dictionary<string, int>(StringComparer.Ordinal);
-        var lowLink = new Dictionary<string, int>(StringComparer.Ordinal);
-        var articulationPoints = new HashSet<string>(StringComparer.Ordinal);
-        var bridges = new HashSet<UndirectedEdge>();
-        var time = 0;
-
-        foreach (var root in vertices)
-        {
-            if (visited.Contains(root))
-            {
-                continue;
-            }
-
-            parent[root] = null;
-            DepthFirst(root);
-        }
-
-        var orderedArticulationPoints = articulationPoints
-            .OrderBy(vertex => vertex, StringComparer.Ordinal)
-            .ToArray();
-        var orderedBridges = bridges
+    private static UndirectedEdge[] SortUndirectedEdges(IEnumerable<AttributedEdge> edges) =>
+        edges
+            .Select(edge => NormalizeUndirectedEdge(edge.Source, edge.Target))
             .OrderBy(edge => edge.Source, StringComparer.Ordinal)
             .ThenBy(edge => edge.Target, StringComparer.Ordinal)
             .ToArray();
-
-        return new UndirectedConnectivityAnalysis(
-            orderedArticulationPoints,
-            orderedBridges);
-
-        void DepthFirst(string vertex)
-        {
-            visited.Add(vertex);
-            time++;
-            discovery[vertex] = time;
-            lowLink[vertex] = time;
-            var childCount = 0;
-
-            foreach (var neighbor in adjacency[vertex])
-            {
-                if (!visited.Contains(neighbor))
-                {
-                    parent[neighbor] = vertex;
-                    childCount++;
-                    DepthFirst(neighbor);
-                    lowLink[vertex] = Math.Min(lowLink[vertex], lowLink[neighbor]);
-
-                    if (parent[vertex] is null)
-                    {
-                        if (childCount > 1)
-                        {
-                            articulationPoints.Add(vertex);
-                        }
-                    }
-                    else if (lowLink[neighbor] >= discovery[vertex])
-                    {
-                        articulationPoints.Add(vertex);
-                    }
-
-                    if (lowLink[neighbor] > discovery[vertex])
-                    {
-                        bridges.Add(NormalizeUndirectedEdge(vertex, neighbor));
-                    }
-
-                    continue;
-                }
-
-                if (parent[vertex] is null ||
-                    !string.Equals(neighbor, parent[vertex], StringComparison.Ordinal))
-                {
-                    lowLink[vertex] = Math.Min(lowLink[vertex], discovery[neighbor]);
-                }
-            }
-        }
-    }
-
-    private static IReadOnlyList<UndirectedEdge> ComputeGreedyMaximalMatching(GraphDocument graph)
-    {
-        var edges = GetNormalizedUndirectedEdges(graph);
-        var matchedVertices = new HashSet<string>(StringComparer.Ordinal);
-        var matching = new List<UndirectedEdge>();
-
-        foreach (var edge in edges)
-        {
-            if (matchedVertices.Contains(edge.Source) || matchedVertices.Contains(edge.Target))
-            {
-                continue;
-            }
-
-            matching.Add(edge);
-            matchedVertices.Add(edge.Source);
-            matchedVertices.Add(edge.Target);
-        }
-
-        return matching;
-    }
 
     private static IReadOnlyList<IReadOnlyList<string>> NormalizeComponents(
         IReadOnlyList<IReadOnlyList<string>> components)
@@ -796,10 +674,15 @@ internal static partial class GraphCli
 
                     return ExitCodes.Success;
                 }
-                catch (CliUsageException exception)
+                catch (GraphDataException exception)
                 {
                     _console.WriteErrorLine(exception.Message);
                     return ExitCodes.AlgorithmError;
+                }
+                catch (CliUsageException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.UsageError;
                 }
                 catch (ArgumentOutOfRangeException exception)
                 {
@@ -906,10 +789,15 @@ internal static partial class GraphCli
 
                     return ExitCodes.Success;
                 }
-                catch (CliUsageException exception)
+                catch (GraphDataException exception)
                 {
                     _console.WriteErrorLine(exception.Message);
                     return ExitCodes.AlgorithmError;
+                }
+                catch (CliUsageException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.UsageError;
                 }
                 catch (ArgumentException exception)
                 {
@@ -1430,6 +1318,11 @@ internal static partial class GraphCli
             {
                 return execute();
             }
+            catch (GraphDataException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.AlgorithmError;
+            }
             catch (CliUsageException exception)
             {
                 _console.WriteErrorLine(exception.Message);
@@ -1463,6 +1356,11 @@ internal static partial class GraphCli
             {
                 return await execute().ConfigureAwait(false);
             }
+            catch (GraphDataException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.AlgorithmError;
+            }
             catch (CliUsageException exception)
             {
                 _console.WriteErrorLine(exception.Message);
@@ -1492,6 +1390,9 @@ internal static partial class GraphCli
     }
 
     private sealed class CliUsageException(string message) : Exception(message);
+
+    /// <summary>The input file lacks data that the command needs, such as a weight on an edge.</summary>
+    private sealed class GraphDataException(string message) : Exception(message);
 
     private sealed class ShortestPathCommandResult
     {

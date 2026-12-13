@@ -14,6 +14,8 @@ The weight parameter of `Eccentricity`, `Radius`, `Diameter` and `DistanceMetric
 
 The `graph` tool: `graph run traversal --reverse` follows edges backwards, which answers "what depends on this?" without a second file. Numbers in options, such as `--damping 0.9`, are read with a dot on every machine; before, a machine set to a language that writes decimals with a comma rejected them. `graph render` and `graph convert` without `--output` no longer overwrite a DOT input; they write `name.out.dot` next to it.
 
+`graph run cut-vertices`, `bridges` and `maximal-matching` now call the library instead of their own code. Before, `bridges` reported parallel edges as bridges, and a long chain could overflow the stack. An invalid option value, such as `--algorithm nonsense`, now exits with 1 like every other usage error, and an edge without a usable weight exits with 4.
+
 The documentation site is rebuilt: a graph theory course with live graphs and a playground that runs the library in the browser, an algorithm catalog, reference pages for every algorithm family, and a page for readers coming from QuikGraph.
 
 ## 0.1.0-alpha.1
