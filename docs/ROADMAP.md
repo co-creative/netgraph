@@ -4,7 +4,7 @@ This page lists planned work. It has no dates, and the order can change; the [re
 
 ## Graph model
 
-Long-running algorithms will accept a `CancellationToken`, and the algorithms that are expensive and easy to split will run in parallel above a measured size: all-pairs shortest paths, betweenness and closeness centrality, and PageRank.
+All-pairs shortest paths will accept a `CancellationToken` and run in parallel above a measured size, as flow, matching, resilience, measurements, centrality and PageRank already do.
 
 ## Algorithms
 
@@ -21,7 +21,7 @@ Hard problems, such as a Hamiltonian cycle or the smallest number of colors, nee
 
 ## Speed and memory
 
-Shortest paths, traversal, components, topological order and spanning trees run on the id-indexed core described in [Performance](PERFORMANCE.md). Flow, matching, coloring, ranking, measurements, resilience and the structure analysis of undirected graphs still use the earlier implementation; they give the same answers, and will move to the core one family at a time. Building a graph with value-type vertices and edges will also allocate less. A benchmark against rustworkx, igraph and NetworKit, on standard graphs from the SNAP and GAP collections, will put the numbers in a wider context.
+Every algorithm family runs on the id-indexed core described in [Performance](PERFORMANCE.md). Building a graph with value-type vertices and edges will also allocate less. A benchmark against rustworkx, igraph and NetworKit, on standard graphs from the SNAP and GAP collections, will put the numbers in a wider context.
 
 ## Graph generators
 
