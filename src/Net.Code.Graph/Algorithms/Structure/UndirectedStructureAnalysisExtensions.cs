@@ -9,6 +9,29 @@ namespace Net.Code.Graph;
 public static class UndirectedStructureAnalysisExtensions
 {
     /// <summary>
+    /// Finds the connected components: maximal groups of vertices joined by a path.
+    /// </summary>
+    /// <remarks>
+    /// Components are ordered by their first vertex in insertion order; vertices inside a component are in breadth-first
+    /// order. An isolated vertex is a component of its own. Runs in O(|V| + |E|).
+    /// </remarks>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <returns>The components.</returns>
+    public static ConnectedComponentsResult<TVertex> ConnectedComponents<TVertex, TEdge>(
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+
+        var topology = Topology<TVertex, TEdge>.Of(graph);
+        var (componentOf, components) = StructureCore.ConnectedComponents(topology);
+        return StructureAnalysisExtensions.ToResult(topology, componentOf, components);
+    }
+
+    /// <summary>
     /// Computes articulation points and bridges in an undirected graph.
     /// </summary>
     /// <typeparam name="TVertex">The vertex type.</typeparam>

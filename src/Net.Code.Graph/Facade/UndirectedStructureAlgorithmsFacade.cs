@@ -19,6 +19,13 @@ public sealed class UndirectedStructureAlgorithmsFacade<TVertex, TEdge>
     }
 
     /// <summary>
+    /// Finds the connected components: maximal groups of vertices joined by a path.
+    /// </summary>
+    /// <returns>The components.</returns>
+    public ConnectedComponentsResult<TVertex> ConnectedComponents() =>
+        _graph.ConnectedComponents();
+
+    /// <summary>
     /// Computes articulation points and bridges.
     /// </summary>
     /// <returns>Connectivity analysis result.</returns>

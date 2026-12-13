@@ -154,4 +154,70 @@ public sealed class UndirectedStructureAnalysisTests
         Assert.False(result.HasEulerianCircuit);
         Assert.Equal(["A", "B", "C"], result.VertexPath.Select(vertex => vertex.Id).ToArray());
     }
+
+    [Fact]
+    public void Connected_components_group_vertices_joined_by_any_path()
+    {
+        var graph = Graph.CreateUndirected<string>([("A", "B"), ("C", "D"), ("B", "E")]);
+        graph.AddVertex("Z");
+
+        var components = graph.ConnectedComponents();
+
+        Assert.Equal(3, components.ComponentCount);
+        Assert.Equal(["A", "B", "E"], components.Components[0]);
+        Assert.Equal(["C", "D"], components.Components[1]);
+        Assert.Equal(["Z"], components.Components[2]);
+        Assert.Equal(components.GetComponentIndex("A"), components.GetComponentIndex("E"));
+        Assert.NotEqual(components.GetComponentIndex("A"), components.GetComponentIndex("C"));
+        Assert.False(components.TryGetComponentIndex("missing", out _));
+    }
+
+    [Fact]
+    public void Connected_components_handle_self_loops_parallel_edges_and_an_empty_graph()
+    {
+        var graph = Graph.CreateUndirected<int>([(1, 1), (1, 2), (2, 1), (3, 3)]);
+
+        var components = graph.ConnectedComponents();
+
+        Assert.Equal([[1, 2], [3]], components.Components.Select(c => c.ToArray()).ToArray());
+        Assert.Equal(0, Graph.CreateUndirected<int>().ConnectedComponents().ComponentCount);
+    }
+
+    [Fact]
+    public void Connected_components_are_reachable_through_the_facade()
+    {
+        var graph = Graph.CreateUndirected<string>([("A", "B"), ("C", "D")]);
+
+        Assert.Equal(2, graph.Algorithms().Structure().ConnectedComponents().ComponentCount);
+    }
+
+    [Fact]
+    public void Connected_components_match_the_weak_components_of_a_directed_copy()
+    {
+        var random = new Random(20261213);
+        for (var round = 0; round < 200; round++)
+        {
+            var vertexCount = random.Next(1, 30);
+            var edges = Enumerable.Range(0, random.Next(0, 40))
+                .Select(_ => (random.Next(vertexCount), random.Next(vertexCount)))
+                .ToArray();
+            var undirected = Graph.CreateUndirected<int>();
+            var directed = Graph.CreateDirected<int>();
+            for (var v = 0; v < vertexCount; v++)
+            {
+                undirected.AddVertex(v);
+                directed.AddVertex(v);
+            }
+
+            foreach (var edge in edges)
+            {
+                undirected.AddEdge(edge);
+                directed.AddEdge(edge);
+            }
+
+            var expected = directed.WeaklyConnectedComponents().Components.Select(c => c.Order().ToArray()).ToArray();
+            var actual = undirected.ConnectedComponents().Components.Select(c => c.Order().ToArray()).ToArray();
+            Assert.Equal(expected, actual);
+        }
+    }
 }

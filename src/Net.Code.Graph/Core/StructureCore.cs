@@ -139,8 +139,11 @@ internal static class StructureCore
         return (componentOf, components);
     }
 
-    /// <summary>Breadth-first components over edges taken in both directions, roots in id order.</summary>
-    public static (int[] ComponentOf, List<int[]> Components) WeaklyConnectedComponents<TVertex, TEdge>(Topology<TVertex, TEdge> topology)
+    /// <summary>
+    /// Breadth-first components over edges taken in both directions, roots in id order: the connected components of an
+    /// undirected graph, or the weakly connected components of a directed one.
+    /// </summary>
+    public static (int[] ComponentOf, List<int[]> Components) ConnectedComponents<TVertex, TEdge>(Topology<TVertex, TEdge> topology)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {

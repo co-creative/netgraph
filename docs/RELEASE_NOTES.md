@@ -8,6 +8,8 @@ The graph view lays out better on narrow windows and phones: long titles no long
 
 Distance measurements follow the textbook definition on graphs that are not connected: a vertex that cannot reach every other vertex has an infinite eccentricity, so such a graph has an infinite diameter, and an isolated vertex is no longer reported as the center. Directed graphs need to be strongly connected for a finite diameter ([ADR 0007](decisions/0007-infinite-eccentricity-when-a-vertex-is-unreachable.md)).
 
+Undirected graphs gain `ConnectedComponents()`, which groups the vertices joined by a path; directed graphs already had `WeaklyConnectedComponents()` and `StronglyConnectedComponents()`.
+
 ## 0.1.0-alpha.1
 
 This is the first alpha of the rewritten library. It shares only its package name with `Net.Code.Graph` 0.0.1-preview.1 from January 2024, and code written against that preview will not compile against it. While the version starts with 0, the API can still change between releases; every behavioural change is recorded in the [decision records](decisions/).

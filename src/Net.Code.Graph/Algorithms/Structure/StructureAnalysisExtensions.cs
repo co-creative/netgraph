@@ -59,7 +59,7 @@ public static class StructureAnalysisExtensions
         where TEdge : IEdge<TVertex>
     {
         var topology = Topology<TVertex, TEdge>.Of(graph);
-        var (componentOf, components) = StructureCore.WeaklyConnectedComponents(topology);
+        var (componentOf, components) = StructureCore.ConnectedComponents(topology);
         return ToResult(topology, componentOf, components);
     }
 
