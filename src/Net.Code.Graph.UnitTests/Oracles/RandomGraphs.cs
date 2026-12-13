@@ -1,8 +1,11 @@
 
 namespace Net.Code.Graph.UnitTests.Oracles;
 
-/// <summary>Edge with an explicit weight, used by the differential tests.</summary>
-internal readonly record struct WEdge<TVertex>(TVertex Source, TVertex Target, int Weight) : IEdge<TVertex>;
+/// <summary>
+/// Edge with an explicit weight, used by the differential tests. <see cref="Id"/> tells parallel edges with the same
+/// weight apart, so that comparing edge sequences also checks which of them was chosen.
+/// </summary>
+internal readonly record struct WEdge<TVertex>(TVertex Source, TVertex Target, int Weight, int Id = 0) : IEdge<TVertex>;
 
 /// <summary>Reference-type vertex without value equality; identity comes only from <see cref="NodeNameComparer"/>.</summary>
 internal sealed class Node(string name)
@@ -181,9 +184,10 @@ internal sealed record GraphShape(int Seed, int VertexCount, (int Source, int Ta
             addVertex(kind.Map(id, random));
         }
 
-        foreach (var (source, target, weight) in Edges)
+        for (var i = 0; i < Edges.Length; i++)
         {
-            addEdge(new WEdge<TVertex>(kind.Map(source, random), kind.Map(target, random), weight));
+            var (source, target, weight) = Edges[i];
+            addEdge(new WEdge<TVertex>(kind.Map(source, random), kind.Map(target, random), weight, i));
         }
 
         for (var id = 0; id < VertexCount; id++)
