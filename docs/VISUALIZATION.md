@@ -50,13 +50,21 @@ The same page is available from the `Net.Code.Graph.Visualization` package, for 
 using Net.Code.Graph;
 using Net.Code.Graph.Visualization;
 
-var graph = Graph.CreateDirected<string, Road>(roads);
+var graph = Graph.CreateDirected<string, Road>(
+[
+    new("depot", "north", 4),
+    new("depot", "east", 2),
+    new("east", "north", 1),
+    new("north", "harbour", 5),
+]);
 
 GraphView.Save(graph, "roads.html", new GraphViewOptions<string, Road>
 {
     Title = "Delivery network",
     EdgeWeight = road => road.Km,
 });
+
+record Road(string Source, string Target, int Km) : IEdge<string>;
 ```
 
 `GraphView.ToHtml` returns the page as a string instead.
