@@ -29,6 +29,22 @@ var hops = graph.ShortestPath(1, 4);
 
 Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery.
 
+## 1b. Change a graph
+
+```csharp
+using Net.Code.Graph;
+
+var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("a", "c")]);
+
+graph.RemoveEdge(("a", "c"));       // removes one a -> c edge; a and c stay
+graph.RemoveVertex("b");            // removes b and every edge that touches it
+graph.RemoveEdgeWhere(edge => edge.Source == "x"); // returns how many were removed
+
+// graph.Vertices == ["a", "c"], graph.EdgeCount == 0
+```
+
+Removing is cheap: entries are marked and the graph compacts itself once, before the next read. Results computed before a removal keep their answers. Removing several vertices or edges at once with `RemoveVertexWhere` or `RemoveEdgeWhere` costs one pass.
+
 ## 2. Run shortest path (Dijkstra)
 
 ```csharp

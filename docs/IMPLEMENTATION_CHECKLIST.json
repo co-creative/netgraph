@@ -786,8 +786,8 @@
         },
         {
           "id": "P19.11",
-          "title": "Vertex and edge removal with tombstones",
-          "status": "not_started"
+          "title": "Vertex and edge removal (mark dead, lazy compaction into new arrays, copy-on-write for published topologies)",
+          "status": "completed"
         }
       ]
     },

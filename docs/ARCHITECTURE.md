@@ -69,6 +69,8 @@ The algorithm extension classes sit in the root namespace on purpose, so one `us
 ## Core Engine
 Each graph stores its vertices in insertion order and maps them to dense integer ids through one dictionary built with the graph's vertex comparer. Edges are stored in flat arrays with per-vertex linked adjacency chains, so adding an edge never allocates. On the first algorithm call the graph builds an immutable compressed-sparse-row `Topology` (offsets, neighbour ids, edge ids) and caches it until the next mutation. Algorithm kernels in `Core` run on that topology with integer ids and arrays only; the public extension methods translate vertices to ids at the boundary and wrap the kernel output in result objects. Graph implementations from outside the library still work: `Topology.Of` builds a snapshot from the public interfaces.
 
+Removing a vertex or an edge marks it dead in place; the next read that needs dense ids compacts the store once, into new arrays and in insertion order, so lists and results obtained earlier are unaffected ([ADR 0005](decisions/0005-vertex-and-edge-removal.md)).
+
 ## Core Domain Model
 ### Vertices
 - Generic vertex type parameter `TVertex`.

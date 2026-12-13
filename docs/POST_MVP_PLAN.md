@@ -172,7 +172,7 @@ Make `Net.Code.Graph` measurably faster than QuikGraph on common workloads while
 3. Traversal, shortest paths and directed structure analysis on the new core, with generic costs and differential tests against the old implementation (done).
 4. Implicit search over neighbour functions (done).
 5. Port the remaining families (spanning trees, flow, undirected structure, measurements, ranking, coloring, matching, resilience), aligning their parameter names (`weight`) and generic costs with shortest paths.
-6. Vertex and edge removal.
+6. Vertex and edge removal (done).
 
 ### Exit Criteria
 Every family runs on the core, differential tests pass, and `PERFORMANCE.md` shows no workload slower than QuikGraph.

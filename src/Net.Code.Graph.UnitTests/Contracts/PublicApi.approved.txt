@@ -4,9 +4,13 @@ M:Property:TVertex Target
 T:Net.Code.Graph.Abstractions.IMutableDirectedGraph<TVertex, TEdge>
 M:Method:System.Boolean AddEdge(TEdge edge)
 M:Method:System.Boolean AddVertex(TVertex vertex)
+M:Method:System.Boolean RemoveEdge(TEdge edge)
+M:Method:System.Boolean RemoveVertex(TVertex vertex)
 T:Net.Code.Graph.Abstractions.IMutableUndirectedGraph<TVertex, TEdge>
 M:Method:System.Boolean AddEdge(TEdge edge)
 M:Method:System.Boolean AddVertex(TVertex vertex)
+M:Method:System.Boolean RemoveEdge(TEdge edge)
+M:Method:System.Boolean RemoveVertex(TVertex vertex)
 T:Net.Code.Graph.Abstractions.IReadOnlyDirectedGraph<TVertex, TEdge>
 M:Method:System.Boolean ContainsVertex(TVertex vertex)
 M:Method:System.Collections.Generic.IEnumerable<TEdge> OutEdges(TVertex vertex)
@@ -321,6 +325,10 @@ M:Method:System.Boolean ContainsVertex(TVertex vertex)
 M:Method:System.Void EnsureCapacity(System.Int32 vertexCapacity, System.Int32 edgeCapacity)
 M:Method:System.Collections.Generic.IEnumerator<TEdge> GetEnumerator()
 M:Method:System.Collections.Generic.IEnumerable<TEdge> OutEdges(TVertex vertex)
+M:Method:System.Boolean RemoveEdge(TEdge edge)
+M:Method:System.Int32 RemoveEdgeWhere(System.Predicate<TEdge> match)
+M:Method:System.Boolean RemoveVertex(TVertex vertex)
+M:Method:System.Int32 RemoveVertexWhere(System.Predicate<TVertex> match)
 M:Property:System.Int32 EdgeCount
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
@@ -347,6 +355,10 @@ M:Method:System.Collections.Generic.IEnumerable<TEdge> AdjacentEdges(TVertex ver
 M:Method:System.Boolean ContainsVertex(TVertex vertex)
 M:Method:System.Void EnsureCapacity(System.Int32 vertexCapacity, System.Int32 edgeCapacity)
 M:Method:System.Collections.Generic.IEnumerator<TEdge> GetEnumerator()
+M:Method:System.Boolean RemoveEdge(TEdge edge)
+M:Method:System.Int32 RemoveEdgeWhere(System.Predicate<TEdge> match)
+M:Method:System.Boolean RemoveVertex(TVertex vertex)
+M:Method:System.Int32 RemoveVertexWhere(System.Predicate<TVertex> match)
 M:Property:System.Int32 EdgeCount
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer

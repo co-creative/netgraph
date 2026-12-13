@@ -7,6 +7,7 @@ Use one file per decision with a sortable name (`NNNN-short-title.md`). Recorded
 - [0002: MSAGL bridge package boundary](0002-msagl-bridge-package-boundary.md)
 - [0003: Id-indexed core and generic costs](0003-id-indexed-core-and-generic-costs.md)
 - [0004: Visualization as a self-contained static page](0004-visualization-as-a-static-page.md)
+- [0005: Vertex and edge removal](0005-vertex-and-edge-removal.md)
 
 Suggested template:
 

@@ -133,6 +133,61 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     }
 
     /// <summary>
+    /// Removes a vertex and every edge that touches it.
+    /// </summary>
+    /// <param name="vertex">The vertex to remove.</param>
+    /// <returns><see langword="true"/> when the vertex was found and removed; otherwise <see langword="false"/>.</returns>
+    /// <remarks>
+    /// The cost is a scan of all edges, because incoming edges are not indexed. The remaining vertices and edges keep their order. Lists and algorithm results obtained
+    /// before the removal are not affected by it.
+    /// </remarks>
+    public bool RemoveVertex(TVertex vertex)
+    {
+        ArgumentNullException.ThrowIfNull(vertex);
+        return _store.RemoveVertex(vertex);
+    }
+
+    /// <summary>
+    /// Removes the first edge, in insertion order, that equals <paramref name="edge"/>.
+    /// </summary>
+    /// <param name="edge">The edge to remove; it is compared with the edge type's own equality.</param>
+    /// <returns><see langword="true"/> when a matching edge was found and removed; otherwise <see langword="false"/>.</returns>
+    /// <remarks>
+    /// Only the edges at <c>edge.Source</c> are searched, so the cost is proportional to that vertex's degree.
+    /// The endpoints stay in the graph.
+    /// </remarks>
+    public bool RemoveEdge(TEdge edge)
+    {
+        ArgumentNullException.ThrowIfNull(edge);
+        ArgumentNullException.ThrowIfNull(edge.Source, nameof(edge));
+        return _store.RemoveEdge(edge);
+    }
+
+    /// <summary>
+    /// Removes every vertex that matches a predicate, together with the edges that touch them.
+    /// </summary>
+    /// <param name="match">The condition a vertex must meet to be removed.</param>
+    /// <returns>The number of vertices removed.</returns>
+    /// <remarks>One pass over the vertices and one over the edges, however many vertices are removed.</remarks>
+    public int RemoveVertexWhere(Predicate<TVertex> match)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        return _store.RemoveVertexWhere(match);
+    }
+
+    /// <summary>
+    /// Removes every edge that matches a predicate.
+    /// </summary>
+    /// <param name="match">The condition an edge must meet to be removed.</param>
+    /// <returns>The number of edges removed.</returns>
+    /// <remarks>One pass over the edges; the endpoints stay in the graph.</remarks>
+    public int RemoveEdgeWhere(Predicate<TEdge> match)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        return _store.RemoveEdgeWhere(match);
+    }
+
+    /// <summary>
     /// Adds an edge to the graph. Enables collection initializer syntax.
     /// </summary>
     /// <param name="edge">The edge to add.</param>

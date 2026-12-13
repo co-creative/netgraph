@@ -22,4 +22,18 @@ public interface IMutableDirectedGraph<TVertex, TEdge> : IReadOnlyDirectedGraph<
     /// <param name="edge">The edge to add.</param>
     /// <returns><see langword="true"/> when the edge was added; otherwise <see langword="false"/>.</returns>
     bool AddEdge(TEdge edge);
+
+    /// <summary>
+    /// Removes a vertex and every edge that touches it.
+    /// </summary>
+    /// <param name="vertex">The vertex to remove.</param>
+    /// <returns><see langword="true"/> when the vertex was found and removed; otherwise <see langword="false"/>.</returns>
+    bool RemoveVertex(TVertex vertex);
+
+    /// <summary>
+    /// Removes the first edge, in insertion order, that equals <paramref name="edge"/>.
+    /// </summary>
+    /// <param name="edge">The edge to remove; it is compared with the edge type's own equality.</param>
+    /// <returns><see langword="true"/> when a matching edge was found and removed; otherwise <see langword="false"/>.</returns>
+    bool RemoveEdge(TEdge edge);
 }
