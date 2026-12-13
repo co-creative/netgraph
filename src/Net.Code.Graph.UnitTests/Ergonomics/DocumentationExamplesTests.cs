@@ -206,7 +206,7 @@ public sealed class DocumentationExamplesTests
             new(3, 4, 3)
         ]);
 
-        var result = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
+        var result = graph.Algorithms().Flow().EdmondsKarp(1, 4, edge => edge.Capacity);
 
         Assert.Equal(5d, result.MaxFlow);
     }
@@ -309,7 +309,7 @@ public sealed class DocumentationExamplesTests
             new("U3", "V3")
         ]);
 
-        var matching = bipartite.Algorithms().Matching().GreedyMaximalMatching();
+        var matching = bipartite.Algorithms().Matching().GreedyMaximal();
 
         Assert.Equal(3, matching.Size);
     }

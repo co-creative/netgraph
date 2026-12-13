@@ -9,7 +9,7 @@ The current max-flow/min-cut implementation uses Edmonds-Karp on directed graphs
 ## API
 
 ```csharp
-var result = graph.Algorithms().Flow().EdmondsKarpMaxFlow(
+var result = graph.Algorithms().Flow().EdmondsKarp(
     source,
     sink,
     edge => edge.Capacity);

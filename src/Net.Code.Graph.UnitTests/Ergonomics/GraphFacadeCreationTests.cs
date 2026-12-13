@@ -121,7 +121,7 @@ public sealed class GraphFacadeCreationTests
         graph.AddEdge(new WeightedEdge(2, 4, 3));
         graph.AddEdge(new WeightedEdge(3, 4, 3));
 
-        var result = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
+        var result = graph.Algorithms().Flow().EdmondsKarp(1, 4, edge => edge.Capacity);
 
         Assert.Equal(5d, result.MaxFlow);
     }
@@ -151,7 +151,7 @@ public sealed class GraphFacadeCreationTests
             new(3, 4)
         ]);
 
-        var matching = graph.Algorithms().Matching().GreedyMaximalMatching();
+        var matching = graph.Algorithms().Matching().GreedyMaximal();
 
         Assert.Equal(2, matching.Size);
     }
@@ -169,7 +169,7 @@ public sealed class GraphFacadeCreationTests
             new(3, 6)
         ]);
 
-        var matching = graph.Algorithms().Matching().HopcroftKarpMaximumBipartiteMatching(vertex => vertex <= 3);
+        var matching = graph.Algorithms().Matching().HopcroftKarp(vertex => vertex <= 3);
 
         Assert.Equal(3, matching.Size);
     }

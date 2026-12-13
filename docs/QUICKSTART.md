@@ -142,7 +142,7 @@ var graph = Graph.CreateDirected<int, CapacityEdge>(
     new(3, 4, 3)
 ]);
 
-var flow = graph.Algorithms().Flow().EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
+var flow = graph.Algorithms().Flow().EdmondsKarp(1, 4, edge => edge.Capacity);
 // flow.MaxFlow == 5
 ```
 

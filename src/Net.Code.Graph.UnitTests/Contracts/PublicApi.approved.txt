@@ -163,7 +163,7 @@ T:Net.Code.Graph.DirectedRankingAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics()
 M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
 T:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge>
-M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector)
+M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarp(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector)
 T:Net.Code.Graph.Graph
 M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> CreateDirected<TVertex>(System.Collections.Generic.IEnumerable<Net.Code.Graph.Structures.Edge<TVertex>> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.Structures.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Structures.Edge<TVertex>> CreateDirected<TVertex>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
@@ -385,8 +385,8 @@ M:Method:Net.Code.Graph.UndirectedResilienceAlgorithmsFacade<TVertex, TEdge> Res
 M:Method:Net.Code.Graph.UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge> SpanningTrees()
 M:Method:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge> Structure()
 T:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
-M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching()
-M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching(System.Func<TVertex, System.Boolean> isLeftPartition)
+M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximal()
+M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarp(System.Func<TVertex, System.Boolean> isLeftPartition)
 T:Net.Code.Graph.UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
 M:Method:System.Int32 Degree(TVertex vertex)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Degrees()

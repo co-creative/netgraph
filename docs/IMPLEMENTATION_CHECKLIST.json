@@ -798,6 +798,21 @@
           "id": "P19.11",
           "title": "Vertex and edge removal (mark dead, lazy compaction into new arrays, copy-on-write for published topologies)",
           "status": "completed"
+        },
+        {
+          "id": "P19.12",
+          "title": "Review follow-ups: read-only result collections, facade naming rule (ADR 0003), implicit-search inference docs, build-memory breakdown",
+          "status": "completed"
+        },
+        {
+          "id": "P19.13",
+          "title": "AllPairsShortestPathResult.PathBetween/TryGetPath return GraphPath (TEdge on the result, next-edge matrices in the kernels)",
+          "status": "not_started"
+        },
+        {
+          "id": "P19.14",
+          "title": "Close the graph-build memory gap: no boxing in AddEdge argument validation for value-type edges and vertices, measured with BuildBenchmarks",
+          "status": "not_started"
         }
       ]
     },

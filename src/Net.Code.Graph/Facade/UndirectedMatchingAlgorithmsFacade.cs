@@ -23,7 +23,7 @@ public sealed class UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
     /// Computes a greedy maximal matching.
     /// </summary>
     /// <returns>Matching result.</returns>
-    public MatchingResult<TVertex, TEdge> GreedyMaximalMatching() =>
+    public MatchingResult<TVertex, TEdge> GreedyMaximal() =>
         _graph.GreedyMaximalMatching();
 
     /// <summary>
@@ -31,7 +31,7 @@ public sealed class UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <param name="isLeftPartition">Predicate for left partition membership.</param>
     /// <returns>Matching result.</returns>
-    public MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching(
+    public MatchingResult<TVertex, TEdge> HopcroftKarp(
         Func<TVertex, bool> isLeftPartition) =>
         _graph.HopcroftKarpMaximumBipartiteMatching(isLeftPartition);
 }

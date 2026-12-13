@@ -44,7 +44,7 @@ var structure = resilienceGraph.Algorithms().Structure();
 var cutVertices = structure.ArticulationPoints();
 var bridges = structure.Bridges();
 
-var matching = bipartite.Algorithms().Matching().GreedyMaximalMatching();
+var matching = bipartite.Algorithms().Matching().GreedyMaximal();
 ```
 
 When partition membership is known, use Hopcroft-Karp to compute a maximum bipartite matching:
@@ -52,7 +52,7 @@ When partition membership is known, use Hopcroft-Karp to compute a maximum bipar
 ```csharp
 using System;
 
-var maximum = bipartite.Algorithms().Matching().HopcroftKarpMaximumBipartiteMatching(
+var maximum = bipartite.Algorithms().Matching().HopcroftKarp(
     vertex => vertex.StartsWith("U", StringComparison.Ordinal));
 ```
 

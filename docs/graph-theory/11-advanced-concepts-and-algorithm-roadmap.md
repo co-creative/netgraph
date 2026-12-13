@@ -49,7 +49,7 @@ var bipartite = Graph.CreateUndirected<string>(
     new("U3", "V3")
 ]);
 
-var maximum = bipartite.Algorithms().Matching().HopcroftKarpMaximumBipartiteMatching(
+var maximum = bipartite.Algorithms().Matching().HopcroftKarp(
     vertex => vertex.StartsWith("U", StringComparison.Ordinal));
 ```
 

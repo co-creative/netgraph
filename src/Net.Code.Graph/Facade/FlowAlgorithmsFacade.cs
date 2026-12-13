@@ -26,7 +26,7 @@ public sealed class FlowAlgorithmsFacade<TVertex, TEdge>
     /// <param name="sink">Sink vertex.</param>
     /// <param name="capacitySelector">Edge capacity selector.</param>
     /// <returns>Maximum flow result.</returns>
-    public MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow(
+    public MaxFlowResult<TVertex, TEdge> EdmondsKarp(
         TVertex source,
         TVertex sink,
         Func<TEdge, double> capacitySelector) =>

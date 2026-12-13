@@ -69,7 +69,7 @@ public sealed class MatchingAlgorithmsTests
             new(u3, v3)
         ]);
 
-        var result = graph.Algorithms().Matching().GreedyMaximalMatching();
+        var result = graph.Algorithms().Matching().GreedyMaximal();
 
         Assert.Equal(3, result.Size);
         Assert.Equal(
@@ -128,7 +128,7 @@ public sealed class MatchingAlgorithmsTests
         var result = graph
             .Algorithms()
             .Matching()
-            .HopcroftKarpMaximumBipartiteMatching(vertex => vertex.Id.StartsWith("U", StringComparison.Ordinal));
+            .HopcroftKarp(vertex => vertex.Id.StartsWith("U", StringComparison.Ordinal));
 
         Assert.Equal(3, result.Size);
         Assert.Equal(

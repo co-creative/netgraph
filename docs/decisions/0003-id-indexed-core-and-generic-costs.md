@@ -36,6 +36,16 @@ The algorithm extension classes (`ShortestPathExtensions`, `TraversalExtensions`
 
 Kruskal and Prim moved to the core with generic weights (`MinimumSpanningForestResult<TVertex, TEdge, TCost>`, `TotalWeight` of type `TCost`) and a selector parameter named `weight`, like shortest paths. The parameter in `ArgumentOutOfRangeException` changes from `weightSelector` to `weight`. The chosen edges, their order, the total and the component count are unchanged, which differential tests against the frozen implementation check.
 
+## Addendum: facade names and read-only results
+
+The facade (`graph.Algorithms().ShortestPath()`, `.Coloring()`, `.Matching()` and the others) and the extension methods name the same algorithms differently on purpose. An extension method stands alone in IntelliSense, so it carries the whole name: `GreedyColoring`, `KruskalMinimumSpanningForest`, `ConnectivityResilience`. A facade member is always read after the group that holds it, so it drops the noun the group already supplies: `Coloring().Greedy()`, `SpanningTrees().Kruskal(...)`, `Resilience().Connectivity()`. `ShortestPath().Between(a, b)` follows the same rule. The extension is `ShortestPath(a, b)`, and repeating it would give `ShortestPath().ShortestPath(a, b)`. Members whose name holds nothing the group supplies, such as `Structure().TopologicalSort()` or `ShortestPath().Dijkstra(...)`, keep the extension's name.
+
+Three facade members broke the rule and were renamed: `Matching().GreedyMaximalMatching()` became `Matching().GreedyMaximal()`, `Matching().HopcroftKarpMaximumBipartiteMatching(...)` became `Matching().HopcroftKarp(...)`, and `Flow().EdmondsKarpMaxFlow(...)` became `Flow().EdmondsKarp(...)`. The extension methods keep their full names.
+
+`AllPairsShortestPathResult.PathBetween` and `TryGetPath` still return the vertices of a path (`IReadOnlyList<TVertex>`), while single-source results return a `GraphPath` with edges and cost. Returning a `GraphPath` needs the edge type on the result, `AllPairsShortestPathResult<TVertex, TEdge, TCost>`, and an edge for every hop. The Floyd-Warshall and Johnson kernels return the two-parameter type and keep only the next vertex of each hop. Changing them was out of scope for this change, so the alignment is deferred and tracked in the implementation checklist.
+
+Collections exposed by results are now read-only views. Before this change, a caller could cast `SearchResult.Path`, `GraphPath.Vertices`, `MinimumSpanningForestResult.Edges` and similar properties back to an array, `List<T>`, `HashSet<T>` or `Dictionary<TKey, TValue>` and change the result, including cached paths that later readers share. Each result now wraps its collections once, when it is created or when they are first read, so reads do not allocate. A cast to `T[]` now fails, and a cast to `IList<T>`, `ICollection<T>` or `IDictionary<TKey, TValue>` gives a collection whose mutators throw `NotSupportedException`.
+
 ## Consequences
 
 Algorithms hash each vertex argument once, at the boundary, and then work on plain arrays. Results store arrays and translate ids back to vertices only when they are read. The cost is a stricter contract: the vertex comparer is fixed when the graph is created, and code that relied on infinite distances must check for `null` instead.
