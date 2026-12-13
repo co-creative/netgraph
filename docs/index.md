@@ -132,15 +132,19 @@ digraph RouteMap {
 <h2>Algorithms</h2>
 <p class="lead">Every algorithm is an extension method that <code>using Net.Code.Graph;</code> brings into scope. Shortest paths and spanning trees work in the weight type you choose, such as <code>int</code>, <code>double</code> or <code>decimal</code>; flow and distance measurements use <code>double</code>. Results are immutable objects, so they can be kept, compared and asserted in tests. The <a href="ALGORITHMS.html">algorithm catalog</a> lists every method on one page.</p>
 <div class="cards">
-<a class="card" href="TRAVERSAL.html"><h3>Traversal</h3><p>Breadth-first and depth-first search from a start vertex, in a deterministic order.</p></a>
-<a class="card" href="SHORTEST_PATHS.html"><h3>Shortest paths</h3><p>Dijkstra, A*, Bellman-Ford with negative cycles, DAG paths, Floyd-Warshall and Johnson.</p></a>
+<a class="card" href="TRAVERSAL.html"><h3>Traversal</h3><p>Breadth-first and depth-first search from a start vertex, in a deterministic order, and seeded random walks.</p></a>
+<a class="card" href="SHORTEST_PATHS.html"><h3>Shortest paths</h3><p>Dijkstra from one or both ends, A*, Bellman-Ford with negative cycles, DAG paths, Floyd-Warshall, Johnson and the k shortest paths.</p></a>
 <a class="card" href="IMPLICIT_SEARCH.html"><h3>Implicit search</h3><p>Search graphs you never build: puzzles, grids and state spaces, generated on demand.</p></a>
-<a class="card" href="STRUCTURE_ANALYSIS.html"><h3>Structure</h3><p>Topological order, weak and strong components, cut vertices, bridges and Eulerian paths.</p></a>
+<a class="card" href="STRUCTURE_ANALYSIS.html"><h3>Structure</h3><p>Topological order, components, condensation, transitive closure and reduction, lowest common ancestors, cut vertices, bridges and Eulerian paths.</p></a>
 <a class="card" href="MINIMUM_SPANNING_TREES.html"><h3>Spanning trees</h3><p>Kruskal and Prim minimum spanning forests, with any weight type.</p></a>
 <a class="card" href="MAX_FLOW_MIN_CUT.html"><h3>Flow</h3><p>Edmonds-Karp maximum flow, with the minimum cut that limits it.</p></a>
 <a class="card" href="MATCHING_AND_COLORING.html"><h3>Matching and coloring</h3><p>Greedy and Hopcroft-Karp matching, greedy vertex coloring.</p></a>
+<a class="card" href="CLIQUES.html"><h3>Cliques and covers</h3><p>Maximal and maximum cliques (Bron–Kerbosch), and a vertex cover at most twice the smallest.</p></a>
+<a class="card" href="TOURS_AND_PARTITIONS.html"><h3>Tours and partitions</h3><p>Traveling salesman tours by nearest neighbor and 2-opt, and Kernighan–Lin bisection.</p></a>
+<a class="card" href="ISOMORPHISM.html"><h3>Isomorphism</h3><p>Whether two graphs are the same up to renaming, and every place a pattern occurs (VF2).</p></a>
 <a class="card" href="MEASUREMENTS.html"><h3>Measurements</h3><p>Degrees, eccentricity, radius, diameter and centers, edge and vertex connectivity.</p></a>
 <a class="card" href="RANKING.html"><h3>Ranking</h3><p>PageRank, closeness and betweenness centrality.</p></a>
+<a class="card" href="COMMUNITIES.html"><h3>Communities</h3><p>Leiden, Louvain and label propagation, scored by modularity.</p></a>
 <a class="card" href="GRAPHML.html"><h3>Files and views</h3><p>GraphML in the library; DOT and GML in the graph tool; an interactive HTML view for any graph.</p></a>
 </div>
 </div>
@@ -156,7 +160,7 @@ digraph RouteMap {
 <div class="stat"><b>9.8×</b><span>faster strongly connected components</span></div>
 <div class="stat"><b>3.9×</b><span>faster Prim minimum spanning tree</span></div>
 </div>
-<p>Building the graph is 1.8 times faster and allocates 1.47 times as much memory; building and running one query is 3.6 to 5.8 times faster. <a href="PERFORMANCE.html">Performance</a> lists every scenario, the method and the known gaps.</p>
+<p>Building the graph is 2.8 times faster and allocates 0.76 times as much memory; building and running one query is 5.1 to 6.0 times faster. <a href="PERFORMANCE.html">Performance</a> lists every scenario, the method and the known gaps.</p>
 </div>
 </section>
 

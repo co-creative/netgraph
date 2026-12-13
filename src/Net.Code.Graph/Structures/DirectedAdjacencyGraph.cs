@@ -69,14 +69,14 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     /// <inheritdoc />
     public bool ContainsVertex(TVertex vertex)
     {
-        ArgumentNullException.ThrowIfNull(vertex);
+        Guard.NotNull(vertex);
         return _store.ContainsVertex(vertex);
     }
 
     /// <inheritdoc />
     public bool AddVertex(TVertex vertex)
     {
-        ArgumentNullException.ThrowIfNull(vertex);
+        Guard.NotNull(vertex);
         _store.AddVertex(vertex, out var added);
         return added;
     }
@@ -106,9 +106,9 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     /// <returns>Always <see langword="true"/>: every edge is added.</returns>
     public bool AddEdge(TEdge edge)
     {
-        ArgumentNullException.ThrowIfNull(edge);
-        ArgumentNullException.ThrowIfNull(edge.Source, nameof(edge));
-        ArgumentNullException.ThrowIfNull(edge.Target, nameof(edge));
+        Guard.NotNull(edge);
+        Guard.NotNull(edge.Source, nameof(edge));
+        Guard.NotNull(edge.Target, nameof(edge));
         _store.AddEdge(edge);
         return true;
     }
@@ -142,7 +142,7 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     /// </remarks>
     public bool RemoveVertex(TVertex vertex)
     {
-        ArgumentNullException.ThrowIfNull(vertex);
+        Guard.NotNull(vertex);
         return _store.RemoveVertex(vertex);
     }
 
@@ -157,8 +157,8 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     /// </remarks>
     public bool RemoveEdge(TEdge edge)
     {
-        ArgumentNullException.ThrowIfNull(edge);
-        ArgumentNullException.ThrowIfNull(edge.Source, nameof(edge));
+        Guard.NotNull(edge);
+        Guard.NotNull(edge.Source, nameof(edge));
         return _store.RemoveEdge(edge);
     }
 
@@ -202,7 +202,7 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     /// <inheritdoc />
     public IEnumerable<TEdge> OutEdges(TVertex vertex)
     {
-        ArgumentNullException.ThrowIfNull(vertex);
+        Guard.NotNull(vertex);
         return _store.EdgesAt(vertex);
     }
 
@@ -219,7 +219,7 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     /// </remarks>
     public IEnumerable<TEdge> InEdges(TVertex vertex)
     {
-        ArgumentNullException.ThrowIfNull(vertex);
+        Guard.NotNull(vertex);
         var topology = _store.GetTopology();
         if (!topology.TryGetId(vertex, out var id))
         {

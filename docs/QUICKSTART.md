@@ -194,11 +194,11 @@ See [GraphML](GRAPHML.md) for the supported subset.
 
 ## Write Graphviz DOT
 
-The optional `Net.Code.Graph.Graphviz` package writes DOT, the input language of Graphviz:
+`DotSerializer` writes DOT, the input language of Graphviz:
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Graphviz;
+using Net.Code.Graph.Serialization.Dot;
 
 var graph = Graph.CreateDirected<int>([(1, 2), (2, 3)]);
 
@@ -212,7 +212,7 @@ var dot = DotSerializer.WriteDirected(
     });
 ```
 
-See [Graphviz DOT](GRAPHVIZ.md).
+See [Graphviz DOT](GRAPHVIZ.md), and [Reading and writing files](FILES.md) to read DOT and GML.
 
 ## Show a graph
 

@@ -22,15 +22,18 @@ public sealed class UndirectedRankingAlgorithmsFacade<TVertex, TEdge>
     /// Computes PageRank.
     /// </summary>
     /// <param name="options">PageRank options.</param>
+    /// <param name="cancellationToken">A token that cancels the computation between iterations.</param>
     /// <returns>PageRank result.</returns>
     public PageRankResult<TVertex> PageRank(
-        PageRankOptions<TVertex>? options = null) =>
-        _graph.PageRank(options);
+        PageRankOptions<TVertex>? options = null,
+        CancellationToken cancellationToken = default) =>
+        _graph.PageRank(options, cancellationToken);
 
     /// <summary>
     /// Computes closeness and betweenness centrality.
     /// </summary>
+    /// <param name="cancellationToken">A token that cancels the computation between searches.</param>
     /// <returns>Centrality metrics result.</returns>
-    public CentralityMetricsResult<TVertex> CentralityMetrics() =>
-        _graph.CentralityMetrics();
+    public CentralityMetricsResult<TVertex> CentralityMetrics(CancellationToken cancellationToken = default) =>
+        _graph.CentralityMetrics(cancellationToken);
 }

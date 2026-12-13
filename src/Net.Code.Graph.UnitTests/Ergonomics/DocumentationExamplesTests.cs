@@ -1,7 +1,6 @@
 using Net.Code.Graph.Algorithms.Flow;
 using Net.Code.Graph.Algorithms.SpanningTrees;
-using Net.Code.Graph.Graphviz;
-using Net.Code.Graph.Msagl;
+using Net.Code.Graph.Serialization.Dot;
 using Net.Code.Graph.Serialization.GraphMl;
 
 namespace Net.Code.Graph.UnitTests.Ergonomics;
@@ -17,33 +16,6 @@ public sealed class DocumentationExamplesTests
         public LabeledVertex Target { get; } = target;
 
         public string Kind { get; } = kind;
-    }
-
-    private sealed class FakeMsaglGraph
-    {
-        public bool IsDirected { get; set; }
-
-        public Dictionary<string, string?> Nodes { get; } = new(StringComparer.Ordinal);
-
-        public List<(string SourceId, string TargetId)> Edges { get; } = [];
-    }
-
-    private sealed class FakeMsaglAdapter :
-        IMsaglExportAdapter<FakeMsaglGraph>,
-        IMsaglImportAdapter<FakeMsaglGraph>
-    {
-        public FakeMsaglGraph CreateGraph(bool directed) => new() { IsDirected = directed };
-
-        public void AddNode(FakeMsaglGraph graph, string id, string? label) => graph.Nodes[id] = label;
-
-        public void AddEdge(FakeMsaglGraph graph, string sourceId, string targetId, string? label) => graph.Edges.Add((sourceId, targetId));
-
-        public bool IsDirected(FakeMsaglGraph graph) => graph.IsDirected;
-
-        public IEnumerable<string> GetNodeIds(FakeMsaglGraph graph) => graph.Nodes.Keys;
-
-        public IEnumerable<MsaglEdgeRecord> GetEdges(FakeMsaglGraph graph) =>
-            graph.Edges.Select(edge => new MsaglEdgeRecord(edge.SourceId, edge.TargetId));
     }
 
     private sealed class WeightedEdge(int source, int target, double weight) : IEdge<int>
@@ -227,29 +199,6 @@ public sealed class DocumentationExamplesTests
 
         Assert.Contains("digraph \"Example\" {", dot, StringComparison.Ordinal);
         Assert.Contains("\"1\" -> \"2\" [label=\"1->2\"];", dot, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Quickstart_msagl_bridge_example_runs()
-    {
-        var graph = Graph.FromEdges(
-            new Edge<int>(1, 2),
-            new Edge<int>(2, 3));
-
-        var adapter = new FakeMsaglAdapter();
-        var native = MsaglBridge.ExportDirected(
-            graph,
-            value => value.ToString(),
-            adapter);
-
-        var imported = MsaglBridge.ImportDirected<FakeMsaglGraph, int, Edge<int>>(
-            native,
-            adapter,
-            int.Parse,
-            (source, target) => new Edge<int>(source, target));
-
-        Assert.Equal(3, imported.VertexCount);
-        Assert.Equal(2, imported.EdgeCount);
     }
 
     [Fact]

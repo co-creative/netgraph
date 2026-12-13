@@ -147,7 +147,7 @@
     <dt>Click again</dt><dd>With a vertex selected, show the route to another vertex</dd>
     <dt>Drag</dt><dd>Move a vertex, or pan the view</dd>
     <dt>Wheel</dt><dd>Zoom around the pointer</dd>
-    <dt>1 to 8</dt><dd>Switch view</dd>
+    <dt>1 to 9</dt><dd>Switch view</dd>
     <dt>/</dt><dd>Find a vertex</dd>
     <dt>F</dt><dd>Fit the graph to the window</dd>
     <dt>Esc</dt><dd>Clear the selection</dd>
@@ -435,6 +435,7 @@ void main() {
   const rankOf = new Int32Array(n); rankOrder.forEach((v, i) => (rankOf[v] = i));
   const maxRank = n ? a.pageRank[rankOrder[0]] : 1, minRank = n ? a.pageRank[rankOrder[n - 1]] : 0;
   const componentSize = new Int32Array(a.componentCount); a.components.forEach(c => componentSize[c]++);
+  const communitySize = new Int32Array(a.communityCount); a.communities.forEach(c => communitySize[c]++);
   const strongSize = a.strong ? (() => { const s = new Int32Array(n); a.strong.forEach(c => s[c]++); return s; })() : null;
   const cyclic = new Uint8Array(n);
   if (a.strong) for (let v = 0; v < n; v++) if (strongSize[a.strong[v]] > 1) cyclic[v] = 1;
@@ -531,6 +532,7 @@ void main() {
     { key: "layers", name: "Layers", available: !!a.layers, why: data.directed ? "Layers need a graph without cycles." : "Layers apply to directed graphs." },
     { key: "tree", name: "Spanning tree", available: m > 0 },
     { key: "coloring", name: "Coloring", available: n > 0 && !!a.colors, why: "A graph with a self-loop has no proper coloring." },
+    { key: "communities", name: "Communities", available: n > 0 },
   ];
   let lens = "structure";
 
@@ -546,6 +548,7 @@ void main() {
         case "layers": c = heat(layerCount > 1 ? a.layers[v] / (layerCount - 1) : 0.5); break;
         case "tree": c = FOAM; break;
         case "coloring": c = palette[a.colors[v] % palette.length]; break;
+        case "communities": c = communitySize[a.communities[v]] > 1 ? palette[a.communities[v] % palette.length] : DIM; break;
       }
       radiusGoal[v] = r; visibilityGoal[v] = vis;
       colorGoal[v * 3] = c[0]; colorGoal[v * 3 + 1] = c[1]; colorGoal[v * 3 + 2] = c[2];
@@ -582,6 +585,7 @@ void main() {
       layers: () => `<strong>${plural(layerCount, "layer", "layers")}.</strong> Every edge points to a later layer, so this is a valid execution order.`,
       tree: () => `<strong>Minimum spanning ${a.componentCount > 1 ? "forest" : "tree"}</strong>, ${plural(a.spanningTree.length, "edge", "edges")}${data.weighted ? `, total weight ${fmt(a.spanningTreeWeight)}` : ""}. It connects every vertex at the lowest total cost${data.directed ? " (edge direction ignored)" : ""}.`,
       coloring: () => `<strong>${plural(a.colorCount, "colour", "colours")}.</strong> No edge joins two vertices of the same colour (greedy, not always the minimum).${swatches(a.colorCount)}`,
+      communities: () => `<strong>${plural(a.communityCount, "community", "communities")}</strong>, modularity ${a.modularity.toFixed(3)}. Each colour is a group of vertices more connected to each other than to the rest (Louvain${data.directed ? ", edge direction ignored" : ""}); grey vertices stand alone.${swatches(a.communityCount)}`,
     };
     const text = legends[lens]();
     el.innerHTML = text;
@@ -749,6 +753,7 @@ void main() {
     if (data.directed) { rows.push(["Out", outDegree[v]], ["In", inDegree[v]]); } else rows.push(["Degree", degree[v]]);
     rows.push(["Influence", `#${num(rankOf[v] + 1)} of ${num(n)}`]);
     if (a.componentCount > 1) rows.push(["Component", `${num(componentSize[a.components[v]])} vertices`]);
+    if (communitySize[a.communities[v]] > 1) rows.push(["Community", `${num(communitySize[a.communities[v]])} vertices`]);
     if (data.directed) rows.push(["On a cycle", cyclic[v] ? "yes" : "no"]);
     if (a.layers) rows.push(["Layer", a.layers[v] + 1]);
     if (cut[v]) rows.push(["Cut vertex", "yes"]);
@@ -1203,7 +1208,7 @@ void main() {
     else if (ev.key === "Escape") select(-1);
     else if (ev.key === "f" || ev.key === "F") flyTo(fitTarget());
     else if (ev.key === "?") document.getElementById("keys").showModal();
-    else if (/^[1-8]$/.test(ev.key)) setLens(lenses[+ev.key - 1].key);
+    else if (/^[1-9]$/.test(ev.key)) setLens(lenses[+ev.key - 1].key);
   });
   document.getElementById("fit").addEventListener("click", () => flyTo(fitTarget()));
   document.getElementById("help").addEventListener("click", () => document.getElementById("keys").showModal());

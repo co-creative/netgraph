@@ -31,6 +31,15 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | Enumerate `Vertices` / `Edges` | O(V) / O(E) | `IReadOnlyList<T>` views, no copy. |
 | Adjacency snapshot | O(V + E), once per mutation | Every non-self edge appears at both endpoints. |
 
+## Views
+
+| Operation | Complexity | Notes |
+|---|---:|---|
+| `Reversed()`, `AsUndirected()`, `Subgraph(...)` | O(1) | Creates the view; nothing is copied. |
+| `Reversed()` snapshot | O(E), once per mutation of the graph | Reuses the graph's in-adjacency; wraps each edge in a `ReversedEdge`. |
+| `AsUndirected()` snapshot | O(V + E), once per mutation of the graph | Reuses the graph's both-ways adjacency, built once and shared. |
+| `Subgraph(...)` snapshot | O(V + E), once per mutation of the graph | Runs each predicate once per vertex and edge. |
+
 ## Algorithms on the snapshot
 
 | Algorithm | Time | Extra memory |
@@ -38,6 +47,8 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `BreadthFirst`, `DepthFirst` | O(V + E) | O(V) |
 | `ShortestPath(s, t)`, `ShortestPaths(s)` (unweighted) | O(V + E) | O(V) |
 | `Dijkstra`, `ShortestPath(s, t, weight)`, `AStar` | O((V + E) log V) | O(V + E) heap entries at most |
+| `BidirectionalShortestPath` | O((V + E) log V) | O(V + E), twice: one search per side |
+| `KShortestPaths` (Yen) | O(k · V · (V + E) log V) | O(V + E) for the searches, plus the k paths and the candidate paths |
 | `BellmanFord` | O(V · E) | O(V) |
 | `DagShortestPaths` | O(V + E) | O(V) |
 | `FloydWarshall` | O(V³) | O(V²) |
@@ -46,21 +57,52 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `StronglyConnectedComponents` | O(V + E) | O(V + E), reverse adjacency cached |
 | `WeaklyConnectedComponents` | O(V + E) | O(V + E), two-way adjacency cached |
 | `Search.*` (implicit graphs) | O((N + M) log N) for N nodes and M steps explored | O(N), or O(DenseSize) in dense mode |
+| `Condensation` | O(V + E) | O(V + E) |
+| `TransitiveClosure` | O(V · E / 64 + V²), plus the edges of the result | O(V² / 64) words: one bit per pair of components |
+| `TransitiveReduction` | O(V · E / 64 + E log E) | O(V² / 64) words: one bit per pair of vertices |
 | `ConnectedComponents` (undirected) | O(V + E) | O(V) |
+| `IncrementalConnectedComponents`: `AddEdge`, `AreConnected` | O(α(V)) amortized | O(V) for the structure |
+| `LowestCommonAncestors` for P pairs | O(V + E + P · α(V)) | O(V + P) |
+| `RandomWalk` for k steps | O(V + E + k), or O(V + E + k log d) with weights | O(V + E + k) |
 | `ArticulationPoints`, `Bridges`, `AnalyzeConnectivity` | O(V + E) | O(V + E) |
 | `EulerianTraversal`, `HasEulerianPath`, `HasEulerianCircuit` | O(V + E) | O(V + E) |
 | `KruskalMinimumSpanningForest`, `PrimMinimumSpanningForest` | O(E log E) | O(V + E) |
 | `EdmondsKarpMaxFlow` | O(V · E²) | O(V + E) |
 | `GreedyMaximalMatching`, `GreedyColoring` | O(V + E) | O(V) |
 | `HopcroftKarpMaximumBipartiteMatching` | O(V · E) | O(V) |
-| `Degree`, `InDegree`, `OutDegree` and their dictionaries | O(V + E) per call | O(V) |
+| `Assignment.Hungarian` on an `n × m` matrix, `n ≤ m` | O(n² · m) | O(n + m) |
+| `IsIsomorphicTo`, `FindIsomorphism`, `FindSubgraphIsomorphisms` | exponential in the worst case, after invariant checks and color refinement in O((V + E) log V) per round | O(V + E) |
+| `MaximalCliques` | O(3^(V/3)) in the worst case | O(V + E), plus O(V) per level of the search |
+| `MaximumClique` | exponential in the worst case, pruned by the largest clique so far | O(V + E), plus O(V) per level of the search |
+| `ApproximateMinimumVertexCover` | O(V + E) | O(V) |
+| `ApproximateTravelingSalesmanTour` | O(V · (V + E) log V) for the distances, then O(V²) per round of 2-opt moves | O(V²) |
+| `KernighanLinBisection` | O(V² log V) per pass on typical graphs, O(V³) in the worst case; usually few passes | O(V + E) |
+| `Degree`, `InDegree`, `OutDegree` | O(1), or O(degree) for `Degree` | O(1); `InDegree` builds the in-adjacency once |
+| `Degrees`, `InDegrees`, `OutDegrees` | O(V + E) | O(V) |
 | `Eccentricity` | O((V + E) log V) | O(V) |
-| `Radius`, `Diameter`, `DistanceMetrics` | O(V · (V + E) log V) | O(V) |
-| `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | O(V³ · E²) worst case: one maximum flow per pair of vertices | O(V + E) |
-| `PageRank` | O((V + E) · k) for k iterations | O(V + E) |
-| `CentralityMetrics` | O(V · (V + E)) | O(V + E) |
+| `Radius`, `Diameter`, `DistanceMetrics` | O(V · (V + E) log V), searches run in parallel from 32 vertices | O(V + E) per thread |
+| `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | O(δ² · V · (V + E)), δ the minimum degree: unit-capacity flows that stop at δ, one per vertex for edges and one per non-adjacent pair among the first κ + 1 vertices for vertices | O(V + E) |
+| `PageRank` | O((V + E) · k) for k iterations, each split over the processors from V + E = 40,000 | O(V + E) |
+| `CentralityMetrics` | O(V · (V + E)), searches run in parallel from 64 vertices | O(V + E) per thread |
+| `Louvain`, `Leiden` | O(V + E) per round of moves, a few rounds on each of a few levels | O(V + E) |
+| `LabelPropagation` | O((V + E) · k) for k rounds | O(V + E) |
+| `Modularity` | O(V + E) | O(V + E) |
 
 None of these algorithms recurse, so their stack use does not grow with the depth of the graph. The [algorithm catalog](ALGORITHMS.md) gives the same costs next to each method's graph kind and weight type.
+
+## Generators
+
+Every generator takes time proportional to the graph it builds, and sizes the graph for its vertices and edges up front. `n` is the number of vertices and `e` the number of edges; for `BarabasiAlbert`, `m` is the number of edges each new vertex brings, and for `WattsStrogatz`, `k` is the number of ring neighbors.
+
+| Generator | Time | Extra memory |
+|---|---:|---:|
+| `Path`, `DirectedPath`, `Cycle`, `DirectedCycle`, `Star`, `BalancedTree` | O(n) | O(1) |
+| `Complete` | O(n²) | O(1) |
+| `Grid(rows, columns)` | O(rows · columns) | O(1) |
+| `CompleteBipartite(left, right)` | O(left · right) | O(1) |
+| `ErdosRenyi`, `RandomDirected`, `RandomDag` | O(n + e) | O(1) |
+| `BarabasiAlbert(n, m)` | O(n · m) on average | O(n · m) |
+| `WattsStrogatz(n, k, β)` | O(n · k) on average | O(n · k) |
 
 ## Notes
 

@@ -24,10 +24,12 @@ public sealed class FlowAlgorithmsFacade<TVertex, TEdge>
     /// <param name="source">Source vertex.</param>
     /// <param name="sink">Sink vertex.</param>
     /// <param name="capacitySelector">Edge capacity selector.</param>
+    /// <param name="cancellationToken">A token that cancels the computation between augmenting paths.</param>
     /// <returns>Maximum flow result.</returns>
     public MaxFlowResult<TVertex, TEdge> EdmondsKarp(
         TVertex source,
         TVertex sink,
-        Func<TEdge, double> capacitySelector) =>
-        _graph.EdmondsKarpMaxFlow(source, sink, capacitySelector);
+        Func<TEdge, double> capacitySelector,
+        CancellationToken cancellationToken = default) =>
+        _graph.EdmondsKarpMaxFlow(source, sink, capacitySelector, cancellationToken);
 }

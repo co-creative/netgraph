@@ -4,8 +4,9 @@ using Cocona;
 using Cocona.Application;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
-using Net.Code.Graph.Formats;
-using Net.Code.Graph.Graphviz;
+using Net.Code.Graph.Msagl;
+using Net.Code.Graph.Serialization;
+using Net.Code.Graph.Serialization.Dot;
 using Net.Code.Graph.Serialization.GraphMl;
 using Net.Code.Graph.Tool.Infrastructure;
 
@@ -45,9 +46,9 @@ internal static partial class GraphCli
 
         app.AddCommand(
                 "render",
-                (string input, string format = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null) =>
-                    runtime.RenderAsync(input, format, output, graphName, vertexLabelKey, edgeLabelKey, cancellationToken))
-            .WithDescription("Render graph input to DOT, SVG, or PNG.");
+                (string input, string format = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null, string layout = "graphviz") =>
+                    runtime.RenderAsync(input, format, output, graphName, vertexLabelKey, edgeLabelKey, layout, cancellationToken))
+            .WithDescription("Render graph input to DOT, SVG, or PNG; with --layout msagl, to SVG without Graphviz.");
 
         app.AddCommand(
                 "view",
@@ -63,7 +64,10 @@ internal static partial class GraphCli
                 "convert",
                 (string input, string to = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null) =>
                     runtime.Convert(input, to, output, graphName, vertexLabelKey, edgeLabelKey))
-            .WithDescription("Convert graph input to DOT.");
+            .WithDescription("Convert a graph between GraphML, DOT and GML, keeping its attributes.");
+
+        app.AddSubCommand("generate", generate => AddGenerateCommands(generate, runtime))
+            .WithDescription("Generate a standard or random graph as DOT.");
 
         app.AddSubCommand(
             "run",
@@ -74,6 +78,12 @@ internal static partial class GraphCli
                         (string input, string source, string target, string algorithm = "dijkstra", string weightKey = "weight", string? heuristicKey = null, bool json = false) =>
                             runtime.RunShortestPath(input, source, target, algorithm, weightKey, heuristicKey, json))
                     .WithDescription("Run shortest-path scenario on graph input.");
+
+                run.AddCommand(
+                        "k-shortest-paths",
+                        (string input, string source, string target, int k = 3, string weightKey = "weight", bool json = false) =>
+                            runtime.RunKShortestPaths(input, source, target, k, weightKey, json, cancellationToken))
+                    .WithDescription("List the k cheapest loopless paths between two vertices (Yen).");
 
                 run.AddCommand(
                         "traversal",
@@ -124,9 +134,26 @@ internal static partial class GraphCli
                     .WithDescription("Compute PageRank scores.");
 
                 run.AddCommand(
+                        "communities",
+                        (string input, string algorithm = "louvain", double resolution = 1d, int? seed = null, string? weightKey = null, bool json = false) =>
+                            runtime.RunCommunities(input, algorithm, resolution, seed, weightKey, json))
+                    .WithDescription("Find communities (louvain, leiden or label-propagation) on the undirected projection.");
+
+                run.AddCommand(
                         "centrality",
                         (string input, bool json = false) => runtime.RunCentrality(input, json))
                     .WithDescription("Compute closeness and betweenness centrality.");
+
+                run.AddCommand(
+                        "isomorphism",
+                        ([Argument("first", Description = "First graph file: GraphML, DOT or GML")] string first, [Argument("second", Description = "Second graph file, of the same kind (directed or undirected)")] string second, bool json = false) =>
+                            runtime.RunIsomorphism(first, second, json))
+                    .WithDescription("Test whether two graphs are isomorphic and print a vertex mapping.");
+
+                AddReachabilityCommands(run, runtime);
+                AddCliqueCommands(run, runtime, cancellationToken);
+                AddTreeCommands(run, runtime);
+                AddHeuristicCommands(run, runtime, cancellationToken);
             })
             .WithDescription("Run algorithm scenarios.");
 
@@ -204,12 +231,26 @@ internal static partial class GraphCli
             };
         }
 
-        throw new CliUsageException("Algorithm must be one of: dijkstra, bellman-ford, astar.");
+        if (algorithm.Equals("bidirectional", StringComparison.Ordinal))
+        {
+            var path = graph.BidirectionalShortestPath(source, target, edge => ReadWeight(edge, weightKey));
+            return new ShortestPathCommandResult
+            {
+                Algorithm = "bidirectional",
+                Source = source,
+                Target = target,
+                Reachable = path is not null,
+                Distance = path?.Cost,
+                Path = CreatePath(path)
+            };
+        }
+
+        throw new CliUsageException("Algorithm must be one of: dijkstra, bidirectional, bellman-ford, astar.");
     }
 
     private static double ReadWeight(AttributedEdge edge, string weightKey)
     {
-        if (!edge.Data.TryGetValue(weightKey, out var rawWeight))
+        if (!edge.Attributes.TryGetValue(weightKey, out var rawWeight))
         {
             throw new GraphDataException(
                 $"Edge '{edge.Source}' -> '{edge.Target}' is missing required weight key '{weightKey}'.");
@@ -225,6 +266,18 @@ internal static partial class GraphCli
         {
             throw new GraphDataException(
                 $"Edge '{edge.Source}' -> '{edge.Target}' has non-finite weight '{rawWeight}' for key '{weightKey}'.");
+        }
+
+        return weight;
+    }
+
+    private static double ReadNonNegativeWeight(AttributedEdge edge, string weightKey)
+    {
+        var weight = ReadWeight(edge, weightKey);
+        if (weight < 0d)
+        {
+            throw new GraphDataException(
+                $"Edge '{edge.Source}' -> '{edge.Target}' has negative weight '{weight.ToString(CultureInfo.InvariantCulture)}' for key '{weightKey}'.");
         }
 
         return weight;
@@ -287,10 +340,10 @@ internal static partial class GraphCli
 
         foreach (var edge in graph.Edges)
         {
-            directed.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Data));
+            directed.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Attributes));
             if (!string.Equals(edge.Source, edge.Target, StringComparison.Ordinal))
             {
-                directed.AddEdge(new AttributedEdge(edge.Target, edge.Source, edge.Data));
+                directed.AddEdge(new AttributedEdge(edge.Target, edge.Source, edge.Attributes));
             }
         }
 
@@ -312,7 +365,7 @@ internal static partial class GraphCli
 
         foreach (var edge in graph.Edges)
         {
-            undirected.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Data));
+            undirected.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Attributes));
         }
 
         return undirected;
@@ -402,16 +455,23 @@ internal static partial class GraphCli
         }
     }
 
+    /// <summary>
+    /// Writes DOT: for <c>convert</c> with every attribute of the file, for <c>render</c> with labels only, because
+    /// Graphviz reads attributes such as <c>weight</c> as layout instructions.
+    /// </summary>
     private static string WriteDot(
         GraphDocument graph,
         string graphName,
         string? vertexLabelKey,
-        string? edgeLabelKey)
+        string? edgeLabelKey,
+        bool keepAttributes = false)
     {
         var options = new DotWriteOptions<string, AttributedEdge>
         {
             GraphName = graphName,
-            VertexLabelSelector = CreateVertexLabelSelector(graph.VertexDataById, vertexLabelKey),
+            VertexAttributesSelector = keepAttributes ? vertex => graph.VertexAttributes[vertex] : null,
+            EdgeAttributesSelector = keepAttributes ? edge => edge.Attributes : null,
+            VertexLabelSelector = CreateVertexLabelSelector(graph.VertexAttributes, vertexLabelKey),
             EdgeLabelSelector = CreateEdgeLabelSelector(edgeLabelKey)
         };
 
@@ -443,7 +503,7 @@ internal static partial class GraphCli
             return null;
         }
 
-        return edge => edge.Data.TryGetValue(edgeLabelKey, out var value) ? value : null;
+        return edge => edge.Attributes.TryGetValue(edgeLabelKey, out var value) ? value : null;
     }
 
     private static GraphDocument LoadGraph(string inputPath)
@@ -459,7 +519,7 @@ internal static partial class GraphCli
             throw new CliUsageException($"Input file was not found: {fullPath}");
         }
 
-        return GraphDocumentReader.Read(File.ReadAllText(fullPath), fullPath);
+        return GraphReader.Read(File.ReadAllText(fullPath), fullPath);
     }
 
     private static Dictionary<string, string> ToOrderedDictionary(
@@ -541,7 +601,7 @@ internal static partial class GraphCli
                                 attributeType = key.AttributeType
                             })
                             .ToArray(),
-                        graphData = ToOrderedDictionary(graph.GraphData)
+                        graphData = ToOrderedDictionary(graph.GraphAttributes)
                     };
 
                     _console.WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
@@ -552,7 +612,7 @@ internal static partial class GraphCli
                 _console.WriteLine($"vertices: {graph.VertexCount}");
                 _console.WriteLine($"edges: {graph.EdgeCount}");
                 _console.WriteLine($"dataKeys: {graph.DataKeys.Count}");
-                _console.WriteLine($"graphData: {graph.GraphData.Count}");
+                _console.WriteLine($"graphData: {graph.GraphAttributes.Count}");
 
                 return ExitCodes.Success;
             });
@@ -564,12 +624,23 @@ internal static partial class GraphCli
             string graphName,
             string? vertexLabelKey,
             string? edgeLabelKey,
+            string layout,
             CancellationToken cancellationToken) =>
             ExecuteCommonAsync(async () =>
             {
                 if (!IsSupportedRenderFormat(format))
                 {
                     throw new CliUsageException("Render format must be one of: dot, svg, png.");
+                }
+
+                if (layout.Equals("msagl", StringComparison.OrdinalIgnoreCase))
+                {
+                    return RenderWithMsagl(input, format, output, vertexLabelKey, cancellationToken);
+                }
+
+                if (!layout.Equals("graphviz", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new CliUsageException($"Unknown layout '{layout}' for '--layout'. Use graphviz or msagl.");
                 }
 
                 var graph = LoadGraph(input);
@@ -593,6 +664,25 @@ internal static partial class GraphCli
                     .ConfigureAwait(false);
             });
 
+        private int RenderWithMsagl(string input, string format, string? output, string? vertexLabelKey, CancellationToken cancellationToken)
+        {
+            if (!format.Equals("svg", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new CliUsageException("The msagl layout writes SVG only; add '--format svg'.");
+            }
+
+            var graph = LoadGraph(input);
+            var label = CreateVertexLabelSelector(graph.VertexAttributes, vertexLabelKey);
+            var options = new MsaglLayoutOptions<string> { VertexLabel = label is null ? null : vertex => label(vertex) ?? vertex };
+            var svg = graph.IsDirected
+                ? graph.DirectedGraph!.ComputeLayout(options, cancellationToken).ToSvg()
+                : graph.UndirectedGraph!.ComputeLayout(options, cancellationToken).ToSvg();
+            var outputPath = output ?? DefaultOutputPath(input, format);
+            WriteTextFile(outputPath, svg);
+            _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
+            return ExitCodes.Success;
+        }
+
         public int Convert(
             string input,
             string to,
@@ -602,16 +692,21 @@ internal static partial class GraphCli
             string? edgeLabelKey) =>
             ExecuteCommon(() =>
             {
-                if (!to.Equals("dot", StringComparison.OrdinalIgnoreCase))
+                var (format, extension) = to.ToLowerInvariant() switch
                 {
-                    throw new CliUsageException("Only conversion to DOT is supported in this version.");
-                }
+                    "dot" or "gv" => (GraphFormat.Dot, "dot"),
+                    "graphml" => (GraphFormat.GraphMl, "graphml"),
+                    "gml" => (GraphFormat.Gml, "gml"),
+                    _ => throw new CliUsageException($"Unknown format '{to}' for '--to'. Use dot, graphml or gml."),
+                };
 
                 var graph = LoadGraph(input);
-                var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
-                var outputPath = output ?? DefaultOutputPath(input, "dot");
+                var text = format == GraphFormat.Dot
+                    ? WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey, keepAttributes: true)
+                    : GraphWriter.Write(graph, format);
+                var outputPath = output ?? DefaultOutputPath(input, extension);
 
-                WriteTextFile(outputPath, dot);
+                WriteTextFile(outputPath, text);
                 _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
                 return ExitCodes.Success;
             });
@@ -646,7 +741,7 @@ internal static partial class GraphCli
                 {
                     var result = ComputeShortestPath(
                         directedGraph,
-                        graph.VertexDataById,
+                        graph.VertexAttributes,
                         source,
                         target,
                         algorithm.ToLowerInvariant(),
@@ -732,6 +827,108 @@ internal static partial class GraphCli
             }
         }
 
+        public int RunKShortestPaths(
+            string input,
+            string source,
+            string target,
+            int k,
+            string weightKey,
+            bool json,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (k <= 0)
+                {
+                    throw new CliUsageException("--k must be a positive number.");
+                }
+
+                var graph = LoadGraph(input);
+                if (!graph.Vertices.Contains(source, StringComparer.Ordinal))
+                {
+                    _console.WriteErrorLine($"Source vertex '{source}' was not found.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                if (!graph.Vertices.Contains(target, StringComparer.Ordinal))
+                {
+                    _console.WriteErrorLine($"Target vertex '{target}' was not found.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                try
+                {
+                    var paths = graph.IsDirected
+                        ? graph.DirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken)
+                        : graph.UndirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken);
+                    var result = new KShortestPathsCommandResult
+                    {
+                        Source = source,
+                        Target = target,
+                        K = k,
+                        Paths = paths
+                            .Select(path => new KShortestPathsCommandResult.Entry { Distance = path.Cost, Path = path.Vertices.ToArray() })
+                            .ToArray()
+                    };
+
+                    if (json)
+                    {
+                        _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    }
+                    else
+                    {
+                        _console.WriteLine("algorithm: yen");
+                        _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                        _console.WriteLine($"source: {result.Source}");
+                        _console.WriteLine($"target: {result.Target}");
+                        _console.WriteLine($"paths: {result.Paths.Count}");
+                        for (var i = 0; i < result.Paths.Count; i++)
+                        {
+                            var entry = result.Paths[i];
+                            _console.WriteLine($"{i + 1}. {entry.Distance.ToString("R", CultureInfo.InvariantCulture)}: {string.Join(" -> ", entry.Path)}");
+                        }
+                    }
+
+                    return ExitCodes.Success;
+                }
+                catch (GraphDataException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+                catch (ArgumentException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+        }
+
         public int RunTraversal(
             string input,
             string start,
@@ -746,7 +943,7 @@ internal static partial class GraphCli
                 if (reverse)
                 {
                     directedGraph = Graph.CreateDirected<string, AttributedEdge>(
-                        directedGraph.Edges.Select(edge => new AttributedEdge(edge.Target, edge.Source, edge.Data)),
+                        directedGraph.Edges.Select(edge => new AttributedEdge(edge.Target, edge.Source, edge.Attributes)),
                         StringComparer.Ordinal);
                     foreach (var vertex in graph.Vertices)
                     {
@@ -1317,6 +1514,107 @@ internal static partial class GraphCli
             });
         }
 
+        public int RunIsomorphism(string first, string second, bool json)
+        {
+            return ExecuteCommon(() =>
+            {
+                var firstGraph = LoadGraph(first);
+                var secondGraph = LoadGraph(second);
+                if (firstGraph.IsDirected != secondGraph.IsDirected)
+                {
+                    _console.WriteErrorLine("Both graphs must be directed, or both undirected.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                var isomorphism = firstGraph.IsDirected
+                    ? firstGraph.DirectedGraph!.FindIsomorphism(secondGraph.DirectedGraph!)
+                    : firstGraph.UndirectedGraph!.FindIsomorphism(secondGraph.UndirectedGraph!);
+                var result = new IsomorphismCommandResult
+                {
+                    InputDirected = firstGraph.IsDirected,
+                    IsIsomorphic = isomorphism.IsIsomorphic,
+                    Mapping = isomorphism.Mapping
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"isIsomorphic: {result.IsIsomorphic.ToString().ToLowerInvariant()}");
+                    foreach (var entry in result.Mapping)
+                    {
+                        _console.WriteLine($"map: {entry.Key} -> {entry.Value}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            });
+        }
+
+        public int RunCommunities(
+            string input,
+            string algorithm,
+            double resolution,
+            int? seed,
+            string? weightKey,
+            bool json)
+        {
+            return ExecuteCommon(() =>
+            {
+                var name = algorithm.ToLowerInvariant();
+                if (name is not ("louvain" or "leiden" or "label-propagation"))
+                {
+                    throw new CliUsageException("Algorithm must be one of: louvain, leiden, label-propagation.");
+                }
+
+                if (!double.IsFinite(resolution) || resolution < 0d)
+                {
+                    throw new CliUsageException("resolution must be a finite, non-negative number.");
+                }
+
+                var graph = LoadGraph(input);
+                var undirected = AsUndirectedGraph(graph);
+                var communities = undirected.Algorithms().Communities();
+                Func<AttributedEdge, double> weight = weightKey is null
+                    ? static _ => 1d
+                    : edge => ReadNonNegativeWeight(edge, weightKey);
+                var detected = name switch
+                {
+                    "louvain" => communities.Louvain(weight, resolution, seed),
+                    "leiden" => communities.Leiden(weight, resolution, seed: seed),
+                    _ => communities.LabelPropagation(weight, seed),
+                };
+                var result = new CommunitiesCommandResult
+                {
+                    Algorithm = name,
+                    InputDirected = graph.IsDirected,
+                    Modularity = detected.Modularity,
+                    Communities = NormalizeComponents(detected.Communities)
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"algorithm: {result.Algorithm}");
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"communityCount: {result.Communities.Count}");
+                    _console.WriteLine($"modularity: {result.Modularity.ToString("G17", CultureInfo.InvariantCulture)}");
+                    for (var i = 0; i < result.Communities.Count; i++)
+                    {
+                        _console.WriteLine($"community: {i} -> {string.Join(", ", result.Communities[i])}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            });
+        }
+
         private int ExecuteCommon(Func<int> execute)
         {
             try
@@ -1418,6 +1716,24 @@ internal static partial class GraphCli
         public IReadOnlyList<string> NegativeCycleVertices { get; init; } = Array.Empty<string>();
     }
 
+    private sealed class KShortestPathsCommandResult
+    {
+        public required string Source { get; init; }
+
+        public required string Target { get; init; }
+
+        public required int K { get; init; }
+
+        public required IReadOnlyList<Entry> Paths { get; init; }
+
+        public sealed class Entry
+        {
+            public required double Distance { get; init; }
+
+            public required IReadOnlyList<string> Path { get; init; }
+        }
+    }
+
     private sealed class TraversalCommandResult
     {
         public required string Strategy { get; init; }
@@ -1499,6 +1815,17 @@ internal static partial class GraphCli
         public required IReadOnlyDictionary<string, double> Scores { get; init; }
     }
 
+    private sealed class CommunitiesCommandResult
+    {
+        public required string Algorithm { get; init; }
+
+        public required bool InputDirected { get; init; }
+
+        public required double Modularity { get; init; }
+
+        public required IReadOnlyList<IReadOnlyList<string>> Communities { get; init; }
+    }
+
     private sealed class CentralityCommandResult
     {
         public required bool InputDirected { get; init; }
@@ -1506,6 +1833,15 @@ internal static partial class GraphCli
         public required IReadOnlyDictionary<string, double> Closeness { get; init; }
 
         public required IReadOnlyDictionary<string, double> Betweenness { get; init; }
+    }
+
+    private sealed class IsomorphismCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required bool IsIsomorphic { get; init; }
+
+        public required IReadOnlyDictionary<string, string> Mapping { get; init; }
     }
 
     private sealed class UndirectedEdgeCommandResult

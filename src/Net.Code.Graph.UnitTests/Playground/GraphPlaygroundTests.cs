@@ -63,6 +63,22 @@ public sealed class GraphPlaygroundTests
     }
 
     [Fact]
+    public void Alternative_routes_list_the_cheapest_paths_in_order()
+    {
+        var result = Ask("graph G { A -- B; B -- C; A -- D; D -- C; A -- E; E -- F; F -- C; A -- G; G -- H; H -- I; I -- C; }", "routes", "A", "C");
+
+        Assert.Equal(
+            string.Join(Environment.NewLine, "1. A -> B -> C (cost 2)", "2. A -> D -> C (cost 2)", "3. A -> E -> F -> C (cost 3)"),
+            result.Answer);
+        Assert.Equal("graph run k-shortest-paths --input graph.dot --source A --target C --k 3", result.Cli);
+        Assert.Contains("graph.KShortestPaths(\"A\", \"C\", 3)", result.CSharp, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Alternative_routes_say_when_there_is_none() =>
+        Assert.Equal("There is no path from B to A along the edge directions.", Ask("digraph G { A -> B; }", "routes", "B", "A").Answer);
+
+    [Fact]
     public void Shortest_path_counts_steps_in_an_unweighted_graph() =>
         Assert.Equal("A -> B -> C (cost 2)", Ask("graph G { A -- B; B -- C; A -- D; D -- C; }", "path", "A", "C").Answer);
 
@@ -219,6 +235,28 @@ public sealed class GraphPlaygroundTests
         Assert.Equal("2 pairs: U1 -- V1, U2 -- V2", Ask("graph G { U1 -- V1; U1 -- V2; U2 -- V2; }", "matching").Answer);
         Assert.StartsWith("Hub ", Ask("digraph G { A -> Hub; B -> Hub; C -> Hub; Hub -> A; }", "rank").Answer, StringComparison.Ordinal);
         Assert.Equal("2 colors: {A, C} {B}", Ask("graph G { A -- B; B -- C; }", "coloring").Answer);
+    }
+
+    [Fact]
+    public void Communities_answer_with_the_groups_and_their_modularity()
+    {
+        var result = Ask("graph G { a -- b; b -- c; a -- c; c -- d; d -- e; e -- f; d -- f; }", "communities");
+
+        Assert.Equal("2 communities, modularity 0.357: {a, b, c} {d, e, f}", result.Answer);
+        Assert.Equal("communities", result.View);
+        Assert.Contains("graph.Louvain()", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("graph run communities --input graph.dot", result.Cli);
+    }
+
+    [Fact]
+    public void Communities_use_weights_when_the_graph_has_them()
+    {
+        var result = Ask("graph G { a -- b [weight=10]; b -- c [weight=1]; c -- d [weight=10]; d -- a [weight=1]; }", "communities");
+
+        Assert.StartsWith("2 communities", result.Answer, StringComparison.Ordinal);
+        Assert.EndsWith("{a, b} {c, d}", result.Answer, StringComparison.Ordinal);
+        Assert.Contains("graph.Louvain(link => link.Weight)", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("graph run communities --input graph.dot --weight-key weight", result.Cli);
     }
 
     [Fact]

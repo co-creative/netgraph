@@ -52,6 +52,33 @@ internal sealed class Topology<TVertex, TEdge>
         (Offsets, Neighbors, EdgeIds) = BuildAdjacency(vertexCount, sources, targets, edgeCount, undirected, reverse: false);
     }
 
+    /// <summary>Creates a topology over adjacency arrays that already exist, for views that share another topology's index.</summary>
+    private Topology(
+        Dictionary<TVertex, int> ids,
+        TVertex[] vertices,
+        int vertexCount,
+        TEdge[] edges,
+        int[] sources,
+        int[] targets,
+        int edgeCount,
+        bool undirected,
+        int version,
+        ReverseAdjacency forward,
+        ReverseAdjacency? reverse)
+    {
+        _ids = ids;
+        Vertices = vertices;
+        VertexCount = vertexCount;
+        Edges = edges;
+        Sources = sources;
+        Targets = targets;
+        EdgeCount = edgeCount;
+        IsUndirected = undirected;
+        Version = version;
+        (Offsets, Neighbors, EdgeIds) = (forward.Offsets, forward.Neighbors, forward.EdgeIds);
+        _reverse = reverse;
+    }
+
     public int Version { get; }
 
     public bool IsUndirected { get; }
@@ -128,7 +155,7 @@ internal sealed class Topology<TVertex, TEdge>
     /// <summary>Returns the id of a vertex that must exist, or throws <see cref="ArgumentException"/>.</summary>
     public int GetRequiredId(TVertex vertex, string parameterName, string role = "vertex")
     {
-        ArgumentNullException.ThrowIfNull(vertex, parameterName);
+        Guard.NotNull(vertex, parameterName);
         if (!TryGetId(vertex, out var id))
         {
             throw new ArgumentException($"The {role} must exist in the graph.", parameterName);
@@ -204,6 +231,80 @@ internal sealed class Topology<TVertex, TEdge>
         }
 
         return builder.Build(undirected: true);
+    }
+
+    /// <summary>
+    /// The same graph with every edge reversed. Shares the id map, the vertices and both adjacency indexes: the
+    /// in-adjacency of this topology becomes the out-adjacency of the result, and the other way round. Only the
+    /// array of wrapped edges is new.
+    /// </summary>
+    public Topology<TVertex, ReversedEdge<TVertex, TEdge>> ToReversed()
+    {
+        var reversed = new ReversedEdge<TVertex, TEdge>[EdgeCount];
+        for (var e = 0; e < reversed.Length; e++)
+        {
+            reversed[e] = new ReversedEdge<TVertex, TEdge>(Edges[e]);
+        }
+
+        var inward = Reverse;
+        return new Topology<TVertex, ReversedEdge<TVertex, TEdge>>(
+            _ids, Vertices, VertexCount, reversed, Targets, Sources, EdgeCount, undirected: false, Version,
+            forward: new(inward.Offsets, inward.Neighbors, inward.EdgeIds),
+            reverse: new(Offsets, Neighbors, EdgeIds));
+    }
+
+    /// <summary>
+    /// This directed graph read as undirected: every edge is adjacent to both of its endpoints. Shares the id map,
+    /// the vertices, the edges and the both-ways adjacency index.
+    /// </summary>
+    public Topology<TVertex, TEdge> ToUndirected() =>
+        IsUndirected
+            ? this
+            : new Topology<TVertex, TEdge>(
+                _ids, Vertices, VertexCount, Edges, Sources, Targets, EdgeCount, undirected: true, Version,
+                forward: BothWays,
+                reverse: null);
+
+    /// <summary>
+    /// The subgraph of the vertices and edges that are kept: an edge stays when it is kept and both of its endpoints
+    /// are. Vertices and edges keep their relative order; the vertex and edge objects are not copied.
+    /// </summary>
+    public Topology<TVertex, TEdge> Filter(Predicate<TVertex>? keepVertex, Predicate<TEdge>? keepEdge)
+    {
+        var newId = new int[VertexCount];
+        var ids = new Dictionary<TVertex, int>(Comparer);
+        var vertices = new List<TVertex>();
+        for (var v = 0; v < VertexCount; v++)
+        {
+            if (keepVertex is null || keepVertex(Vertices[v]))
+            {
+                newId[v] = vertices.Count;
+                ids.Add(Vertices[v], vertices.Count);
+                vertices.Add(Vertices[v]);
+            }
+            else
+            {
+                newId[v] = -1;
+            }
+        }
+
+        var edges = new List<TEdge>();
+        var sources = new List<int>();
+        var targets = new List<int>();
+        for (var e = 0; e < EdgeCount; e++)
+        {
+            var source = newId[Sources[e]];
+            var target = newId[Targets[e]];
+            if (source >= 0 && target >= 0 && (keepEdge is null || keepEdge(Edges[e])))
+            {
+                edges.Add(Edges[e]);
+                sources.Add(source);
+                targets.Add(target);
+            }
+        }
+
+        return new Topology<TVertex, TEdge>(
+            ids, [.. vertices], vertices.Count, [.. edges], [.. sources], [.. targets], edges.Count, IsUndirected, Version);
     }
 
     private static (int[] Offsets, int[] Neighbors, int[] EdgeIds) BuildAdjacency(

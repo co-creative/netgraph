@@ -1,4 +1,4 @@
-using Net.Code.Graph.Formats;
+using Net.Code.Graph.Serialization;
 using Net.Code.Graph.Visualization;
 
 namespace Net.Code.Graph.Tool;
@@ -31,7 +31,7 @@ internal static partial class GraphCli
 
                 var graph = LoadGraph(input);
                 var weight = ResolveViewWeight(graph, request.WeightKey);
-                var label = CreateVertexLabelSelector(graph.VertexDataById, request.VertexLabelKey);
+                var label = CreateVertexLabelSelector(graph.VertexAttributes, request.VertexLabelKey);
                 var options = new GraphViewOptions<string, AttributedEdge>
                 {
                     Title = request.Title ?? Path.GetFileNameWithoutExtension(input),
@@ -117,7 +117,7 @@ internal static partial class GraphCli
                 return edge => ReadWeight(edge, weightKey);
             }
 
-            var inferred = graph.InferWeightKey();
+            var inferred = graph.InferWeightAttribute();
             return inferred is null ? null : edge => ReadWeight(edge, inferred);
         }
     }

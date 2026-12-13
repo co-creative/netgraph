@@ -95,6 +95,10 @@ public sealed class ResultImmutabilityTests
 
         AssertReadOnly(graph.GreedyColoring().Colors);
         AssertReadOnly(graph.Degrees());
+
+        var relabelled = Graph.CreateUndirected<string>([("x", "y"), ("y", "z")]);
+        AssertReadOnly(graph.FindIsomorphism(relabelled).Mapping);
+        AssertReadOnly(graph.FindSubgraphIsomorphisms(relabelled).First());
     }
 
     private static void AssertReadOnly<T>(IReadOnlyCollection<T> items)

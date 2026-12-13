@@ -195,15 +195,26 @@ Close the gaps that a survey of graph libraries in other languages (`LIBRARY_LAN
 
 ### Deliverables
 1. Incoming edges on directed graphs, served from a lazily built transposed topology (done).
-2. Zero-copy views (subgraph by vertex or edge predicate, reversed, undirected projection) passed to the core as masks.
+2. Zero-copy views (subgraph by vertex or edge predicate, reversed, undirected projection) passed to the core as masks (done).
 3. `CancellationToken` overloads for long-running algorithms, and parallel all-pairs shortest paths, betweenness, closeness and PageRank above a measured size threshold.
-4. Graph generators (path, cycle, complete, grid, random G(n, p), Barabási-Albert, Watts-Strogatz) with deterministic seeds.
-5. DOT and GML readers and writers in the library, shared with the `graph` tool.
-6. Community detection (Louvain, then Leiden), k shortest paths (Yen) and bidirectional Dijkstra, then subgraph isomorphism (VF2).
+4. Graph generators (path, cycle, complete, grid, random G(n, p), Barabási-Albert, Watts-Strogatz) with deterministic seeds (done).
+5. DOT and GML readers and writers in the library, shared with the `graph` tool (done).
+6. Community detection (Louvain, then Leiden), k shortest paths (Yen) and bidirectional Dijkstra, then subgraph isomorphism (VF2) (done).
 7. A cross-library benchmark against rustworkx, igraph and NetworKit on SNAP and GAP Benchmark Suite graphs.
 
 ### Exit Criteria
 Each deliverable ships with differential or property tests and documentation, and every speed claim is backed by a recorded benchmark.
+
+## 1.0.0 Release
+### Goals
+Ship 1.0.0 with the open roadmap closed or honestly deferred, and the API conventions fixed (`dev/decisions/0008-conventions-for-1.0.md`).
+
+### Deliverables
+1. Phases 19 to 21 complete, or their remainder listed in plain language in `docs/ROADMAP.md`.
+2. QuikGraph features without a counterpart (condensation, transitive closure and reduction, assignment, directed Eulerian trails, cliques, vertex cover, lowest common ancestor, random walks, incremental components) added where they fit the library.
+3. `Net.Code.Graph.Msagl` published with a real MSAGL layout adapter.
+4. Large graphs in `graph view`: live mode and a WebGL renderer.
+5. Release gate: green CI and Pages on the release commit, local pack and tool install dry run, tag `v1.0.0`.
 
 ## Dependency Notes
 1. Phase 11 should start immediately after Phase 10.

@@ -28,22 +28,29 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 
 | Page | Covers |
 |---|---|
-| [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search. |
-| [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall and Johnson. |
+| [Generators](GENERATORS.md) | Paths, cycles, grids, trees and other standard graphs, and seeded random graphs. |
+| [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search, and random walks. |
+| [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, bidirectional Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall, Johnson, and the k shortest paths (Yen). |
 | [Implicit search](IMPLICIT_SEARCH.md) | Searching a graph given as a neighbor function, without building it. |
-| [Structure](STRUCTURE_ANALYSIS.md) | Topological order, components, cut vertices, bridges and Eulerian paths. |
+| [Structure](STRUCTURE_ANALYSIS.md) | Topological order, components, condensation, transitive closure and reduction, incremental components, lowest common ancestors, cut vertices, bridges and Eulerian paths. |
 | [Minimum spanning trees](MINIMUM_SPANNING_TREES.md) | Kruskal and Prim. |
 | [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md) | Edmonds-Karp, with the minimum cut. |
 | [Matching and coloring](MATCHING_AND_COLORING.md) | Greedy and Hopcroft-Karp matching, greedy coloring. |
+| [Cliques and vertex covers](CLIQUES.md) | Maximal and maximum cliques (Bron–Kerbosch), and a vertex cover at most twice the smallest. |
+| [Tours and partitions](TOURS_AND_PARTITIONS.md) | Traveling salesman tours (nearest neighbor and 2-opt) and Kernighan–Lin bisection. |
+| [Assignment](ASSIGNMENT.md) | The Hungarian algorithm: pairing rows with columns of a cost matrix at the lowest total cost. |
+| [Isomorphism](ISOMORPHISM.md) | Whether two graphs are the same up to renaming, and where a pattern occurs in a graph (VF2). |
 | [Measurements](MEASUREMENTS.md) | Degrees, eccentricity, radius, diameter, edge and vertex connectivity. |
 | [Ranking](RANKING.md) | PageRank, closeness and betweenness centrality. |
+| [Reading and writing files](FILES.md) | Reading, writing and converting GraphML, DOT and GML. |
+| [Communities](COMMUNITIES.md) | Leiden, Louvain and label propagation, and the modularity of a partition. |
 | [GraphML](GRAPHML.md) | Reading and writing GraphML files. |
 | [Graphviz DOT](GRAPHVIZ.md) | Writing graphs as Graphviz DOT. |
 | [Coming from QuikGraph](COMING_FROM_QUIKGRAPH.md) | The QuikGraph API mapped to this one, and what behaves differently. |
 
 ## Use the command line
 
-[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, and running algorithms on them. [Interactive graph view](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route.
+[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, running algorithms on them, and generating standard and random graphs. [Interactive graph view](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route. For applications that draw graphs themselves, the `Net.Code.Graph.Msagl` package computes layouts with Microsoft Automatic Graph Layout (MSAGL), as vertex positions and edge routes, and writes them as Scalable Vector Graphics (SVG); see [Layout with MSAGL](MSAGL.md).
 
 ## Reference
 

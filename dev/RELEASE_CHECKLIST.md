@@ -1,6 +1,6 @@
 # Release Checklist
 
-Use this checklist before publishing a new package version.
+Use this checklist before publishing a new package version. Versions follow semantic versioning: from 1.0.0 on, a breaking change to the public API needs a new major version ([ADR 0008](decisions/0008-conventions-for-1.0.md)), and every release gets a section in `docs/RELEASE_NOTES.md`.
 
 ## Pre-release
 
@@ -18,7 +18,7 @@ Use this checklist before publishing a new package version.
 
 ## Package
 
-1. Run `dotnet pack -c Release` for each published library package: `src/Net.Code.Graph/Net.Code.Graph.csproj`, `src/Net.Code.Graph.Graphviz/Net.Code.Graph.Graphviz.csproj` and `src/Net.Code.Graph.Visualization/Net.Code.Graph.Visualization.csproj`. `Net.Code.Graph.Msagl` is not packable until it ships an adapter. The version is set once, in `Directory.Build.props`.
+1. Run `dotnet pack -c Release` for each published library package: `src/Net.Code.Graph/Net.Code.Graph.csproj`, `src/Net.Code.Graph.Visualization/Net.Code.Graph.Visualization.csproj` and `src/Net.Code.Graph.Msagl/Net.Code.Graph.Msagl.csproj`. Check that the `Net.Code.Graph.Msagl` package depends on `Msagl` at the version the project references. The version is set once, in `Directory.Build.props`.
 2. Run `dotnet pack src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -c Release` and validate tool package.
 3. Validate package metadata (ID, description, repo URL, license). Every package packs `src/PACKAGE_README.md` as its README; keep its links and image URLs absolute, because nuget.org renders neither relative links nor images outside its allowed domains.
 4. Inspect package contents for XML docs and symbols.

@@ -1,3 +1,4 @@
+using Net.Code.Graph.Algorithms.RandomWalks;
 using Net.Code.Graph.Algorithms.Traversal;
 
 namespace Net.Code.Graph;
@@ -33,4 +34,25 @@ public sealed class TraversalAlgorithmsFacade<TVertex, TEdge>
     /// <returns>Traversal result.</returns>
     public DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex) =>
         _graph.DepthFirst(startVertex);
+
+    /// <summary>
+    /// Walks the graph at random along its edges, each outgoing edge equally likely.
+    /// </summary>
+    /// <param name="start">The vertex to start from.</param>
+    /// <param name="steps">The largest number of edges to follow.</param>
+    /// <param name="seed">The seed of the random numbers, or <see langword="null"/> for a different walk on every call.</param>
+    /// <returns>The visited vertices and the edges taken.</returns>
+    public RandomWalkResult<TVertex, TEdge> RandomWalk(TVertex start, int steps, int? seed = null) =>
+        _graph.RandomWalk(start, steps, seed);
+
+    /// <summary>
+    /// Walks the graph at random along its edges, each outgoing edge with a probability proportional to its weight.
+    /// </summary>
+    /// <param name="start">The vertex to start from.</param>
+    /// <param name="steps">The largest number of edges to follow.</param>
+    /// <param name="weight">Gets the weight of an edge (finite, non-negative).</param>
+    /// <param name="seed">The seed of the random numbers, or <see langword="null"/> for a different walk on every call.</param>
+    /// <returns>The visited vertices and the edges taken.</returns>
+    public RandomWalkResult<TVertex, TEdge> RandomWalk(TVertex start, int steps, Func<TEdge, double> weight, int? seed = null) =>
+        _graph.RandomWalk(start, steps, weight, seed);
 }

@@ -1,6 +1,6 @@
 # The graph tool
 
-`graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page. It reads GraphML, DOT and Graph Modelling Language (GML) files. [Install](INSTALL.md) explains how to install it. The examples on this page use the sample files of the course, such as [route-map.dot](graph-theory/dot/route-map.dot) and [dependency-dag.dot](graph-theory/dot/dependency-dag.dot).
+`graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page. It also generates standard and random graphs. It reads GraphML, DOT and Graph Modelling Language (GML) files. [Install](INSTALL.md) explains how to install it. The examples on this page use the sample files of the course, such as [route-map.dot](graph-theory/dot/route-map.dot) and [dependency-dag.dot](graph-theory/dot/dependency-dag.dot).
 
 ```bash
 graph inspect --input route-map.dot
@@ -15,12 +15,13 @@ graph view route-map.dot
 | `graph view` | Writes an interactive page for the graph and opens it in the browser. |
 | `graph inspect` | Reports whether the graph is directed and how many vertices, edges and data keys it has. |
 | `graph render` | Draws the graph as DOT, or as a Scalable Vector Graphics (SVG) or Portable Network Graphics (PNG) image. |
-| `graph convert` | Converts the graph to DOT. |
+| `graph convert` | Converts the graph to GraphML, DOT or GML, keeping its attributes. |
+| `graph generate <family>` | Writes a standard or random graph, such as a grid or an Erdős–Rényi graph, as DOT. |
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 
-Every command takes the input file with `--input`; `graph view` also accepts it as its first argument. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+Every command except `generate` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
-Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring and resilience, read a directed file as undirected, with every edge usable in both directions. Weights are read from the edge attribute `weight` unless an option names another one.
+Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one; `communities` reads weights only when `--weight-key` names the attribute.
 
 ## view
 
@@ -49,38 +50,84 @@ The written page is self-contained and works offline. With `--live`, the page is
 ```bash
 graph inspect --input route-map.dot --json
 graph render --input route-map.dot --format svg --output route-map.svg
+graph render --input route-map.dot --format svg --layout msagl
 graph convert --input network.graphml --output network.dot
+graph convert --input network.dot --to gml
 ```
 
 | Option | Commands | Meaning |
 |---|---|---|
-| `--format` | render | `dot` (default), `svg` or `png`. SVG and PNG need [Graphviz](https://graphviz.org/) installed, with `dot` on the `PATH`. |
-| `--to` | convert | `dot`, the only target format. |
-| `--output` | render, convert | The file to write. Default: the input name with the new extension, next to the input. A DOT input gets `name.out.dot`, so the input is never overwritten. |
-| `--graph-name` | render, convert | The name of the graph in the DOT output. Default: `G`. |
-| `--vertex-label-key`, `--edge-label-key` | render, convert | The attributes to use as vertex and edge labels. |
+| `--format` | render | `dot` (default), `svg` or `png`. SVG and PNG need [Graphviz](https://graphviz.org/) installed, with `dot` on the `PATH`, unless `--layout msagl` is given. |
+| `--layout` | render | `graphviz` (default) or `msagl`. With `msagl`, the tool lays the graph out itself with [Microsoft Automatic Graph Layout (MSAGL)](MSAGL.md) and writes SVG, so Graphviz is not needed; it takes `--format svg` only and draws vertex labels but no edge labels. |
+| `--to` | convert | `dot` (default), `graphml` or `gml`. Every attribute of the input is kept. |
+| `--output` | render, convert | The file to write. Default: the input name with the new extension, next to the input. An input in the same format gets `name.out.dot` (or `.out.graphml`, `.out.gml`), so the input is never overwritten. |
+| `--graph-name` | render, convert | The name of the graph in DOT output. Default: `G`. |
+| `--vertex-label-key`, `--edge-label-key` | render, convert | The attributes to use as vertex and edge labels in DOT output. |
+
+## generate
+
+```bash
+graph generate grid --rows 3 --columns 4 --output grid.dot
+graph generate erdos-renyi --vertices 50 --probability 0.1 --seed 7
+graph generate watts-strogatz --vertices 30 --neighbors 4 --rewiring 0.2 --seed 1 --output small-world.dot
+```
+
+`graph generate <family>` builds a standard or random graph with the library's [generators](GENERATORS.md) and writes it as DOT: to the file named by `--output`, or, without it, to the console and nothing else, so that the output can be piped or redirected. The vertices are numbered from 0, and every vertex is written, also one without edges. `--graph-name` sets the name of the graph in the DOT output, `G` by default.
+
+| Family | Options | Graph |
+|---|---|---|
+| `path` | `--vertices`; `--directed` | Vertices 0 to n − 1 in a line. |
+| `cycle` | `--vertices`, at least 3, or 2 with `--directed`; `--directed` | A path closed back to vertex 0. |
+| `complete` | `--vertices` | Every pair of vertices joined. |
+| `star` | `--vertices` | Vertex 0 joined to every other vertex. |
+| `grid` | `--rows`, `--columns` | The vertex in row r and column c is r · columns + c, joined to its right and lower neighbors. |
+| `complete-bipartite` | `--left`, `--right` | Each of the left vertices, numbered first, joined to every right vertex. |
+| `balanced-tree` | `--branching`, `--height` | A tree in which every vertex above the leaves has `--branching` children. |
+| `erdos-renyi` | `--vertices`, `--probability`; `--directed`; `--seed` | Each pair of vertices joined with the given probability; with `--directed`, each ordered pair. |
+| `random-dag` | `--vertices`, `--probability`; `--seed` | A directed acyclic graph: each pair gets an edge from the lower to the higher vertex with the given probability. |
+| `barabasi-albert` | `--vertices`, `--edges-per-vertex`; `--seed` | Each new vertex joins `--edges-per-vertex` earlier vertices, preferring those with many edges. |
+| `watts-strogatz` | `--vertices`, `--neighbors` (even), `--rewiring`; `--seed` | A ring in which every vertex is joined to its nearest `--neighbors`, with each edge moved with probability `--rewiring`. |
+
+With `--seed`, a random family writes the same graph on every run and every machine, the same graph that the library builds from that seed. A value out of range, such as a probability above 1 or an odd number of neighbors, is a usage error that names the option.
 
 ## run
 
 ```bash
 graph run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h
+graph run k-shortest-paths --input route-map.dot --source A --target F --k 3
 graph run traversal --input dependency-dag.dot --start Domain --reverse
 graph run components --input walks-and-cycles.dot --kind strong --json
+graph run transitive-reduction --input dependency-dag.dot
 graph run pagerank --input social-network.dot --damping 0.9
+graph run isomorphism first.dot second.graphml
+graph run communities --input social-network.dot --algorithm leiden --seed 7
 ```
 
 | Command | Options | Answer |
 |---|---|---|
-| `shortest-path` | `--source`, `--target`; `--algorithm` `dijkstra` (default), `bellman-ford` or `astar`; `--weight-key` (default `weight`); `--heuristic-key`, the vertex attribute with the A* estimate | The cheapest path and its cost. |
+| `shortest-path` | `--source`, `--target`; `--algorithm` `dijkstra` (default), `bidirectional`, `bellman-ford` or `astar`; `--weight-key` (default `weight`); `--heuristic-key`, the vertex attribute with the A* estimate | The cheapest path and its cost. |
+| `k-shortest-paths` | `--source`, `--target`; `--k` (default 3), the number of paths; `--weight-key` (default `weight`) | Up to `k` loopless paths, cheapest first, each with its cost (Yen's algorithm). An undirected input is searched as undirected. |
 | `traversal` | `--start`; `--strategy` `bfs` (default) or `dfs`; `--reverse` to follow edges backwards | The vertices in visit order. |
 | `topological-sort` | | An order in which every edge points forward, or the vertices on and behind a cycle. |
 | `components` | `--kind` `weak` (default) or `strong` | The connected components. |
+| `condensation` | | The strongly connected components, in topological order, and the edges between them with the number of original edges each stands for. |
+| `transitive-closure` | | An edge for every pair of vertices joined by a path; edges the graph does not have are marked as added. |
+| `transitive-reduction` | | The fewest edges of a directed acyclic graph that keep the same reachability, and the edges left out. A cycle is an algorithm error (exit code 4). |
+| `eulerian` | | Whether a walk uses every edge exactly once and, if it also returns to its start, a circuit; the walk itself. A directed input is walked along its arrows. |
+| `cliques` | `--maximum` for only a largest clique | The maximal cliques, largest first, each sorted by vertex name. |
+| `vertex-cover` | | A vertex cover at most twice the size of the smallest. |
+| `tour` | `--start`; `--weight-key`, the edge attribute with a non-negative length (default: every edge 1) | A short closed tour through every vertex of the undirected projection: nearest neighbor improved by 2-opt. A disconnected graph is an algorithm error. |
+| `bisection` | `--seed`; `--weight-key` | Two halves of the undirected projection with a small cut, by Kernighan–Lin. |
+| `lowest-common-ancestor` | `--root`, `--first`, `--second` | The deepest vertex with both vertices below it, in the tree below the root (edges from parent to child in a directed file). A graph that is not a tree below the root is an algorithm error. |
+| `random-walk` | `--start`; `--steps` (default 10); `--seed`; `--weight-key`, the edge attribute with a non-negative weight (default: every edge equally likely) | The visited vertices. The walk stops early at a vertex with no edge to take. |
 | `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. Parallel edges back each other up, so they are never bridges. |
 | `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. |
 | `coloring` | | A greedy coloring and the number of colors it uses. |
 | `resilience` | | Whether the graph is connected, and its edge and vertex connectivity. |
 | `pagerank` | `--damping` (default 0.85), `--max-iterations` (default 1000), `--tolerance` (default 10⁻⁸) | A score per vertex, whether it converged and after how many rounds. |
 | `centrality` | | Closeness and betweenness per vertex. |
+| `isomorphism <first> <second>` | Two graph files instead of `--input`, both directed or both undirected | Whether the graphs are the same up to renaming their vertices, and the mapping from the first file's vertices to the second's. Graphs that differ are an answer, not an error: the exit code is 0. |
+| `communities` | `--algorithm` `louvain` (default), `leiden` or `label-propagation`; `--resolution` (default 1); `--seed`; `--weight-key`, the edge attribute with a non-negative weight (default: every edge weighs 1) | The communities, each sorted by vertex name, and their modularity. |
 
 The [algorithm catalog](ALGORITHMS.md) describes every algorithm in detail.
 
@@ -108,7 +155,7 @@ The tool also exits with a non-zero code when it cannot read a file or a command
 | 1 | A required option is missing or has an invalid value, or the input file does not exist. |
 | 2 | A file exists but cannot be read, or the output cannot be written. |
 | 3 | The input cannot be parsed, or uses a feature the reader does not support. |
-| 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight, or the graph is of the wrong kind, such as an undirected file for `topological-sort`. |
+| 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight, or the graph is of the wrong kind, such as an undirected file for `topological-sort`, or a directed and an undirected file for `isomorphism`. |
 | 5 | A required program is missing, such as Graphviz `dot` for SVG and PNG. |
 | 6 | An external program failed. |
 | 129 | Help was shown, or the command line has an unknown command or option. This code comes from Cocona, the command-line library the tool uses. |

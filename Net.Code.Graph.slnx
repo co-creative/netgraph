@@ -1,8 +1,6 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Net.Code.Graph.Benchmarks/Net.Code.Graph.Benchmarks.csproj" />
-    <Project Path="src/Net.Code.Graph.Formats/Net.Code.Graph.Formats.csproj" />
-    <Project Path="src/Net.Code.Graph.Graphviz/Net.Code.Graph.Graphviz.csproj" />
     <Project Path="src/Net.Code.Graph.Msagl/Net.Code.Graph.Msagl.csproj" />
     <Project Path="src/Net.Code.Graph.Playground/Net.Code.Graph.Playground.csproj" />
     <Project Path="src/Net.Code.Graph.Site/Net.Code.Graph.Site.csproj" />

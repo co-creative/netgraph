@@ -28,8 +28,9 @@ The rail on the left switches between views, each backed by a Net.Code.Graph alg
 | Layers | A layered drawing in topological order (directed acyclic graphs only) | `TopologicalSort` |
 | Spanning tree | The minimum spanning tree or forest and its total weight | `KruskalMinimumSpanningForest` |
 | Coloring | A proper vertex coloring | `GreedyColoring` |
+| Communities | Groups of vertices more connected to each other than to the rest, and their modularity; the weights count when none is negative | `Louvain` |
 
-Drag a vertex to move it, drag the background to pan and use the wheel to zoom. Press `/` to find a vertex by name, `1` to `8` to switch views, `F` to fit the graph, `Esc` to clear the selection and `?` for the list of controls. "Save image" downloads the current view as a PNG.
+Drag a vertex to move it, drag the background to pan and use the wheel to zoom. Press `/` to find a vertex by name, `1` to `9` to switch views, `F` to fit the graph, `Esc` to clear the selection and `?` for the list of controls. "Save image" downloads the current view as a PNG.
 
 ## Options
 
@@ -54,7 +55,7 @@ graph view huge.graphml --live
 
 The command prints an address such as `http://127.0.0.1:52817/3f9c.../`, opens it and keeps running until you press Ctrl+C. Each click asks the command for the shortest-path tree of the clicked vertex, which Net.Code.Graph computes with Dijkstra, or with Bellman-Ford when a directed graph has a negative weight, using the same weights as a written page. The server listens on `127.0.0.1` only, so other machines cannot reach it, and answers only under the random part of the address, so other pages open in the browser cannot query it. Once the command stops, the page still shows the graph and every view, but a click can no longer compute routes and the inspector says so.
 
-A written page is still the default because it needs nothing running: it can be attached to a ticket or opened on another machine. [Decision record 0010](../dev/decisions/0010-live-graph-view.md) explains the trade-off.
+A written page is still the default because it needs nothing running: it can be attached to a ticket or opened on another machine. [Decision record 0013](../dev/decisions/0013-live-graph-view.md) explains the trade-off.
 
 ## From code
 
@@ -116,7 +117,7 @@ At 100,000 vertices the frame rate stays high, but the layout worker delivers ne
 Generating the 100,000-vertex page takes about two seconds and produces a 6.6 MB file. Graphs with self-loops have no proper coloring, so the Coloring view is turned off for them.
 ## Linking to a view and scripting it
 
-A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views listed above, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree` and `coloring`.
+A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views listed above, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree`, `coloring` and `communities`.
 
 A page that embeds the view, for example in an `iframe`, can drive it through `window.graphView`. Every call checks its input and returns whether it changed anything, so a call that does not apply is harmless:
 

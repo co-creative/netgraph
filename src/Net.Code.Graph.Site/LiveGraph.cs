@@ -2,7 +2,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
-using Net.Code.Graph.Formats;
+using Net.Code.Graph.Serialization;
 using Net.Code.Graph.Visualization;
 
 namespace Net.Code.Graph.Site;
@@ -29,6 +29,7 @@ internal sealed record LiveOptions(string? View, string? From, string? To, strin
         ["tree"] = "tree",
         ["influence"] = "rank",
         ["coloring"] = "coloring",
+        ["communities"] = "communities",
     };
 
     /// <summary>
@@ -133,17 +134,17 @@ internal static class LiveGraph
         GraphDocument document;
         try
         {
-            document = GraphDocumentReader.Read(text);
+            document = GraphReader.Read(text);
         }
         catch (Exception exception) when (exception is FormatException or NotSupportedException)
         {
             return (null, exception.Message);
         }
 
-        var weightKey = document.InferWeightKey();
+        var weightKey = document.InferWeightAttribute();
         var options = new GraphViewOptions<string, AttributedEdge>
         {
-            Title = document.GraphData.TryGetValue("label", out var label) ? label : "Graph",
+            Title = document.GraphAttributes.TryGetValue("label", out var label) ? label : "Graph",
             EdgeWeight = weightKey is null ? null : edge => edge.TryGetNumber(weightKey, out var value) ? value : 1,
         };
         var html = document.IsDirected

@@ -27,6 +27,13 @@ internal struct MinHeap<TPriority>
 
     public readonly int Count => _count;
 
+    /// <summary>Removes every item and restarts the insertion sequence, keeping the storage for reuse.</summary>
+    public void Clear()
+    {
+        _count = 0;
+        _sequence = 0;
+    }
+
     public void Push(int item, TPriority priority) => Push(item, priority, _sequence++);
 
     /// <summary>Pushes with an explicit tie-break key: equal priorities pop in ascending <paramref name="sequence"/>.</summary>
@@ -53,6 +60,21 @@ internal struct MinHeap<TPriority>
         }
 
         entries[index] = entry;
+    }
+
+    /// <summary>Reads the smallest entry without removing it.</summary>
+    public readonly bool TryPeek(out int item, out TPriority priority)
+    {
+        if (_count == 0)
+        {
+            item = default;
+            priority = default!;
+            return false;
+        }
+
+        item = _entries[0].Item;
+        priority = _entries[0].Priority;
+        return true;
     }
 
     public bool TryPop(out int item, out TPriority priority)

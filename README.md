@@ -27,13 +27,13 @@ Every algorithm is an extension method that `using Net.Code.Graph;` brings into 
 graph view services.dot
 ```
 
-`graph view` opens any GraphML, DOT or GML file as an interactive page. Click a vertex to watch a wave run through its shortest paths, click another to see the route between them, and switch views to see components, cycles, PageRank, weak points, layers, the spanning tree or a coloring. The page is one offline HTML file, computed by this library. See [Visualization](docs/VISUALIZATION.md).
+`graph view` opens any GraphML, DOT or GML file as an interactive page. Click a vertex to watch a wave run through its shortest paths, click another to see the route between them, and switch views to see components, cycles, PageRank, weak points, layers, the spanning tree, a coloring or communities. The page is one offline HTML file, computed by this library. See [Visualization](docs/VISUALIZATION.md). To draw graphs in your own application, the `Net.Code.Graph.Msagl` package computes layouts with Microsoft Automatic Graph Layout and writes SVG; see [Layout with MSAGL](docs/MSAGL.md).
 
 ![Route between two services in graph view](docs/images/graph-view-route.png)
 
 ## Performance
 
-On a 100,000-vertex graph with 400,000 edges, breadth-first search runs 13 times faster than QuikGraph 2.5.0, Dijkstra 8 times faster, strongly connected components 9.8 times faster and Prim's minimum spanning tree 3.9 times faster, while allocating a fraction of the memory. Building the graph is 1.8 times faster but allocates more. [Performance](docs/PERFORMANCE.md) has every number, the method and the known gaps; the BenchmarkDotNet reports are in [`docs/benchmarks/`](docs/benchmarks/).
+On a 100,000-vertex graph with 400,000 edges, breadth-first search runs 13 times faster than QuikGraph 2.5.0, Dijkstra 8 times faster, strongly connected components 9.8 times faster and Prim's minimum spanning tree 3.9 times faster, while allocating a fraction of the memory. Building the graph is 2.8 times faster and allocates 0.76 times as much. [Performance](docs/PERFORMANCE.md) has every number, the method and the known gaps; the BenchmarkDotNet reports are in [`docs/benchmarks/`](docs/benchmarks/).
 
 ## Documentation
 
@@ -44,7 +44,7 @@ The documentation is published at https://jhgbrt.github.io/graph/, with install 
 - [Shortest paths](docs/SHORTEST_PATHS.md), [traversal](docs/TRAVERSAL.md), [implicit search](docs/IMPLICIT_SEARCH.md)
 - [Structure analysis](docs/STRUCTURE_ANALYSIS.md), [minimum spanning trees](docs/MINIMUM_SPANNING_TREES.md), [max flow and min cut](docs/MAX_FLOW_MIN_CUT.md)
 - [Graph theory tutorial](docs/graph-theory/README.md)
-- [Graph CLI](docs/GRAPH_CLI.md), [GraphML](docs/GRAPHML.md), [Graphviz DOT](docs/GRAPHVIZ.md)
+- [Graph CLI](docs/GRAPH_CLI.md), [Reading and writing files](docs/FILES.md)
 
 ## Build and test
 

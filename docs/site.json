@@ -53,6 +53,7 @@
       "title": "Use the library",
       "pages": [
         { "path": "GRAPH_MODEL.md", "title": "How graphs work" },
+        { "path": "GENERATORS.md", "title": "Generators" },
         { "path": "ALGORITHMS.md", "title": "Algorithm catalog" },
         { "path": "TRAVERSAL.md", "title": "Traversal" },
         { "path": "SHORTEST_PATHS.md", "title": "Shortest paths" },
@@ -61,8 +62,14 @@
         { "path": "MINIMUM_SPANNING_TREES.md", "title": "Minimum spanning trees" },
         { "path": "MAX_FLOW_MIN_CUT.md", "title": "Maximum flow and minimum cut" },
         { "path": "MATCHING_AND_COLORING.md", "title": "Matching and coloring" },
+        { "path": "ASSIGNMENT.md", "title": "Assignment" },
+        { "path": "CLIQUES.md", "title": "Cliques and vertex covers" },
+        { "path": "TOURS_AND_PARTITIONS.md", "title": "Tours and partitions" },
+        { "path": "ISOMORPHISM.md", "title": "Isomorphism" },
         { "path": "MEASUREMENTS.md", "title": "Measurements" },
         { "path": "RANKING.md", "title": "Ranking" },
+        { "path": "FILES.md", "title": "Reading and writing files" },
+        { "path": "COMMUNITIES.md", "title": "Communities" },
         { "path": "GRAPHML.md", "title": "GraphML" },
         { "path": "GRAPHVIZ.md", "title": "Graphviz DOT" },
         { "path": "COMING_FROM_QUIKGRAPH.md", "title": "Coming from QuikGraph" }
@@ -73,7 +80,8 @@
       "title": "Command line and views",
       "pages": [
         { "path": "GRAPH_CLI.md", "title": "The graph tool" },
-        { "path": "VISUALIZATION.md", "title": "Interactive graph view" }
+        { "path": "VISUALIZATION.md", "title": "Interactive graph view" },
+        { "path": "MSAGL.md", "title": "Layout with MSAGL" }
       ]
     },
     {

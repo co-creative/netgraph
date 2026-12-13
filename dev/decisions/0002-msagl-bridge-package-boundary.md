@@ -1,5 +1,7 @@
 # 0002: MSAGL Bridge Package Boundary
 
+Superseded by [ADR 0011](0011-msagl-layout-package.md): the package now depends on MSAGL and the adapter interfaces are gone.
+
 ## Context
 
 Phase `P14.3` requires an MSAGL bridge prototype.

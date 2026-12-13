@@ -140,6 +140,49 @@ public sealed partial class GraphCliTests
     }
 
     [Fact]
+    public async Task Render_svg_with_msagl_layout_needs_no_graphviz()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.graphml", DirectedWeightedGraphMl);
+        var outputPath = temp.GetPath("graph.svg");
+        var console = new RecordingConsole();
+        var processRunner = new FakeProcessRunner
+        {
+            OnRunAsync = (_, _, _) => throw new FileNotFoundException("dot")
+        };
+
+        var exitCode = await GraphCli.RunAsync(
+            ["render", "--input", inputPath, "--format", "svg", "--layout", "msagl", "--output", outputPath],
+            console,
+            processRunner);
+
+        Assert.Equal(0, exitCode);
+        Assert.Empty(processRunner.Invocations);
+        var svg = System.Xml.Linq.XDocument.Load(outputPath);
+        Assert.Equal("svg", svg.Root!.Name.LocalName);
+        Assert.NotEmpty(svg.Descendants(svg.Root.Name.Namespace + "rect"));
+    }
+
+    [Theory]
+    [InlineData("msagl", "png")]
+    [InlineData("msagl", "dot")]
+    [InlineData("circo", "svg")]
+    public async Task Render_rejects_an_unsupported_layout_and_format(string layout, string format)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.graphml", DirectedWeightedGraphMl);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["render", "--input", inputPath, "--format", format, "--layout", layout],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("layout", console.ErrorText, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Convert_graphml_to_dot_writes_output_file()
     {
         using var temp = new TempDirectory();
@@ -486,6 +529,61 @@ public sealed partial class GraphCliTests
     }
 
     [Fact]
+    public async Task Run_isomorphism_prints_the_vertex_mapping()
+    {
+        using var temp = new TempDirectory();
+        var firstPath = temp.WriteFile("first.dot", "digraph { a -> b; b -> c; c -> a; }");
+        var secondPath = temp.WriteFile("second.gml", "graph [ directed 1 node [ id 1 ] node [ id 2 ] node [ id 3 ] edge [ source 2 target 1 ] edge [ source 3 target 2 ] edge [ source 1 target 3 ] ]");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "isomorphism", firstPath, secondPath],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Empty(console.ErrorLines);
+        Assert.Equal(["inputDirected: true", "isIsomorphic: true", "map: a -> 1", "map: b -> 3", "map: c -> 2"], console.OutputLines);
+    }
+
+    [Fact]
+    public async Task Run_isomorphism_json_reports_graphs_that_differ()
+    {
+        using var temp = new TempDirectory();
+        var cyclePath = temp.WriteFile("cycle.dot", "graph { a -- b; b -- c; c -- d; d -- e; e -- f; f -- a; }");
+        var trianglesPath = temp.WriteFile("triangles.dot", "graph { a -- b; b -- c; c -- a; d -- e; e -- f; f -- d; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "isomorphism", cyclePath, trianglesPath, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.False(document.RootElement.GetProperty("inputDirected").GetBoolean());
+        Assert.False(document.RootElement.GetProperty("isIsomorphic").GetBoolean());
+        Assert.Empty(document.RootElement.GetProperty("mapping").EnumerateObject());
+    }
+
+    [Fact]
+    public async Task Run_isomorphism_rejects_a_directed_and_an_undirected_graph()
+    {
+        using var temp = new TempDirectory();
+        var directedPath = temp.WriteFile("directed.dot", "digraph { a -> b; }");
+        var undirectedPath = temp.WriteFile("undirected.dot", "graph { a -- b; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "isomorphism", directedPath, undirectedPath],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(4, exitCode);
+        Assert.Contains("Both graphs must be directed, or both undirected.", console.ErrorLines);
+    }
+
+    [Fact]
     public async Task Run_coloring_returns_deterministic_greedy_coloring()
     {
         using var temp = new TempDirectory();
@@ -503,6 +601,146 @@ public sealed partial class GraphCliTests
         var colors = document.RootElement.GetProperty("colors");
         Assert.Equal(colors.GetProperty("A").GetInt32(), colors.GetProperty("C").GetInt32());
         Assert.NotEqual(colors.GetProperty("A").GetInt32(), colors.GetProperty("B").GetInt32());
+    }
+
+    private const string TwoTrianglesDot = """
+        graph G {
+          a -- b; b -- c; a -- c;
+          c -- d;
+          d -- e; e -- f; d -- f;
+        }
+        """;
+
+    [Theory]
+    [InlineData("louvain")]
+    [InlineData("leiden")]
+    public async Task Run_communities_splits_two_triangles_at_the_bridge(string algorithm)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("triangles.dot", TwoTrianglesDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "communities", "--input", inputPath, "--algorithm", algorithm, "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Empty(console.ErrorLines);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.Equal(algorithm, document.RootElement.GetProperty("algorithm").GetString());
+        Assert.False(document.RootElement.GetProperty("inputDirected").GetBoolean());
+        Assert.Equal(5d / 14d, document.RootElement.GetProperty("modularity").GetDouble(), 1e-12);
+        var communities = document.RootElement.GetProperty("communities").EnumerateArray()
+            .Select(community => string.Join(",", community.EnumerateArray().Select(vertex => vertex.GetString())))
+            .ToArray();
+        Assert.Equal(["a,b,c", "d,e,f"], communities);
+    }
+
+    [Fact]
+    public async Task Run_communities_with_label_propagation_splits_two_cliques()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("cliques.dot", """
+            graph G {
+              a -- b; a -- c; a -- d; b -- c; b -- d; c -- d;
+              e -- f; e -- g; e -- h; f -- g; f -- h; g -- h;
+              d -- e;
+            }
+            """);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "communities", "--input", inputPath, "--algorithm", "label-propagation", "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        var communities = document.RootElement.GetProperty("communities").EnumerateArray()
+            .Select(community => string.Join(",", community.EnumerateArray().Select(vertex => vertex.GetString())))
+            .ToArray();
+        Assert.Equal(["a,b,c,d", "e,f,g,h"], communities);
+    }
+
+    [Fact]
+    public async Task Run_communities_prints_text_with_seed_and_resolution()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("triangles.dot", TwoTrianglesDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "communities", "--input", inputPath, "--resolution", "0.5", "--seed", "3"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains("algorithm: louvain", console.OutputLines);
+        Assert.Contains("communityCount: 2", console.OutputLines);
+        Assert.Contains("community: 0 -> a, b, c", console.OutputLines);
+        Assert.Contains("community: 1 -> d, e, f", console.OutputLines);
+    }
+
+    [Fact]
+    public async Task Run_communities_reads_weights_from_the_weight_key()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("square.dot", """
+            graph G {
+              a -- b [w=10]; b -- c [w=1]; c -- d [w=10]; d -- a [w=1];
+            }
+            """);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "communities", "--input", inputPath, "--algorithm", "leiden", "--weight-key", "w", "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        var communities = document.RootElement.GetProperty("communities").EnumerateArray()
+            .Select(community => string.Join(",", community.EnumerateArray().Select(vertex => vertex.GetString())))
+            .ToArray();
+        Assert.Equal(["a,b", "c,d"], communities);
+    }
+
+    [Theory]
+    [InlineData("--algorithm", "girvan-newman")]
+    [InlineData("--resolution", "-1")]
+    public async Task Run_communities_rejects_bad_options_with_a_usage_error(string option, string value)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("triangles.dot", TwoTrianglesDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "communities", "--input", inputPath, option, value],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(1, exitCode);
+        Assert.NotEmpty(console.ErrorLines);
+    }
+
+    [Theory]
+    [InlineData("w", "-2")]
+    [InlineData("w", "heavy")]
+    [InlineData("missing", "1")]
+    public async Task Run_communities_reports_bad_weights_as_an_algorithm_error(string weightKey, string weight)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("pair.dot", $"graph G {{ a -- b [w=\"{weight}\"]; }}");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "communities", "--input", inputPath, "--weight-key", weightKey],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(4, exitCode);
+        Assert.NotEmpty(console.ErrorLines);
     }
 
     [Fact]
@@ -560,6 +798,40 @@ public sealed partial class GraphCliTests
         Assert.Equal(0, exitCode);
         Assert.Equal(original, File.ReadAllText(inputPath));
         Assert.True(File.Exists(temp.GetPath("graph.out.dot")));
+    }
+
+    [Theory]
+    [InlineData("gml", "graph.gml")]
+    [InlineData("graphml", "graph.graphml")]
+    [InlineData("dot", "graph.dot")]
+    public async Task Convert_writes_every_format_and_keeps_attributes(string to, string expectedFile)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.dot", "digraph G { A [color=red]; A -> B [weight=2.5]; }");
+        var console = new RecordingConsole();
+        var outputPath = Path.ChangeExtension(inputPath, null) + "-copy" + Path.GetExtension(expectedFile);
+
+        var exitCode = await GraphCli.RunAsync(["convert", "--input", inputPath, "--to", to, "--output", outputPath], console, new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        var copy = Net.Code.Graph.Serialization.GraphReader.ReadFile(outputPath);
+        Assert.True(copy.IsDirected);
+        Assert.Equal(["A", "B"], copy.Vertices);
+        Assert.Equal("2.5", copy.Edges[0].Attributes["weight"]);
+        Assert.Equal("red", copy.VertexAttributes["A"]["color"]);
+    }
+
+    [Fact]
+    public async Task Convert_rejects_an_unknown_format()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.dot", "digraph G { A -> B; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["convert", "--input", inputPath, "--to", "png"], console, new FakeProcessRunner());
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Unknown format 'png'", console.ErrorText, StringComparison.Ordinal);
     }
 
     [Fact]

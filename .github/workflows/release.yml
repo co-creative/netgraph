@@ -49,7 +49,7 @@ jobs:
 
       - name: Pack
         run: |
-          for project in Net.Code.Graph Net.Code.Graph.Graphviz Net.Code.Graph.Visualization Net.Code.Graph.Tool; do
+          for project in Net.Code.Graph Net.Code.Graph.Visualization Net.Code.Graph.Msagl Net.Code.Graph.Tool; do
             dotnet pack "src/$project/$project.csproj" --configuration Release --no-build --output artifacts
           done
 

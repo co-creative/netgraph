@@ -1,6 +1,6 @@
 # Algorithm catalog
 
-Every algorithm in Net.Code.Graph except [implicit search](IMPLICIT_SEARCH.md), which is the static class `Search`, is an extension method on a graph interface, and `using Net.Code.Graph;` brings all of them into scope. This page lists them all, with the graph kind each accepts, the weight type it reads, what it returns and what it costs. `V` is the number of vertices and `E` the number of edges. The linked pages give the details and the exceptions.
+Every algorithm in Net.Code.Graph except [implicit search](IMPLICIT_SEARCH.md), which is the static class `Search`, and the [assignment problem](ASSIGNMENT.md), which is the static class `Assignment`, is an extension method on a graph interface, and `using Net.Code.Graph;` brings all of them into scope. This page lists them all, with the graph kind each accepts, the weight type it reads, what it returns and what it costs. `V` is the number of vertices and `E` the number of edges. The linked pages give the details and the exceptions.
 
 A weight of "any number" means any type that implements `INumber<T>`, such as `int`, `long`, `double` or `decimal`; the result uses the same type. A dash means the method reads no weights.
 
@@ -10,6 +10,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 |---|---|---|---|---|
 | [`BreadthFirst(start)`](TRAVERSAL.md) | both | – | visit order | `O(V + E)` |
 | [`DepthFirst(start)`](TRAVERSAL.md) | both | – | visit order | `O(V + E)` |
+| [`RandomWalk(start, steps, seed)`, `RandomWalk(start, steps, weight, seed)`](TRAVERSAL.md#random-walks) | both | none, or `double` ≥ 0 | visited vertices and edges | `O(V + E + k)` for `k` steps, `O(k log d)` with weights |
 
 ## Shortest paths
 
@@ -18,6 +19,8 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`ShortestPath(source, target)`](SHORTEST_PATHS.md) | both | – (edges count 1) | path or `null` | `O(V + E)` |
 | [`ShortestPath(source, target, weight)`](SHORTEST_PATHS.md) | both | any number, ≥ 0 | path or `null` | `O((V + E) log V)` |
 | [`ShortestPaths(source)`, `ShortestPaths(source, weight)`](SHORTEST_PATHS.md) | both | none, or any number ≥ 0 | paths to every vertex | `O(V + E)`, or `O((V + E) log V)` |
+| [`BidirectionalShortestPath(source, target, weight)`](SHORTEST_PATHS.md#searching-from-both-ends) | both | any number, ≥ 0 | path or `null` | `O((V + E) log V)` |
+| [`KShortestPaths(source, target, k)`, `KShortestPaths(source, target, k, weight)`](SHORTEST_PATHS.md#alternative-routes-k-shortest-paths) | both | none, or any number ≥ 0 | up to `k` loopless paths, cheapest first | `O(k · V · (V + E) log V)` |
 | [`Dijkstra(source, weight)`](SHORTEST_PATHS.md) | both | any number, ≥ 0 | paths to every vertex | `O((V + E) log V)` |
 | [`AStar(source, goal, weight, heuristic)`](SHORTEST_PATHS.md) | both | any number, ≥ 0 | paths to settled vertices | `O((V + E) log V)` |
 | [`BellmanFord(source, weight)`](SHORTEST_PATHS.md) | directed | any number | paths and negative cycles | `O(V · E)` |
@@ -33,9 +36,14 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`TopologicalSort()`](STRUCTURE_ANALYSIS.md) | directed | – | order, or the vertices on and behind cycles | `O(V + E)` |
 | [`WeaklyConnectedComponents()`](STRUCTURE_ANALYSIS.md) | directed | – | components | `O(V + E)` |
 | [`StronglyConnectedComponents()`](STRUCTURE_ANALYSIS.md) | directed | – | components | `O(V + E)` |
+| [`Condensation()`](STRUCTURE_ANALYSIS.md#condensation) | directed | – | components and the acyclic graph between them | `O(V + E)` |
+| [`TransitiveClosure()`, `TransitiveClosure(edgeFactory)`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed | – | a new graph with an edge for every reachable pair | `O(V · E / 64 + V²)` |
+| [`TransitiveReduction()`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed, acyclic | – | a new graph with the fewest edges that keep reachability | `O(V · E / 64 + E log E)` |
 | [`ConnectedComponents()`](STRUCTURE_ANALYSIS.md) | undirected | – | components | `O(V + E)` |
+| [`IncrementalConnectedComponents()`](STRUCTURE_ANALYSIS.md#components-that-grow) | both | – | components that follow added edges | `O(α(V))` per edge or query |
+| [`LowestCommonAncestors(root, pairs)`](STRUCTURE_ANALYSIS.md#lowest-common-ancestors) | both, a tree | – | the lowest common ancestor of each pair | `O(V + E + P · α(V))` |
 | [`ArticulationPoints()`, `Bridges()`, `AnalyzeConnectivity()`](STRUCTURE_ANALYSIS.md) | undirected | – | cut vertices, bridges | `O(V + E)` |
-| [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | undirected | – | path through every edge | `O(V + E)` |
+| [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | both | – | path through every edge | `O(V + E)` |
 
 ## Spanning trees and flow
 
@@ -52,21 +60,57 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`GreedyMaximalMatching()`](MATCHING_AND_COLORING.md) | undirected | – | maximal matching | `O(V + E)` |
 | [`HopcroftKarpMaximumBipartiteMatching(isLeft)`](MATCHING_AND_COLORING.md) | undirected, bipartite | – | maximum matching | `O(V · E)` |
 | [`GreedyColoring()`](MATCHING_AND_COLORING.md) | undirected | – | a color per vertex | `O(V + E)` |
+| [`Assignment.Hungarian(costs)`](ASSIGNMENT.md) | none: a cost matrix | any number | a column per row at minimum total cost | `O(n² · m)` for `n ≤ m` rows and columns |
+
+## Cliques and covers
+
+| Method | Graph | Weight | Returns | Time |
+|---|---|---|---|---|
+| [`MaximalCliques()`](CLIQUES.md) | undirected | – | every maximal clique, lazily | `O(3^(V/3))` worst case |
+| [`MaximumClique()`](CLIQUES.md) | undirected | – | a largest clique | exponential worst case |
+| [`ApproximateMinimumVertexCover()`](CLIQUES.md) | undirected | – | a vertex cover at most twice the smallest | `O(V + E)` |
+
+## Tours and partitions
+
+| Method | Graph | Weight | Returns | Time |
+|---|---|---|---|---|
+| [`ApproximateTravelingSalesmanTour(weight)`](TOURS_AND_PARTITIONS.md#traveling-salesman-tours) | undirected, connected | `double` ≥ 0 | a short closed tour through every vertex | `O(V · (V + E) log V)`, then `O(V²)` per 2-opt round |
+| [`KernighanLinBisection(seed)`](TOURS_AND_PARTITIONS.md#kernighanlin-bisection) | undirected | none, or `double` ≥ 0 | two halves with a small cut | `O(V² log V)` per pass, `O(V³)` worst case |
+
+## Isomorphism
+
+| Method | Graph | Weight | Returns | Time |
+|---|---|---|---|---|
+| [`IsIsomorphicTo(other)`, `FindIsomorphism(other)`](ISOMORPHISM.md) | both | – | whether the graphs are isomorphic, and a vertex mapping | exponential worst case |
+| [`FindSubgraphIsomorphisms(pattern)`](ISOMORPHISM.md) | both | – | every occurrence of the pattern as an induced subgraph, lazily | exponential worst case |
 
 ## Measurements and ranking
 
 | Method | Graph | Weight | Returns | Time |
 |---|---|---|---|---|
-| [`Degree`, `Degrees`, `InDegree`, `OutDegree`, `InDegrees`, `OutDegrees`](MEASUREMENTS.md) | both | – | counts | `O(V + E)` |
+| [`Degree`, `Degrees`, `InDegree`, `OutDegree`, `InDegrees`, `OutDegrees`](MEASUREMENTS.md) | both | – | counts | `O(1)` per vertex, `O(V + E)` for a dictionary |
 | [`Eccentricity(vertex, weight)`](MEASUREMENTS.md) | both | `double`, ≥ 0 | distance | `O((V + E) log V)` |
 | [`Radius`, `Diameter`, `DistanceMetrics`](MEASUREMENTS.md) | both | `double`, ≥ 0 | distances and centers | `O(V · (V + E) log V)` |
-| [`EdgeConnectivity()`, `VertexConnectivity()`, `ConnectivityResilience()`](MEASUREMENTS.md) | undirected | – | counts | `O(V³ · E²)` worst case |
+| [`EdgeConnectivity()`, `VertexConnectivity()`, `ConnectivityResilience()`](MEASUREMENTS.md) | undirected | – | counts | `O(δ² · V · (V + E))`, δ the minimum degree |
 | [`PageRank(options)`](RANKING.md) | both | – | score per vertex | `O((V + E) · k)` for `k` iterations |
 | [`CentralityMetrics()`](RANKING.md) | both | – | closeness and betweenness | `O(V · (V + E))` |
 
+## Communities
+
+| Method | Graph | Weight | Returns | Time |
+|---|---|---|---|---|
+| [`Leiden(resolution, theta, seed)`](COMMUNITIES.md) | undirected | optional `double`, ≥ 0 | connected communities and modularity | `O(V + E)` per round, a few rounds |
+| [`Louvain(resolution, seed)`](COMMUNITIES.md) | undirected | optional `double`, ≥ 0 | communities and modularity | `O(V + E)` per round, a few rounds |
+| [`LabelPropagation(seed, maxIterations)`](COMMUNITIES.md) | undirected | optional `double`, ≥ 0 | communities and modularity | `O((V + E) · k)` for `k` rounds |
+| [`Modularity(communities, resolution)`](COMMUNITIES.md) | undirected | optional `double`, ≥ 0 | modularity of a partition | `O(V + E)` |
+
+## Generators
+
+The static class [`GraphGenerators`](GENERATORS.md) builds graphs instead of analyzing them: paths, cycles, complete graphs, stars, grids, complete bipartite graphs, balanced trees, and seeded random graphs after the Erdős–Rényi, Barabási–Albert and Watts–Strogatz models. Each takes time proportional to the graph it builds.
+
 ## The grouped entry point
 
-`graph.Algorithms()` groups the same methods by family, which helps when you are browsing with IntelliSense, under shorter names: `graph.Algorithms().ShortestPath().Dijkstra(...)`, `graph.Algorithms().Flow().EdmondsKarp(...)`, `Matching().HopcroftKarp(...)`, `SpanningTrees().Kruskal(...)` and so on. It adds no algorithms of its own. On undirected graphs it has no `Traversal()` or `ShortestPath()` group; call the extension methods directly.
+`graph.Algorithms()` groups the same methods by family, which helps when you are browsing with IntelliSense, under shorter names: `graph.Algorithms().ShortestPath().Dijkstra(...)`, `graph.Algorithms().Flow().EdmondsKarp(...)`, `Matching().HopcroftKarp(...)`, `SpanningTrees().Kruskal(...)`, `Communities().Leiden(...)`, `Cliques().Maximal()` on undirected graphs and so on. It adds no algorithms of its own. On undirected graphs it has no `Traversal()` or `ShortestPath()` group; call the extension methods directly.
 
 ## See also
 

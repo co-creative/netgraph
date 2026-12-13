@@ -6,7 +6,7 @@ This document defines the architecture for a modern .NET graph library
 Current baseline:
 - Runtime: `net11.0`
 - Core library: `src/Net.Code.Graph`
-- Optional packages: `src/Net.Code.Graph.Graphviz`, `src/Net.Code.Graph.Msagl`
+- Optional packages: `src/Net.Code.Graph.Visualization` (interactive HTML view), `src/Net.Code.Graph.Msagl` (layouts computed by MSAGL, ADR 0011)
 - CLI tool: `src/Net.Code.Graph.Tool`
 - Tests: `src/Net.Code.Graph.UnitTests`
 
@@ -44,7 +44,7 @@ Examples: traversal, shortest paths, topological sort, components, minimum spann
 4. `Serialization`
 Purpose: import/export adapters that depend on abstractions, not concrete internals.
 
-Current implementation includes GraphML in core plus optional Graphviz and MSAGL-boundary packages.
+GraphML, DOT and GML are read and written by the core package (ADR 0008). Layout is not serialization: the optional `Net.Code.Graph.Msagl` package computes layouts with MSAGL and writes them as SVG.
 
 5. `Facade`
 Purpose: discoverable, task-oriented user entry points.
