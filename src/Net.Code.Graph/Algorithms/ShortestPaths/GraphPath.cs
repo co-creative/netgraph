@@ -23,6 +23,8 @@ public sealed class GraphPath<TVertex, TEdge, TCost> : IReadOnlyList<TVertex>
 {
     private readonly TVertex[] _vertices;
     private readonly TEdge[] _edges;
+    private IReadOnlyList<TVertex>? _vertexView;
+    private IReadOnlyList<TEdge>? _edgeView;
 
     internal GraphPath(TVertex[] vertices, TEdge[] edges, TCost cost)
     {
@@ -41,10 +43,10 @@ public sealed class GraphPath<TVertex, TEdge, TCost> : IReadOnlyList<TVertex>
     public TCost Cost { get; }
 
     /// <summary>Gets the vertices of the path, from source to target.</summary>
-    public IReadOnlyList<TVertex> Vertices => _vertices;
+    public IReadOnlyList<TVertex> Vertices => _vertexView ??= ReadOnlyResults.List(_vertices);
 
     /// <summary>Gets the edges of the path, in order; empty when source and target are the same vertex.</summary>
-    public IReadOnlyList<TEdge> Edges => _edges;
+    public IReadOnlyList<TEdge> Edges => _edgeView ??= ReadOnlyResults.List(_edges);
 
     /// <summary>Gets the number of vertices on the path.</summary>
     public int Count => _vertices.Length;

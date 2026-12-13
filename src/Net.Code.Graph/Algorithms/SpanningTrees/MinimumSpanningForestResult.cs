@@ -16,7 +16,7 @@ public sealed class MinimumSpanningForestResult<TVertex, TEdge, TCost>
 {
     internal MinimumSpanningForestResult(IReadOnlyList<TEdge> edges, TCost totalWeight, int componentCount, int vertexCount)
     {
-        Edges = edges;
+        Edges = ReadOnlyResults.List(edges);
         TotalWeight = totalWeight;
         ComponentCount = componentCount;
         VertexCount = vertexCount;

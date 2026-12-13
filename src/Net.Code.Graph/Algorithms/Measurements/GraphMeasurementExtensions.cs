@@ -104,7 +104,7 @@ public static class GraphMeasurementExtensions
             }
         }
 
-        return degrees;
+        return degrees.AsReadOnly();
     }
 
     /// <summary>
@@ -142,7 +142,7 @@ public static class GraphMeasurementExtensions
             }
         }
 
-        return degrees;
+        return degrees.AsReadOnly();
     }
 
     /// <summary>
@@ -326,7 +326,7 @@ public static class GraphMeasurementExtensions
             }
         }
 
-        return degrees;
+        return degrees.AsReadOnly();
     }
 
     /// <summary>

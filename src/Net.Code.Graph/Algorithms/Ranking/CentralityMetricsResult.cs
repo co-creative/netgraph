@@ -14,8 +14,8 @@ public sealed class CentralityMetricsResult<TVertex>
         ArgumentNullException.ThrowIfNull(closeness);
         ArgumentNullException.ThrowIfNull(betweenness);
 
-        Closeness = closeness;
-        Betweenness = betweenness;
+        Closeness = ReadOnlyResults.Dictionary(closeness);
+        Betweenness = ReadOnlyResults.Dictionary(betweenness);
     }
 
     /// <summary>

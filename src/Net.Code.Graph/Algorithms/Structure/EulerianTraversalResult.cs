@@ -18,8 +18,8 @@ public sealed class EulerianTraversalResult<TVertex, TEdge>
 
         HasEulerianPath = hasEulerianPath;
         HasEulerianCircuit = hasEulerianCircuit;
-        VertexPath = vertexPath;
-        EdgePath = edgePath;
+        VertexPath = ReadOnlyResults.List(vertexPath);
+        EdgePath = ReadOnlyResults.List(edgePath);
     }
 
     /// <summary>

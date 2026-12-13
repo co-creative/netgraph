@@ -16,10 +16,10 @@ public sealed class DistanceMetricsResult<TVertex>
         ArgumentNullException.ThrowIfNull(eccentricities);
         ArgumentNullException.ThrowIfNull(centers);
 
-        Eccentricities = eccentricities;
+        Eccentricities = ReadOnlyResults.Dictionary(eccentricities);
         Radius = radius;
         Diameter = diameter;
-        Centers = centers;
+        Centers = ReadOnlyResults.List(centers);
     }
 
     /// <summary>

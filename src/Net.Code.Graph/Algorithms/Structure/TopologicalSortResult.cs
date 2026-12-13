@@ -14,8 +14,8 @@ public sealed class TopologicalSortResult<TVertex>
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(cycleVertices);
 
-        Order = order;
-        CycleVertices = cycleVertices;
+        Order = ReadOnlyResults.List(order);
+        CycleVertices = ReadOnlyResults.Collection(cycleVertices);
     }
 
     /// <summary>

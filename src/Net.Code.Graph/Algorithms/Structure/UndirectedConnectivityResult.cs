@@ -14,8 +14,8 @@ public sealed class UndirectedConnectivityResult<TVertex, TEdge>
         ArgumentNullException.ThrowIfNull(articulationPoints);
         ArgumentNullException.ThrowIfNull(bridges);
 
-        ArticulationPoints = articulationPoints;
-        Bridges = bridges;
+        ArticulationPoints = ReadOnlyResults.List(articulationPoints);
+        Bridges = ReadOnlyResults.List(bridges);
     }
 
     /// <summary>

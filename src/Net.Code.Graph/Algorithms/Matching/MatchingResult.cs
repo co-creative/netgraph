@@ -14,8 +14,8 @@ public sealed class MatchingResult<TVertex, TEdge>
         ArgumentNullException.ThrowIfNull(edges);
         ArgumentNullException.ThrowIfNull(matchedVertices);
 
-        Edges = edges;
-        MatchedVertices = matchedVertices;
+        Edges = ReadOnlyResults.List(edges);
+        MatchedVertices = ReadOnlyResults.List(matchedVertices);
     }
 
     /// <summary>

@@ -13,7 +13,7 @@ public sealed class GraphColoringResult<TVertex>
     {
         ArgumentNullException.ThrowIfNull(colors);
 
-        Colors = colors;
+        Colors = ReadOnlyResults.Dictionary(colors);
         ColorCount = colorCount;
     }
 

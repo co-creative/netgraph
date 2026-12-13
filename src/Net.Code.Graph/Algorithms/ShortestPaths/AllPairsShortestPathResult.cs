@@ -21,6 +21,7 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
     private readonly Func<TVertex, int> _indexOf;
     private readonly IEqualityComparer<TVertex> _comparer;
     private readonly TVertex[] _vertices;
+    private readonly IReadOnlyList<TVertex> _vertexView;
     private readonly int _n;
     private readonly TCost[] _distance;
     private readonly bool[] _reachable;
@@ -39,6 +40,7 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
         _indexOf = indexOf;
         _comparer = comparer;
         _vertices = vertices;
+        _vertexView = ReadOnlyResults.List(vertices);
         _n = vertices.Length;
         _distance = distance;
         _reachable = reachable;
@@ -47,7 +49,7 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
     }
 
     /// <summary>Gets the vertices, in insertion order.</summary>
-    public IReadOnlyList<TVertex> Vertices => _vertices;
+    public IReadOnlyList<TVertex> Vertices => _vertexView;
 
     /// <summary>Gets a value indicating whether the graph contains a negative cycle (only Floyd-Warshall reports one).</summary>
     public bool HasNegativeCycle { get; }

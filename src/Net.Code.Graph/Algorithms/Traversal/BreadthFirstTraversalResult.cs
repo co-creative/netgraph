@@ -16,7 +16,7 @@ public sealed class BreadthFirstTraversalResult<TVertex> : IReadOnlyList<TVertex
     public BreadthFirstTraversalResult(IReadOnlyList<TVertex> visitOrder)
     {
         ArgumentNullException.ThrowIfNull(visitOrder);
-        VisitOrder = visitOrder;
+        VisitOrder = ReadOnlyResults.List(visitOrder);
     }
 
     /// <summary>

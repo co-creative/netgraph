@@ -23,7 +23,7 @@ public sealed class BellmanFordResult<TVertex, TEdge, TCost>
     internal BellmanFordResult(ShortestPathResult<TVertex, TEdge, TCost> paths, IReadOnlyList<TVertex> negativeCycleVertices)
     {
         Paths = paths;
-        NegativeCycleVertices = negativeCycleVertices;
+        NegativeCycleVertices = ReadOnlyResults.List(negativeCycleVertices);
     }
 
     /// <summary>Gets the shortest paths found.</summary>

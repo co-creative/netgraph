@@ -16,13 +16,13 @@ public sealed class ConnectedComponentsResult<TVertex>
         ArgumentNullException.ThrowIfNull(components);
         ArgumentNullException.ThrowIfNull(componentByVertex);
 
-        Components = components;
+        Components = ReadOnly(components);
         _componentOf = vertex => componentByVertex.TryGetValue(vertex, out var index) ? index : -1;
     }
 
     internal ConnectedComponentsResult(IReadOnlyList<IReadOnlyList<TVertex>> components, Func<TVertex, int> componentOf)
     {
-        Components = components;
+        Components = ReadOnly(components);
         _componentOf = componentOf;
     }
 
@@ -59,5 +59,16 @@ public sealed class ConnectedComponentsResult<TVertex>
         ArgumentNullException.ThrowIfNull(vertex);
         var index = _componentOf(vertex);
         return index >= 0 ? index : throw new KeyNotFoundException($"The vertex '{vertex}' is not in the graph.");
+    }
+
+    private static IReadOnlyList<IReadOnlyList<TVertex>> ReadOnly(IReadOnlyList<IReadOnlyList<TVertex>> components)
+    {
+        var wrapped = new IReadOnlyList<TVertex>[components.Count];
+        for (var i = 0; i < wrapped.Length; i++)
+        {
+            wrapped[i] = ReadOnlyResults.List(components[i]);
+        }
+
+        return ReadOnlyResults.List(wrapped);
     }
 }

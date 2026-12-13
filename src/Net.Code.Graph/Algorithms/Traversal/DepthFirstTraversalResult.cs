@@ -16,7 +16,7 @@ public sealed class DepthFirstTraversalResult<TVertex> : IReadOnlyList<TVertex>
     public DepthFirstTraversalResult(IReadOnlyList<TVertex> visitOrder)
     {
         ArgumentNullException.ThrowIfNull(visitOrder);
-        VisitOrder = visitOrder;
+        VisitOrder = ReadOnlyResults.List(visitOrder);
     }
 
     /// <summary>

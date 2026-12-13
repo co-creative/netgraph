@@ -14,7 +14,7 @@ public sealed class PageRankResult<TVertex>
     {
         ArgumentNullException.ThrowIfNull(scores);
 
-        Scores = scores;
+        Scores = ReadOnlyResults.Dictionary(scores);
         IterationCount = iterationCount;
         Converged = converged;
     }

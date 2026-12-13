@@ -24,10 +24,10 @@ public sealed class MaxFlowResult<TVertex, TEdge>
         ArgumentNullException.ThrowIfNull(sinkPartition);
 
         MaxFlow = maxFlow;
-        EdgeFlows = edgeFlows;
-        MinCutEdges = minCutEdges;
-        SourcePartition = sourcePartition;
-        SinkPartition = sinkPartition;
+        EdgeFlows = ReadOnlyResults.List(edgeFlows);
+        MinCutEdges = ReadOnlyResults.List(minCutEdges);
+        SourcePartition = ReadOnlyResults.Collection(sourcePartition);
+        SinkPartition = ReadOnlyResults.Collection(sinkPartition);
     }
 
     /// <summary>
