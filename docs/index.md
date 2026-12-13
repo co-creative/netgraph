@@ -133,7 +133,7 @@ digraph RouteMap {
 <p class="lead">Every algorithm is an extension method that <code>using Net.Code.Graph;</code> brings into scope. Shortest paths and spanning trees work in the weight type you choose, such as <code>int</code>, <code>double</code> or <code>decimal</code>; flow and distance measurements use <code>double</code>. Results are immutable objects, so they can be kept, compared and asserted in tests. The <a href="ALGORITHMS.html">algorithm catalog</a> lists every method on one page.</p>
 <div class="cards">
 <a class="card" href="TRAVERSAL.html"><h3>Traversal</h3><p>Breadth-first and depth-first search from a start vertex, in a deterministic order.</p></a>
-<a class="card" href="SHORTEST_PATHS.html"><h3>Shortest paths</h3><p>Dijkstra, A*, Bellman-Ford with negative cycles, DAG paths, Floyd-Warshall and Johnson.</p></a>
+<a class="card" href="SHORTEST_PATHS.html"><h3>Shortest paths</h3><p>Dijkstra from one or both ends, A*, Bellman-Ford with negative cycles, DAG paths, Floyd-Warshall, Johnson and the k shortest paths.</p></a>
 <a class="card" href="IMPLICIT_SEARCH.html"><h3>Implicit search</h3><p>Search graphs you never build: puzzles, grids and state spaces, generated on demand.</p></a>
 <a class="card" href="STRUCTURE_ANALYSIS.html"><h3>Structure</h3><p>Topological order, weak and strong components, cut vertices, bridges and Eulerian paths.</p></a>
 <a class="card" href="MINIMUM_SPANNING_TREES.html"><h3>Spanning trees</h3><p>Kruskal and Prim minimum spanning forests, with any weight type.</p></a>

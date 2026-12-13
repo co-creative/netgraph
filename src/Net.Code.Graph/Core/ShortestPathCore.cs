@@ -117,6 +117,242 @@ internal static class ShortestPathCore
         return new Tree<TCost>(cost, parentEdge, final, order, settled, found);
     }
 
+    /// <summary>
+    /// Bidirectional Dijkstra: one search forward from <paramref name="source"/> and one backward from
+    /// <paramref name="target"/>, always advancing the side whose smallest tentative distance is lower (forward on a
+    /// tie). Every scanned edge whose far end is labelled by the other side offers a path; the cheapest such path,
+    /// <c>μ</c>, is final once the two smallest tentative distances add up to at least <c>μ</c>. The first path found at
+    /// the final cost is kept. Returns <see langword="null"/> when the target cannot be reached.
+    /// </summary>
+    public static GraphPath<TVertex, TEdge, TCost>? Bidirectional<TVertex, TEdge, TCost, TWeights>(
+        Topology<TVertex, TEdge> topology,
+        int source,
+        int target,
+        TWeights weights)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost>
+        where TWeights : struct, IEdgeWeights<TCost>
+    {
+        if (source == target)
+        {
+            return new GraphPath<TVertex, TEdge, TCost>([topology.Vertices[source]], [], TCost.Zero);
+        }
+
+        var backwardAdjacency = topology.IsUndirected
+            ? new Topology<TVertex, TEdge>.ReverseAdjacency(topology.Offsets, topology.Neighbors, topology.EdgeIds)
+            : topology.Reverse;
+        var forward = new SearchSide<TCost>(topology.VertexCount, topology.Offsets, topology.Neighbors, topology.EdgeIds, source);
+        var backward = new SearchSide<TCost>(topology.VertexCount, backwardAdjacency.Offsets, backwardAdjacency.Neighbors, backwardAdjacency.EdgeIds, target);
+
+        var meeting = new Meeting<TCost>(-1, -1, -1, TCost.Zero);
+        while (forward.TryPeekLive(out var topForward) && backward.TryPeekLive(out var topBackward))
+        {
+            if (meeting.Edge >= 0 && checked(topForward + topBackward) >= meeting.Cost)
+            {
+                break;
+            }
+
+            if (topForward <= topBackward)
+            {
+                Advance(forward, backward, weights, ref meeting, isForward: true);
+            }
+            else
+            {
+                Advance(backward, forward, weights, ref meeting, isForward: false);
+            }
+        }
+
+        return meeting.Edge < 0 ? null : StitchPath(topology, source, target, forward.ParentEdge, backward.ParentEdge, meeting);
+    }
+
+    /// <summary>Settles the next vertex of <paramref name="side"/> and relaxes its edges, offering meetings with <paramref name="other"/>.</summary>
+    private static void Advance<TCost, TWeights>(SearchSide<TCost> side, SearchSide<TCost> other, TWeights weights, ref Meeting<TCost> meeting, bool isForward)
+        where TCost : struct, INumber<TCost>
+        where TWeights : struct, IEdgeWeights<TCost>
+    {
+        var u = side.PopLive();
+        var cost = side.Cost;
+        var costU = cost[u];
+        for (var slot = side.Offsets[u]; slot < side.Offsets[u + 1]; slot++)
+        {
+            var edge = side.EdgeIds[slot];
+            var weight = weights[edge];
+            RequireNonNegative(weight);
+
+            var v = side.Neighbors[slot];
+            if (v == u)
+            {
+                // A self-loop never shortens a path; skipping it keeps stitched paths free of loops.
+                continue;
+            }
+
+            var candidate = checked(costU + weight);
+            if (other.Seen[v])
+            {
+                var total = checked(candidate + other.Cost[v]);
+                if (meeting.Edge < 0 || total < meeting.Cost)
+                {
+                    meeting = isForward
+                        ? new Meeting<TCost>(edge, u, v, total)
+                        : new Meeting<TCost>(edge, v, u, total);
+                }
+            }
+
+            if (side.Final[v] || (side.Seen[v] && candidate >= cost[v]))
+            {
+                continue;
+            }
+
+            side.Seen[v] = true;
+            cost[v] = candidate;
+            side.ParentEdge[v] = edge;
+            side.Push(v, candidate);
+        }
+    }
+
+    /// <summary>
+    /// Joins the forward tree path to <c>meeting.Before</c>, the meeting edge, and the backward tree path from
+    /// <c>meeting.After</c>. A zero-cost cycle in the joined walk is cut out, so the result is a simple path.
+    /// </summary>
+    private static GraphPath<TVertex, TEdge, TCost> StitchPath<TVertex, TEdge, TCost>(
+        Topology<TVertex, TEdge> topology, int source, int target, int[] forwardParent, int[] backwardParent, Meeting<TCost> meeting)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost>
+    {
+        var walkVertices = new List<int>();
+        var walkEdges = new List<int>();
+        for (var v = meeting.Before; v != source; v = topology.IsUndirected ? topology.Opposite(forwardParent[v], v) : topology.Sources[forwardParent[v]])
+        {
+            walkVertices.Add(v);
+            walkEdges.Add(forwardParent[v]);
+        }
+
+        walkVertices.Add(source);
+        walkVertices.Reverse();
+        walkEdges.Reverse();
+
+        walkEdges.Add(meeting.Edge);
+        walkVertices.Add(meeting.After);
+        for (var v = meeting.After; v != target;)
+        {
+            var edge = backwardParent[v];
+            v = topology.IsUndirected ? topology.Opposite(edge, v) : topology.Targets[edge];
+            walkEdges.Add(edge);
+            walkVertices.Add(v);
+        }
+
+        // Loop erasure: on revisiting a vertex, drop everything since its first visit.
+        var position = new int[topology.VertexCount];
+        position.AsSpan().Fill(-1);
+        var vertices = new List<int>(walkVertices.Count);
+        var edges = new List<int>(walkEdges.Count);
+        for (var i = 0; i < walkVertices.Count; i++)
+        {
+            var v = walkVertices[i];
+            if (position[v] >= 0)
+            {
+                var keep = position[v] + 1;
+                for (var j = keep; j < vertices.Count; j++)
+                {
+                    position[vertices[j]] = -1;
+                }
+
+                vertices.RemoveRange(keep, vertices.Count - keep);
+                edges.RemoveRange(keep - 1, edges.Count - (keep - 1));
+                continue;
+            }
+
+            if (i > 0)
+            {
+                edges.Add(walkEdges[i - 1]);
+            }
+
+            position[v] = vertices.Count;
+            vertices.Add(v);
+        }
+
+        var pathVertices = new TVertex[vertices.Count];
+        for (var i = 0; i < pathVertices.Length; i++)
+        {
+            pathVertices[i] = topology.Vertices[vertices[i]];
+        }
+
+        var pathEdges = new TEdge[edges.Count];
+        for (var i = 0; i < pathEdges.Length; i++)
+        {
+            pathEdges[i] = topology.Edges[edges[i]];
+        }
+
+        return new GraphPath<TVertex, TEdge, TCost>(pathVertices, pathEdges, meeting.Cost);
+    }
+
+    /// <summary>The cheapest connection found so far: forward tree to <see cref="Before"/>, <see cref="Edge"/>, backward tree from <see cref="After"/>.</summary>
+    private readonly record struct Meeting<TCost>(int Edge, int Before, int After, TCost Cost);
+
+    /// <summary>State of one direction of a bidirectional search.</summary>
+    private sealed class SearchSide<TCost>
+        where TCost : struct, INumber<TCost>
+    {
+        private MinHeap<TCost> _heap;
+
+        public SearchSide(int vertexCount, int[] offsets, int[] neighbors, int[] edgeIds, int origin)
+        {
+            Offsets = offsets;
+            Neighbors = neighbors;
+            EdgeIds = edgeIds;
+            Cost = new TCost[vertexCount];
+            ParentEdge = new int[vertexCount];
+            ParentEdge.AsSpan().Fill(-1);
+            Seen = new bool[vertexCount];
+            Final = new bool[vertexCount];
+            _heap = new MinHeap<TCost>(Math.Min(vertexCount, 1024));
+            Seen[origin] = true;
+            _heap.Push(origin, TCost.Zero);
+        }
+
+        public int[] Offsets { get; }
+
+        public int[] Neighbors { get; }
+
+        public int[] EdgeIds { get; }
+
+        public TCost[] Cost { get; }
+
+        public int[] ParentEdge { get; }
+
+        public bool[] Seen { get; }
+
+        public bool[] Final { get; }
+
+        public void Push(int vertex, TCost priority) => _heap.Push(vertex, priority);
+
+        /// <summary>Drops entries of settled vertices and reads the smallest remaining tentative distance.</summary>
+        public bool TryPeekLive(out TCost priority)
+        {
+            while (_heap.TryPeek(out var item, out priority))
+            {
+                if (!Final[item])
+                {
+                    return true;
+                }
+
+                _heap.TryPop(out _, out _);
+            }
+
+            return false;
+        }
+
+        /// <summary>Removes and settles the vertex found by the last <see cref="TryPeekLive"/>.</summary>
+        public int PopLive()
+        {
+            _heap.TryPop(out var item, out _);
+            Final[item] = true;
+            return item;
+        }
+    }
+
     /// <summary>Unweighted shortest paths (each edge costs 1). Stops as soon as <paramref name="target"/> is discovered.</summary>
     public static Tree<int> BreadthFirst<TVertex, TEdge>(Topology<TVertex, TEdge> topology, int source, int target)
         where TVertex : notnull

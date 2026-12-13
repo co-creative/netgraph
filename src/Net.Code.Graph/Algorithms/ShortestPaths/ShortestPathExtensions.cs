@@ -1,4 +1,5 @@
 using System.Numerics;
+using Net.Code.Graph.Algorithms;
 using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Core;
 
@@ -69,6 +70,129 @@ public static class ShortestPathExtensions
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost> =>
         Weighted(Topology<TVertex, TEdge>.Of(graph), source, target, weight);
+
+    /// <summary>
+    /// Finds a cheapest path from <paramref name="source"/> to <paramref name="target"/> with bidirectional Dijkstra:
+    /// one search grows from the source, another from the target, and the search stops when they meet.
+    /// </summary>
+    /// <remarks>
+    /// The path costs the same as the one <see cref="ShortestPath{TVertex, TEdge, TCost}(IReadOnlyDirectedGraph{TVertex, TEdge}, TVertex, TVertex, Func{TEdge, TCost})"/>
+    /// returns, but when several paths cost the same, the two methods may choose different ones. The choice is
+    /// deterministic: the search advances the side with the smaller tentative distance (the forward side on a tie) and
+    /// keeps the first connection found at the final cost. On a directed graph the backward search follows edges
+    /// against their direction. The search usually settles far fewer vertices than a one-sided search, and pays for
+    /// it with a second set of distance arrays.
+    /// </remarks>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <typeparam name="TCost">The cost type, inferred from <paramref name="weight"/>.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <param name="source">The start vertex; must be in the graph.</param>
+    /// <param name="target">The vertex to reach; must be in the graph.</param>
+    /// <param name="weight">Gets the cost of an edge; must be finite and non-negative.</param>
+    /// <returns>The path, or <see langword="null"/> when there is none.</returns>
+    /// <exception cref="ArgumentException"><paramref name="source"/> or <paramref name="target"/> is not in the graph.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An examined edge has a negative or non-finite weight.</exception>
+    public static GraphPath<TVertex, TEdge, TCost>? BidirectionalShortestPath<TVertex, TEdge, TCost>(
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex target, Func<TEdge, TCost> weight)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost> =>
+        Bidirectional(Topology<TVertex, TEdge>.Of(graph), source, target, weight);
+
+    /// <inheritdoc cref="BidirectionalShortestPath{TVertex, TEdge, TCost}(IReadOnlyDirectedGraph{TVertex, TEdge}, TVertex, TVertex, Func{TEdge, TCost})"/>
+    public static GraphPath<TVertex, TEdge, TCost>? BidirectionalShortestPath<TVertex, TEdge, TCost>(
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex target, Func<TEdge, TCost> weight)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost> =>
+        Bidirectional(Topology<TVertex, TEdge>.Of(graph), source, target, weight);
+
+    /// <summary>
+    /// Finds up to <paramref name="k"/> loopless paths with the fewest edges from <paramref name="source"/> to
+    /// <paramref name="target"/>, shortest first (Yen's algorithm with every edge costing 1).
+    /// </summary>
+    /// <remarks>
+    /// Paths are told apart by their edges, so two parallel edges give two paths through the same vertices. When
+    /// fewer than <paramref name="k"/> loopless paths exist, all of them are returned.
+    /// </remarks>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <param name="source">The start vertex; must be in the graph.</param>
+    /// <param name="target">The vertex to reach; must be in the graph.</param>
+    /// <param name="k">The largest number of paths to return; must be positive.</param>
+    /// <param name="cancellationToken">Checked before each spur search.</param>
+    /// <returns>The paths in order of non-decreasing hop count; empty when <paramref name="target"/> cannot be reached.</returns>
+    /// <exception cref="ArgumentException"><paramref name="source"/> or <paramref name="target"/> is not in the graph.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="k"/> is zero or negative.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static IReadOnlyList<GraphPath<TVertex, TEdge, int>> KShortestPaths<TVertex, TEdge>(
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex target, int k, CancellationToken cancellationToken = default)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex> =>
+        UnweightedYen(Topology<TVertex, TEdge>.Of(graph), source, target, k, cancellationToken);
+
+    /// <inheritdoc cref="KShortestPaths{TVertex, TEdge}(IReadOnlyDirectedGraph{TVertex, TEdge}, TVertex, TVertex, int, CancellationToken)"/>
+    public static IReadOnlyList<GraphPath<TVertex, TEdge, int>> KShortestPaths<TVertex, TEdge>(
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex target, int k, CancellationToken cancellationToken = default)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex> =>
+        UnweightedYen(Topology<TVertex, TEdge>.Of(graph), source, target, k, cancellationToken);
+
+    /// <summary>
+    /// Finds up to <paramref name="k"/> cheapest loopless paths from <paramref name="source"/> to
+    /// <paramref name="target"/>, cheapest first (Yen's algorithm), in O(k · V · (V + E) log V).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The first path is the one <see cref="ShortestPath{TVertex, TEdge, TCost}(IReadOnlyDirectedGraph{TVertex, TEdge}, TVertex, TVertex, Func{TEdge, TCost})"/>
+    /// returns. Each further path is the cheapest loopless path not yet returned. Paths are told apart by their edges,
+    /// so two parallel edges give two paths through the same vertices. When fewer than <paramref name="k"/> loopless
+    /// paths exist, all of them are returned.
+    /// </para>
+    /// <para>
+    /// Ties are deterministic: among paths of equal cost, the one the algorithm found first comes first. The weight
+    /// selector is called at most once per edge.
+    /// </para>
+    /// </remarks>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <typeparam name="TCost">The cost type, inferred from <paramref name="weight"/>.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <param name="source">The start vertex; must be in the graph.</param>
+    /// <param name="target">The vertex to reach; must be in the graph.</param>
+    /// <param name="k">The largest number of paths to return; must be positive.</param>
+    /// <param name="weight">Gets the cost of an edge; must be finite and non-negative.</param>
+    /// <param name="cancellationToken">Checked before each spur search.</param>
+    /// <returns>The paths in order of non-decreasing cost; empty when <paramref name="target"/> cannot be reached.</returns>
+    /// <exception cref="ArgumentException"><paramref name="source"/> or <paramref name="target"/> is not in the graph.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="k"/> is zero or negative, or an examined edge has a negative or non-finite weight.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static IReadOnlyList<GraphPath<TVertex, TEdge, TCost>> KShortestPaths<TVertex, TEdge, TCost>(
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
+        TVertex source,
+        TVertex target,
+        int k,
+        Func<TEdge, TCost> weight,
+        CancellationToken cancellationToken = default)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost> =>
+        WeightedYen(Topology<TVertex, TEdge>.Of(graph), source, target, k, weight, cancellationToken);
+
+    /// <inheritdoc cref="KShortestPaths{TVertex, TEdge, TCost}(IReadOnlyDirectedGraph{TVertex, TEdge}, TVertex, TVertex, int, Func{TEdge, TCost}, CancellationToken)"/>
+    public static IReadOnlyList<GraphPath<TVertex, TEdge, TCost>> KShortestPaths<TVertex, TEdge, TCost>(
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
+        TVertex source,
+        TVertex target,
+        int k,
+        Func<TEdge, TCost> weight,
+        CancellationToken cancellationToken = default)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost> =>
+        WeightedYen(Topology<TVertex, TEdge>.Of(graph), source, target, k, weight, cancellationToken);
 
     /// <summary>
     /// Computes paths with the fewest edges from <paramref name="source"/> to every reachable vertex (breadth-first).
@@ -309,6 +433,43 @@ public static class ShortestPathExtensions
         ArgumentNullException.ThrowIfNull(weight);
         var tree = ShortestPathCore.Dijkstra<TVertex, TEdge, TCost, SelectorWeights<TEdge, TCost>>(topology, s, new SelectorWeights<TEdge, TCost>(topology.Edges, weight), t, heuristic: null);
         return tree.Found < 0 ? null : PathBuilder.Build(topology, s, t, tree.ParentEdge, tree.Cost[t]);
+    }
+
+    private static GraphPath<TVertex, TEdge, TCost>? Bidirectional<TVertex, TEdge, TCost>(
+        Topology<TVertex, TEdge> topology, TVertex source, TVertex target, Func<TEdge, TCost> weight)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost>
+    {
+        var s = topology.GetRequiredId(source, nameof(source), "source vertex");
+        var t = topology.GetRequiredId(target, nameof(target), "target vertex");
+        ArgumentNullException.ThrowIfNull(weight);
+        return ShortestPathCore.Bidirectional<TVertex, TEdge, TCost, SelectorWeights<TEdge, TCost>>(topology, s, t, new SelectorWeights<TEdge, TCost>(topology.Edges, weight));
+    }
+
+    private static IReadOnlyList<GraphPath<TVertex, TEdge, TCost>> WeightedYen<TVertex, TEdge, TCost>(
+        Topology<TVertex, TEdge> topology, TVertex source, TVertex target, int k, Func<TEdge, TCost> weight, CancellationToken cancellationToken)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost>
+    {
+        var s = topology.GetRequiredId(source, nameof(source), "source vertex");
+        var t = topology.GetRequiredId(target, nameof(target), "target vertex");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(k);
+        ArgumentNullException.ThrowIfNull(weight);
+        var weights = new CachedWeights<TEdge, TCost>(topology.Edges, weight, topology.EdgeCount);
+        return ReadOnlyResults.List(KShortestPathsCore.Yen<TVertex, TEdge, TCost, CachedWeights<TEdge, TCost>>(topology, s, t, k, weights, cancellationToken));
+    }
+
+    private static IReadOnlyList<GraphPath<TVertex, TEdge, int>> UnweightedYen<TVertex, TEdge>(
+        Topology<TVertex, TEdge> topology, TVertex source, TVertex target, int k, CancellationToken cancellationToken)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var s = topology.GetRequiredId(source, nameof(source), "source vertex");
+        var t = topology.GetRequiredId(target, nameof(target), "target vertex");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(k);
+        return ReadOnlyResults.List(KShortestPathsCore.Yen<TVertex, TEdge, int, UnitWeights>(topology, s, t, k, default, cancellationToken));
     }
 
     private static GraphPath<TVertex, TEdge, int>? Unweighted<TVertex, TEdge>(Topology<TVertex, TEdge> topology, TVertex source, TVertex target)

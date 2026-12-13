@@ -15,8 +15,6 @@ These algorithm families are planned:
 | Family | What it answers |
 |---|---|
 | Community detection (Louvain, Leiden) | Which groups of vertices are more connected to each other than to the rest. |
-| k shortest paths (Yen) | The best route, the second best, and so on, for alternatives and fallbacks. |
-| Bidirectional Dijkstra | One shortest path, found faster by searching from both ends. |
 | Graph isomorphism (VF2) | Whether two graphs are the same up to renaming their vertices. |
 
 Hard problems, such as a Hamiltonian cycle or the smallest number of colors, need a contract that general algorithms do not: a time limit and a best answer so far. They will be added only with that contract.
