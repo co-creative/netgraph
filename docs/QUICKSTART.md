@@ -1,6 +1,6 @@
 # Quickstart
 
-This page takes you from an empty project to the algorithms you will use most: building and changing a graph, traversal, shortest paths, search over graphs you never build, structure, spanning trees, flow and files. Every example is a complete program you can paste into a console app that references `Net.Code.Graph` ([Install](INSTALL.md) shows how).
+Each section below builds a graph and runs the algorithms you will use most, starting from an empty console project. Every example is a complete program you can paste into a console app that references `Net.Code.Graph` ([Install](INSTALL.md) shows how).
 
 The [playground](https://jhgbrt.github.io/graph/playground/) runs the same library in your browser and writes the C# for every question it answers. If graphs are new to you, start with the [graph theory course](graph-theory/README.md) instead.
 
@@ -37,7 +37,7 @@ graph.RemoveEdgeWhere(edge => edge.Source == "x"); // returns how many were remo
 // graph.Vertices == ["a", "c"], graph.EdgeCount == 0
 ```
 
-Removing is cheap: entries are marked and the graph compacts itself once, before the next read. Results computed before a removal keep their answers. Removing several vertices or edges at once with `RemoveVertexWhere` or `RemoveEdgeWhere` costs one pass.
+A removal marks entries, and the graph compacts itself once before the next read ([How graphs work](GRAPH_MODEL.md#changing-a-graph) explains why). Results computed before a removal keep their answers. Removing several vertices or edges at once with `RemoveVertexWhere` or `RemoveEdgeWhere` costs one pass.
 
 ## Find the cheapest route
 

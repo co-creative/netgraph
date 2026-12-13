@@ -12,9 +12,9 @@ The command reads GraphML, DOT or GML, writes `city-routes.html` next to the inp
 
 ## What you can do in the view
 
-When the page opens, the vertices spread out from the center and settle into a force-directed layout. Click a vertex to select it. A wave then travels outward through its shortest-path tree: each vertex lights up when the wave reaches it, at its true distance from the selected vertex. Vertices the wave never reaches stay dark, and the inspector on the right tells you how many vertices the selection can reach. With a vertex selected, click a second vertex to see the cheapest route between them, with its cost and the vertices along the way. If there is no route, the route bar says so and explains why.
+When the page opens, the vertices spread out from the center and settle into a force-directed layout. Click a vertex to select it. An animation then highlights its shortest-path tree, vertex by vertex in order of distance from the selected vertex. Vertices that cannot be reached stay unhighlighted, and the inspector on the right shows how many vertices the selection reaches. With a vertex selected, click a second vertex to see the cheapest route between them, with its cost and the vertices along the way. If there is no route, the route bar says so and explains why.
 
-![The wave spreading from one vertex](images/graph-view-wave.png)
+![The shortest-path tree of one vertex being highlighted](images/graph-view-wave.png)
 
 The rail on the left switches between views, each backed by a Net.Code.Graph algorithm:
 
@@ -75,7 +75,15 @@ Every analysis runs in C# with Net.Code.Graph when the page is generated, and th
 
 Routes need a shortest-path tree for every possible starting vertex, which takes space proportional to the square of the vertex count. The view therefore precomputes routes only for graphs of up to 400 vertices (`GraphViewOptions.RouteVertexLimit`); above that, clicking a vertex inspects it and every other view still works. For one route in a larger graph, use `graph run shortest-path`. Negative weights are supported on directed graphs through Bellman-Ford; when the graph has a negative cycle, routes are turned off and the inspector says why.
 
-The page draws with the browser's 2D canvas, and its speed depends mostly on the number of edges. Measured on a laptop with an integrated Intel Arc GPU in Microsoft Edge: a graph of 2,000 vertices and about 3,000 edges animates at 40 to 60 frames per second and settles within seconds; 20,000 vertices and about 30,000 edges runs at about 8 frames per second while the layout settles, which is usable but not smooth; a 100,000-vertex graph takes seconds per frame and is not practical to explore. Page generation is not the bottleneck at any of these sizes. A renderer that uses the graphics card (WebGL) for large graphs is planned, together with a live mode; see [What's next](ROADMAP.md). Graphs with self-loops have no proper coloring, so the Coloring view is turned off for them.
+The page draws with the browser's 2D canvas, and its speed depends mostly on the number of edges. Measured in Microsoft Edge on a laptop with an integrated Intel Arc GPU, while the layout settles:
+
+| Vertices | Edges | Frames per second |
+|---:|---:|---|
+| 2,000 | about 3,000 | 40 to 60, settles within seconds |
+| 20,000 | about 30,000 | about 8: usable, not smooth |
+| 100,000 | – | seconds per frame: not practical |
+
+Page generation is not the bottleneck at any of these sizes. A renderer that uses the graphics card (WebGL) for large graphs is planned, together with a live mode; see [What's next](ROADMAP.md). Graphs with self-loops have no proper coloring, so the Coloring view is turned off for them.
 
 ## Linking to a view and scripting it
 

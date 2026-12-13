@@ -1,6 +1,6 @@
 # Net.Code.Graph
 
-A graph library for modern .NET. You describe a graph in a few lines and ask it questions in one call. This file is the README shown on nuget.org for every Net.Code.Graph package; the [repository](https://github.com/jhgbrt/graph) has the full documentation.
+A graph library for .NET 11. You describe a graph in a few lines and ask it questions in one call. This file is the README shown on nuget.org for every Net.Code.Graph package; the [repository](https://github.com/jhgbrt/graph) has the full documentation.
 
 | Package | What it adds |
 |---|---|
@@ -41,4 +41,4 @@ The `graph` tool opens any GraphML, DOT or GML file as an interactive page with 
 - [Performance](https://github.com/jhgbrt/graph/blob/master/docs/PERFORMANCE.md), with the BenchmarkDotNet reports behind every number
 - [Graph CLI](https://github.com/jhgbrt/graph/blob/master/docs/GRAPH_CLI.md)
 
-Net.Code.Graph is 0.x alpha software: the API can still change between versions, and every change in behaviour is recorded in [`dev/decisions/`](https://github.com/jhgbrt/graph/tree/master/dev/decisions).
+Net.Code.Graph is 0.x alpha software: the API can still change between versions, and every change in behavior is recorded in [`dev/decisions/`](https://github.com/jhgbrt/graph/tree/master/dev/decisions).

@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Net.Code.Graph.Site;
 
 /// <summary>
-/// Colours code blocks at build time, so pages need no highlighting script. Covers the languages the documentation
+/// Colors code blocks at build time, so pages need no highlighting script. Covers the languages the documentation
 /// uses (C#, shell, PowerShell, DOT, JSON and XML) with a few token classes: keyword, type, string, comment, number.
 /// </summary>
 internal static partial class Highlighter

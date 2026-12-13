@@ -1,6 +1,6 @@
 # Net.Code.Graph
 
-A graph library for modern .NET. You describe a graph in a few lines and ask it questions in one call, and it answers several times faster than QuikGraph on the workloads we measure.
+A graph library for .NET 11. You describe a graph in a few lines and ask it questions in one call, and it answers several times faster than QuikGraph on the workloads we measure.
 
 ```csharp
 using Net.Code.Graph;
@@ -55,4 +55,4 @@ dotnet build
 dotnet test
 ```
 
-Net.Code.Graph is 0.x alpha software: the API can still change between versions, and every change in behaviour is recorded in [`dev/decisions/`](dev/decisions/).
+Net.Code.Graph is 0.x alpha software: the API can still change between versions, and every change in behavior is recorded in [`dev/decisions/`](dev/decisions/).

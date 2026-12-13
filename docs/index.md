@@ -149,7 +149,7 @@ digraph RouteMap {
 <section class="band">
 <div class="wrap">
 <h2>Performance against QuikGraph</h2>
-<p class="lead">Queries on a random directed graph of 100,000 vertices and 400,000 edges that is already built, against QuikGraph 2.5.0, measured with BenchmarkDotNet. These queries allocate 4 to 11 percent of the memory QuikGraph allocates.</p>
+<p class="lead">Queries on a random directed graph of 100,000 vertices and 400,000 edges that is already built, against QuikGraph 2.5.0, measured with BenchmarkDotNet. The warm queries allocate 8 to 11 percent of the memory QuikGraph allocates.</p>
 <div class="stats">
 <div class="stat"><b>13×</b><span>faster breadth-first search</span></div>
 <div class="stat"><b>8×</b><span>faster Dijkstra</span></div>

@@ -142,7 +142,7 @@ internal sealed class SiteLayout(SiteConfig config, SiteNavigation navigation, s
 
     private string Pager(SitePage page)
     {
-        var (previous, next) = navigation.Neighbours(page);
+        var (previous, next) = navigation.Neighbors(page);
         if (previous is null && next is null)
         {
             return string.Empty;

@@ -5,7 +5,7 @@
 
     <PackageId>Net.Code.Graph</PackageId>
     <Authors>Net.Code.Graph Contributors</Authors>
-    <Description>Modern .NET graph library focused on usability, deterministic behavior, and algorithm breadth.</Description>
+    <Description>Graph library for .NET 11: typed graphs, traversal, shortest paths, structure, spanning trees, flow, matching, ranking and GraphML.</Description>
     <PackageTags>graph;algorithms;dotnet</PackageTags>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>

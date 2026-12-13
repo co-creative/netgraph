@@ -24,7 +24,7 @@ Compared with the libraries above, it has no zero-copy views, no cancellation or
 
 ## What to take and what to leave
 
-Net.Code.Graph takes stable vertex identity on removal from petgraph and rustworkx. The planned features borrow masked views from NetworkX and the BGL, parallelism from NetworKit and rustworkx, generators and broad file-format support from NetworkX, and WebGL rendering with a worker-based layout from sigma.js and graphology. Direction-optimizing BFS and a single-instruction, multiple-data (SIMD) sparse product for PageRank bring the main GraphBLAS gains without adopting its programming model.
+Net.Code.Graph takes stable vertex identity on removal from petgraph and rustworkx, and access to incoming edges from the BGL and NetworkX. The planned features borrow masked views from NetworkX and the BGL, parallelism from NetworKit and rustworkx, generators and broad file-format support from NetworkX, and WebGL rendering with a worker-based layout from sigma.js and graphology. Direction-optimizing BFS and a single-instruction, multiple-data (SIMD) sparse product for PageRank bring the main GraphBLAS gains without adopting its programming model.
 
 Three things are deliberately left out. Untyped attribute dictionaries in the style of NetworkX would give up the typed edges and weight functions that make the API safe. Exposing integer ids publicly, as igraph does, would leak the storage layout into user code. Visitor callbacks in the style of the BGL are not offered: results are objects, and implicit search covers the cases where code must act during a search.
 

@@ -51,9 +51,15 @@ The implementation uses the techniques below, recorded in a [decision record](..
 
 ## Known gaps
 
-Building a graph is 1.8 times as fast as QuikGraph but allocates 1.47 times as much memory: 37.75 MB against 25.61 MB. A breakdown run, in [`BuildBenchmarks-breakdown.md`](benchmarks/2026-12-13/BuildBenchmarks-breakdown.md), splits that figure in three. Use that report for memory only: the machine was busy during the run, so its timings are not comparable with the table above. An empty graph with room reserved for 100,000 vertices and 400,000 edges allocates 13.9 MB; that is the storage itself. Reserving that room before adding the edges brings the build down to 32.21 MB, so growing the vertex dictionary and vertex arrays by doubling costs 5.5 MB. `Graph.CreateDirected` already reserves room for the edges when the input count is known, but it cannot know the vertex count in advance.
+Building a graph allocates 37.75 MB against QuikGraph's 25.61 MB. A breakdown run, in [`BuildBenchmarks-breakdown.md`](benchmarks/2026-12-13/BuildBenchmarks-breakdown.md), splits that figure into three parts. Use that report for memory only: the machine was busy during the run, so its timings are not comparable with the table above.
 
-The remaining 18.3 MB, 48 bytes per edge, is allocated while edges are added to storage that is already large enough. It comes from argument validation. `AddEdge` checks `edge`, `edge.Source` and `edge.Target` with `ArgumentNullException.ThrowIfNull(object)`, which boxes value types, and the same three checks run alone over the same edges allocate 18.31 MB. Removing the boxing and sizing the vertex storage from the input are open items; the saving is not claimed until a benchmark shows it.
+| Part | Allocated | Cause |
+|---|---:|---|
+| Storage | 13.9 MB | Room for 100,000 vertices and 400,000 edges. |
+| Growth | 5.5 MB | The vertex dictionary and arrays grow by doubling, because `Graph.CreateDirected` knows the edge count in advance but not the vertex count. |
+| Argument checks | 18.3 MB | 48 bytes per edge: `AddEdge` checks `edge`, `edge.Source` and `edge.Target` with `ArgumentNullException.ThrowIfNull(object)`, which boxes value types. |
+
+Removing the boxing and sizing the vertex storage from the input are open items; no saving is claimed until a benchmark shows it.
 
 Flow, matching, coloring, ranking, resilience, measurements and undirected structure analysis still use the previous dictionary-based implementations and are not benchmarked yet. They will move to the core one family at a time; see [What's next](ROADMAP.md).
 

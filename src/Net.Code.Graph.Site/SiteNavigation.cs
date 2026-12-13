@@ -79,7 +79,7 @@ internal sealed class SiteNavigation
         Sections.FirstOrDefault(pair => pair.Section.Id == sectionId).Entries?.FirstOrDefault(entry => entry.Page is not null)?.Page;
 
     /// <summary>The listed pages just before and after the page in reading order.</summary>
-    public (NavigationEntry? Previous, NavigationEntry? Next) Neighbours(SitePage page)
+    public (NavigationEntry? Previous, NavigationEntry? Next) Neighbors(SitePage page)
     {
         var index = PageOrder.ToList().FindIndex(entry => entry.Page == page);
         if (index < 0)

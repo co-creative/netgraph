@@ -1,6 +1,6 @@
 # Install
 
-Net.Code.Graph has two parts you can install: the library, a set of NuGet packages for your own .NET projects, and `graph`, a .NET global tool for working with graph files from a terminal. Both need the .NET 11 SDK. Nothing needs installing to try the library: the [playground](https://jhgbrt.github.io/graph/playground/) runs it in your browser.
+Net.Code.Graph ships as NuGet packages for your .NET projects and as `graph`, a .NET global tool for graph files. Both need the .NET 11 SDK. To try the library without installing anything, the [playground](https://jhgbrt.github.io/graph/playground/) runs it in your browser.
 
 ## The library
 

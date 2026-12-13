@@ -10,8 +10,6 @@ Every code example is a complete program, and the documentation's build compiles
 
 ## Chapters
 
-The first chapters build the vocabulary: what a graph is, how to model one and which kinds there are. The middle chapters answer the questions most graph work comes down to, such as what can be reached and what is cheapest. The later ones look at structure and the algorithm families built on it, and the practice lab puts everything together.
-
 1. [Vertices and edges](vertices-and-edges.md): what a graph is, and which services a web shop needs.
 2. [Modeling a graph](modeling-a-graph.md): choosing vertex and edge types, and what makes two vertices the same.
 3. [Types of graphs](types-of-graphs.md): directed, weighted, complete, bipartite and acyclic graphs, and which algorithms rely on which.

@@ -2,7 +2,7 @@
 
 Before a release, is the routing and dependency data in the source files sound enough for a go or no-go decision? A missing edge or a reversed arrow does not crash anything; it quietly produces a wrong route or a wrong build order. The cheapest place to catch it is before the data reaches production, with a few checks you can repeat on every change.
 
-## The idea
+## Look, change, ask again
 
 The fastest way to learn graphs, and to trust the graphs you build, is a short loop: look at the graph, change one thing, ask again, and explain what changed. Each turn of the loop separates two kinds of mistake that look alike from the outside: a modeling mistake, where the graph is not what you meant, and an algorithm mistake, where the question is not what you meant. Most surprises in the examples of this course are modeling mistakes.
 
@@ -43,6 +43,6 @@ graph run resilience --input cut-vertex-bridge.dot --json
 
 Every command can also print JSON with `--json`, which turns these checks into a step of a build pipeline that stops a release when, for example, a dependency cycle appears. [The graph tool](../GRAPH_CLI.md#in-a-build-pipeline) shows how, and lists every command, option and exit code.
 
-## Questions to reflect on
+## Shape checks first
 
-Which of your checks are about the shape of the graph, and which are about an answer? Shape checks, such as counts and directedness, are cheap and catch most modeling mistakes, so run them first. Which mismatches between the answer you expected and the answer you got pointed at the model rather than the algorithm? And which one command would you add to your own pipeline tomorrow?
+Run the checks on the shape of the graph, such as vertex and edge counts and directedness, before the checks on an answer. They are cheap and catch most modeling mistakes. When an answer differs from the one you expected, first check the model: in the examples of this course the cause was almost always the graph, not the algorithm.
