@@ -77,7 +77,7 @@ public sealed class GraphPlaygroundTests
         var graph = GraphPlayground.Load("digraph G { A -> B [weight=-1]; }");
 
         Assert.Null(graph.Error);
-        Assert.DoesNotContain("cost", GraphPlayground.DescribeShortestPath(graph, "A", "B"), StringComparison.Ordinal);
+        Assert.Equal("Edge weights must be non-negative.", GraphPlayground.DescribeShortestPath(graph, "A", "B"));
     }
 
     [Fact]
@@ -100,6 +100,38 @@ public sealed class GraphPlaygroundTests
         Assert.Contains("    new(\"A\", \"say \\\"hi\\\"\"),", code, StringComparison.Ordinal);
         Assert.Contains("graph.AddVertex(\"Lonely\");", code, StringComparison.Ordinal);
         Assert.DoesNotContain("Link", code, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""
+        <graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+          <key id="weight" for="edge" attr.name="weight" attr.type="double" />
+          <graph edgedefault="directed">
+            <node id="A" /><node id="B" /><node id="C" />
+            <edge source="A" target="B"><data key="weight">1</data></edge>
+            <edge source="B" target="C"><data key="weight">2</data></edge>
+            <edge source="A" target="C"><data key="weight">10</data></edge>
+          </graph>
+        </graphml>
+        """)]
+    [InlineData("""
+        graph [
+          directed 1
+          node [ id "A" ]
+          node [ id "B" ]
+          node [ id "C" ]
+          edge [ source "A" target "B" weight 1 ]
+          edge [ source "B" target "C" weight 2 ]
+          edge [ source "A" target "C" weight 10 ]
+        ]
+        """)]
+    public void GraphML_and_GML_are_detected_from_the_text_alone(string text)
+    {
+        var graph = GraphPlayground.Load(text);
+
+        Assert.Null(graph.Error);
+        Assert.True(graph.Document!.IsDirected);
+        Assert.Equal("A -> B -> C (cost 3)", GraphPlayground.DescribeShortestPath(graph, "A", "C"));
     }
 
     [Fact]

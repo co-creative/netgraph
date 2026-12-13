@@ -584,7 +584,7 @@
         {
           "id": "P15.6",
           "title": "Blazor WebAssembly playground on the site: edit DOT/GML/GraphML, live graph view, shortest path and generated C#, deployed by .github/workflows/pages.yml",
-          "status": "completed"
+          "status": "in_progress"
         }
       ]
     },

@@ -12,6 +12,8 @@ Current baseline:
 
 Primary inspiration is QuikGraph behavior, not QuikGraph internal structure.
 
+Two projects support the tool and the website without being packages of their own. `src/Net.Code.Graph.Formats` reads GraphML, DOT and GML text into a graph with string vertices and attributed edges; it is internal, not packaged, and ships inside the `graph` tool package, until a public reader API replaces it (checklist item P21.5). `src/Net.Code.Graph.Playground` is a Blazor WebAssembly app that runs the library in the browser on the documentation site; it reads text through the same `Formats` project as `graph view`, so both agree on formats and weight defaults, and `.github/workflows/pages.yml` publishes it under `/playground/`.
+
 ## Design Goals
 1. Make common graph tasks easy to discover and use.
 2. Keep a clear separation between graph data structures and algorithms.

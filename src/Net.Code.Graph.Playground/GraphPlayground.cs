@@ -72,7 +72,7 @@ internal static class GraphPlayground
         catch (ArgumentException exception)
         {
             // Dijkstra rejects negative weights; graph view still draws such graphs through Bellman-Ford.
-            return exception.Message;
+            return exception.ParamName is null ? exception.Message : exception.Message.Replace($" (Parameter '{exception.ParamName}')", string.Empty, StringComparison.Ordinal);
         }
     }
 
