@@ -34,7 +34,3 @@ Generators will build standard graphs from a seed, so that tests and benchmarks 
 ## Files and tools
 
 The library reads and writes GraphML. Reading and writing DOT and GML is available in the [graph tool](GRAPH_CLI.md) today and will move into the library, so that applications and the tool share one implementation. A bridge to Microsoft Automatic Graph Layout (MSAGL) exists in the source, and will be published as a package once it can hand a graph to MSAGL and read the layout back.
-
-## The graph view
-
-The [interactive graph view](VISUALIZATION.md) draws with the browser's 2D canvas, which stays smooth up to a few thousand edges. For larger graphs, a renderer that uses the graphics card is planned, together with a live mode in which `graph view` keeps running and answers route questions with the library, instead of the page computing them.

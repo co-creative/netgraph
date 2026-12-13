@@ -28,18 +28,21 @@ Algorithms that need an undirected graph, such as cut vertices, bridges, matchin
 graph view route-map.dot
 graph view network.graphml --weight-key cost --title "Network"
 graph view big.gml --output report.html --no-open
+graph view huge.graphml --live
 ```
 
 | Option | Meaning |
 |---|---|
 | `file` or `--input` | The graph file. Give one of the two. |
-| `--output` | Where to write the page. Default: the input name with `.html`, next to the input. |
+| `--output` | Where to write the page. Default: the input name with `.html`, next to the input. Not with `--live`. |
 | `--no-open` | Write the page without opening it. |
 | `--title` | The title shown on the page. |
 | `--weight-key` | The edge attribute that holds the weight; it must be on every edge. Without it, the view uses `weight` when every edge has a numeric `weight`, and counts steps otherwise. |
 | `--vertex-label-key` | The vertex attribute to show as its label. |
+| `--live` | Serve the page from this machine instead of writing it, and compute routes on demand, so they work at any graph size. The command prints the address and runs until Ctrl+C. |
+| `--renderer` | `auto` (the default), `canvas` or `webgl`. `auto` draws large graphs with the graphics card. |
 
-The page is self-contained and works offline. [Interactive graph view](VISUALIZATION.md) describes what it can do.
+The written page is self-contained and works offline. With `--live`, the page is served from `127.0.0.1` under a random address, and routes stop working once the command ends. [Interactive graph view](VISUALIZATION.md) describes what the page can do.
 
 ## inspect, render and convert
 
