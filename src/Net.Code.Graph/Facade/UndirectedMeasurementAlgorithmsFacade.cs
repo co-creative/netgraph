@@ -49,26 +49,32 @@ public sealed class UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
     /// Computes graph radius.
     /// </summary>
     /// <param name="weight">Edge weight selector.</param>
+    /// <param name="cancellationToken">A token that cancels the computation between searches.</param>
     /// <returns>The smallest eccentricity, or <see cref="double.PositiveInfinity"/> when no vertex reaches every other vertex.</returns>
     public double Radius(
-        Func<TEdge, double> weight) =>
-        _graph.Radius(weight);
+        Func<TEdge, double> weight,
+        CancellationToken cancellationToken = default) =>
+        _graph.Radius(weight, cancellationToken);
 
     /// <summary>
     /// Computes graph diameter.
     /// </summary>
     /// <param name="weight">Edge weight selector.</param>
+    /// <param name="cancellationToken">A token that cancels the computation between searches.</param>
     /// <returns>The largest eccentricity, or <see cref="double.PositiveInfinity"/> when the graph is not (strongly) connected.</returns>
     public double Diameter(
-        Func<TEdge, double> weight) =>
-        _graph.Diameter(weight);
+        Func<TEdge, double> weight,
+        CancellationToken cancellationToken = default) =>
+        _graph.Diameter(weight, cancellationToken);
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers.
     /// </summary>
     /// <param name="weight">Edge weight selector.</param>
+    /// <param name="cancellationToken">A token that cancels the computation between searches.</param>
     /// <returns>Distance metrics result.</returns>
     public DistanceMetricsResult<TVertex> DistanceMetrics(
-        Func<TEdge, double> weight) =>
-        _graph.DistanceMetrics(weight);
+        Func<TEdge, double> weight,
+        CancellationToken cancellationToken = default) =>
+        _graph.DistanceMetrics(weight, cancellationToken);
 }

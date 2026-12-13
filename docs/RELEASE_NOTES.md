@@ -22,6 +22,8 @@ Community detection finds groups of vertices that are more connected to each oth
 
 The new package `Net.Code.Graph.Msagl` lays a graph out with Microsoft Automatic Graph Layout (MSAGL) and reads the layout back into library types: `graph.ComputeLayout()` gives each vertex's position and size and each edge's route, with layered, multidimensional scaling or force-directed layout, and `ToSvg()` draws it. `graph render --layout msagl --format svg` writes an SVG image without Graphviz installed ([MSAGL layout](MSAGL.md)). The earlier adapter interfaces, which were never published, are gone.
 
+Flow, matching, coloring, Eulerian traversal, measurements, ranking and resilience now run on the id-indexed core, like shortest paths and traversal: 2.8 to 25 times faster on the measured graphs, and connectivity resilience 190 times faster, with far less memory ([Performance](PERFORMANCE.md#other-algorithm-families)). Maximum flow, Hopcroft-Karp matching, connectivity, distance measurements, centrality and PageRank take a `CancellationToken`, and distance measurements, centrality and PageRank run in parallel above a measured size, with the same result to the last bit. The minimum cut of a maximum flow now uses the graph's vertex comparer, so it is correct for vertices that are equal without being the same object.
+
 Adding edges with value-type vertices or edges no longer boxes them for the argument checks. Building a graph of 400,000 edges allocates 0.76 times as much memory as QuikGraph, where it allocated 1.47 times as much ([Performance](PERFORMANCE.md)).
 
 ## 0.1.0-alpha.2

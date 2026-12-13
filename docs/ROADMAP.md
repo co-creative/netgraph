@@ -2,17 +2,13 @@
 
 This page lists planned work. It has no dates, and the order can change; the [release notes](RELEASE_NOTES.md) list what has shipped. If something you need is missing, open an issue on [GitHub](https://github.com/jhgbrt/graph/issues).
 
-## Graph model
-
-Betweenness and closeness centrality and PageRank will accept a `CancellationToken` and run in parallel above a measured size, as all-pairs shortest paths do today.
-
 ## Algorithms
 
 Hard problems, such as a Hamiltonian cycle or the smallest number of colors, need a contract that general algorithms do not: a time limit and a best answer so far. They will be added only with that contract.
 
 ## Speed and memory
 
-Shortest paths, traversal, components, topological order and spanning trees run on the id-indexed core described in [Performance](PERFORMANCE.md). Flow, matching, coloring, ranking, measurements, resilience and the structure analysis of undirected graphs still use the earlier implementation; they give the same answers, and will move to the core one family at a time. A benchmark against rustworkx, igraph and NetworKit, on standard graphs from the SNAP and GAP collections, will put the numbers in a wider context.
+Every algorithm family runs on the id-indexed core described in [Performance](PERFORMANCE.md). A benchmark against rustworkx, igraph and NetworKit, on standard graphs from the SNAP and GAP collections, will put the numbers in a wider context.
 
 ## The graph view
 

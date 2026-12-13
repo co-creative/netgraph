@@ -1,5 +1,5 @@
-
 using Net.Code.Graph.Algorithms.Coloring;
+using Net.Code.Graph.Core;
 
 namespace Net.Code.Graph;
 
@@ -9,7 +9,8 @@ namespace Net.Code.Graph;
 public static class ColoringExtensions
 {
     /// <summary>
-    /// Computes a deterministic greedy vertex coloring.
+    /// Computes a deterministic greedy vertex coloring: vertices are colored in insertion order, each with the smallest
+    /// color that none of its already colored neighbors has. Runs in O(|V| + |E|).
     /// </summary>
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
@@ -25,76 +26,14 @@ public static class ColoringExtensions
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = graph.VertexComparer;
-        var orderedVertices = GetOrderedVertices(graph, comparer);
-        var colors = new Dictionary<TVertex, int>(orderedVertices.Count, comparer);
-        var usedColors = new HashSet<int>();
-
-        foreach (var vertex in orderedVertices)
+        var topology = Topology<TVertex, TEdge>.Of(graph);
+        var (colors, colorCount) = ColoringCore.Greedy(topology);
+        var colorByVertex = new Dictionary<TVertex, int>(topology.VertexCount, topology.Comparer);
+        for (var v = 0; v < topology.VertexCount; v++)
         {
-            usedColors.Clear();
-            foreach (var edge in graph.AdjacentEdges(vertex))
-            {
-                if (comparer.Equals(edge.Source, edge.Target))
-                {
-                    throw new InvalidOperationException(
-                        "Greedy coloring is undefined for graphs containing self-loops.");
-                }
-
-                var neighbor = comparer.Equals(edge.Source, vertex)
-                    ? edge.Target
-                    : edge.Source;
-                if (colors.TryGetValue(neighbor, out var neighborColor))
-                {
-                    usedColors.Add(neighborColor);
-                }
-            }
-
-            var color = 0;
-            while (usedColors.Contains(color))
-            {
-                color++;
-            }
-
-            colors[vertex] = color;
+            colorByVertex.Add(topology.Vertices[v], colors[v]);
         }
 
-        var colorCount = colors.Count == 0 ? 0 : colors.Values.Max() + 1;
-        return new GraphColoringResult<TVertex>(
-            new Dictionary<TVertex, int>(colors, comparer),
-            colorCount);
-    }
-
-    private static List<TVertex> GetOrderedVertices<TVertex, TEdge>(
-        IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex> comparer)
-        where TVertex : notnull
-        where TEdge : IEdge<TVertex>
-    {
-        var vertices = new List<TVertex>();
-        var seen = new HashSet<TVertex>(comparer);
-
-        foreach (var vertex in graph.Vertices)
-        {
-            if (seen.Add(vertex))
-            {
-                vertices.Add(vertex);
-            }
-        }
-
-        foreach (var edge in graph.Edges)
-        {
-            if (seen.Add(edge.Source))
-            {
-                vertices.Add(edge.Source);
-            }
-
-            if (seen.Add(edge.Target))
-            {
-                vertices.Add(edge.Target);
-            }
-        }
-
-        return vertices;
+        return new GraphColoringResult<TVertex>(colorByVertex, colorCount);
     }
 }

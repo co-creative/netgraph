@@ -163,17 +163,17 @@ M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
 M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.DirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
-M:Method:System.Double Diameter(System.Func<TEdge, System.Double> weight)
-M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics(System.Func<TEdge, System.Double> weight)
+M:Method:System.Double Diameter(System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics(System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
 M:Method:System.Double Eccentricity(TVertex source, System.Func<TEdge, System.Double> weight)
 M:Method:System.Int32 InDegree(TVertex vertex)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> InDegrees()
 M:Method:System.Int32 OutDegree(TVertex vertex)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> OutDegrees()
-M:Method:System.Double Radius(System.Func<TEdge, System.Double> weight)
+M:Method:System.Double Radius(System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.DirectedRankingAlgorithmsFacade<TVertex, TEdge>
-M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics()
-M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
+M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics(System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.DirectedSubgraphView<TVertex, TEdge>
 M:Method:System.Boolean ContainsVertex(TVertex vertex)
 M:Method:System.Collections.Generic.IEnumerable<TEdge> InEdges(TVertex vertex)
@@ -194,7 +194,7 @@ M:Method:System.String ToString()
 M:Property:TVertex Source
 M:Property:TVertex Target
 T:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge>
-M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarp(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector)
+M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarp(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.Graph
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Edge<TVertex>> CreateDirected<TVertex>(System.Collections.Generic.IEnumerable<Net.Code.Graph.Edge<TVertex>> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Edge<TVertex>> CreateDirected<TVertex>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
@@ -235,18 +235,18 @@ M:Method:Net.Code.Graph.UndirectedGraph<System.Int32, Net.Code.Graph.Edge<System
 T:Net.Code.Graph.GraphMeasurementExtensions
 M:Method:System.Int32 Degree<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex vertex)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Degrees<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
-M:Method:System.Double Diameter<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight)
-M:Method:System.Double Diameter<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight)
-M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight)
-M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight)
+M:Method:System.Double Diameter<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Double Diameter<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
 M:Method:System.Double Eccentricity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, System.Func<TEdge, System.Double> weight)
 M:Method:System.Double Eccentricity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex source, System.Func<TEdge, System.Double> weight)
 M:Method:System.Int32 InDegree<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex vertex)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> InDegrees<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Int32 OutDegree<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex vertex)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> OutDegrees<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
-M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight)
-M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight)
+M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.GraphViewExtensions
 M:Method:Net.Code.Graph.UndirectedGraphView<TVertex, TEdge> AsUndirected<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.ReversedGraphView<TVertex, TEdge> Reversed<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
@@ -293,9 +293,9 @@ M:Method:System.Boolean IsIsomorphicTo<TVertex, TEdge, TOtherEdge>(Net.Code.Grap
 M:Method:System.Boolean IsIsomorphicTo<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.MatchingExtensions
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
-M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Boolean> isLeftPartition)
+M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Boolean> isLeftPartition, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.MaximumFlowExtensions
-M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector)
+M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.MinimumSpanningTreeExtensions
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> KruskalMinimumSpanningForest<TVertex, TEdge, TCost>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight)
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> PrimMinimumSpanningForest<TVertex, TEdge, TCost>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight)
@@ -305,14 +305,14 @@ M:Method:System.IAsyncResult BeginInvoke(TNode node, System.Span<TItem> destinat
 M:Method:System.Int32 EndInvoke(System.IAsyncResult result)
 M:Method:System.Int32 Invoke(TNode node, System.Span<TItem> destination)
 T:Net.Code.Graph.RankingExtensions
-M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
-M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
-M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
-M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
+M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.ResilienceExtensions
-M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> ConnectivityResilience<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
-M:Method:System.Int32 EdgeConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
-M:Method:System.Int32 VertexConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> ConnectivityResilience<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Int32 EdgeConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Int32 VertexConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.ReversedEdge<TVertex, TEdge>
 M:Constructor:Net.Code.Graph.ReversedEdge<TVertex, TEdge>(TEdge Original)
 M:Method:System.Void Deconstruct(out TEdge Original)
@@ -550,21 +550,21 @@ M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximal()
-M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarp(System.Func<TVertex, System.Boolean> isLeftPartition)
+M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarp(System.Func<TVertex, System.Boolean> isLeftPartition, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
 M:Method:System.Int32 Degree(TVertex vertex)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Degrees()
-M:Method:System.Double Diameter(System.Func<TEdge, System.Double> weight)
-M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics(System.Func<TEdge, System.Double> weight)
+M:Method:System.Double Diameter(System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics(System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
 M:Method:System.Double Eccentricity(TVertex source, System.Func<TEdge, System.Double> weight)
-M:Method:System.Double Radius(System.Func<TEdge, System.Double> weight)
+M:Method:System.Double Radius(System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedRankingAlgorithmsFacade<TVertex, TEdge>
-M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics()
-M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
+M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics(System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedResilienceAlgorithmsFacade<TVertex, TEdge>
-M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> Connectivity()
-M:Method:System.Int32 EdgeConnectivity()
-M:Method:System.Int32 VertexConnectivity()
+M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> Connectivity(System.Threading.CancellationToken cancellationToken)
+M:Method:System.Int32 EdgeConnectivity(System.Threading.CancellationToken cancellationToken)
+M:Method:System.Int32 VertexConnectivity(System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> Kruskal<TCost>(System.Func<TEdge, TCost> weight)
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> Prim<TCost>(System.Func<TEdge, TCost> weight)

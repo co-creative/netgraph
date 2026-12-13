@@ -32,7 +32,7 @@ The result holds `MaxFlow`, the value of the flow; `EdgeFlows`, the flow on ever
 
 Capacities are `double` values and must be finite and non-negative; otherwise the method throws `ArgumentOutOfRangeException` on `capacitySelector`. The source and the sink must be in the graph (`ArgumentException` on `source` or `sink`) and must be different vertices (`ArgumentException` on `sink`).
 
-The algorithm repeatedly finds the shortest augmenting path with a breadth-first search over the remaining capacity, exploring edges in insertion order, so the same graph always gives the same flow. Undirected networks are modeled with an edge in each direction. To give a vertex a capacity, split it into an incoming and an outgoing vertex joined by one edge with that capacity.
+The algorithm repeatedly finds the shortest augmenting path with a breadth-first search over the remaining capacity, exploring edges in insertion order, so the same graph always gives the same flow. The source partition lists its vertices in the order that search reaches them, and it uses the graph's vertex comparer, so a `source` that equals a graph vertex without being the same object still lands on the source side only. An optional `CancellationToken` as the last argument is checked before each augmenting path; a canceled call throws `OperationCanceledException`. Undirected networks are modeled with an edge in each direction. To give a vertex a capacity, split it into an incoming and an outgoing vertex joined by one edge with that capacity.
 
 ## Complexity
 

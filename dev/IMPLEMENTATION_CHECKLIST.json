@@ -752,7 +752,7 @@
     {
       "id": "P19",
       "name": "Performance and Ergonomics Core",
-      "status": "in_progress",
+      "status": "done",
       "items": [
         {
           "id": "P19.1",
@@ -802,7 +802,8 @@
         {
           "id": "P19.10",
           "title": "Port flow, undirected structure, measurements, ranking, coloring, matching and resilience to the core (spanning trees done)",
-          "status": "in_progress"
+          "status": "done",
+          "notes": "All seven families on Topology with Legacy* oracles and differential tests; before/after in docs/benchmarks/2026-12-13/families."
         },
         {
           "id": "P19.11",
@@ -826,7 +827,8 @@
           "status": "done",
           "notes": "Guard.NotNull<T> instead of ThrowIfNull(object); build allocates 20.4 MB (was 37.75 MB), QuikGraph 26.9 MB."
         }
-      ]
+      ],
+      "notes": "Every family on the core; PERFORMANCE.md updated."
     },
     {
       "id": "P20",
@@ -875,8 +877,8 @@
         {
           "id": "P21.3",
           "title": "CancellationToken overloads; parallel all-pairs, betweenness, closeness and PageRank above a measured threshold",
-          "status": "in_progress",
-          "notes": "Cancellation and measured parallelism for Floyd-Warshall and Johnson done (docs/benchmarks/2026-12-13/AllPairsBenchmarks.md); centrality and PageRank with the core port."
+          "status": "done",
+          "notes": "Cancellation and measured, bit-identical parallelism: all-pairs, distance measurements, centrality, PageRank."
         },
         {
           "id": "P21.4",
