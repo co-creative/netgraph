@@ -2,7 +2,7 @@
 namespace Net.Code.Graph.Visualization;
 
 /// <summary>
-/// Controls how <see cref="GraphView"/> labels and weighs a graph.
+/// Controls how <see cref="GraphView"/> and <see cref="GraphViewServer"/> label, weigh and draw a graph.
 /// </summary>
 /// <typeparam name="TVertex">The vertex type.</typeparam>
 /// <typeparam name="TEdge">The edge type.</typeparam>
@@ -12,6 +12,11 @@ public sealed class GraphViewOptions<TVertex, TEdge>
 {
     /// <summary>The default for <see cref="RouteVertexLimit"/>.</summary>
     public const int DefaultRouteVertexLimit = 400;
+
+    /// <summary>
+    /// The number of vertices plus edges from which <see cref="GraphViewRenderer.Automatic"/> draws with WebGL.
+    /// </summary>
+    public const int WebGLThreshold = 5_000;
 
     /// <summary>Gets the page title. Defaults to "Graph".</summary>
     public string Title { get; init; } = "Graph";
@@ -26,9 +31,13 @@ public sealed class GraphViewOptions<TVertex, TEdge>
     public Func<TEdge, double>? EdgeWeight { get; init; }
 
     /// <summary>
-    /// Gets the largest vertex count for which routes are precomputed. The view stores a shortest-path tree for every
-    /// vertex, which takes O(V²) space; above this limit, pings and routes are turned off and every other view still
-    /// works. Defaults to <see cref="DefaultRouteVertexLimit"/>.
+    /// Gets the largest vertex count for which a static page precomputes routes. The page stores a shortest-path tree
+    /// for every vertex, which takes O(V²) space; above this limit, pings and routes are turned off and every other
+    /// view still works. <see cref="GraphViewServer"/> computes routes on demand and ignores this limit. Defaults to
+    /// <see cref="DefaultRouteVertexLimit"/>.
     /// </summary>
     public int RouteVertexLimit { get; init; } = DefaultRouteVertexLimit;
+
+    /// <summary>Gets how the page draws the graph. Defaults to <see cref="GraphViewRenderer.Automatic"/>.</summary>
+    public GraphViewRenderer Renderer { get; init; }
 }

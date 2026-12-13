@@ -6,6 +6,7 @@ namespace Net.Code.Graph.Visualization;
 /// <summary>The data embedded in the page. Vertices and edges are referred to by index.</summary>
 internal sealed record ViewModel(
     string Title,
+    string Renderer,
     bool Directed,
     bool Weighted,
     string[] Labels,
@@ -30,9 +31,11 @@ internal sealed record Analysis(
 
 /// <summary>
 /// Shortest-path trees for every source, as base64 little-endian arrays of V × V entries: the parent edge of each
-/// vertex (-1 for the source and unreached vertices) and its 32-bit float distance (NaN when unreached).
+/// vertex (-1 for the source and unreached vertices) and its 32-bit float distance (NaN when unreached). A live page has
+/// no precomputed trees (<c>Live</c> is set) and asks the server that serves it for one source at a time, which answers
+/// with the same record for a single row.
 /// </summary>
-internal sealed record Routes(bool Available, string? Reason, string? Parents, string? Distances);
+internal sealed record Routes(bool Available, string? Reason, string? Parents, string? Distances, bool Live = false);
 
 internal static class ViewModelJson
 {

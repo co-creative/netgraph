@@ -141,6 +141,38 @@ public sealed class GraphViewTests
     }
 
     [Fact]
+    public void Automatic_renderer_switches_to_WebGL_at_the_threshold()
+    {
+        const int threshold = GraphViewOptions<int, Edge<int>>.WebGLThreshold;
+        // A path of k vertices has k - 1 edges: 2k - 1 elements.
+        var below = PathGraph(threshold / 2);
+        var at = PathGraph((threshold / 2) + 1);
+
+        Assert.Equal("canvas", Data(GraphView.ToHtml(below)).GetProperty("renderer").GetString());
+        Assert.Equal("webgl", Data(GraphView.ToHtml(at)).GetProperty("renderer").GetString());
+        Assert.Contains("getContext(\"webgl2\"", GraphView.ToHtml(at), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Renderer_option_overrides_the_size()
+    {
+        var small = Graph.CreateDirected<int>([(1, 2)]);
+        var large = PathGraph(GraphViewOptions<int, Edge<int>>.WebGLThreshold);
+
+        Assert.Equal("webgl", Data(GraphView.ToHtml(small, new GraphViewOptions<int, Edge<int>> { Renderer = GraphViewRenderer.WebGL })).GetProperty("renderer").GetString());
+        Assert.Equal("canvas", Data(GraphView.ToHtml(large, new GraphViewOptions<int, Edge<int>> { Renderer = GraphViewRenderer.Canvas })).GetProperty("renderer").GetString());
+    }
+
+    [Fact]
+    public void Options_are_validated()
+    {
+        var graph = Graph.CreateDirected<int>([(1, 2)]);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => GraphView.ToHtml(graph, new GraphViewOptions<int, Edge<int>> { Renderer = (GraphViewRenderer)7 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => GraphView.ToHtml(graph, new GraphViewOptions<int, Edge<int>> { RouteVertexLimit = -1 }));
+    }
+
+    [Fact]
     public void Save_writes_the_page()
     {
         var path = Path.Combine(Path.GetTempPath(), $"graph-view-{Guid.NewGuid():N}.html");
@@ -162,6 +194,9 @@ public sealed class GraphViewTests
         var end = html.IndexOf("</script>", start, StringComparison.Ordinal);
         return JsonDocument.Parse(html[start..end]).RootElement.Clone();
     }
+
+    private static IReadOnlyDirectedGraph<int, Edge<int>> PathGraph(int vertices) =>
+        Graph.CreateDirected<int>([.. Enumerable.Range(0, vertices - 1).Select(i => (i, i + 1))]);
 
     private static string[] Labels(JsonElement data) => [.. data.GetProperty("labels").EnumerateArray().Select(l => l.GetString()!)];
 

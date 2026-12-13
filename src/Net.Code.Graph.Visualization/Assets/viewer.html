@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Net.Code.Graph.Visualization">
+<link rel="icon" href="data:,">
 <title><!--GRAPH_TITLE--></title>
 <style>
   :root {
@@ -20,8 +21,12 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--abyss-deep); color: var(--foam); font: 14px/1.45 var(--face); font-variant-numeric: tabular-nums; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none;
-    background: radial-gradient(circle at 42% 38%, #0e2d3d, #061821 70%); }
+  body { background: radial-gradient(circle at 42% 38%, #0e2d3d, #061821 70%); }
+  /* Two stacked canvases: #gl draws edges and vertices with WebGL on large graphs; #stage draws the rest and takes the pointer. */
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #stage { cursor: grab; touch-action: none; }
+  #gl { pointer-events: none; display: none; }
+  #gl.on { display: block; }
   canvas.dragging { cursor: grabbing; }
   canvas.over-node { cursor: pointer; }
 
@@ -109,6 +114,7 @@
 </style>
 </head>
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="stage" aria-label="Interactive graph drawing"></canvas>
 
 <header class="masthead">
@@ -155,91 +161,17 @@
 // Numbers follow the page language (English), not the browser locale: "cost 11.1", "1,204 vertices".
 const numberFormat = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
 const num = value => numberFormat.format(value);
-(() => {
-  const data = JSON.parse(document.getElementById("graph-data").textContent);
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- Data ----------------------------------------------------------------------------------------------
-  const n = data.labels.length;
-  const m = data.edgeSource.length;
-  const es = Int32Array.from(data.edgeSource);
-  const et = Int32Array.from(data.edgeTarget);
-  const a = data.analysis;
-  const routes = data.routes;
-
-  function decode(base64, Type) {
-    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-    return new Type(bytes.buffer);
-  }
-  const routeParent = routes.available ? decode(routes.parents, Int32Array) : null;
-  const routeDistance = routes.available ? decode(routes.distances, Float32Array) : null;
-
-  const degree = new Int32Array(n), inDegree = new Int32Array(n), outDegree = new Int32Array(n);
-  const adjacency = Array.from({ length: n }, () => []);
-  for (let e = 0; e < m; e++) {
-    const s = es[e], t = et[e];
-    outDegree[s]++; inDegree[t]++; degree[s]++; if (s !== t) degree[t]++;
-    adjacency[s].push(e); if (s !== t) adjacency[t].push(e);
-  }
-  const other = (e, v) => (es[e] === v ? et[e] : es[e]);
-
-  const rankOrder = Array.from({ length: n }, (_, i) => i).sort((x, y) => a.pageRank[y] - a.pageRank[x]);
-  const rankOf = new Int32Array(n); rankOrder.forEach((v, i) => (rankOf[v] = i));
-  const maxRank = n ? a.pageRank[rankOrder[0]] : 1, minRank = n ? a.pageRank[rankOrder[n - 1]] : 0;
-  const componentSize = new Int32Array(a.componentCount); a.components.forEach(c => componentSize[c]++);
-  const strongSize = a.strong ? (() => { const s = new Int32Array(n); a.strong.forEach(c => s[c]++); return s; })() : null;
-  const cyclic = new Uint8Array(n);
-  if (a.strong) for (let v = 0; v < n; v++) if (strongSize[a.strong[v]] > 1) cyclic[v] = 1;
-  if (data.directed) for (let e = 0; e < m; e++) if (es[e] === et[e]) cyclic[es[e]] = 1; // a self-loop is a cycle of length one
-  const cut = new Uint8Array(n); a.cutVertices.forEach(v => (cut[v] = 1));
-  const bridge = new Uint8Array(m); a.bridges.forEach(e => (bridge[e] = 1));
-  const inTree = new Uint8Array(m); a.spanningTree.forEach(e => (inTree[e] = 1));
-  const maxOf = values => { let max = 0; for (const value of values) if (value > max) max = value; return max; };
-  const layerCount = a.layers ? maxOf(a.layers) + 1 : 0;
-
-  // ---------- Palette -------------------------------------------------------------------------------------------
-  const hues = ["#6ee7f0", "#f6a5c0", "#b7e36f", "#ffc857", "#a8a3ff", "#ff9e6d", "#5fd3a6", "#e7b6ff", "#7fb4ff", "#f2e27a"];
-  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const palette = hues.map(hex);
-  const QUIET = hex("#86c5d0"), FOAM = hex("#dcebef"), SONAR = hex("#6ee7f0"), SIGNAL = hex("#ffc857"), ALARM = hex("#ff7a8a"), DIM = hex("#2a5261");
-  const heat = t => { // abyss teal to sonar to signal: influence
-    const stops = [hex("#2f6b7b"), hex("#6ee7f0"), hex("#ffc857"), hex("#fff4d6")];
-    const x = Math.min(0.999, Math.max(0, t)) * (stops.length - 1), i = Math.floor(x), f = x - i;
-    return stops[i].map((c, k) => c + (stops[i + 1][k] - c) * f);
-  };
-
-  // ---------- Layout state --------------------------------------------------------------------------------------
-  const x = new Float32Array(n), y = new Float32Array(n), vx = new Float32Array(n), vy = new Float32Array(n);
-  const fixed = new Uint8Array(n);
-  const radius = new Float32Array(n), radiusGoal = new Float32Array(n);
-  const color = new Float32Array(n * 3), colorGoal = new Float32Array(n * 3);
-  const glow = new Float32Array(n);            // wave hit flash, decays
-  const visibility = new Float32Array(n).fill(1), visibilityGoal = new Float32Array(n).fill(1);
-  const linkLength = n > 1500 ? 26 : n > 400 ? 34 : 46;
-  for (let v = 0; v < n; v++) { // seed: tight spiral so the opening burst unfolds from the centre
-    const r = 4 * Math.sqrt(v + 0.5), t = v * 2.399963;
-    x[v] = r * Math.cos(t); y[v] = r * Math.sin(t);
-  }
-  let alpha = 1, layered = false, layerMotion = 0;
-  let easing = true, dirty = true; // redraw flags: visual easing still running / something changed
-  const layerX = new Float32Array(n), layerY = new Float32Array(n);
-
-  function layoutLayers() {
-    if (!a.layers) return;
-    const rows = Array.from({ length: layerCount }, () => []);
-    for (let v = 0; v < n; v++) rows[a.layers[v]].push(v);
-    const gapX = linkLength * 3.2, gapY = linkLength * 1.15;
-    rows.forEach((row, i) => {
-      row.sort((p, q) => y[p] - y[q]);
-      row.forEach((v, j) => { layerX[v] = (i - (layerCount - 1) / 2) * gapX; layerY[v] = (j - (row.length - 1) / 2) * gapY; });
-    });
-  }
-
-  // Barnes-Hut quadtree for repulsion on larger graphs; its buffers are allocated once, not per tick.
-  const quadtree = (() => {
-    const cap = n > 350 ? n * 4 + 16 : 0;
-    return { cap, cx: new Float32Array(cap), cy: new Float32Array(cap), mass: new Float32Array(cap), body: new Int32Array(cap), child: new Int32Array(cap * 4), ox: new Float32Array(cap), oy: new Float32Array(cap), w: new Float32Array(cap), stack: new Int32Array(cap) };
-  })();
+/**
+ * The force layout: Barnes-Hut repulsion above 350 vertices, springs along edges and a pull towards the centre. It
+ * uses nothing from the page, so the same function also runs inside a worker for large graphs.
+ */
+function layoutEngine(n, es, et, degree, linkLength, x, y, vx, vy, fixed) {
+  const m = es.length;
+  // Barnes-Hut quadtree buffers, allocated once rather than per tick.
+  const cap = n > 350 ? n * 4 + 16 : 0;
+  const cx = new Float32Array(cap), cy = new Float32Array(cap), mass = new Float32Array(cap), body = new Int32Array(cap), child = new Int32Array(cap * 4);
+  const ox = new Float32Array(cap), oy = new Float32Array(cap), w = new Float32Array(cap), stack = new Int32Array(cap);
   function repulse(strength) {
     if (n <= 350) {
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
@@ -254,7 +186,6 @@ const num = value => numberFormat.format(value);
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (let i = 0; i < n; i++) { if (x[i] < minX) minX = x[i]; if (x[i] > maxX) maxX = x[i]; if (y[i] < minY) minY = y[i]; if (y[i] > maxY) maxY = y[i]; }
     const size = Math.max(maxX - minX, maxY - minY) + 1;
-    const { cap, cx, cy, mass, body, child, ox, oy, w, stack } = quadtree;
     cx.fill(0); cy.fill(0); mass.fill(0); body.fill(-1); child.fill(-1);
     let count = 1; ox[0] = minX; oy[0] = minY; w[0] = size;
     const quadrant = (node, i) => (x[i] >= ox[node] + w[node] / 2 ? 1 : 0) + (y[i] >= oy[node] + w[node] / 2 ? 2 : 0);
@@ -295,6 +226,285 @@ const num = value => numberFormat.format(value);
       }
     }
   }
+  return {
+    tick(alpha) {
+      repulse(linkLength * linkLength * 0.9 * alpha);
+      for (let e = 0; e < m; e++) {
+        const s = es[e], t = et[e]; if (s === t) continue;
+        const dx = x[t] - x[s], dy = y[t] - y[s], d = Math.sqrt(dx * dx + dy * dy) || 1;
+        const bias = degree[s] / (degree[s] + degree[t]);
+        const f = ((d - linkLength) / d) * 0.5 * alpha / Math.min(degree[s], degree[t]);
+        vx[t] -= dx * f * bias; vy[t] -= dy * f * bias; vx[s] += dx * f * (1 - bias); vy[s] += dy * f * (1 - bias);
+      }
+      for (let v = 0; v < n; v++) {
+        vx[v] -= x[v] * 0.012 * alpha; vy[v] -= y[v] * 0.012 * alpha;
+        if (fixed[v]) { vx[v] = vy[v] = 0; continue; }
+        vx[v] *= 0.6; vy[v] *= 0.6; x[v] += vx[v]; y[v] += vy[v];
+      }
+    },
+  };
+}
+
+/**
+ * The layout worker: runs layoutEngine off the main thread and posts positions back, so a large graph can be panned,
+ * zoomed and clicked while its layout settles. Messages: init, pin, unpin, heat, positions, pause.
+ */
+const layoutWorkerSource = `"use strict";
+const layoutEngine = ${layoutEngine.toString()};
+let engine = null, x, y, fixed, alpha = 1, paused = false, timer = 0;
+onmessage = ({ data: message }) => {
+  switch (message.type) {
+    case "init":
+      x = message.x; y = message.y; fixed = new Uint8Array(message.n); alpha = message.alpha;
+      engine = layoutEngine(message.n, message.es, message.et, message.degree, message.linkLength, x, y, new Float32Array(message.n), new Float32Array(message.n), fixed);
+      break;
+    case "pin": fixed[message.v] = 1; x[message.v] = message.x; y[message.v] = message.y; break;
+    case "unpin": fixed[message.v] = 0; break;
+    case "heat": alpha = Math.max(alpha, message.alpha); break;
+    case "positions": x.set(message.x); y.set(message.y); break;
+    case "pause": paused = message.paused; break;
+  }
+  schedule();
+};
+function schedule() { if (!timer && engine && !paused && alpha >= 0.004) timer = setTimeout(run, 0); }
+function run() {
+  timer = 0;
+  const start = performance.now();
+  do { engine.tick(alpha); alpha *= 0.985; } while (alpha >= 0.004 && !paused && performance.now() - start < 12);
+  postMessage({ x: x.slice(), y: y.slice(), alpha });
+  schedule();
+}`;
+
+/**
+ * Draws edges and vertices with WebGL 2: every edge and vertex is one instance of a small quad, so a frame costs a few
+ * draw calls whatever the size of the graph. Returns null when the browser has no WebGL 2.
+ */
+function createGlRenderer(canvas, onLost) {
+  let gl = null;
+  try { gl = canvas.getContext("webgl2", { antialias: true, premultipliedAlpha: true, depth: false, stencil: false }); } catch { gl = null; }
+  if (!gl) return null;
+  const compile = (type, source) => {
+    const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? "shader");
+    return shader;
+  };
+  const link = (vertex, fragment) => {
+    const program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex)); gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "program");
+    return program;
+  };
+  const header = "#version 300 es\nprecision highp float;\nuniform vec3 camera;\nuniform vec2 viewport;\n";
+  const toClip = "gl_Position = vec4(p / (viewport * 0.5) * vec2(1.0, -1.0), 0.0, 1.0);";
+  const fragment = "#version 300 es\nprecision mediump float;\nin vec4 tint;\nout vec4 color;\nvoid main() { color = tint; }";
+  let lines, circles;
+  try {
+    // An edge is a quad from one end to the other, widened in screen pixels. Lines thinner than a pixel fade instead.
+    lines = link(header + `
+layout(location = 0) in vec2 corner;
+layout(location = 1) in vec4 ends;
+layout(location = 2) in vec4 rgba;
+layout(location = 3) in float width;
+out vec4 tint;
+void main() {
+  vec2 p0 = (ends.xy - camera.xy) * camera.z, p1 = (ends.zw - camera.xy) * camera.z;
+  vec2 d = p1 - p0; float len = length(d);
+  vec2 dir = len > 1e-6 ? d / len : vec2(1.0, 0.0);
+  vec2 p = mix(p0, p1, corner.x) + vec2(-dir.y, dir.x) * corner.y * max(width, 1.0) * 0.5;
+  ${toClip}
+  float a = rgba.a * min(width, 1.0);
+  tint = vec4(rgba.rgb * a, a);
+}`, fragment);
+    // A vertex is a quad around its centre; the fragment shader cuts out an antialiased disc.
+    circles = link(header + `
+layout(location = 0) in vec2 corner;
+layout(location = 1) in vec3 disc;
+layout(location = 2) in vec4 rgba;
+out vec4 tint; out vec2 local; out float radius;
+void main() {
+  float r = disc.z + 1.0;
+  vec2 p = (disc.xy - camera.xy) * camera.z + corner * r;
+  ${toClip}
+  local = corner * r; radius = disc.z; tint = vec4(rgba.rgb * rgba.a, rgba.a);
+}`, "#version 300 es\nprecision mediump float;\nin vec4 tint; in vec2 local; in float radius;\nout vec4 color;\nvoid main() { color = tint * clamp(radius + 0.5 - length(local), 0.0, 1.0); }");
+  } catch (error) {
+    console.warn("WebGL renderer unavailable:", error);
+    return null;
+  }
+  canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); onLost(); });
+
+  const buffer = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
+  const lineCorners = buffer(new Float32Array([0, -1, 1, -1, 0, 1, 1, 1]));
+  const discCorners = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+  const attribute = (location, size, stride, offset) => {
+    gl.enableVertexAttribArray(location); gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset); gl.vertexAttribDivisor(location, 1);
+  };
+  const vao = (corners, instances, layout) => {
+    const array = gl.createVertexArray(); gl.bindVertexArray(array);
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instances); layout();
+    gl.bindVertexArray(null); return array;
+  };
+  // Quiet edges: positions only; colour and width are constant attributes for the whole draw.
+  const quietBuffer = gl.createBuffer(), strongBuffer = gl.createBuffer(), discBuffer = gl.createBuffer();
+  const quietVao = vao(lineCorners, quietBuffer, () => attribute(1, 4, 16, 0));
+  const strongVao = vao(lineCorners, strongBuffer, () => { attribute(1, 4, 36, 0); attribute(2, 4, 36, 16); attribute(3, 1, 36, 32); });
+  const discVao = vao(discCorners, discBuffer, () => { attribute(1, 3, 28, 0); attribute(2, 4, 28, 12); });
+  const growable = stride => ({ stride, data: new Float32Array(stride * 4096), count: 0 });
+  const reserve = (list, more) => {
+    const needed = (list.count + more) * list.stride;
+    if (needed > list.data.length) { const grown = new Float32Array(Math.max(needed, list.data.length * 2)); grown.set(list.data.subarray(0, list.count * list.stride)); list.data = grown; }
+  };
+  const quiet = growable(4), strong = growable(9), discs = growable(7);
+  const uniforms = program => ({ camera: gl.getUniformLocation(program, "camera"), viewport: gl.getUniformLocation(program, "viewport") });
+  const lineUniforms = uniforms(lines), discUniforms = uniforms(circles);
+
+  return {
+    begin() { quiet.count = strong.count = discs.count = 0; },
+    /** A quiet edge, drawn first in one colour. */
+    quiet(x1, y1, x2, y2) { reserve(quiet, 1); const o = quiet.count++ * 4, d = quiet.data; d[o] = x1; d[o + 1] = y1; d[o + 2] = x2; d[o + 3] = y2; },
+    /** An emphasised edge: colour as 0-255 components, width in screen pixels. */
+    line(x1, y1, x2, y2, c, alpha, width) {
+      reserve(strong, 1); const o = strong.count++ * 9, d = strong.data;
+      d[o] = x1; d[o + 1] = y1; d[o + 2] = x2; d[o + 3] = y2; d[o + 4] = c[0] / 255; d[o + 5] = c[1] / 255; d[o + 6] = c[2] / 255; d[o + 7] = alpha; d[o + 8] = width;
+    },
+    /** A filled disc: radius in screen pixels. */
+    disc(cx, cy, radius, r, g, b, alpha) {
+      reserve(discs, 1); const o = discs.count++ * 7, d = discs.data;
+      d[o] = cx; d[o + 1] = cy; d[o + 2] = radius; d[o + 3] = r / 255; d[o + 4] = g / 255; d[o + 5] = b / 255; d[o + 6] = alpha;
+    },
+    end(camera, width, height, quietColor, quietAlpha, quietWidth) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(lines);
+      gl.uniform3f(lineUniforms.camera, camera.x, camera.y, camera.k); gl.uniform2f(lineUniforms.viewport, width, height);
+      if (quiet.count) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, quietBuffer); gl.bufferData(gl.ARRAY_BUFFER, quiet.data.subarray(0, quiet.count * 4), gl.DYNAMIC_DRAW);
+        gl.bindVertexArray(quietVao);
+        gl.vertexAttrib4f(2, quietColor[0] / 255, quietColor[1] / 255, quietColor[2] / 255, quietAlpha); gl.vertexAttrib1f(3, quietWidth);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, quiet.count);
+      }
+      if (strong.count) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, strongBuffer); gl.bufferData(gl.ARRAY_BUFFER, strong.data.subarray(0, strong.count * 9), gl.DYNAMIC_DRAW);
+        gl.bindVertexArray(strongVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, strong.count);
+      }
+      if (discs.count) {
+        gl.useProgram(circles);
+        gl.uniform3f(discUniforms.camera, camera.x, camera.y, camera.k); gl.uniform2f(discUniforms.viewport, width, height);
+        gl.bindBuffer(gl.ARRAY_BUFFER, discBuffer); gl.bufferData(gl.ARRAY_BUFFER, discs.data.subarray(0, discs.count * 7), gl.DYNAMIC_DRAW);
+        gl.bindVertexArray(discVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, discs.count);
+      }
+      gl.bindVertexArray(null);
+    },
+  };
+}
+
+(() => {
+  const data = JSON.parse(document.getElementById("graph-data").textContent);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Data ----------------------------------------------------------------------------------------------
+  const n = data.labels.length;
+  const m = data.edgeSource.length;
+  const es = Int32Array.from(data.edgeSource);
+  const et = Int32Array.from(data.edgeTarget);
+  const a = data.analysis;
+  const routes = data.routes;
+  // A live page is served by `graph view --live` (GraphViewServer), which computes one shortest-path tree per click.
+  const live = routes.live === true;
+
+  function decode(base64, Type) {
+    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+    return new Type(bytes.buffer);
+  }
+  const staticParents = routes.available && !live ? decode(routes.parents, Int32Array) : null;
+  const staticDistances = routes.available && !live ? decode(routes.distances, Float32Array) : null;
+
+  const degree = new Int32Array(n), inDegree = new Int32Array(n), outDegree = new Int32Array(n);
+  const adjacency = Array.from({ length: n }, () => []);
+  for (let e = 0; e < m; e++) {
+    const s = es[e], t = et[e];
+    outDegree[s]++; inDegree[t]++; degree[s]++; if (s !== t) degree[t]++;
+    adjacency[s].push(e); if (s !== t) adjacency[t].push(e);
+  }
+  const other = (e, v) => (es[e] === v ? et[e] : es[e]);
+
+  const rankOrder = Array.from({ length: n }, (_, i) => i).sort((x, y) => a.pageRank[y] - a.pageRank[x]);
+  const rankOf = new Int32Array(n); rankOrder.forEach((v, i) => (rankOf[v] = i));
+  const maxRank = n ? a.pageRank[rankOrder[0]] : 1, minRank = n ? a.pageRank[rankOrder[n - 1]] : 0;
+  const componentSize = new Int32Array(a.componentCount); a.components.forEach(c => componentSize[c]++);
+  const strongSize = a.strong ? (() => { const s = new Int32Array(n); a.strong.forEach(c => s[c]++); return s; })() : null;
+  const cyclic = new Uint8Array(n);
+  if (a.strong) for (let v = 0; v < n; v++) if (strongSize[a.strong[v]] > 1) cyclic[v] = 1;
+  if (data.directed) for (let e = 0; e < m; e++) if (es[e] === et[e]) cyclic[es[e]] = 1; // a self-loop is a cycle of length one
+  const cut = new Uint8Array(n); a.cutVertices.forEach(v => (cut[v] = 1));
+  const cycleEdges = [];
+  if (a.strong) for (let e = 0; e < m; e++) if (a.strong[es[e]] === a.strong[et[e]] && cyclic[es[e]]) cycleEdges.push(e);
+  const maxOf = values => { let max = 0; for (const value of values) if (value > max) max = value; return max; };
+  const layerCount = a.layers ? maxOf(a.layers) + 1 : 0;
+
+  // ---------- Palette -------------------------------------------------------------------------------------------
+  const hues = ["#6ee7f0", "#f6a5c0", "#b7e36f", "#ffc857", "#a8a3ff", "#ff9e6d", "#5fd3a6", "#e7b6ff", "#7fb4ff", "#f2e27a"];
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const palette = hues.map(hex);
+  const QUIET = hex("#86c5d0"), FOAM = hex("#dcebef"), SONAR = hex("#6ee7f0"), SIGNAL = hex("#ffc857"), ALARM = hex("#ff7a8a"), DIM = hex("#2a5261"), MIST = hex("#8fb1bb");
+  const heat = t => { // abyss teal to sonar to signal: influence
+    const stops = [hex("#2f6b7b"), hex("#6ee7f0"), hex("#ffc857"), hex("#fff4d6")];
+    const x = Math.min(0.999, Math.max(0, t)) * (stops.length - 1), i = Math.floor(x), f = x - i;
+    return stops[i].map((c, k) => c + (stops[i + 1][k] - c) * f);
+  };
+
+  // ---------- Layout state --------------------------------------------------------------------------------------
+  const x = new Float32Array(n), y = new Float32Array(n), vx = new Float32Array(n), vy = new Float32Array(n);
+  const fixed = new Uint8Array(n);
+  const radius = new Float32Array(n), radiusGoal = new Float32Array(n);
+  const color = new Float32Array(n * 3), colorGoal = new Float32Array(n * 3);
+  const glow = new Float32Array(n);            // wave hit flash, decays
+  const visibility = new Float32Array(n).fill(1), visibilityGoal = new Float32Array(n).fill(1);
+  const linkLength = n > 1500 ? 26 : n > 400 ? 34 : 46;
+  for (let v = 0; v < n; v++) { // seed: tight spiral so the opening burst unfolds from the centre
+    const r = 4 * Math.sqrt(v + 0.5), t = v * 2.399963;
+    x[v] = r * Math.cos(t); y[v] = r * Math.sin(t);
+  }
+  let alpha = 1, layered = false, layerMotion = 0;
+  let easing = true, dirty = true; // redraw flags: visual easing still running / something changed
+  const layerX = new Float32Array(n), layerY = new Float32Array(n);
+  const engine = layoutEngine(n, es, et, degree, linkLength, x, y, vx, vy, fixed);
+
+  // Large graphs lay out in a worker, so the page stays responsive while a tick takes tens of milliseconds.
+  const WORKER_VERTICES = 3000;
+  let layoutWorker = null;
+  if (n >= WORKER_VERTICES && typeof Worker === "function") {
+    try {
+      const url = URL.createObjectURL(new Blob([layoutWorkerSource], { type: "text/javascript" }));
+      layoutWorker = new Worker(url);
+      URL.revokeObjectURL(url);
+      layoutWorker.onmessage = ({ data: message }) => {
+        if (!layoutWorker) return;
+        x.set(message.x); y.set(message.y); alpha = message.alpha;
+        if (pointer && pointer.node >= 0 && pointer.moved) { x[pointer.node] = pointer.wx; y[pointer.node] = pointer.wy; }
+        if (!reduceMotion || now() - lastDraw > 1000 || alpha < 0.004) dirty = true;
+      };
+      layoutWorker.onerror = event => { event.preventDefault(); layoutWorker?.terminate(); layoutWorker = null; }; // fall back to the main thread
+      layoutWorker.postMessage({ type: "init", n, es, et, degree, linkLength, x: x.slice(), y: y.slice(), alpha });
+    } catch {
+      layoutWorker = null;
+    }
+  }
+  const tellLayout = message => layoutWorker?.postMessage(message);
+
+  function layoutLayers() {
+    if (!a.layers) return;
+    const rows = Array.from({ length: layerCount }, () => []);
+    for (let v = 0; v < n; v++) rows[a.layers[v]].push(v);
+    const gapX = linkLength * 3.2, gapY = linkLength * 1.15;
+    rows.forEach((row, i) => {
+      row.sort((p, q) => y[p] - y[q]);
+      row.forEach((v, j) => { layerX[v] = (i - (layerCount - 1) / 2) * gapX; layerY[v] = (j - (row.length - 1) / 2) * gapY; });
+    });
+  }
 
   function tick() {
     if (layered) {
@@ -305,22 +515,11 @@ const num = value => numberFormat.format(value);
       }
       return;
     }
-    if (alpha < 0.004) return;
-    repulse(linkLength * linkLength * 0.9 * alpha);
-    for (let e = 0; e < m; e++) {
-      const s = es[e], t = et[e]; if (s === t) continue;
-      const dx = x[t] - x[s], dy = y[t] - y[s], d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const bias = degree[s] / (degree[s] + degree[t]);
-      const f = ((d - linkLength) / d) * 0.5 * alpha / Math.min(degree[s], degree[t]);
-      vx[t] -= dx * f * bias; vy[t] -= dy * f * bias; vx[s] += dx * f * (1 - bias); vy[s] += dy * f * (1 - bias);
-    }
-    for (let v = 0; v < n; v++) {
-      vx[v] -= x[v] * 0.012 * alpha; vy[v] -= y[v] * 0.012 * alpha;
-      if (fixed[v]) { vx[v] = vy[v] = 0; continue; }
-      vx[v] *= 0.6; vy[v] *= 0.6; x[v] += vx[v]; y[v] += vy[v];
-    }
+    if (alpha < 0.004 || layoutWorker) return;
+    engine.tick(alpha);
     alpha *= 0.985;
   }
+  function heatLayout(value) { alpha = Math.max(alpha, value); tellLayout({ type: "heat", alpha: value }); }
 
   // ---------- Views ---------------------------------------------------------------------------------------------
   const lenses = [
@@ -354,8 +553,11 @@ const num = value => numberFormat.format(value);
     easing = true; dirty = true;
     const wasLayered = layered;
     layered = lens === "layers";
-    if (layered && !wasLayered) layoutLayers();
-    if (!layered && wasLayered) alpha = Math.max(alpha, 0.35);
+    if (layered && !wasLayered) { layoutLayers(); tellLayout({ type: "pause", paused: true }); }
+    if (!layered && wasLayered) {
+      tellLayout({ type: "positions", x: x.slice(), y: y.slice() }); tellLayout({ type: "pause", paused: false });
+      heatLayout(0.35);
+    }
     renderLegend();
     document.querySelectorAll("#lenses button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lens === lens)));
   }
@@ -405,30 +607,86 @@ const num = value => numberFormat.format(value);
     });
   }
 
+  // ---------- Shortest-path trees -------------------------------------------------------------------------------
+  // A tree is { parents, distances } for one source: the parent edge of every vertex (-1 for the source and unreached
+  // vertices) and its distance (NaN when unreached). A static page slices them out of its precomputed rows; a live page
+  // asks its server and keeps the last few answers. An entry may also be { loading } or { reason }.
+  const trees = new Map();
+  const TREE_CACHE = 8;
+  let liveError = null;
+  function treeOf(source) {
+    if (!routes.available || source < 0) return null;
+    if (!live) {
+      let tree = trees.get(source);
+      if (!tree) {
+        if (trees.size >= TREE_CACHE) trees.delete(trees.keys().next().value);
+        tree = { parents: staticParents.subarray(source * n, source * n + n), distances: staticDistances.subarray(source * n, source * n + n) };
+        trees.set(source, tree);
+      }
+      return tree;
+    }
+    const tree = trees.get(source);
+    return tree && tree.parents ? tree : null;
+  }
+  /** Why the selected vertex has no tree yet: still loading, a server reason, or the server is gone; null when it has one. */
+  function treeNote(source) {
+    if (!routes.available) return routes.reason ?? "";
+    if (!live) return null;
+    const tree = trees.get(source);
+    if (tree?.reason) return tree.reason;
+    if (liveError) return liveError;
+    return tree?.parents ? null : "Finding routes…";
+  }
+  function requestTree(source) {
+    if (trees.has(source)) return;
+    trees.set(source, { loading: true });
+    fetch(`tree?from=${source}`, { cache: "no-store" })
+      .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+      .then(answer => {
+        liveError = null;
+        trees.set(source, answer.available
+          ? { parents: decode(answer.parents, Int32Array), distances: decode(answer.distances, Float32Array) }
+          : { reason: answer.reason ?? "" });
+        for (const key of trees.keys()) if (trees.size > TREE_CACHE && key !== selected) trees.delete(key);
+        if (selected === source) { startWave(source); renderInspector(); renderRoute(); }
+      })
+      .catch(() => {
+        trees.delete(source);
+        liveError = "The graph view server has stopped, so routes cannot be computed. Run graph view --live again.";
+        if (selected === source) { renderInspector(); renderRoute(); }
+      });
+  }
+
   // ---------- Selection, waves and routes -----------------------------------------------------------------------
   let selected = -1, routeTo = -1, hovered = -1;
-  let wave = null; // { source, start, duration, max }
+  let wave = null; // { source, tree, start, duration, max }
   const visited = new Set(); // vertices already flashed by the current wave
   const now = () => performance.now();
 
-  function distance(source, v) { return routeDistance[source * n + v]; }
-  function parentEdge(source, v) { return routeParent[source * n + v]; }
+  function startWave(source) {
+    const tree = treeOf(source);
+    if (!tree) { wave = null; return; }
+    let max = 0;
+    for (let u = 0; u < n; u++) { const d = tree.distances[u]; if (!Number.isNaN(d) && d > max) max = d; }
+    visited.clear(); easing = true; dirty = true;
+    wave = { source, tree, start: now(), duration: reduceMotion ? 1 : 900 + Math.min(1600, Math.sqrt(n) * 60), max: max || 1 };
+  }
 
   function select(v) {
-    selected = v; routeTo = -1; visited.clear(); easing = true; dirty = true;
+    selected = v; routeTo = -1; visited.clear(); easing = true; dirty = true; wave = null;
     if (v >= 0 && routes.available) {
-      let max = 0;
-      for (let u = 0; u < n; u++) { const d = distance(v, u); if (!Number.isNaN(d) && d > max) max = d; }
-      wave = { source: v, start: now(), duration: reduceMotion ? 1 : 900 + Math.min(1600, Math.sqrt(n) * 60), max: max || 1 };
-    } else {
-      wave = null;
+      if (live && !treeOf(v)) requestTree(v);
+      else startWave(v);
     }
     renderInspector(); renderRoute(); hideHint(); syncHash();
   }
 
   const isVertex = v => Number.isInteger(v) && v >= 0 && v < n;
 
-  /** Shows the route from the selected vertex to v; returns false when there is no selection, no routes, or v is not another vertex. */
+  /**
+   * Shows the route from the selected vertex to v; returns false when there is no selection, no routes, or v is not
+   * another vertex. On a live page the route appears as soon as the server has answered.
+   */
   function setRoute(v) {
     if (selected < 0 || !routes.available || !isVertex(v) || v === selected) return false;
     routeTo = v; renderRoute(); syncHash();
@@ -458,17 +716,17 @@ const num = value => numberFormat.format(value);
     if (to !== null) setRoute(data.labels.indexOf(to));
   }
 
-  function routeVertices(source, target) {
+  function routeVertices(tree, source, target) {
     const path = [target];
     for (let v = target, guard = 0; v !== source && guard <= n; guard++) {
-      const e = parentEdge(source, v); if (e < 0) return null;
+      const e = tree.parents[v]; if (e < 0) return null;
       v = other(e, v); path.push(v);
     }
     return path.reverse();
   }
-  function routeEdges(source, target) {
+  function routeEdges(tree, source, target) {
     const list = [];
-    for (let v = target, guard = 0; v !== source && guard <= n; guard++) { const e = parentEdge(source, v); if (e < 0) return null; list.push(e); v = other(e, v); }
+    for (let v = target, guard = 0; v !== source && guard <= n; guard++) { const e = tree.parents[v]; if (e < 0) return null; list.push(e); v = other(e, v); }
     return list.reverse();
   }
 
@@ -493,13 +751,14 @@ const num = value => numberFormat.format(value);
     if (data.directed) rows.push(["On a cycle", cyclic[v] ? "yes" : "no"]);
     if (a.layers) rows.push(["Layer", a.layers[v] + 1]);
     if (cut[v]) rows.push(["Cut vertex", "yes"]);
-    let reach = "";
-    if (routes.available) {
-      let reached = 0; for (let u = 0; u < n; u++) if (!Number.isNaN(distance(v, u))) reached++;
+    const tree = treeOf(v);
+    let reach;
+    if (tree) {
+      let reached = 0; for (let u = 0; u < n; u++) if (!Number.isNaN(tree.distances[u])) reached++;
       rows.push(["Reaches", `${num(reached - 1)} of ${num(n - 1)}`]);
       reach = `<p class="note">Click another vertex to see the ${data.weighted ? "cheapest" : "shortest"} route to it.</p>`;
     } else {
-      reach = `<p class="note">${escapeHtml(routes.reason ?? "")}</p>`;
+      reach = `<p class="note">${escapeHtml(treeNote(v) ?? "")}</p>`;
     }
     el.innerHTML = `<h2>${escapeHtml(data.labels[v])}</h2><dl>${rows.map(([k, val]) => `<dt>${k}</dt><dd>${typeof val === "number" ? num(val) : val}</dd>`).join("")}</dl>${reach}`;
     el.classList.add("open");
@@ -509,11 +768,14 @@ const num = value => numberFormat.format(value);
     const el = document.getElementById("route");
     dirty = true;
     if (selected < 0 || routeTo < 0) { el.classList.remove("open"); return; }
-    const path = routeVertices(selected, routeTo);
-    if (!path) {
+    const tree = treeOf(selected);
+    const path = tree ? routeVertices(tree, selected, routeTo) : null;
+    if (!tree) {
+      el.innerHTML = `<b>No route yet</b><span>${escapeHtml(treeNote(selected) ?? "")}</span>`;
+    } else if (!path) {
       el.innerHTML = `<b>No route</b><span>${escapeHtml(data.labels[routeTo])} cannot be reached from ${escapeHtml(data.labels[selected])}${data.directed ? " along the edge directions" : ""}.</span>`;
     } else {
-      const d = distance(selected, routeTo);
+      const d = tree.distances[routeTo];
       const steps = path.length - 1;
       const cost = data.weighted ? `cost ${fmt(+d.toPrecision(7))}` : `${steps} ${steps === 1 ? "step" : "steps"}`;
       const names = path.length <= 7 ? path.map(v => data.labels[v]) : [...path.slice(0, 3).map(v => data.labels[v]), "…", ...path.slice(-3).map(v => data.labels[v])];
@@ -525,13 +787,14 @@ const num = value => numberFormat.format(value);
   // ---------- Camera ----------------------------------------------------------------------------------------------
   const canvas = document.getElementById("stage");
   const ctx = canvas.getContext("2d");
+  const glCanvas = document.getElementById("gl");
   let width = 0, height = 0, dpr = 1;
   const camera = { x: 0, y: 0, k: 1 };
   let flight = null;
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     width = innerWidth; height = innerHeight;
-    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    for (const c of [canvas, glCanvas]) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }
   }
   function bounds(list) {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -556,16 +819,21 @@ const num = value => numberFormat.format(value);
   const toScreen = (px, py) => [(px - camera.x) * camera.k + width / 2, (py - camera.y) * camera.k + height / 2];
   const toWorld = (sx, sy) => [(sx - width / 2) / camera.k + camera.x, (sy - height / 2) / camera.k + camera.y];
 
+  // ---------- Renderer ----------------------------------------------------------------------------------------------
+  // data.renderer is "webgl" for large graphs (see GraphViewOptions.Renderer); without WebGL 2 the page draws with the
+  // 2D canvas, which also takes over if the graphics card resets.
+  let glRenderer = data.renderer === "webgl" ? createGlRenderer(glCanvas, () => { glRenderer = null; glCanvas.classList.remove("on"); dirty = true; }) : null;
+  if (glRenderer) glCanvas.classList.add("on");
+
   // ---------- Drawing ---------------------------------------------------------------------------------------------
   // Vertices grow with the square root of the zoom: legible when zoomed out, not huge when zoomed in.
   const drawn = v => radius[v] / Math.sqrt(camera.k);
   const rgb = (c, al = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al})`;
-  function nodeColor(v) { return [color[v * 3], color[v * 3 + 1], color[v * 3 + 2]]; }
 
-  function draw() {
-    const t = now();
+  /** Ease camera flights and lens changes toward their goals; shared by both renderers. */
+  function advance() {
     if (flight) {
-      const p = Math.min(1, (t - flight.start) / flight.duration), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const p = Math.min(1, (now() - flight.start) / flight.duration), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       camera.x = flight.from.x + (flight.to.x - flight.from.x) * e;
       camera.y = flight.from.y + (flight.to.y - flight.from.y) * e;
       camera.k = flight.from.k * Math.pow(flight.to.k / flight.from.k, e);
@@ -582,93 +850,122 @@ const num = value => numberFormat.format(value);
       }
       easing = change > 0.02;
     }
+  }
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height); // the backdrop is CSS, so it is not repainted every frame
-
-    ctx.setTransform(dpr * camera.k, 0, 0, dpr * camera.k, dpr * (width / 2 - camera.x * camera.k), dpr * (height / 2 - camera.y * camera.k));
-    const px = 1 / camera.k; // one screen pixel in world units
+  /** Everything a frame emphasises, computed once and drawn by either renderer. Widths are in screen pixels. */
+  function scene() {
     const front = waveFront();
     const focus = selected >= 0 ? selected : hovered;
     const neighbourhood = focus >= 0 ? new Set(adjacency[focus].map(e => other(e, focus)).concat(focus)) : null;
-    const routeSet = selected >= 0 && routeTo >= 0 && routes.available ? new Set(routeEdges(selected, routeTo) ?? []) : null;
-
-    // Edges: one batched path for the quiet ones, emphasised edges drawn on top.
+    const tree = selected >= 0 ? treeOf(selected) : null;
+    const routeList = tree && routeTo >= 0 ? routeEdges(tree, selected, routeTo) : null;
+    const routePath = routeList ? routeVertices(tree, selected, routeTo) : null;
+    const layers = [];
+    if (lens === "tree") layers.push({ list: a.spanningTree, color: FOAM, alpha: 0.85, width: 2 });
+    if (lens === "weak" && a.bridges.length) layers.push({ list: a.bridges, color: ALARM, alpha: 0.95, width: 2.6 });
+    if (lens === "cycles") layers.push({ list: cycleEdges, color: FOAM, alpha: 0.35, width: 1.4 });
+    if (neighbourhood && !wave) layers.push({ list: adjacency[focus], color: SONAR, alpha: 0.7, width: 1.6 });
+    // The wave: tree edges light up from parent to child as the front passes.
+    let waveSegments = null;
+    if (wave) {
+      waveSegments = [];
+      const { parents, distances } = wave.tree;
+      for (let v = 0; v < n; v++) {
+        const e = parents[v]; if (e < 0) continue;
+        const p = other(e, v), dv = distances[v], dp = distances[p];
+        if (front <= dp) continue;
+        const f = front === Infinity || dv <= dp ? 1 : Math.min(1, (front - dp) / (dv - dp));
+        waveSegments.push(x[p], y[p], x[p] + (x[v] - x[p]) * f, y[p] + (y[v] - y[p]) * f);
+        if (f >= 1 && glow[v] < 0.05 && front !== Infinity && !visited.has(v)) { visited.add(v); glow[v] = 1; easing = true; }
+      }
+    }
+    // Thousands of overlapping wave edges would flood the drawing, so they fade as the graph grows.
+    const waveAlpha = 0.75 * Math.min(1, Math.max(0.2, 53 / Math.sqrt(n + 1)));
     const quietAlpha = Math.max(0.05, Math.min(0.28, 60 / Math.sqrt(m + 1) * 0.03 + 0.06)) * (wave ? 0.55 : 1);
+    return { front, focus, neighbourhood, routeList, routePath, layers, waveSegments, waveAlpha, quietAlpha: lens === "tree" ? 0.07 : quietAlpha, px: 1 / camera.k };
+  }
+
+  /** The colour, opacity and radius of every vertex this frame, as emit(v, r, g, b, alpha, radius). */
+  function eachVertex(s, emit) {
+    for (let v = 0; v < n; v++) {
+      let r = color[v * 3], g = color[v * 3 + 1], b = color[v * 3 + 2], al = visibility[v];
+      if (wave) {
+        const d = wave.tree.distances[v];
+        if (Number.isNaN(d)) { r = DIM[0]; g = DIM[1]; b = DIM[2]; al *= 0.5; }
+        else if (d < s.front) { r += (SONAR[0] - r) * 0.55; g += (SONAR[1] - g) * 0.55; b += (SONAR[2] - b) * 0.55; }
+        else al *= 0.55;
+      } else if (s.neighbourhood && !s.neighbourhood.has(v)) al *= 0.45;
+      emit(v, r, g, b, al, Math.max(drawn(v), 2.6 * s.px));
+    }
+  }
+
+  function draw() {
+    advance();
+    const s = scene();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height); // the backdrop is CSS, so it is not repainted every frame
+    if (glRenderer) drawWithGl(s); else drawWithCanvas(s);
+    drawLabels(s);
+  }
+
+  function drawWithGl(s) {
+    const r = glRenderer, k = camera.k;
+    r.begin();
+    for (let e = 0; e < m; e++) { const p = es[e], q = et[e]; if (p !== q) r.quiet(x[p], y[p], x[q], y[q]); }
+    for (const layer of s.layers) for (const e of layer.list) { const p = es[e], q = et[e]; if (p !== q) r.line(x[p], y[p], x[q], y[q], layer.color, layer.alpha, layer.width); }
+    if (s.waveSegments) for (let i = 0; i < s.waveSegments.length; i += 4) r.line(s.waveSegments[i], s.waveSegments[i + 1], s.waveSegments[i + 2], s.waveSegments[i + 3], SONAR, s.waveAlpha, 1.8);
+    if (s.routeList) for (const e of s.routeList) { const p = es[e], q = et[e]; if (p !== q) r.line(x[p], y[p], x[q], y[q], SIGNAL, 0.95, 3.2); }
+    for (let v = 0; v < n; v++) if (glow[v] > 0.02) r.disc(x[v], y[v], (drawn(v) + 10 * glow[v] * s.px + 4 * s.px) * k, SONAR[0], SONAR[1], SONAR[2], glow[v] * 0.35);
+    eachVertex(s, (v, cr, cg, cb, al, rad) => r.disc(x[v], y[v], rad * k, cr, cg, cb, al));
+    r.end(camera, width, height, MIST, s.quietAlpha, Math.max(0.6 * k, 1.1));
+    // What WebGL leaves out is drawn on the 2D canvas above it: self-loops, arrows, the ping ring and the route pulse.
+    worldTransform();
+    ctx.lineWidth = Math.max(0.6, 1.1 * s.px); ctx.strokeStyle = rgb(MIST, s.quietAlpha); ctx.beginPath();
+    for (let e = 0; e < m; e++) if (es[e] === et[e]) selfLoop(es[e], s.px);
+    ctx.stroke();
+    drawPing(s); drawPulse(s);
+    if (data.directed && camera.k > 0.6 && m < 6000) drawArrows(s.px);
+    drawRings(s.px);
+  }
+
+  function drawWithCanvas(s) {
+    worldTransform();
+    const px = s.px;
+    // Edges: one batched path for the quiet ones, emphasised edges drawn on top.
     ctx.lineWidth = Math.max(0.6, 1.1 * px);
-    ctx.strokeStyle = lens === "tree" ? "rgba(143,177,187,0.07)" : `rgba(143,177,187,${quietAlpha})`;
+    ctx.strokeStyle = rgb(MIST, s.quietAlpha);
     // Stroked in chunks: one translucent path with thousands of crossing segments is very slow to rasterise,
     // because the browser has to resolve every overlap inside it.
     ctx.beginPath();
     for (let e = 0; e < m; e++) {
-      const s = es[e], d = et[e];
-      if (s === d) { const lr = drawn(s) * 0.8 + 5 * px; ctx.moveTo(x[s] + lr, y[s] - lr); ctx.arc(x[s], y[s] - lr, lr, 0, Math.PI * 2); } // self-loop
-      else { ctx.moveTo(x[s], y[s]); ctx.lineTo(x[d], y[d]); }
+      const p = es[e], q = et[e];
+      if (p === q) selfLoop(p, px);
+      else { ctx.moveTo(x[p], y[p]); ctx.lineTo(x[q], y[q]); }
       if ((e & 255) === 255) { ctx.stroke(); ctx.beginPath(); }
     }
     ctx.stroke();
-
-    if (lens === "tree") strokeEdges(a.spanningTree, "rgba(220,235,239,0.85)", 2 * px);
-    if (lens === "weak" && a.bridges.length) strokeEdges(a.bridges, rgb(ALARM, 0.95), 2.6 * px);
-    if (lens === "cycles") { const list = []; for (let e = 0; e < m; e++) if (a.strong[es[e]] === a.strong[et[e]] && cyclic[es[e]]) list.push(e); strokeEdges(list, "rgba(220,235,239,0.35)", 1.4 * px); }
-    if (neighbourhood && !wave) strokeEdges(adjacency[focus], rgb(SONAR, 0.7), 1.6 * px);
-
-    // The wave: tree edges light up from parent to child as the front passes.
-    if (wave) {
-      const src = wave.source;
-      ctx.lineWidth = 1.8 * px; ctx.strokeStyle = rgb(SONAR, 0.75);
-      ctx.beginPath();
-      for (let v = 0; v < n; v++) {
-        const e = parentEdge(src, v); if (e < 0) continue;
-        const p = other(e, v), dv = distance(src, v), dp = distance(src, p);
-        if (front <= dp) continue;
-        const f = front === Infinity || dv <= dp ? 1 : Math.min(1, (front - dp) / (dv - dp));
-        ctx.moveTo(x[p], y[p]); ctx.lineTo(x[p] + (x[v] - x[p]) * f, y[p] + (y[v] - y[p]) * f);
-        if (f >= 1 && glow[v] < 0.05 && front !== Infinity && !visited.has(v)) { visited.add(v); glow[v] = 1; easing = true; }
-      }
+    for (const layer of s.layers) strokeEdges(layer.list, rgb(layer.color, layer.alpha), layer.width * px);
+    if (s.waveSegments) {
+      ctx.lineWidth = 1.8 * px; ctx.strokeStyle = rgb(SONAR, s.waveAlpha); ctx.beginPath();
+      for (let i = 0; i < s.waveSegments.length; i += 4) { ctx.moveTo(s.waveSegments[i], s.waveSegments[i + 1]); ctx.lineTo(s.waveSegments[i + 2], s.waveSegments[i + 3]); }
       ctx.stroke();
-      if (front !== Infinity) { // the ping ring itself, centred on the source
-        const ring = (now() - wave.start) / wave.duration;
-        ctx.lineWidth = 2 * px; ctx.strokeStyle = rgb(SONAR, Math.max(0, 0.5 * (1 - ring)));
-        ctx.beginPath(); ctx.arc(x[src], y[src], 30 * px + ring * Math.max(width, height) * 0.6 * px, 0, Math.PI * 2); ctx.stroke();
-      }
     }
-
-    if (routeSet) {
-      strokeEdges([...routeSet], rgb(SIGNAL, 0.95), 3.2 * px);
-      if (!reduceMotion) { // a pulse travelling the route
-        const path = routeVertices(selected, routeTo);
-        if (path && path.length > 1) {
-          const segs = path.length - 1, p = ((t / (500 + segs * 180)) % 1) * segs, i = Math.floor(p), f = p - i;
-          const cx = x[path[i]] + (x[path[i + 1]] - x[path[i]]) * f, cy = y[path[i]] + (y[path[i + 1]] - y[path[i]]) * f;
-          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 14 * px);
-          g.addColorStop(0, "rgba(255,244,214,1)"); g.addColorStop(0.35, "rgba(255,200,87,0.7)"); g.addColorStop(1, "rgba(255,200,87,0)");
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 14 * px, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-    }
-
-    if (data.directed && camera.k > 0.6 && m < 6000) drawArrows(routeSet, px);
+    drawPing(s);
+    if (s.routeList) strokeEdges(s.routeList, rgb(SIGNAL, 0.95), 3.2 * px);
+    drawPulse(s);
+    if (data.directed && camera.k > 0.6 && m < 6000) drawArrows(px);
 
     // Vertices, batched into one path per (quantised) colour.
     const batches = new Map();
-    for (let v = 0; v < n; v++) {
-      let c = nodeColor(v), al = visibility[v];
-      const r = drawn(v);
-      if (wave) {
-        const d = distance(wave.source, v);
-        if (Number.isNaN(d)) { c = DIM; al *= 0.5; }
-        else if (d < front) c = mix(c, SONAR, 0.55);
-        else al *= 0.55;
-      } else if (neighbourhood && !neighbourhood.has(v)) al *= 0.45;
-      if (glow[v] > 0.02) {
-        ctx.fillStyle = rgb(SONAR, glow[v] * 0.35);
-        ctx.beginPath(); ctx.arc(x[v], y[v], r + 10 * glow[v] * px + 4 * px, 0, Math.PI * 2); ctx.fill();
-      }
-      const key = `rgba(${c[0] & ~7},${c[1] & ~7},${c[2] & ~7},${Math.round(al * 20) / 20})`;
-      let batch = batches.get(key); if (!batch) batches.set(key, (batch = []));
-      batch.push(v, Math.max(r, 2.6 * px));
+    for (let v = 0; v < n; v++) if (glow[v] > 0.02) {
+      ctx.fillStyle = rgb(SONAR, glow[v] * 0.35);
+      ctx.beginPath(); ctx.arc(x[v], y[v], drawn(v) + 10 * glow[v] * px + 4 * px, 0, Math.PI * 2); ctx.fill();
     }
+    eachVertex(s, (v, r, g, b, al, rad) => {
+      const key = `rgba(${r & ~7},${g & ~7},${b & ~7},${Math.round(al * 20) / 20})`;
+      let batch = batches.get(key); if (!batch) batches.set(key, (batch = []));
+      batch.push(v, rad);
+    });
     for (const [style, batch] of batches) {
       ctx.fillStyle = style; ctx.beginPath();
       for (let i = 0; i < batch.length; i += 2) {
@@ -679,15 +976,35 @@ const num = value => numberFormat.format(value);
       }
       ctx.fill();
     }
+    drawRings(px);
+  }
+
+  function worldTransform() {
+    ctx.setTransform(dpr * camera.k, 0, 0, dpr * camera.k, dpr * (width / 2 - camera.x * camera.k), dpr * (height / 2 - camera.y * camera.k));
+  }
+  function selfLoop(v, px) { const lr = drawn(v) * 0.8 + 5 * px; ctx.moveTo(x[v] + lr, y[v] - lr); ctx.arc(x[v], y[v] - lr, lr, 0, Math.PI * 2); }
+  function drawPing(s) {
+    if (!wave || s.front === Infinity) return; // the ping ring itself, centred on the source
+    const ring = (now() - wave.start) / wave.duration, src = wave.source;
+    ctx.lineWidth = 2 * s.px; ctx.strokeStyle = rgb(SONAR, Math.max(0, 0.5 * (1 - ring)));
+    ctx.beginPath(); ctx.arc(x[src], y[src], 30 * s.px + ring * Math.max(width, height) * 0.6 * s.px, 0, Math.PI * 2); ctx.stroke();
+  }
+  function drawPulse(s) {
+    if (reduceMotion || !s.routePath || s.routePath.length < 2) return; // a pulse travelling the route
+    const path = s.routePath, px = s.px;
+    const segs = path.length - 1, p = ((now() / (500 + segs * 180)) % 1) * segs, i = Math.floor(p), f = p - i;
+    const cx = x[path[i]] + (x[path[i + 1]] - x[path[i]]) * f, cy = y[path[i]] + (y[path[i + 1]] - y[path[i]]) * f;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 14 * px);
+    g.addColorStop(0, "rgba(255,244,214,1)"); g.addColorStop(0.35, "rgba(255,200,87,0.7)"); g.addColorStop(1, "rgba(255,200,87,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 14 * px, 0, Math.PI * 2); ctx.fill();
+  }
+  function drawRings(px) {
     for (const [v, ring] of [[selected, SONAR], [routeTo, SIGNAL], [hovered, FOAM]]) {
       if (v < 0) continue;
       ctx.lineWidth = 2 * px; ctx.strokeStyle = rgb(ring, 0.95);
       ctx.beginPath(); ctx.arc(x[v], y[v], drawn(v) + 4 * px, 0, Math.PI * 2); ctx.stroke();
     }
-
-    drawLabels(px, neighbourhood, routeSet);
   }
-  function mix(c, d, f) { return [c[0] + (d[0] - c[0]) * f, c[1] + (d[1] - c[1]) * f, c[2] + (d[2] - c[2]) * f]; }
 
   function strokeEdges(list, style, lineWidth) {
     ctx.lineWidth = lineWidth; ctx.strokeStyle = style; ctx.beginPath();
@@ -700,7 +1017,7 @@ const num = value => numberFormat.format(value);
     ctx.stroke();
   }
 
-  function drawArrows(routeSet, px) {
+  function drawArrows(px) {
     ctx.fillStyle = "rgba(143,177,187,0.55)";
     ctx.beginPath();
     for (let e = 0; e < m; e++) {
@@ -715,16 +1032,19 @@ const num = value => numberFormat.format(value);
     ctx.fill();
   }
 
-  function drawLabels(px, neighbourhood, routeSet) {
+  const labelFont = getComputedStyle(document.body).fontFamily;
+  function drawLabels(s) {
+    worldTransform();
+    const px = s.px, neighbourhood = s.neighbourhood;
     const fontSize = 12 * px;
-    ctx.font = `${fontSize}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.font = `${fontSize}px ${labelFont}`;
     ctx.textBaseline = "middle";
     const wanted = new Set();
     const budget = Math.max(6, Math.min(40, Math.floor((width * height) / 40000)));
     const onScreen = v => { const [sx, sy] = toScreen(x[v], y[v]); return sx > -50 && sx < width + 50 && sy > -20 && sy < height + 20; };
     for (const v of [selected, routeTo, hovered]) if (v >= 0) wanted.add(v);
     if (lens === "weak") for (const v of a.cutVertices) if (wanted.size < budget && onScreen(v)) wanted.add(v);
-    if (routeSet) for (const v of routeVertices(selected, routeTo) ?? []) wanted.add(v);
+    if (s.routePath) for (const v of s.routePath) wanted.add(v);
     if (neighbourhood && neighbourhood.size < 30) neighbourhood.forEach(v => wanted.add(v));
     const labelAll = n < 40 || n * camera.k * camera.k < 120;
     for (let i = 0; i < n && wanted.size < budget; i++) {
@@ -735,8 +1055,8 @@ const num = value => numberFormat.format(value);
     if (data.edgeWeight && m <= 120 && camera.k > 0.45) { // weights on small graphs, so routes can be checked by eye
       ctx.textAlign = "center";
       for (let e = 0; e < m; e++) {
-        const s = es[e], d = et[e]; if (s === d) continue;
-        const mx = (x[s] + x[d]) / 2, my = (y[s] + y[d]) / 2, text = fmt(data.edgeWeight[e]);
+        const p = es[e], q = et[e]; if (p === q) continue;
+        const mx = (x[p] + x[q]) / 2, my = (y[p] + y[q]) / 2, text = fmt(data.edgeWeight[e]);
         ctx.fillStyle = "rgba(6,24,33,0.85)"; const w = ctx.measureText(text).width + 8 * px;
         ctx.fillRect(mx - w / 2, my - fontSize * 0.65, w, fontSize * 1.3);
         ctx.fillStyle = "rgba(143,177,187,0.95)"; ctx.fillText(text, mx, my);
@@ -760,22 +1080,24 @@ const num = value => numberFormat.format(value);
   const timings = { tick: 0, draw: 0, gap: 0, last: 0 };
   let lastDraw = 0;
   // Layout takes at most two steps and about 10 ms per frame: small graphs visibly unfold,
-  // big graphs settle more slowly instead of freezing the page.
+  // big graphs settle in a worker instead of freezing the page.
   // Nothing is drawn while nothing changes.
   function frame() {
     const start = now();
     timings.gap = start - timings.last; timings.last = start;
     let steps = 0;
-    if (layered || alpha >= 0.004) do tick(); while (++steps < 2 && !layered && alpha >= 0.004 && now() - start < 10);
+    const localLayout = !layoutWorker && alpha >= 0.004;
+    if (layered || localLayout) do tick(); while (++steps < 2 && !layered && !layoutWorker && alpha >= 0.004 && now() - start < 10);
     if (autoFit && now() - lastFit > 120) {
       lastFit = now(); const target = fitTarget();
       camera.x += (target.x - camera.x) * 0.25; camera.y += (target.y - camera.y) * 0.25; camera.k *= Math.pow(target.k / camera.k, 0.25);
       const arrived = Math.abs(Math.log(target.k / camera.k)) < 0.02 && Math.hypot(target.x - camera.x, target.y - camera.y) * camera.k < 4;
       if (alpha < 0.03 && arrived) autoFit = false;
     }
-    const moving = alpha >= 0.004 || layerMotion > 0.05 || flight || easing || autoFit || (wave && waveFront() !== Infinity) || (routeTo >= 0 && !reduceMotion);
+    // With a worker, new positions arrive as messages that mark the frame dirty.
+    const moving = localLayout || layerMotion > 0.05 || flight || easing || autoFit || (wave && waveFront() !== Infinity) || (routeTo >= 0 && !reduceMotion);
     const ticked = now();
-    const quietLayout = reduceMotion && alpha >= 0.004 && now() - lastDraw < 1000; // no animation under reduced motion
+    const quietLayout = reduceMotion && localLayout && now() - lastDraw < 1000; // no animation under reduced motion
     if ((moving || dirty) && !(quietLayout && !dirty)) { dirty = false; lastDraw = now(); draw(); }
     timings.tick = ticked - start; timings.draw = now() - ticked;
     requestAnimationFrame(frame);
@@ -793,11 +1115,11 @@ const num = value => numberFormat.format(value);
     return best;
   }
 
-  let pointer = null; // { id, sx, sy, node, moved, camX, camY }
+  let pointer = null; // { sx, sy, node, moved, camX, camY, wx, wy }
   canvas.addEventListener("pointerdown", ev => {
     canvas.setPointerCapture(ev.pointerId);
     const node = pick(ev.offsetX, ev.offsetY);
-    pointer = { sx: ev.offsetX, sy: ev.offsetY, node, moved: false, camX: camera.x, camY: camera.y };
+    pointer = { sx: ev.offsetX, sy: ev.offsetY, node, moved: false, camX: camera.x, camY: camera.y, wx: 0, wy: 0 };
     if (node >= 0) { fixed[node] = 1; }
     canvas.classList.add("dragging"); autoFit = false; flight = null;
   });
@@ -812,9 +1134,9 @@ const num = value => numberFormat.format(value);
     if (!pointer.moved) return;
     if (pointer.node >= 0) {
       const [wx, wy] = toWorld(ev.offsetX, ev.offsetY);
-      x[pointer.node] = wx; y[pointer.node] = wy;
+      x[pointer.node] = pointer.wx = wx; y[pointer.node] = pointer.wy = wy;
       if (layered) { layerX[pointer.node] = wx; layerY[pointer.node] = wy; }
-      alpha = Math.max(alpha, 0.12);
+      else { tellLayout({ type: "pin", v: pointer.node, x: wx, y: wy }); heatLayout(0.12); }
     } else {
       camera.x = pointer.camX - dx / camera.k; camera.y = pointer.camY - dy / camera.k;
     }
@@ -823,7 +1145,7 @@ const num = value => numberFormat.format(value);
     if (!pointer) return;
     canvas.classList.remove("dragging");
     const p = pointer; pointer = null;
-    if (p.node >= 0) fixed[p.node] = 0;
+    if (p.node >= 0) { fixed[p.node] = 0; tellLayout({ type: "unpin", v: p.node }); }
     if (p.moved) return;
     const v = p.node;
     if (v < 0) { select(-1); return; }
@@ -831,7 +1153,7 @@ const num = value => numberFormat.format(value);
     select(v);
   };
   canvas.addEventListener("pointerup", release);
-  canvas.addEventListener("pointercancel", () => { pointer = null; canvas.classList.remove("dragging"); });
+  canvas.addEventListener("pointercancel", () => { if (pointer && pointer.node >= 0) { fixed[pointer.node] = 0; tellLayout({ type: "unpin", v: pointer.node }); } pointer = null; canvas.classList.remove("dragging"); });
   canvas.addEventListener("pointerleave", () => { if (!pointer) hovered = -1; });
   canvas.addEventListener("wheel", ev => {
     ev.preventDefault(); autoFit = false; flight = null;
@@ -885,13 +1207,17 @@ const num = value => numberFormat.format(value);
   document.getElementById("fit").addEventListener("click", () => flyTo(fitTarget()));
   document.getElementById("help").addEventListener("click", () => document.getElementById("keys").showModal());
   document.getElementById("save").addEventListener("click", () => {
-    // The exported image needs the backdrop that the page draws with CSS.
+    // The exported image needs the backdrop that the page draws with CSS. WebGL keeps its picture only until the frame
+    // is shown, so draw once more right before copying it.
+    draw();
     const image = document.createElement("canvas");
     image.width = canvas.width; image.height = canvas.height;
     const g = image.getContext("2d");
     const bg = g.createRadialGradient(image.width * 0.42, image.height * 0.38, 0, image.width * 0.42, image.height * 0.38, Math.hypot(image.width, image.height) * 0.7);
     bg.addColorStop(0, "#0e2d3d"); bg.addColorStop(1, "#061821");
-    g.fillStyle = bg; g.fillRect(0, 0, image.width, image.height); g.drawImage(canvas, 0, 0);
+    g.fillStyle = bg; g.fillRect(0, 0, image.width, image.height);
+    if (glRenderer) g.drawImage(glCanvas, 0, 0);
+    g.drawImage(canvas, 0, 0);
     image.toBlob(blob => {
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -942,9 +1268,10 @@ const num = value => numberFormat.format(value);
   resize(); addEventListener("resize", resize);
   for (let v = 0; v < n; v++) { radius[v] = 0.5; color.set(QUIET, v * 3); }
   applyLens();
-  if (reduceMotion) { // settle out of sight for up to a second; a big graph finishes in the background, redrawn once a second
+  if (reduceMotion && !layoutWorker) { // settle out of sight for up to a second; a big graph finishes in the background, redrawn once a second
     const until = now() + 1000; while (alpha >= 0.004 && now() < until) tick(); autoFit = false; Object.assign(camera, fitTarget());
   }
+  else if (reduceMotion) { autoFit = false; Object.assign(camera, fitTarget()); }
   else { const target = fitTarget(); camera.x = target.x; camera.y = target.y; camera.k = target.k * 2.2; }
   // The page's scripting contract, documented in docs/VISUALIZATION.md. Every call validates its input and reports
   // whether it changed anything, so a host page (such as the playground) can drive the view safely.
@@ -959,6 +1286,8 @@ const num = value => numberFormat.format(value);
     route: v => setRoute(v),
     settled: () => alpha < 0.004,
     screenOf: v => (isVertex(v) ? toScreen(x[v], y[v]) : null),
+    get renderer() { return glRenderer ? "webgl" : "canvas"; },
+    live,
     timings, // diagnostics only; not part of the contract
   });
   requestAnimationFrame(frame);

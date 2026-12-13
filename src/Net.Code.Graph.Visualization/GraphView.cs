@@ -17,7 +17,9 @@ namespace Net.Code.Graph.Visualization;
 /// </para>
 /// <para>
 /// Every analysis is computed by Net.Code.Graph when the page is generated and embedded as data; the page itself only
-/// draws and animates. Labels come from the graph and are escaped, so any vertex text is safe to embed.
+/// draws and animates. Routes are precomputed up to <see cref="GraphViewOptions{TVertex, TEdge}.RouteVertexLimit"/>
+/// vertices; <see cref="GraphViewServer"/> serves the same page with routes computed on demand, at any size. Labels
+/// come from the graph and are escaped, so any vertex text is safe to embed.
 /// </para>
 /// </remarks>
 public static class GraphView
@@ -42,7 +44,8 @@ public static class GraphView
     {
         ArgumentNullException.ThrowIfNull(graph);
         options ??= new();
-        return Render(ViewModelBuilder.Build(graph.Vertices, graph.Edges, graph.VertexComparer, directed: true, options), options.Title);
+        var indexed = ViewModelBuilder.Index(graph.Vertices, graph.Edges, graph.VertexComparer, directed: true, options);
+        return Render(ViewModelBuilder.Build(indexed, options, live: false), options.Title);
     }
 
     /// <summary>
@@ -62,7 +65,8 @@ public static class GraphView
     {
         ArgumentNullException.ThrowIfNull(graph);
         options ??= new();
-        return Render(ViewModelBuilder.Build(graph.Vertices, graph.Edges, graph.VertexComparer, directed: false, options), options.Title);
+        var indexed = ViewModelBuilder.Index(graph.Vertices, graph.Edges, graph.VertexComparer, directed: false, options);
+        return Render(ViewModelBuilder.Build(indexed, options, live: false), options.Title);
     }
 
     /// <summary>
@@ -103,7 +107,7 @@ public static class GraphView
         File.WriteAllText(path, ToHtml(graph, options));
     }
 
-    private static string Render(ViewModel model, string title)
+    internal static string Render(ViewModel model, string title)
     {
         // The default encoder escapes <, >, & and quotes as \uXXXX, so no label can close the script element.
         var json = JsonSerializer.Serialize(model, ViewModelJson.Options);

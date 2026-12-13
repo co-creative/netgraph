@@ -2,15 +2,51 @@ using System.Buffers.Binary;
 
 namespace Net.Code.Graph.Visualization;
 
+/// <summary>An edge that remembers its position in the source graph, so results map back to indices.</summary>
+internal sealed record IndexedEdge<TVertex>(TVertex Source, TVertex Target, int Id, double Weight) : IEdge<TVertex>;
+
+/// <summary>
+/// The page's numbering of a graph: vertex <c>i</c> is <c>Vertices[i]</c> and edge <c>e</c> is <c>Edges[e]</c>. The page
+/// and the live server share one instance, so the indices in a route answer match the page's data.
+/// </summary>
+internal sealed class IndexedGraph<TVertex>
+    where TVertex : notnull
+{
+    public IndexedGraph(
+        bool directed,
+        IndexedEdge<TVertex>[] edges,
+        UndirectedGraph<TVertex, IndexedEdge<TVertex>> undirected,
+        DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> digraph,
+        Dictionary<TVertex, int> index)
+    {
+        Directed = directed;
+        Edges = edges;
+        Undirected = undirected;
+        Digraph = digraph;
+        Index = index;
+    }
+
+    public bool Directed { get; }
+
+    public IndexedEdge<TVertex>[] Edges { get; }
+
+    public IReadOnlyList<TVertex> Vertices => Undirected.Vertices;
+
+    public UndirectedGraph<TVertex, IndexedEdge<TVertex>> Undirected { get; }
+
+    public DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> Digraph { get; }
+
+    public Dictionary<TVertex, int> Index { get; }
+
+    public bool HasNegativeWeight => Array.Exists(Edges, edge => edge.Weight < 0);
+}
+
 /// <summary>
 /// Runs the library's algorithms on an indexed copy of the graph and packs the results for the page.
 /// </summary>
 internal static class ViewModelBuilder
 {
-    /// <summary>An edge that remembers its position in the source graph, so results map back to indices.</summary>
-    private sealed record IndexedEdge<TVertex>(TVertex Source, TVertex Target, int Id, double Weight) : IEdge<TVertex>;
-
-    public static ViewModel Build<TVertex, TEdge>(
+    public static IndexedGraph<TVertex> Index<TVertex, TEdge>(
         IEnumerable<TVertex> sourceVertices,
         IEnumerable<TEdge> sourceEdges,
         IEqualityComparer<TVertex> comparer,
@@ -20,6 +56,10 @@ internal static class ViewModelBuilder
         where TEdge : IEdge<TVertex>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(options.RouteVertexLimit, nameof(options));
+        if (!Enum.IsDefined(options.Renderer))
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), options.Renderer, "Unknown renderer.");
+        }
 
         var edges = sourceEdges.ToArray();
         var indexed = new IndexedEdge<TVertex>[edges.Length];
@@ -49,7 +89,16 @@ internal static class ViewModelBuilder
         var digraph = new DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>>(n, indexed.Length, comparer);
         digraph.AddVertices(vertices);
         digraph.AddEdges(indexed);
+        return new(directed, indexed, undirected, digraph, index);
+    }
 
+    /// <summary>Builds the page data; a live page leaves routes to the server instead of precomputing them.</summary>
+    public static ViewModel Build<TVertex, TEdge>(IndexedGraph<TVertex> graph, GraphViewOptions<TVertex, TEdge> options, bool live)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var vertices = graph.Vertices;
+        var n = vertices.Count;
         var labelOf = options.VertexLabel ?? GraphView.FormatVertex;
         var labels = new string[n];
         for (var v = 0; v < n; v++)
@@ -57,26 +106,31 @@ internal static class ViewModelBuilder
             labels[v] = labelOf(vertices[v]);
         }
 
-        var model = new ViewModel(
+        var indexed = graph.Edges;
+        return new ViewModel(
             Title: options.Title,
-            Directed: directed,
+            Renderer: ChooseRenderer(options.Renderer, n + indexed.Length, GraphViewOptions<TVertex, TEdge>.WebGLThreshold),
+            Directed: graph.Directed,
             Weighted: options.EdgeWeight is not null,
             Labels: labels,
-            EdgeSource: [.. indexed.Select(e => index[e.Source])],
-            EdgeTarget: [.. indexed.Select(e => index[e.Target])],
+            EdgeSource: [.. indexed.Select(e => graph.Index[e.Source])],
+            EdgeTarget: [.. indexed.Select(e => graph.Index[e.Target])],
             EdgeWeight: options.EdgeWeight is null ? null : [.. indexed.Select(e => e.Weight)],
-            Analysis: Analyze(directed, digraph, undirected, index),
-            Routes: BuildRoutes(directed, digraph, undirected, indexed, options.RouteVertexLimit));
-        return model;
+            Analysis: Analyze(graph),
+            Routes: live ? LiveRoutes(graph) : BuildRoutes(graph, options.RouteVertexLimit));
     }
 
-    private static Analysis Analyze<TVertex>(
-        bool directed,
-        DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> digraph,
-        UndirectedGraph<TVertex, IndexedEdge<TVertex>> undirected,
-        Dictionary<TVertex, int> index)
+    private static string ChooseRenderer(GraphViewRenderer renderer, int size, int threshold) => renderer switch
+    {
+        GraphViewRenderer.Canvas => "canvas",
+        GraphViewRenderer.WebGL => "webgl",
+        _ => size >= threshold ? "webgl" : "canvas",
+    };
+
+    private static Analysis Analyze<TVertex>(IndexedGraph<TVertex> graph)
         where TVertex : notnull
     {
+        var (digraph, undirected, index) = (graph.Digraph, graph.Undirected, graph.Index);
         var vertices = undirected.Vertices;
         var n = vertices.Count;
 
@@ -87,7 +141,7 @@ internal static class ViewModelBuilder
         int[]? strong = null;
         int[]? layers = null;
         double[] pageRank;
-        if (directed)
+        if (graph.Directed)
         {
             var scc = digraph.StronglyConnectedComponents();
             strong = [.. vertices.Select(scc.GetComponentIndex)];
@@ -134,29 +188,31 @@ internal static class ViewModelBuilder
             ColorCount: coloring?.ColorCount ?? 0);
     }
 
-    private static Routes BuildRoutes<TVertex>(
-        bool directed,
-        DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> digraph,
-        UndirectedGraph<TVertex, IndexedEdge<TVertex>> undirected,
-        IndexedEdge<TVertex>[] edges,
-        int limit)
+    private static Routes LiveRoutes<TVertex>(IndexedGraph<TVertex> graph)
+        where TVertex : notnull =>
+        RouteTrees.GlobalReason(graph) is { } reason ? new(false, reason, null, null, Live: true) : new(true, null, null, null, Live: true);
+
+    private static Routes BuildRoutes<TVertex>(IndexedGraph<TVertex> graph, int limit)
         where TVertex : notnull
     {
-        var vertices = undirected.Vertices;
+        var vertices = graph.Vertices;
         if (vertices.Count > limit)
         {
             return new(false, $"Routes are precomputed for graphs of up to {limit} vertices; this one has {vertices.Count}.", null, null);
         }
 
-        var hasNegativeWeight = Array.Exists(edges, edge => edge.Weight < 0);
-        if (!directed)
+        if (RouteTrees.GlobalReason(graph) is { } reason)
         {
-            return hasNegativeWeight
-                ? new(false, "Routes are not shown because an undirected graph with a negative weight has no shortest paths.", null, null)
-                : PackRoutes(vertices, s => undirected.ShortestPaths(vertices[s], edge => edge.Weight));
+            return new(false, reason, null, null);
         }
 
-        if (!hasNegativeWeight)
+        var (digraph, undirected) = (graph.Digraph, graph.Undirected);
+        if (!graph.Directed)
+        {
+            return PackRoutes(vertices, s => undirected.ShortestPaths(vertices[s], edge => edge.Weight));
+        }
+
+        if (!graph.HasNegativeWeight)
         {
             return PackRoutes(vertices, s => digraph.ShortestPaths(vertices[s], edge => edge.Weight));
         }
