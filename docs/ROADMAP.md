@@ -6,7 +6,7 @@ This page lists planned work. It has no dates, and the order can change; the [re
 
 Views will let an algorithm run on part of a graph, or on a changed reading of it, without copying it: the subgraph of the vertices and edges that match a predicate, the graph with every edge reversed, and a directed graph read as undirected. Today each of these needs a new graph.
 
-Long-running algorithms will accept a `CancellationToken`, and the algorithms that are expensive and easy to split will run in parallel above a measured size: all-pairs shortest paths, betweenness and closeness centrality, and PageRank.
+Long-running algorithms will accept a `CancellationToken`, as community detection already does, and the algorithms that are expensive and easy to split will run in parallel above a measured size: all-pairs shortest paths, betweenness and closeness centrality, and PageRank.
 
 ## Algorithms
 
@@ -14,7 +14,6 @@ These algorithm families are planned:
 
 | Family | What it answers |
 |---|---|
-| Community detection (Louvain, Leiden) | Which groups of vertices are more connected to each other than to the rest. |
 | k shortest paths (Yen) | The best route, the second best, and so on, for alternatives and fallbacks. |
 | Bidirectional Dijkstra | One shortest path, found faster by searching from both ends. |
 | Graph isomorphism (VF2) | Whether two graphs are the same up to renaming their vertices. |

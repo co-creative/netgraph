@@ -26,7 +26,10 @@ internal sealed record Analysis(
     int[] SpanningTree,
     double SpanningTreeWeight,
     int[]? Colors,
-    int ColorCount);
+    int ColorCount,
+    int[] Communities,
+    int CommunityCount,
+    double Modularity);
 
 /// <summary>
 /// Shortest-path trees for every source, as base64 little-endian arrays of V × V entries: the parent edge of each

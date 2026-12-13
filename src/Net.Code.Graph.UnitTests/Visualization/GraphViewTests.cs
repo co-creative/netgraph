@@ -133,6 +133,29 @@ public sealed class GraphViewTests
     }
 
     [Fact]
+    public void Communities_group_densely_connected_vertices()
+    {
+        var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("a", "c"), ("c", "d"), ("d", "e"), ("e", "f"), ("d", "f")]);
+
+        var analysis = Data(GraphView.ToHtml(graph)).GetProperty("analysis");
+
+        Assert.Equal(2, analysis.GetProperty("communityCount").GetInt32());
+        Assert.Equal(5d / 14d, analysis.GetProperty("modularity").GetDouble(), 1e-12);
+        int[] communities = [.. analysis.GetProperty("communities").EnumerateArray().Select(value => value.GetInt32())];
+        Assert.Equal([0, 0, 0, 1, 1, 1], communities);
+    }
+
+    [Fact]
+    public void Communities_ignore_weights_when_one_is_negative()
+    {
+        var graph = Graph.CreateDirected<string, Road>([new("a", "b", 1), new("b", "c", -1)]);
+
+        var analysis = Data(GraphView.ToHtml(graph, new GraphViewOptions<string, Road> { EdgeWeight = r => r.Km })).GetProperty("analysis");
+
+        Assert.Equal(1, analysis.GetProperty("communityCount").GetInt32());
+    }
+
+    [Fact]
     public void Non_finite_weights_are_rejected()
     {
         var graph = Graph.CreateDirected<string, Road>([new("a", "b", double.NaN)]);

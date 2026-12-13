@@ -222,6 +222,28 @@ public sealed class GraphPlaygroundTests
     }
 
     [Fact]
+    public void Communities_answer_with_the_groups_and_their_modularity()
+    {
+        var result = Ask("graph G { a -- b; b -- c; a -- c; c -- d; d -- e; e -- f; d -- f; }", "communities");
+
+        Assert.Equal("2 communities, modularity 0.357: {a, b, c} {d, e, f}", result.Answer);
+        Assert.Equal("communities", result.View);
+        Assert.Contains("graph.Louvain()", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("graph run communities --input graph.dot", result.Cli);
+    }
+
+    [Fact]
+    public void Communities_use_weights_when_the_graph_has_them()
+    {
+        var result = Ask("graph G { a -- b [weight=10]; b -- c [weight=1]; c -- d [weight=10]; d -- a [weight=1]; }", "communities");
+
+        Assert.StartsWith("2 communities", result.Answer, StringComparison.Ordinal);
+        Assert.EndsWith("{a, b} {c, d}", result.Answer, StringComparison.Ordinal);
+        Assert.Contains("graph.Louvain(link => link.Weight)", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("graph run communities --input graph.dot --weight-key weight", result.Cli);
+    }
+
+    [Fact]
     public void Every_question_answers_every_sample_with_code_and_a_command()
     {
         Assert.Contains(Samples.Default, Samples.Names);

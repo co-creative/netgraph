@@ -120,6 +120,11 @@ internal static class ViewModelBuilder
         var hasSelfLoop = undirected.Edges.Any(edge => undirected.VertexComparer.Equals(edge.Source, edge.Target));
         var coloring = hasSelfLoop ? null : undirected.GreedyColoring();
 
+        // Modularity needs non-negative weights; with a negative one, communities follow the edges alone.
+        var communities = undirected.Edges.Any(edge => edge.Weight < 0)
+            ? undirected.Louvain()
+            : undirected.Louvain(edge => edge.Weight);
+
         return new Analysis(
             Components: components,
             ComponentCount: weak.ComponentCount,
@@ -131,7 +136,10 @@ internal static class ViewModelBuilder
             SpanningTree: [.. tree.Edges.Select(edge => edge.Id)],
             SpanningTreeWeight: tree.TotalWeight,
             Colors: coloring is null ? null : [.. vertices.Select(coloring.GetColor)],
-            ColorCount: coloring?.ColorCount ?? 0);
+            ColorCount: coloring?.ColorCount ?? 0,
+            Communities: [.. vertices.Select(communities.CommunityOf)],
+            CommunityCount: communities.Count,
+            Modularity: communities.Modularity);
     }
 
     private static Routes BuildRoutes<TVertex>(

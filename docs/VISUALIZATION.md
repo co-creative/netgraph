@@ -28,8 +28,9 @@ The rail on the left switches between views, each backed by a Net.Code.Graph alg
 | Layers | A layered drawing in topological order (directed acyclic graphs only) | `TopologicalSort` |
 | Spanning tree | The minimum spanning tree or forest and its total weight | `KruskalMinimumSpanningForest` |
 | Coloring | A proper vertex coloring | `GreedyColoring` |
+| Communities | Groups of vertices more connected to each other than to the rest, and their modularity; the weights count when none is negative | `Louvain` |
 
-Drag a vertex to move it, drag the background to pan and use the wheel to zoom. Press `/` to find a vertex by name, `1` to `8` to switch views, `F` to fit the graph, `Esc` to clear the selection and `?` for the list of controls. "Save image" downloads the current view as a PNG.
+Drag a vertex to move it, drag the background to pan and use the wheel to zoom. Press `/` to find a vertex by name, `1` to `9` to switch views, `F` to fit the graph, `Esc` to clear the selection and `?` for the list of controls. "Save image" downloads the current view as a PNG.
 
 ## Options
 
@@ -87,7 +88,7 @@ Page generation is not the bottleneck at any of these sizes. A renderer that use
 
 ## Linking to a view and scripting it
 
-A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views listed above, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree` and `coloring`.
+A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views listed above, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree`, `coloring` and `communities`.
 
 A page that embeds the view, for example in an `iframe`, can drive it through `window.graphView`. Every call checks its input and returns whether it changed anything, so a call that does not apply is harmless:
 

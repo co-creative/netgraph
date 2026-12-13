@@ -27,7 +27,7 @@ Every algorithm is an extension method that `using Net.Code.Graph;` brings into 
 graph view services.dot
 ```
 
-`graph view` opens any GraphML, DOT or GML file as an interactive page. Click a vertex to watch a wave run through its shortest paths, click another to see the route between them, and switch views to see components, cycles, PageRank, weak points, layers, the spanning tree or a coloring. The page is one offline HTML file, computed by this library. See [Visualization](docs/VISUALIZATION.md).
+`graph view` opens any GraphML, DOT or GML file as an interactive page. Click a vertex to watch a wave run through its shortest paths, click another to see the route between them, and switch views to see components, cycles, PageRank, weak points, layers, the spanning tree, a coloring or communities. The page is one offline HTML file, computed by this library. See [Visualization](docs/VISUALIZATION.md).
 
 ![Route between two services in graph view](docs/images/graph-view-route.png)
 

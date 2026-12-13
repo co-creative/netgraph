@@ -59,6 +59,9 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | O(V³ · E²) worst case: one maximum flow per pair of vertices | O(V + E) |
 | `PageRank` | O((V + E) · k) for k iterations | O(V + E) |
 | `CentralityMetrics` | O(V · (V + E)) | O(V + E) |
+| `Louvain`, `Leiden` | O(V + E) per round of moves, a few rounds on each of a few levels | O(V + E) |
+| `LabelPropagation` | O((V + E) · k) for k rounds | O(V + E) |
+| `Modularity` | O(V + E) | O(V + E) |
 
 None of these algorithms recurse, so their stack use does not grow with the depth of the graph. The [algorithm catalog](ALGORITHMS.md) gives the same costs next to each method's graph kind and weight type.
 
