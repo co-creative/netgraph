@@ -54,6 +54,30 @@ var route = Search.AStar(
     heuristic: node => StraightLineKm(node, goal));
 ```
 
+C# infers `TCost` from the type that the neighbour function returns. A lambda that returns a collection expression, such as `city => [("Brussels", 56)]`, has no return type of its own, because a collection expression only takes the type its target gives it. The compiler then cannot infer the type arguments and reports error CS0411. Name the type arguments, or give the lambda an explicit return type:
+
+```csharp
+var roads = new Dictionary<string, (string To, int Km)[]>
+{
+    ["Ghent"] = [("Brussels", 56), ("Antwerp", 60)],
+    ["Antwerp"] = [("Brussels", 45)],
+};
+
+// Explicit type arguments: TNode is string, TCost is int.
+var route = Search.Dijkstra<string, int>(
+    "Ghent",
+    city => roads.TryGetValue(city, out var next) ? [.. next] : [],
+    isTarget: city => city == "Brussels");
+
+// Or an explicit lambda return type; the type arguments are then inferred.
+var same = Search.Dijkstra(
+    "Ghent",
+    IEnumerable<(string, int)> (city) => roads.TryGetValue(city, out var next) ? [.. next] : [],
+    isTarget: city => city == "Brussels");
+```
+
+Typing only the lambda parameter, as in `(string city) => [...]`, is not enough, because the return type is still unknown. A local function or method with a declared return type, like `Moves` above, and a lambda that returns an array with a type, such as `new[] { ("Brussels", 56) }`, infer without help. Changing the `Search` signatures would not help: the language gives a collection expression no type of its own, so no overload can infer `TCost` from one.
+
 Every step cost must be finite and non-negative; anything else throws `ArgumentOutOfRangeException`. Path costs are summed with checked arithmetic, so an overflow throws instead of giving a wrong answer.
 
 ## Faster neighbour functions

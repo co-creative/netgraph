@@ -392,6 +392,30 @@ public sealed class DocumentationExamplesTests
     }
 
     [Fact]
+    public void Implicit_search_collection_expression_doc_example_matches()
+    {
+        var roads = new Dictionary<string, (string To, int Km)[]>
+        {
+            ["Ghent"] = [("Brussels", 56), ("Antwerp", 60)],
+            ["Antwerp"] = [("Brussels", 45)],
+        };
+
+        var explicitTypes = Search.Dijkstra<string, int>(
+            "Ghent",
+            city => roads.TryGetValue(city, out var next) ? [.. next] : [],
+            isTarget: city => city == "Brussels");
+
+        var typedLambda = Search.Dijkstra(
+            "Ghent",
+            IEnumerable<(string, int)> (city) => roads.TryGetValue(city, out var next) ? [.. next] : [],
+            isTarget: city => city == "Brussels");
+
+        Assert.Equal(56, explicitTypes.Cost);
+        Assert.Equal(["Ghent", "Brussels"], explicitTypes.Path);
+        Assert.Equal(56, typedLambda.Cost);
+    }
+
+    [Fact]
     public void Quickstart_examples_match()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (1, 3), (2, 4)]);
