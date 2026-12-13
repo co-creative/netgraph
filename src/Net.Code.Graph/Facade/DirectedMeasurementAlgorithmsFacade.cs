@@ -56,7 +56,7 @@ public sealed class DirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <param name="source">Source vertex.</param>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <returns>Eccentricity value.</returns>
+    /// <returns>The largest distance from <paramref name="source"/> to any vertex, or <see cref="double.PositiveInfinity"/> when some vertex is unreachable from it.</returns>
     public double Eccentricity(
         TVertex source,
         Func<TEdge, double> weightSelector) =>
@@ -66,7 +66,7 @@ public sealed class DirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
     /// Computes graph radius.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <returns>Radius value.</returns>
+    /// <returns>The smallest eccentricity, or <see cref="double.PositiveInfinity"/> when no vertex reaches every other vertex.</returns>
     public double Radius(
         Func<TEdge, double> weightSelector) =>
         _graph.Radius(weightSelector);
@@ -75,7 +75,7 @@ public sealed class DirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
     /// Computes graph diameter.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <returns>Diameter value.</returns>
+    /// <returns>The largest eccentricity, or <see cref="double.PositiveInfinity"/> when the graph is not (strongly) connected.</returns>
     public double Diameter(
         Func<TEdge, double> weightSelector) =>
         _graph.Diameter(weightSelector);

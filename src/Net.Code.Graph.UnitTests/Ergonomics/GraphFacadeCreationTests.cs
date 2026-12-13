@@ -243,9 +243,10 @@ public sealed class GraphFacadeCreationTests
             new(2, 3, 2)
         ]);
 
-        var diameter = graph.Algorithms().Measurements().Diameter(edge => edge.Capacity);
+        var measurements = graph.Algorithms().Measurements();
 
-        Assert.Equal(3d, diameter);
+        Assert.Equal(3d, measurements.Eccentricity(1, edge => edge.Capacity));
+        Assert.Equal(double.PositiveInfinity, measurements.Diameter(edge => edge.Capacity));
     }
 
     [Fact]

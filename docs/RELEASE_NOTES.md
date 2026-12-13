@@ -6,6 +6,8 @@ The edge and graph interfaces and the concrete graphs (`IEdge<TVertex>`, the rea
 
 The graph view lays out better on narrow windows and phones: long titles no longer run under the search box, the hint no longer overlaps the legend, and the vertex card on phones is compact. Numbers in the view use English formatting to match its labels, whatever the browser's locale.
 
+Distance measurements follow the textbook definition on graphs that are not connected: a vertex that cannot reach every other vertex has an infinite eccentricity, so such a graph has an infinite diameter, and an isolated vertex is no longer reported as the center. Directed graphs need to be strongly connected for a finite diameter ([ADR 0007](decisions/0007-infinite-eccentricity-when-a-vertex-is-unreachable.md)).
+
 ## 0.1.0-alpha.1
 
 This is the first alpha of the rewritten library. It shares only its package name with `Net.Code.Graph` 0.0.1-preview.1 from January 2024, and code written against that preview will not compile against it. While the version starts with 0, the API can still change between releases; every behavioural change is recorded in the [decision records](decisions/).

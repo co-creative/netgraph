@@ -152,7 +152,7 @@ public static class GraphMeasurementExtensions
     /// <param name="graph">The graph.</param>
     /// <param name="source">The source vertex.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <returns>Eccentricity value.</returns>
+    /// <returns>The largest distance from <paramref name="source"/> to any vertex, or <see cref="double.PositiveInfinity"/> when some vertex is unreachable from it.</returns>
     public static double Eccentricity<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         TVertex source,
@@ -172,7 +172,7 @@ public static class GraphMeasurementExtensions
         var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         var shortestPaths = graph.Dijkstra(source, weightSelector);
-        return GetFiniteMaximumDistance(vertices, vertex => shortestPaths.DistanceTo(vertex) ?? double.PositiveInfinity);
+        return GetMaximumDistance(vertices, vertex => shortestPaths.DistanceTo(vertex) ?? double.PositiveInfinity);
     }
 
     /// <summary>
@@ -182,7 +182,7 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <returns>Radius value.</returns>
+    /// <returns>The smallest eccentricity, or <see cref="double.PositiveInfinity"/> when no vertex reaches every other vertex.</returns>
     public static double Radius<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         Func<TEdge, double> weightSelector)
@@ -197,7 +197,7 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <returns>Diameter value.</returns>
+    /// <returns>The largest eccentricity, or <see cref="double.PositiveInfinity"/> when the graph is not (strongly) connected.</returns>
     public static double Diameter<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         Func<TEdge, double> weightSelector)
@@ -207,7 +207,8 @@ public static class GraphMeasurementExtensions
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers for a directed graph using Dijkstra distances.
-    /// Unreachable vertices are ignored when evaluating a source vertex eccentricity.
+    /// A vertex that cannot reach every other vertex has an infinite eccentricity, so a graph that is not
+    /// (strongly) connected has an infinite diameter, and an infinite radius when no vertex reaches all others.
     /// </summary>
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
@@ -236,7 +237,7 @@ public static class GraphMeasurementExtensions
             }
 
             var shortestPaths = graph.Dijkstra(source, weightSelector);
-            eccentricities[source] = GetFiniteMaximumDistance(vertices, vertex => shortestPaths.DistanceTo(vertex) ?? double.PositiveInfinity);
+            eccentricities[source] = GetMaximumDistance(vertices, vertex => shortestPaths.DistanceTo(vertex) ?? double.PositiveInfinity);
         }
 
         return CreateDistanceMetricsResult(eccentricities, vertices);
@@ -336,7 +337,7 @@ public static class GraphMeasurementExtensions
     /// <param name="graph">The graph.</param>
     /// <param name="source">The source vertex.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <returns>Eccentricity value.</returns>
+    /// <returns>The largest distance from <paramref name="source"/> to any vertex, or <see cref="double.PositiveInfinity"/> when some vertex is unreachable from it.</returns>
     public static double Eccentricity<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         TVertex source,
@@ -356,7 +357,7 @@ public static class GraphMeasurementExtensions
         var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         var distances = ComputeUndirectedDistances(graph, source, weightSelector, comparer);
-        return GetFiniteMaximumDistance(vertices, vertex => GetDistanceOrInfinity(vertex, distances));
+        return GetMaximumDistance(vertices, vertex => GetDistanceOrInfinity(vertex, distances));
     }
 
     /// <summary>
@@ -366,7 +367,7 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <returns>Radius value.</returns>
+    /// <returns>The smallest eccentricity, or <see cref="double.PositiveInfinity"/> when no vertex reaches every other vertex.</returns>
     public static double Radius<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         Func<TEdge, double> weightSelector)
@@ -381,7 +382,7 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <returns>Diameter value.</returns>
+    /// <returns>The largest eccentricity, or <see cref="double.PositiveInfinity"/> when the graph is not (strongly) connected.</returns>
     public static double Diameter<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         Func<TEdge, double> weightSelector)
@@ -391,7 +392,8 @@ public static class GraphMeasurementExtensions
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers for an undirected graph using Dijkstra distances.
-    /// Unreachable vertices are ignored when evaluating a source vertex eccentricity.
+    /// A vertex that cannot reach every other vertex has an infinite eccentricity, so a graph that is not
+    /// (strongly) connected has an infinite diameter, and an infinite radius when no vertex reaches all others.
     /// </summary>
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
@@ -420,7 +422,7 @@ public static class GraphMeasurementExtensions
             }
 
             var distances = ComputeUndirectedDistances(graph, source, weightSelector, comparer);
-            eccentricities[source] = GetFiniteMaximumDistance(vertices, vertex => GetDistanceOrInfinity(vertex, distances));
+            eccentricities[source] = GetMaximumDistance(vertices, vertex => GetDistanceOrInfinity(vertex, distances));
         }
 
         return CreateDistanceMetricsResult(eccentricities, vertices);
@@ -519,7 +521,8 @@ public static class GraphMeasurementExtensions
             centers);
     }
 
-    private static double GetFiniteMaximumDistance<TVertex>(
+    /// <summary>The largest distance to any vertex; positive infinity as soon as one vertex is unreachable.</summary>
+    private static double GetMaximumDistance<TVertex>(
         IReadOnlyList<TVertex> vertices,
         Func<TVertex, double> distanceSelector)
         where TVertex : notnull
@@ -530,7 +533,7 @@ public static class GraphMeasurementExtensions
             var distance = distanceSelector(vertex);
             if (double.IsPositiveInfinity(distance))
             {
-                continue;
+                return double.PositiveInfinity;
             }
 
             if (distance > maxDistance)
@@ -604,6 +607,11 @@ public static class GraphMeasurementExtensions
 
     private static bool AreNearlyEqual(double left, double right)
     {
+        if (double.IsInfinity(left) || double.IsInfinity(right))
+        {
+            return left == right;
+        }
+
         var scale = Math.Max(1d, Math.Max(Math.Abs(left), Math.Abs(right)));
         return Math.Abs(left - right) <= 1e-12d * scale;
     }

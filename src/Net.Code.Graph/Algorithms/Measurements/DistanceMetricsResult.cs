@@ -23,7 +23,7 @@ public sealed class DistanceMetricsResult<TVertex>
     }
 
     /// <summary>
-    /// Gets eccentricity by vertex.
+    /// Gets eccentricity by vertex: the largest distance to any other vertex, or positive infinity when some vertex is unreachable.
     /// </summary>
     public IReadOnlyDictionary<TVertex, double> Eccentricities { get; }
 

@@ -275,7 +275,9 @@ public sealed class DocumentationExamplesTests
         Assert.Equal(0, inDegrees[1]);
         Assert.Equal(2, outDegrees[1]);
         Assert.Equal(6d, eccentricity);
-        Assert.Equal(6d, distanceMetrics.Diameter);
+        Assert.Equal(double.PositiveInfinity, distanceMetrics.Diameter); // vertex 6 reaches nothing
+        Assert.Equal(6d, distanceMetrics.Radius);
+        Assert.Equal([1], distanceMetrics.Centers);
     }
 
     [Fact]
