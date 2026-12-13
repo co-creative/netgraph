@@ -1,57 +1,75 @@
 using System.Text;
+using System.Xml;
+using System.Xml.Linq;
 using Net.Code.Graph.Serialization.GraphMl;
 
-namespace Net.Code.Graph.Tool;
+namespace Net.Code.Graph.Formats;
 
-internal static partial class GraphCli
+/// <summary>
+/// Reads GraphML, DOT and GML text into a <see cref="GraphDocument"/>, as the <c>graph</c> tool and the playground do.
+/// </summary>
+internal static class GraphDocumentReader
 {
-    private enum InputFormat
-    {
-        GraphMl,
-        Dot,
-        Gml
-    }
+    /// <summary>
+    /// Detects the format and reads the graph.
+    /// </summary>
+    /// <param name="input">The graph text.</param>
+    /// <param name="fileName">The file the text came from, whose extension decides the format when it is known; <see langword="null"/> to detect from the text alone.</param>
+    public static GraphDocument Read(string input, string? fileName = null) =>
+        DetectFormat(input, fileName) switch
+        {
+            GraphFormat.GraphMl => LoadGraphFromGraphMl(input),
+            GraphFormat.Dot => LoadGraphFromDot(input),
+            GraphFormat.Gml => LoadGraphFromGml(input),
+            var format => throw new NotSupportedException($"Input format '{format}' is not supported.")
+        };
 
-    private static InputFormat DetectInputFormat(string fullPath, string input)
+    /// <summary>
+    /// Detects the format from the file extension, or from the text when the extension is missing or unknown.
+    /// </summary>
+    /// <param name="input">The graph text.</param>
+    /// <param name="fileName">The file the text came from, or <see langword="null"/>.</param>
+    /// <exception cref="NotSupportedException">The text is not GraphML, DOT or GML.</exception>
+    public static GraphFormat DetectFormat(string input, string? fileName = null)
     {
-        ArgumentNullException.ThrowIfNull(fullPath);
         ArgumentNullException.ThrowIfNull(input);
 
-        var extension = Path.GetExtension(fullPath);
+        var extension = Path.GetExtension(fileName) ?? string.Empty;
         if (extension.Equals(".graphml", StringComparison.OrdinalIgnoreCase) ||
             extension.Equals(".xml", StringComparison.OrdinalIgnoreCase))
         {
-            return InputFormat.GraphMl;
+            return GraphFormat.GraphMl;
         }
 
         if (extension.Equals(".dot", StringComparison.OrdinalIgnoreCase))
         {
-            return InputFormat.Dot;
+            return GraphFormat.Dot;
         }
 
         if (extension.Equals(".gml", StringComparison.OrdinalIgnoreCase))
         {
-            return InputFormat.Gml;
+            return GraphFormat.Gml;
         }
 
         var trimmed = input.TrimStart();
         if (trimmed.StartsWith("<", StringComparison.Ordinal))
         {
-            return InputFormat.GraphMl;
+            return GraphFormat.GraphMl;
         }
 
         if (LooksLikeGml(trimmed))
         {
-            return InputFormat.Gml;
+            return GraphFormat.Gml;
         }
 
         if (LooksLikeDot(trimmed))
         {
-            return InputFormat.Dot;
+            return GraphFormat.Dot;
         }
 
-        throw new NotSupportedException(
-            $"Unable to determine input format for '{fullPath}'. Supported formats are GraphML, DOT, and GML.");
+        throw new NotSupportedException(fileName is null
+            ? "Unable to determine the input format. Supported formats are GraphML, DOT, and GML."
+            : $"Unable to determine input format for '{fileName}'. Supported formats are GraphML, DOT, and GML.");
     }
 
     private static bool LooksLikeDot(string input)
@@ -85,24 +103,24 @@ internal static partial class GraphCli
         return firstBracket >= 0 && (firstBrace < 0 || firstBracket < firstBrace);
     }
 
-    private static LoadedGraph LoadGraphFromGraphMl(string graphMl)
+    private static GraphDocument LoadGraphFromGraphMl(string graphMl)
     {
         var edgeDefault = DetectEdgeDefault(graphMl);
 
         if (edgeDefault.Equals("directed", StringComparison.Ordinal))
         {
             var vertexDataById = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
-            var read = GraphMlSerializer.ReadDirectedWithData<string, CliEdge>(
+            var read = GraphMlSerializer.ReadDirectedWithData<string, AttributedEdge>(
                 graphMl,
                 (id, data) =>
                 {
                     vertexDataById[id] = CopyData(data);
                     return id;
                 },
-                (source, target, data) => new CliEdge(source, target, CopyData(data)),
+                (source, target, data) => new AttributedEdge(source, target, CopyData(data)),
                 StringComparer.Ordinal);
 
-            return LoadedGraph.ForDirected(
+            return GraphDocument.ForDirected(
                 read.Graph,
                 vertexDataById,
                 read.DataKeys,
@@ -112,17 +130,17 @@ internal static partial class GraphCli
         if (edgeDefault.Equals("undirected", StringComparison.Ordinal))
         {
             var vertexDataById = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
-            var read = GraphMlSerializer.ReadUndirectedWithData<string, CliEdge>(
+            var read = GraphMlSerializer.ReadUndirectedWithData<string, AttributedEdge>(
                 graphMl,
                 (id, data) =>
                 {
                     vertexDataById[id] = CopyData(data);
                     return id;
                 },
-                (source, target, data) => new CliEdge(source, target, CopyData(data)),
+                (source, target, data) => new AttributedEdge(source, target, CopyData(data)),
                 StringComparer.Ordinal);
 
-            return LoadedGraph.ForUndirected(
+            return GraphDocument.ForUndirected(
                 read.Graph,
                 vertexDataById,
                 read.DataKeys,
@@ -132,34 +150,34 @@ internal static partial class GraphCli
         throw new NotSupportedException($"Graph edge default '{edgeDefault}' is not supported.");
     }
 
-    private static LoadedGraph LoadGraphFromDot(string dot)
+    private static GraphDocument LoadGraphFromDot(string dot)
     {
         ArgumentNullException.ThrowIfNull(dot);
 
         var parsed = DotDocumentParser.Parse(dot);
-        return CreateLoadedGraph(
+        return CreateGraphDocument(
             parsed.IsDirected,
             parsed.VertexDataById,
             parsed.Edges,
             parsed.GraphData);
     }
 
-    private static LoadedGraph LoadGraphFromGml(string gml)
+    private static GraphDocument LoadGraphFromGml(string gml)
     {
         ArgumentNullException.ThrowIfNull(gml);
 
         var parsed = GmlDocumentParser.Parse(gml);
-        return CreateLoadedGraph(
+        return CreateGraphDocument(
             parsed.IsDirected,
             parsed.VertexDataById,
             parsed.Edges,
             parsed.GraphData);
     }
 
-    private static LoadedGraph CreateLoadedGraph(
+    private static GraphDocument CreateGraphDocument(
         bool isDirected,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
-        IReadOnlyList<CliEdge> edges,
+        IReadOnlyList<AttributedEdge> edges,
         IReadOnlyDictionary<string, string> graphData)
     {
         var orderedVertices = new List<string>();
@@ -196,7 +214,7 @@ internal static partial class GraphCli
 
         if (isDirected)
         {
-            var graph = Graph.CreateDirected<string, CliEdge>(StringComparer.Ordinal);
+            var graph = Graph.CreateDirected<string, AttributedEdge>(StringComparer.Ordinal);
             foreach (var vertex in orderedVertices)
             {
                 graph.AddVertex(vertex);
@@ -204,17 +222,17 @@ internal static partial class GraphCli
 
             foreach (var edge in edges)
             {
-                graph.AddEdge(new CliEdge(edge.Source, edge.Target, CopyData(edge.Data)));
+                graph.AddEdge(new AttributedEdge(edge.Source, edge.Target, CopyData(edge.Data)));
             }
 
-            return LoadedGraph.ForDirected(
+            return GraphDocument.ForDirected(
                 graph,
                 normalizedVertexDataById,
                 Array.Empty<GraphMlDataKey>(),
                 graphData);
         }
 
-        var undirectedGraph = Graph.CreateUndirected<string, CliEdge>(StringComparer.Ordinal);
+        var undirectedGraph = Graph.CreateUndirected<string, AttributedEdge>(StringComparer.Ordinal);
         foreach (var vertex in orderedVertices)
         {
             undirectedGraph.AddVertex(vertex);
@@ -222,10 +240,10 @@ internal static partial class GraphCli
 
         foreach (var edge in edges)
         {
-            undirectedGraph.AddEdge(new CliEdge(edge.Source, edge.Target, CopyData(edge.Data)));
+            undirectedGraph.AddEdge(new AttributedEdge(edge.Source, edge.Target, CopyData(edge.Data)));
         }
 
-        return LoadedGraph.ForUndirected(
+        return GraphDocument.ForUndirected(
             undirectedGraph,
             normalizedVertexDataById,
             Array.Empty<GraphMlDataKey>(),
@@ -235,14 +253,14 @@ internal static partial class GraphCli
     private sealed class ParsedTextGraph(
         bool isDirected,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
-        IReadOnlyList<CliEdge> edges,
+        IReadOnlyList<AttributedEdge> edges,
         IReadOnlyDictionary<string, string> graphData)
     {
         public bool IsDirected { get; } = isDirected;
 
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> VertexDataById { get; } = vertexDataById;
 
-        public IReadOnlyList<CliEdge> Edges { get; } = edges;
+        public IReadOnlyList<AttributedEdge> Edges { get; } = edges;
 
         public IReadOnlyDictionary<string, string> GraphData { get; } = graphData;
     }
@@ -439,7 +457,7 @@ internal static partial class GraphCli
         private sealed class DotTokenParser(IReadOnlyList<DotToken> tokens)
         {
             private readonly Dictionary<string, Dictionary<string, string>> _vertexDataById = new(StringComparer.Ordinal);
-            private readonly List<CliEdge> _edges = [];
+            private readonly List<AttributedEdge> _edges = [];
             private readonly Dictionary<string, string> _graphData = new(StringComparer.Ordinal);
             private int _index;
 
@@ -548,7 +566,7 @@ internal static partial class GraphCli
                     var attributes = ParseAttributeLists();
                     foreach (var (source, target) in edgePairs)
                     {
-                        _edges.Add(new CliEdge(
+                        _edges.Add(new AttributedEdge(
                             source,
                             target,
                             new Dictionary<string, string>(attributes, StringComparer.Ordinal)));
@@ -889,7 +907,7 @@ internal static partial class GraphCli
                 var isDirected = IsTruthy(graphObject.GetFirstScalar("directed"));
                 var graphData = graphObject.GetScalarValuesExcept("directed");
                 var vertexDataById = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
-                var edges = new List<CliEdge>();
+                var edges = new List<AttributedEdge>();
 
                 foreach (var nodeObject in graphObject.GetObjects("node"))
                 {
@@ -911,7 +929,7 @@ internal static partial class GraphCli
                         throw new FormatException("Each GML edge requires 'source' and 'target' values.");
                     }
 
-                    edges.Add(new CliEdge(
+                    edges.Add(new AttributedEdge(
                         source,
                         target,
                         edgeObject.GetScalarValuesExcept("source", "target")));
@@ -1087,5 +1105,60 @@ internal static partial class GraphCli
             RBracket,
             End
         }
+    }
+
+    private static string DetectEdgeDefault(string graphMl)
+    {
+        XDocument document;
+        try
+        {
+            document = XDocument.Parse(graphMl, LoadOptions.None);
+        }
+        catch (XmlException exception)
+        {
+            throw new FormatException("GraphML is not valid XML.", exception);
+        }
+
+        var root = document.Root;
+        if (root is null || !string.Equals(root.Name.LocalName, "graphml", StringComparison.Ordinal))
+        {
+            throw new FormatException("GraphML root element is missing or invalid.");
+        }
+
+        var graphElements = root.Elements().Where(element => element.Name.LocalName == "graph").ToArray();
+        if (graphElements.Length != 1)
+        {
+            throw new NotSupportedException("Exactly one <graph> element is supported.");
+        }
+
+        var edgeDefault = (string?)graphElements[0].Attribute("edgedefault");
+        if (string.IsNullOrWhiteSpace(edgeDefault))
+        {
+            throw new FormatException("Graph edge default is required.");
+        }
+
+        if (edgeDefault.Equals("directed", StringComparison.OrdinalIgnoreCase))
+        {
+            return "directed";
+        }
+
+        if (edgeDefault.Equals("undirected", StringComparison.OrdinalIgnoreCase))
+        {
+            return "undirected";
+        }
+
+        throw new NotSupportedException($"Graph edge default '{edgeDefault}' is not supported.");
+    }
+
+    internal static IReadOnlyDictionary<string, string> CopyData(
+        IReadOnlyDictionary<string, string> data)
+    {
+        var copy = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in data)
+        {
+            copy[pair.Key] = pair.Value;
+        }
+
+        return copy;
     }
 }

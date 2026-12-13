@@ -1,12 +1,10 @@
-using System.Globalization;
+using Net.Code.Graph.Formats;
 using Net.Code.Graph.Visualization;
 
 namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
 {
-    private const string DefaultWeightKey = "weight";
-
     private sealed partial class CommandRuntime
     {
         public int View(string input, string? output, bool noOpen, string? title, string? weightKey, string? vertexLabelKey) =>
@@ -16,7 +14,7 @@ internal static partial class GraphCli
                 var outputPath = Path.GetFullPath(output ?? Path.ChangeExtension(input, ".html"));
                 var weight = ResolveViewWeight(graph, weightKey);
                 var label = CreateVertexLabelSelector(graph.VertexDataById, vertexLabelKey);
-                var options = new GraphViewOptions<string, CliEdge>
+                var options = new GraphViewOptions<string, AttributedEdge>
                 {
                     Title = title ?? Path.GetFileNameWithoutExtension(input),
                     VertexLabel = label is null ? null : vertex => label(vertex) ?? vertex,
@@ -41,19 +39,15 @@ internal static partial class GraphCli
         /// An explicit key must be present on every edge. Without one, the view uses <c>weight</c> when every edge
         /// carries a numeric value for it, and counts steps otherwise.
         /// </summary>
-        private static Func<CliEdge, double>? ResolveViewWeight(LoadedGraph graph, string? weightKey)
+        private static Func<AttributedEdge, double>? ResolveViewWeight(GraphDocument graph, string? weightKey)
         {
             if (weightKey is not null)
             {
                 return edge => ReadWeight(edge, weightKey);
             }
 
-            var edges = graph.Edges.ToList();
-            var allWeighted = edges.Count > 0 && edges.TrueForAll(edge =>
-                edge.Data.TryGetValue(DefaultWeightKey, out var raw) &&
-                double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) &&
-                double.IsFinite(value));
-            return allWeighted ? edge => ReadWeight(edge, DefaultWeightKey) : null;
+            var inferred = graph.InferWeightKey();
+            return inferred is null ? null : edge => ReadWeight(edge, inferred);
         }
     }
 }

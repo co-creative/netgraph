@@ -1,11 +1,10 @@
 using System.Globalization;
 using System.Text.Json;
-using System.Xml;
-using System.Xml.Linq;
 using Cocona;
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
+using Net.Code.Graph.Formats;
 using Net.Code.Graph.Graphviz;
 using Net.Code.Graph.Serialization.GraphMl;
 using Net.Code.Graph.Structures;
@@ -131,7 +130,7 @@ internal static partial class GraphCli
     }
 
     private static ShortestPathCommandResult ComputeShortestPath(
-        DirectedAdjacencyGraph<string, CliEdge> graph,
+        DirectedAdjacencyGraph<string, AttributedEdge> graph,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
         string source,
         string target,
@@ -202,7 +201,7 @@ internal static partial class GraphCli
         throw new CliUsageException("Algorithm must be one of: dijkstra, bellman-ford, astar.");
     }
 
-    private static double ReadWeight(CliEdge edge, string weightKey)
+    private static double ReadWeight(AttributedEdge edge, string weightKey)
     {
         if (!edge.Data.TryGetValue(weightKey, out var rawWeight))
         {
@@ -256,14 +255,14 @@ internal static partial class GraphCli
         return heuristic;
     }
 
-    private static DirectedAdjacencyGraph<string, CliEdge> AsDirectedGraph(LoadedGraph graph)
+    private static DirectedAdjacencyGraph<string, AttributedEdge> AsDirectedGraph(GraphDocument graph)
     {
         if (graph.IsDirected)
         {
             return graph.DirectedGraph!;
         }
 
-        var directed = Graph.CreateDirected<string, CliEdge>(StringComparer.Ordinal);
+        var directed = Graph.CreateDirected<string, AttributedEdge>(StringComparer.Ordinal);
         foreach (var vertex in graph.Vertices)
         {
             directed.AddVertex(vertex);
@@ -271,24 +270,24 @@ internal static partial class GraphCli
 
         foreach (var edge in graph.Edges)
         {
-            directed.AddEdge(new CliEdge(edge.Source, edge.Target, edge.Data));
+            directed.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Data));
             if (!string.Equals(edge.Source, edge.Target, StringComparison.Ordinal))
             {
-                directed.AddEdge(new CliEdge(edge.Target, edge.Source, edge.Data));
+                directed.AddEdge(new AttributedEdge(edge.Target, edge.Source, edge.Data));
             }
         }
 
         return directed;
     }
 
-    private static UndirectedGraph<string, CliEdge> AsUndirectedGraph(LoadedGraph graph)
+    private static UndirectedGraph<string, AttributedEdge> AsUndirectedGraph(GraphDocument graph)
     {
         if (!graph.IsDirected)
         {
             return graph.UndirectedGraph!;
         }
 
-        var undirected = Graph.CreateUndirected<string, CliEdge>(StringComparer.Ordinal);
+        var undirected = Graph.CreateUndirected<string, AttributedEdge>(StringComparer.Ordinal);
         foreach (var vertex in graph.Vertices)
         {
             undirected.AddVertex(vertex);
@@ -296,7 +295,7 @@ internal static partial class GraphCli
 
         foreach (var edge in graph.Edges)
         {
-            undirected.AddEdge(new CliEdge(edge.Source, edge.Target, edge.Data));
+            undirected.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Data));
         }
 
         return undirected;
@@ -307,7 +306,7 @@ internal static partial class GraphCli
             ? new UndirectedEdge(source, target)
             : new UndirectedEdge(target, source);
 
-    private static IReadOnlyList<UndirectedEdge> GetNormalizedUndirectedEdges(LoadedGraph graph)
+    private static IReadOnlyList<UndirectedEdge> GetNormalizedUndirectedEdges(GraphDocument graph)
     {
         var edges = new HashSet<UndirectedEdge>();
         foreach (var edge in graph.Edges)
@@ -321,7 +320,7 @@ internal static partial class GraphCli
             .ToArray();
     }
 
-    private static UndirectedConnectivityAnalysis AnalyzeUndirectedConnectivity(LoadedGraph graph)
+    private static UndirectedConnectivityAnalysis AnalyzeUndirectedConnectivity(GraphDocument graph)
     {
         var vertices = graph.Vertices
             .Distinct(StringComparer.Ordinal)
@@ -426,7 +425,7 @@ internal static partial class GraphCli
         }
     }
 
-    private static IReadOnlyList<UndirectedEdge> ComputeGreedyMaximalMatching(LoadedGraph graph)
+    private static IReadOnlyList<UndirectedEdge> ComputeGreedyMaximalMatching(GraphDocument graph)
     {
         var edges = GetNormalizedUndirectedEdges(graph);
         var matchedVertices = new HashSet<string>(StringComparer.Ordinal);
@@ -509,12 +508,12 @@ internal static partial class GraphCli
     }
 
     private static string WriteDot(
-        LoadedGraph graph,
+        GraphDocument graph,
         string graphName,
         string? vertexLabelKey,
         string? edgeLabelKey)
     {
-        var options = new DotWriteOptions<string, CliEdge>
+        var options = new DotWriteOptions<string, AttributedEdge>
         {
             GraphName = graphName,
             VertexLabelSelector = CreateVertexLabelSelector(graph.VertexDataById, vertexLabelKey),
@@ -542,7 +541,7 @@ internal static partial class GraphCli
                 : null;
     }
 
-    private static Func<CliEdge, string?>? CreateEdgeLabelSelector(string? edgeLabelKey)
+    private static Func<AttributedEdge, string?>? CreateEdgeLabelSelector(string? edgeLabelKey)
     {
         if (edgeLabelKey is null)
         {
@@ -552,7 +551,7 @@ internal static partial class GraphCli
         return edge => edge.Data.TryGetValue(edgeLabelKey, out var value) ? value : null;
     }
 
-    private static LoadedGraph LoadGraph(string inputPath)
+    private static GraphDocument LoadGraph(string inputPath)
     {
         if (string.IsNullOrWhiteSpace(inputPath))
         {
@@ -565,70 +564,7 @@ internal static partial class GraphCli
             throw new CliUsageException($"Input file was not found: {fullPath}");
         }
 
-        var input = File.ReadAllText(fullPath);
-        var inputFormat = DetectInputFormat(fullPath, input);
-        return inputFormat switch
-        {
-            InputFormat.GraphMl => LoadGraphFromGraphMl(input),
-            InputFormat.Dot => LoadGraphFromDot(input),
-            InputFormat.Gml => LoadGraphFromGml(input),
-            _ => throw new NotSupportedException($"Input format '{inputFormat}' is not supported.")
-        };
-    }
-
-    private static string DetectEdgeDefault(string graphMl)
-    {
-        XDocument document;
-        try
-        {
-            document = XDocument.Parse(graphMl, LoadOptions.None);
-        }
-        catch (XmlException exception)
-        {
-            throw new FormatException("GraphML is not valid XML.", exception);
-        }
-
-        var root = document.Root;
-        if (root is null || !string.Equals(root.Name.LocalName, "graphml", StringComparison.Ordinal))
-        {
-            throw new FormatException("GraphML root element is missing or invalid.");
-        }
-
-        var graphElements = root.Elements().Where(element => element.Name.LocalName == "graph").ToArray();
-        if (graphElements.Length != 1)
-        {
-            throw new NotSupportedException("Exactly one <graph> element is supported.");
-        }
-
-        var edgeDefault = (string?)graphElements[0].Attribute("edgedefault");
-        if (string.IsNullOrWhiteSpace(edgeDefault))
-        {
-            throw new FormatException("Graph edge default is required.");
-        }
-
-        if (edgeDefault.Equals("directed", StringComparison.OrdinalIgnoreCase))
-        {
-            return "directed";
-        }
-
-        if (edgeDefault.Equals("undirected", StringComparison.OrdinalIgnoreCase))
-        {
-            return "undirected";
-        }
-
-        throw new NotSupportedException($"Graph edge default '{edgeDefault}' is not supported.");
-    }
-
-    private static IReadOnlyDictionary<string, string> CopyData(
-        IReadOnlyDictionary<string, string> data)
-    {
-        var copy = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var pair in data)
-        {
-            copy[pair.Key] = pair.Value;
-        }
-
-        return copy;
+        return GraphDocumentReader.Read(File.ReadAllText(fullPath), fullPath);
     }
 
     private static Dictionary<string, string> ToOrderedDictionary(
@@ -1531,83 +1467,6 @@ internal static partial class GraphCli
     }
 
     private sealed class CliUsageException(string message) : Exception(message);
-
-    private sealed class LoadedGraph
-    {
-        private LoadedGraph(
-            bool isDirected,
-            DirectedAdjacencyGraph<string, CliEdge>? directedGraph,
-            UndirectedGraph<string, CliEdge>? undirectedGraph,
-            IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
-            IReadOnlyList<GraphMlDataKey> dataKeys,
-            IReadOnlyDictionary<string, string> graphData)
-        {
-            IsDirected = isDirected;
-            DirectedGraph = directedGraph;
-            UndirectedGraph = undirectedGraph;
-            VertexDataById = vertexDataById;
-            DataKeys = dataKeys;
-            GraphData = CopyData(graphData);
-        }
-
-        public bool IsDirected { get; }
-
-        public DirectedAdjacencyGraph<string, CliEdge>? DirectedGraph { get; }
-
-        public UndirectedGraph<string, CliEdge>? UndirectedGraph { get; }
-
-        public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> VertexDataById { get; }
-
-        public IReadOnlyList<GraphMlDataKey> DataKeys { get; }
-
-        public IReadOnlyDictionary<string, string> GraphData { get; }
-
-        public int VertexCount => IsDirected ? DirectedGraph!.VertexCount : UndirectedGraph!.VertexCount;
-
-        public int EdgeCount => IsDirected ? DirectedGraph!.EdgeCount : UndirectedGraph!.EdgeCount;
-
-        public IEnumerable<string> Vertices => IsDirected ? DirectedGraph!.Vertices : UndirectedGraph!.Vertices;
-
-        public IEnumerable<CliEdge> Edges => IsDirected ? DirectedGraph!.Edges : UndirectedGraph!.Edges;
-
-        public static LoadedGraph ForDirected(
-            DirectedAdjacencyGraph<string, CliEdge> graph,
-            IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
-            IReadOnlyList<GraphMlDataKey> dataKeys,
-            IReadOnlyDictionary<string, string> graphData) =>
-            new(
-                isDirected: true,
-                graph,
-                undirectedGraph: null,
-                vertexDataById,
-                dataKeys,
-                graphData);
-
-        public static LoadedGraph ForUndirected(
-            UndirectedGraph<string, CliEdge> graph,
-            IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
-            IReadOnlyList<GraphMlDataKey> dataKeys,
-            IReadOnlyDictionary<string, string> graphData) =>
-            new(
-                isDirected: false,
-                directedGraph: null,
-                graph,
-                vertexDataById,
-                dataKeys,
-                graphData);
-    }
-
-    private sealed class CliEdge(
-        string source,
-        string target,
-        IReadOnlyDictionary<string, string> data) : IEdge<string>
-    {
-        public string Source { get; } = source;
-
-        public string Target { get; } = target;
-
-        public IReadOnlyDictionary<string, string> Data { get; } = data;
-    }
 
     private sealed class ShortestPathCommandResult
     {

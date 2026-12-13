@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Internal readers for GraphML, DOT and GML files, shared by the graph tool and the playground.
+       Not packaged: a public reader API is planned as checklist item P21.5. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
+  </ItemGroup>
+
+</Project>
