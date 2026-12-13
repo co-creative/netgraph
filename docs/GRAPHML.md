@@ -1,41 +1,41 @@
-# GraphML Support
+# GraphML
 
-This document defines the supported GraphML surface for `Net.Code.Graph`.
+GraphML is an XML format for graphs that most graph tools can read and write, such as yEd, Gephi and NetworkX. `GraphMlSerializer`, in the namespace `Net.Code.Graph.Serialization.GraphMl`, writes a graph to a GraphML string and reads one back, with or without the data attached to vertices and edges. The `graph` tool also reads DOT and GML; the library reads and writes only GraphML.
 
-## Supported API
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Serialization.GraphMl;
 
-Supported serializer entry points are `GraphMlSerializer.WriteDirected(...)`, `GraphMlSerializer.WriteUndirected(...)`, `GraphMlSerializer.WriteDirected(..., GraphMlWriteOptions<,>)`, `GraphMlSerializer.WriteUndirected(..., GraphMlWriteOptions<,>)`, `GraphMlSerializer.ReadDirected<TVertex>(...)`, `GraphMlSerializer.ReadUndirected<TVertex>(...)`, `GraphMlSerializer.ReadDirectedWithData<TVertex, TEdge>(...)`, and `GraphMlSerializer.ReadUndirectedWithData<TVertex, TEdge>(...)`.
+var graph = Graph.CreateDirected<string>([("A", "B"), ("B", "C")]);
 
-Supporting types:
+var xml = GraphMlSerializer.WriteDirected(graph, vertex => vertex);
+var copy = GraphMlSerializer.ReadDirected(xml, id => id, StringComparer.Ordinal);
 
-Supporting types are `GraphMlDataKey`, `GraphMlDataKeyTarget`, `GraphMlWriteOptions<TVertex, TEdge>`, and `GraphMlReadResult<TGraph>`.
+Console.WriteLine($"{copy.VertexCount} vertices, {copy.EdgeCount} edges"); // 3 vertices, 2 edges
+```
 
-## Supported GraphML Subset
+## Methods
 
-The supported subset requires root element `<graphml xmlns="http://graphml.graphdrawing.org/xmlns">` with exactly one `<graph>` element, using `<graph edgedefault="directed">` for directed reads/writes or `<graph edgedefault="undirected">` for undirected reads/writes. Nodes and edges are represented by `<node id="...">` and `<edge source="..." target="...">`. Data keys are declared via `<key id="..." for="graph|node|edge|all" attr.name="..." attr.type="..." />`, and `<data key="...">value</data>` is supported on graph/node/edge elements.
+| Method | Does |
+|---|---|
+| `WriteDirected(graph, vertexId)`, `WriteUndirected(graph, vertexId)` | Write a graph; `vertexId` turns a vertex into its GraphML id. |
+| `WriteDirected(graph, vertexId, options)`, `WriteUndirected(graph, vertexId, options)` | Write a graph with data, described by `GraphMlWriteOptions`. |
+| `ReadDirected(xml, vertexFactory, comparer)`, `ReadUndirected(xml, vertexFactory, comparer)` | Read a graph of `Edge<TVertex>` edges; `vertexFactory` turns an id into a vertex. |
+| `ReadDirectedWithData(xml, vertexFactory, edgeFactory, comparer)`, `ReadUndirectedWithData(...)` | Read a graph with your own vertex and edge types, built from their data. Returns `GraphMlReadResult<TGraph>`. |
 
-Writer output includes generated edge ids (`e0`, `e1`, ...).
+## Data
 
-## Writer Rules
+GraphML attaches data through keys. A `GraphMlDataKey` has an id, a target (`Graph`, `Node`, `Edge` or `All`), an attribute name and an attribute type. To write data, list the keys in `GraphMlWriteOptions.DataKeys` and give the values as dictionaries from key id to text: `GraphData` for the graph, `VertexDataSelector` for each vertex and `EdgeDataSelector` for each edge. Every key a value uses must be declared, for a target that allows it.
 
-Vertex ids must be non-empty and unique. Data keys must be declared (`GraphMlWriteOptions.DataKeys`) before they are referenced by `GraphData`, `VertexDataSelector`, or `EdgeDataSelector`. Data-key target usage is validated (`Graph`, `Node`, `Edge`, or `All`).
+To read data, the factories of `ReadDirectedWithData` and `ReadUndirectedWithData` receive each element's values as a dictionary from key id to text, and build the vertex or edge from them. The result holds the `Graph`, the declared `DataKeys` and the `GraphData`.
 
-Invalid writer inputs fail with `ArgumentException`.
+## Supported GraphML
 
-## Reader Rules
+The serializer handles documents with the root element `<graphml xmlns="http://graphml.graphdrawing.org/xmlns">` and exactly one `<graph>`, whose `edgedefault` is `directed` or `undirected` to match the method. Nodes are `<node id="...">` and edges `<edge source="..." target="...">`; the writer numbers edges `e0`, `e1` and so on.
 
-XML must be well-formed. Node ids are required and unique; edge `source` and `target` attributes are required and must reference existing node ids. `vertexFactory` and `edgeFactory` must return non-null values. `<data key="...">` must reference declared keys, and data-key target usage must match the containing element target.
+The writer throws `ArgumentException` when a vertex id is empty or used twice, or when data uses a key that is not declared for its target. The reader throws `FormatException` when the XML is malformed, a node id is missing or repeated, an edge refers to a node that does not exist, a factory returns `null`, or data uses a key that is not declared for its target. It throws `NotSupportedException` for GraphML features outside this subset: several graphs in one document, hyperedges, ports and endpoints.
 
-Invalid subset inputs fail with `FormatException`.
+## See also
 
-## Unsupported Features
-
-Unsupported features include multiple `<graph>` elements in one document, hyperedges (`<hyperedge>`), ports/endpoints (`<port>`, `<endpoint>`), GraphML key targets outside `graph|node|edge|all`, and any structures outside the supported subset above.
-
-Unsupported inputs fail with `NotSupportedException`.
-
-## See Also
-
-- [Graph CLI](GRAPH_CLI.md)
-- [Graphviz DOT Interop](GRAPHVIZ.md)
-- [Graph Theory Introduction](graph-theory/README.md)
+- [Graphviz DOT](GRAPHVIZ.md), for drawing graphs
+- [The graph tool](GRAPH_CLI.md), which reads GraphML, DOT and GML files

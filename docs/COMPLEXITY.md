@@ -1,4 +1,4 @@
-# Complexity Reference
+# Complexity
 
 This page lists the time and memory cost of the in-memory graph structures and of the algorithms built on them.
 
@@ -46,8 +46,20 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `StronglyConnectedComponents` | O(V + E) | O(V + E), reverse adjacency cached |
 | `WeaklyConnectedComponents` | O(V + E) | O(V + E), two-way adjacency cached |
 | `Search.*` (implicit graphs) | O((N + M) log N) for N nodes and M steps explored | O(N), or O(DenseSize) in dense mode |
+| `ArticulationPoints`, `Bridges`, `AnalyzeConnectivity` | O(V + E) | O(V + E) |
+| `EulerianTraversal`, `HasEulerianPath`, `HasEulerianCircuit` | O(V + E) | O(V + E) |
+| `KruskalMinimumSpanningForest`, `PrimMinimumSpanningForest` | O(E log E) | O(V + E) |
+| `EdmondsKarpMaxFlow` | O(V · E²) | O(V + E) |
+| `GreedyMaximalMatching`, `GreedyColoring` | O(V + E) | O(V) |
+| `HopcroftKarpMaximumBipartiteMatching` | O(E · √V) | O(V) |
+| `Degree`, `InDegree`, `OutDegree` and their dictionaries | O(V + E) per call | O(V) |
+| `Eccentricity` | O((V + E) log V) | O(V) |
+| `Radius`, `Diameter`, `DistanceMetrics` | O(V · (V + E) log V) | O(V) |
+| `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | O(V³ · E²) worst case: one maximum flow per pair of vertices | O(V + E) |
+| `PageRank` | O((V + E) · k) for k iterations | O(V + E) |
+| `CentralityMetrics` | O(V · E) | O(V + E) |
 
-None of these algorithms recurse, so their stack use does not grow with the depth of the graph.
+None of these algorithms recurse, so their stack use does not grow with the depth of the graph. The [algorithm catalogue](ALGORITHMS.md) gives the same costs next to each method's graph kind and weight type.
 
 ## Notes
 
