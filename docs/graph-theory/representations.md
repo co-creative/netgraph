@@ -1,20 +1,20 @@
-# Graph Representations
+# Representations
 
 As the network grows to millions of links, which representation keeps the nightly planning job within its memory limit and its processing window? The same graph can be stored in very different ways, and the choice decides both how much memory it takes and which questions are fast to answer.
 
-## The idea
+## Adjacency lists and matrices
 
-Two representations cover almost every need. An adjacency list stores, for every vertex, the list of edges that leave it. It takes space in proportion to `|V| + |E|`, so it only pays for edges that exist, and it lists the neighbours of a vertex in time proportional to their number, its degree. An adjacency matrix is a `|V| × |V|` table with a mark in row `u`, column `v` when the edge `u -> v` exists. It answers "is there an edge from `u` to `v`?" in constant time, but it always takes `|V|²` cells, whether the graph has a hundred edges or a hundred million.
+Two representations cover almost every need. An adjacency list stores, for every vertex, the list of edges that leave it. It takes space in proportion to `|V| + |E|`, so it only pays for edges that exist, and it lists the neighbors of a vertex in time proportional to their number, its degree. An adjacency matrix is a `|V| × |V|` table with a mark in row `u`, column `v` when the edge `u -> v` exists. It answers "is there an edge from `u` to `v`?" in constant time, but it always takes `|V|²` cells, whether the graph has a hundred edges or a hundred million.
 
 | Operation | Adjacency list | Adjacency matrix |
 |---|---|---|
 | Memory | `O(|V| + |E|)` | `O(|V|²)` |
-| List the neighbours of `v` | `O(deg(v))` | `O(|V|)` |
+| List the neighbors of `v` | `O(deg(v))` | `O(|V|)` |
 | Check for the edge `(u, v)` | `O(deg(u))` | `O(1)` |
 
-The density of a graph, its number of edges divided by the most it could have, decides between them. Most real graphs are sparse: a road network with a million junctions has a few million roads, not a trillion. Most graph algorithms also spend their time listing neighbours. Both facts favour adjacency lists, and Net.Code.Graph uses them: `DirectedAdjacencyGraph` and `UndirectedGraph` store each vertex's edges in arrays indexed by an internal vertex number, which keeps traversals fast and memory predictable. [How graphs work](../GRAPH_MODEL.md) and [Performance](../PERFORMANCE.md) describe the layout and its measured cost.
+The density of a graph, its number of edges divided by the most it could have, decides between them. Most real graphs are sparse: a road network with a million junctions has a few million roads, not a trillion. Most graph algorithms also spend their time listing neighbors. Both facts favor adjacency lists, and Net.Code.Graph uses them: `DirectedAdjacencyGraph` and `UndirectedGraph` store each vertex's edges in arrays indexed by an internal vertex number, which keeps traversals fast and memory predictable. [How graphs work](../GRAPH_MODEL.md) and [Performance](../PERFORMANCE.md) describe the layout and its measured cost.
 
-## Model it
+## Building a matrix
 
 When a workload needs a matrix, for example to hand the graph to a numerical library, build one from the graph. Use the graph's own `VertexComparer` for anything keyed by vertex, so the matrix treats two vertices as equal exactly when the graph does:
 
@@ -46,7 +46,7 @@ Console.WriteLine(density.ToString("0.00", System.Globalization.CultureInfo.Inva
 
 The `StringComparer.Ordinal` passed to `OrderBy` only fixes the order of the matrix rows and columns.
 
-## Answer the question
+## Measuring density
 
 Measure the density of your largest graphs before choosing a representation. Below a few percent, which is nearly every real network, keep adjacency lists. A matrix only pays off for small, dense graphs or workloads dominated by edge lookups. The `graph` tool reports the counts you need:
 

@@ -1,10 +1,10 @@
-# Weak Points and Matchings
+# Weak points and matchings
 
-Which station or link failure would split the network in two, and how many suppliers can be paired with customers at once without promising any supplier twice? The first question is about risk: single points of failure deserve redundancy before anything else. The second is about capacity: an assignment that leaves pairs on the table costs real orders.
+Which station or link failure would split the network in two, and how many suppliers can be paired with customers at once without promising any supplier twice? A single point of failure needs redundancy before anything else, and an assignment that pairs too few suppliers loses orders.
 
-## The idea
+## Cut vertices, bridges and matchings
 
-A cut vertex, also called an articulation point, is a vertex whose removal leaves the graph with more connected components than before. A bridge is an edge with the same property. Both are single points of failure: every path between the two sides runs through them. Depth-first search finds all of them in one pass, in `O(|V| + |E|)` time, by recording for every vertex the earliest vertex its subtree can reach without going back through its parent; a vertex whose children cannot reach above it holds them on.
+A cut vertex, also called an articulation point, is a vertex whose removal leaves the graph with more connected components than before. A bridge is an edge with the same property. Both are single points of failure: every path between the two sides runs through them. Depth-first search finds all of them in one pass, in `O(|V| + |E|)` time, by recording for every vertex the earliest vertex its subtree can reach without going back through its parent; a vertex is a cut vertex when one of its children cannot reach anything above it, because that child's subtree is then connected to the rest only through it.
 
 In the graph below, the Weak points view marks the cut vertices and bridges. This graph is a tree, so every edge is a bridge and every vertex that is not a leaf is a cut vertex: removing `C` alone separates `D` and the `E`–`F` branch from the rest.
 
@@ -20,7 +20,7 @@ graph CutVertexBridge {
 }
 ```
 
-A matching is a set of edges of which no two share a vertex: each supplier is paired with at most one customer and each customer with at most one supplier. A maximal matching cannot be extended by adding another edge; a maximum matching has the largest possible number of edges. Every maximum matching is maximal, but not the other way round, and the difference is exactly the orders left on the table. A greedy algorithm, which takes any edge that still fits, finds a maximal matching quickly. The Hopcroft–Karp algorithm finds a maximum matching in a bipartite graph in `O(|E| √|V|)` time.
+A matching is a set of edges of which no two share a vertex: each supplier is paired with at most one customer and each customer with at most one supplier. A maximal matching cannot be extended by adding another edge; a maximum matching has the largest possible number of edges. Every maximum matching is maximal, but not the other way round, and the gap between the two is the number of orders lost. A greedy algorithm, which takes any edge that still fits, finds a maximal matching quickly. The Hopcroft–Karp algorithm finds a maximum matching in a bipartite graph in `O(|E| √|V|)` time.
 
 In the graph below, suppliers `U1` to `U3` can each serve some of the customers `V1` to `V3`.
 
@@ -36,7 +36,7 @@ graph MatchingBipartite {
 }
 ```
 
-## Model it
+## Networks and suppliers as undirected graphs
 
 Both questions use undirected graphs: a link fails in both directions, and a pairing is mutual.
 
@@ -49,7 +49,7 @@ Console.WriteLine(string.Join(", ", network.ArticulationPoints().Order())); // B
 Console.WriteLine(network.Bridges().Count); // 5
 ```
 
-## Answer the question
+## Finding weak points and pairing suppliers
 
 Find the single points of failure, then compare a greedy assignment with the best possible one:
 

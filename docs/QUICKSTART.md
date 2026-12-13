@@ -2,7 +2,7 @@
 
 This page takes you from an empty project to the algorithms you will use most: building and changing a graph, traversal, shortest paths, search over graphs you never build, structure, spanning trees, flow and files. Every example is a complete program you can paste into a console app that references `Net.Code.Graph` ([Install](INSTALL.md) shows how).
 
-If you would rather click than type, the [playground](https://jhgbrt.github.io/graph/playground/) runs the same library in your browser and writes the C# for every question it answers. If graphs are new to you, start with the [graph theory course](graph-theory/README.md) instead.
+The [playground](https://jhgbrt.github.io/graph/playground/) runs the same library in your browser and writes the C# for every question it answers. If graphs are new to you, start with the [graph theory course](graph-theory/README.md) instead.
 
 ## Build a graph and walk it
 
@@ -66,7 +66,7 @@ The cost type follows the weight selector: an `int` weight gives `int` distances
 
 ## Search a graph you never build
 
-Some graphs are too large to build, or are only defined by a rule: the moves of a puzzle, the cells of a grid. Search them by giving a start, a function that lists the neighbours of a state and a goal:
+Some graphs are too large to build, or are only defined by a rule: the moves of a puzzle, the cells of a grid. Search them by giving a start, a function that lists the neighbors of a state and a goal:
 
 ```csharp
 using Net.Code.Graph;
@@ -99,7 +99,7 @@ var order = graph.TopologicalSort();
 // order.HasCycle == false, order.Order == [1, 4, 2, 5, 3] or another valid order
 ```
 
-Undirected graphs add cut vertices and bridges, the single points of failure of a network. [Structure analysis](STRUCTURE_ANALYSIS.md) lists every method, and the [weak points chapter](graph-theory/weak-points-and-matchings.md) shows them in a live graph.
+Undirected graphs add cut vertices and bridges, the single points of failure of a network. [Structure](STRUCTURE_ANALYSIS.md) lists every method, and the [weak points chapter](graph-theory/weak-points-and-matchings.md) shows them in a live graph.
 
 ## Build a minimum spanning forest
 

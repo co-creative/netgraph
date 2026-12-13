@@ -21,11 +21,11 @@ Console.WriteLine(graph.BreadthFirst("A").Count); // 4
 
 Each result is the visit order itself: an `IReadOnlyList<TVertex>` that can be enumerated, indexed and counted. `VisitOrder` returns the same list.
 
-## Behaviour
+## Behavior
 
 The start vertex must be in the graph; otherwise both methods throw `ArgumentException` with the parameter name `start`. Only vertices reachable from the start are visited: in a directed graph, along the edge directions. `E` in the example points to `A` but cannot be reached from it, so it is not listed. To cover a graph that is not connected, start a traversal from each vertex not yet visited, or use the [components](STRUCTURE_ANALYSIS.md).
 
-The order is deterministic. Neighbours are visited in the order their edges were added: outgoing edges in a directed graph, incident edges in an undirected graph. Depth-first search visits a vertex, then descends into its first unvisited neighbour before it tries the next.
+The order is deterministic. Neighbors are visited in the order their edges were added: outgoing edges in a directed graph, incident edges in an undirected graph. Depth-first search visits a vertex, then descends into its first unvisited neighbor before it tries the next.
 
 Each vertex is visited once, so cycles are safe. Two vertices are the same vertex when the graph's `VertexComparer`, chosen when the graph is created, says they are equal. Both traversals are iterative, so a path of a million vertices does not overflow the stack.
 
@@ -34,5 +34,5 @@ Both run in `O(|V| + |E|)` time for the part of the graph they reach.
 ## See also
 
 - [Shortest paths](SHORTEST_PATHS.md)
-- [Structure analysis](STRUCTURE_ANALYSIS.md)
+- [Structure](STRUCTURE_ANALYSIS.md)
 - [Graph theory: traversal and reachability](graph-theory/traversal-and-reachability.md)

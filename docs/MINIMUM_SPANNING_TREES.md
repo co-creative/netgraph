@@ -1,4 +1,4 @@
-# Minimum Spanning Trees
+# Minimum spanning trees
 
 `KruskalMinimumSpanningForest` and `PrimMinimumSpanningForest` find a minimum spanning tree (MST) of an undirected graph: the edges that connect every vertex at the lowest total weight, such as the cheapest cables that still reach every building. On a graph that is not connected they return a minimum spanning forest, one tree per component.
 
@@ -28,7 +28,7 @@ record Cable(string Source, string Target, int Cost) : IEdge<string>;
 
 The result holds `Edges`, the chosen edges in the order the algorithm chose them; `TotalWeight`, their sum; `VertexCount`; `ComponentCount`, the number of connected components of the graph, isolated vertices included; and `IsSpanningTree`, which is `true` when the graph is connected, so that the forest is a single tree. The same methods are available as `graph.Algorithms().SpanningTrees().Kruskal(...)` and `.Prim(...)`.
 
-## Behaviour
+## Behavior
 
 The weight type comes from the selector, as for shortest paths: an `int` weight gives an `int` total, and any type that implements `INumber<T>` works. Weights must be finite; `NaN` and infinities throw `ArgumentOutOfRangeException` on `weight`. Negative weights are allowed. The total is summed with checked arithmetic, so an overflow throws `OverflowException` instead of returning a wrong total. Each weight is read once.
 

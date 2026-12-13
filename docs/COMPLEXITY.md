@@ -6,7 +6,7 @@ This page lists the time and memory cost of the in-memory graph structures and o
 
 Both graph types give every vertex a dense integer id, in insertion order, through one dictionary that uses the graph's vertex comparer. Edges get ids in insertion order too. Vertices, edges and the per-vertex adjacency chains all live in flat arrays, so a graph is a handful of arrays plus one dictionary, whatever its size. Adding a vertex or an edge never allocates a per-vertex collection.
 
-Algorithms do not walk the adjacency chains. On first use they ask the graph for a compressed-sparse-row (CSR) snapshot: an offsets array with one entry per vertex, and parallel arrays of neighbour ids and edge ids. The graph builds the snapshot in O(V + E) and caches it until the next mutation. Running several algorithms on an unchanged graph therefore pays for the snapshot once, and each algorithm hashes only its vertex arguments, never the vertices it visits.
+Algorithms do not walk the adjacency chains. On first use they ask the graph for a compressed-sparse-row (CSR) snapshot: an offsets array with one entry per vertex, and parallel arrays of neighbor ids and edge ids. The graph builds the snapshot in O(V + E) and caches it until the next mutation. Running several algorithms on an unchanged graph therefore pays for the snapshot once, and each algorithm hashes only its vertex arguments, never the vertices it visits.
 
 ## DirectedAdjacencyGraph
 
@@ -60,7 +60,7 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `PageRank` | O((V + E) · k) for k iterations | O(V + E) |
 | `CentralityMetrics` | O(V · E) | O(V + E) |
 
-None of these algorithms recurse, so their stack use does not grow with the depth of the graph. The [algorithm catalogue](ALGORITHMS.md) gives the same costs next to each method's graph kind and weight type.
+None of these algorithms recurse, so their stack use does not grow with the depth of the graph. The [algorithm catalog](ALGORITHMS.md) gives the same costs next to each method's graph kind and weight type.
 
 ## Notes
 

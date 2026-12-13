@@ -1,6 +1,6 @@
-# What's Next
+# What's next
 
-This page lists what Net.Code.Graph does not do yet and is planned. Nothing here has a date, and the order can change; what ships is listed in the [release notes](RELEASE_NOTES.md). If something you need is missing, open an issue on [GitHub](https://github.com/jhgbrt/graph/issues).
+This page lists planned work. It has no dates, and the order can change; the [release notes](RELEASE_NOTES.md) list what has shipped. If something you need is missing, open an issue on [GitHub](https://github.com/jhgbrt/graph/issues).
 
 ## Graph model
 
@@ -19,7 +19,7 @@ These algorithm families are planned:
 | Bidirectional Dijkstra | One shortest path, found faster by searching from both ends. |
 | Graph isomorphism (VF2) | Whether two graphs are the same up to renaming their vertices. |
 
-Hard problems, such as a Hamiltonian cycle or the smallest number of colors, need a contract that general algorithms do not: a time limit and a best answer so far. They will come with that contract or not at all.
+Hard problems, such as a Hamiltonian cycle or the smallest number of colors, need a contract that general algorithms do not: a time limit and a best answer so far. They will be added only with that contract.
 
 All-pairs shortest paths will return the same path type as the single-source algorithms, with the edges of the path, instead of a list of vertices.
 

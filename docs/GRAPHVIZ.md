@@ -38,7 +38,7 @@ record Route(string Source, string Target, int Km) : IEdge<string>;
 | `VertexLabelSelector`, `EdgeLabelSelector` | The label of each vertex and edge. |
 | `VertexAttributesSelector`, `EdgeAttributesSelector` | Any other attributes of each vertex and edge, such as `color` or `shape`. |
 
-## Behaviour
+## Behavior
 
 Ids and values are quoted, so they can contain spaces and punctuation. Attributes are written in ordinal order of their names, so the same graph always gives the same text. Vertex ids must be non-empty and unique, and attribute names non-empty with non-null values; otherwise the methods throw `ArgumentException`.
 

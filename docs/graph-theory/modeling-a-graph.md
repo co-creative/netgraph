@@ -1,14 +1,14 @@
-# Modeling a Graph
+# Modeling a graph
 
 Why does the route report change after a data import, when the airports and flights look exactly the same as before? Most often the graph did not change at all: the identity of its vertices did. `BRU` from one system and `bru` from another became two airports, and every route through one of them silently lost half its flights.
 
-## The idea
+## When two vertices are the same
 
-Modeling is where most graph bugs are created or avoided. A graph algorithm only ever asks two questions about your data: is this the same vertex as that one, and which edges leave it? The first question is answered by equality, the second by the edges you add. Get equality wrong and the algorithm works perfectly on a graph you did not mean to build.
+A graph algorithm only ever asks two questions about your data: is this the same vertex as that one, and which edges leave it? The first question is answered by equality, the second by the edges you add. Get equality wrong and the algorithm works perfectly on a graph you did not mean to build.
 
 Choose a vertex type whose equality matches what "the same thing" means in your domain. Strings and numbers work for identifiers. Records and record structs compare by value, so two `Airport("BRU")` instances are the same vertex; a plain class compares by reference, so two instances with equal fields are different vertices unless the class overrides equality. When identifiers arrive in mixed forms, give the graph a comparer instead of cleaning every value by hand.
 
-Edges carry the relation and any data that comes with it: a distance, a capacity, a cost, a kind. With only names, an edge is a `(source, target)` pair. For anything more, declare an edge type that implements `IEdge<TVertex>`; a positional record or record struct is the shortest way to do that, and both are first-class. Record structs avoid an allocation per edge, which matters for graphs with millions of edges; classes suit edges that are rich domain objects with behaviour of their own.
+Edges carry the relation and any data that comes with it: a distance, a capacity, a cost, a kind. With only names, an edge is a `(source, target)` pair. For anything more, declare an edge type that implements `IEdge<TVertex>`; a positional record or record struct is the shortest way to do that, and both are first-class. Record structs avoid an allocation per edge, which matters for graphs with millions of edges; classes suit edges that are rich domain objects with behavior of their own.
 
 ```dot live from=BRU height=320
 digraph Flights {
@@ -22,7 +22,7 @@ digraph Flights {
 }
 ```
 
-## Model it
+## Vertex types, edge types and comparers
 
 A record struct edge with a distance, between record vertices:
 
@@ -67,7 +67,7 @@ readonly record struct Flight(string Source, string Target, int Km) : IEdge<stri
 
 Without the comparer, the graph would have six vertices, and `BRU` would have one outgoing flight instead of two.
 
-## Answer the question
+## Checking that identity held
 
 When a report changes after an import, check the shape of the graph before you suspect the algorithm. The vertex and edge counts tell you whether identity held: more vertices than real-world things means equality is splitting them. Count them in code, as above, or from the exported file, here [flights.dot](dot/flights.dot):
 
@@ -85,7 +85,7 @@ graph run shortest-path --input flights.dot --source BRU --target CPH
 # path: BRU -> AMS -> CPH
 ```
 
-If identity and the known answer both hold, the model is a good baseline for everything that follows.
+If both hold, the graph is the one you meant to build.
 
 ## Try it
 

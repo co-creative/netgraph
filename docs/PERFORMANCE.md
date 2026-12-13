@@ -29,23 +29,25 @@ The "warm" rows run the algorithm on a graph that was already built. For `Net.Co
 | Kruskal minimum spanning forest | 115 ms | 39.8 ms | 2.9× | 0.20× |
 | Prim minimum spanning forest | 241 ms | 62.5 ms | 3.9× | 0.28× |
 
-`Search`, the implicit-search module, solves the same grid without building a graph at all. The time depends on how the neighbour function hands over its results:
+All figures come from the machine described under Setup; rerun the suite on your own hardware before relying on a ratio.
+
+`Search`, the implicit-search module, solves the same grid without building a graph at all. The time depends on how the neighbor function hands over its results:
 
 | Implicit grid search, 300 × 300 | Mean | Allocated |
 |---|---:|---:|
-| Neighbours as `IEnumerable`, hashed node table | 16.6 ms | 15.8 MB |
-| Neighbours written into a span, hashed node table | 12.8 ms | 10.3 MB |
-| Neighbours written into a span, dense index | 8.7 ms | 1.6 MB |
+| Neighbors as `IEnumerable`, hashed node table | 16.6 ms | 15.8 MB |
+| Neighbors written into a span, hashed node table | 12.8 ms | 10.3 MB |
+| Neighbors written into a span, dense index | 8.7 ms | 1.6 MB |
 
-Even the simplest form beats QuikGraph's Dijkstra on a graph it has already built by a factor of 3.5.
+The simplest form, at 16.6 ms, is 3.5 times as fast as QuikGraph's Dijkstra on the grid graph it has already built (58.2 ms).
 
-## Before and after
+## Earlier reports
 
-The reports in [`benchmarks/baseline/`](benchmarks/baseline/) were measured on the same machine before the id-indexed core existed, when every graph was a dictionary of edge lists. The rewrite took a graph build from 94 ms to 17 ms, BFS from 20 ms to 1.5 ms, single-source Dijkstra from 58 ms to 22 ms and topological sort from 27 ms to 2.1 ms. Strongly connected components went from a stack overflow on the 100,000-vertex ring to 4.8 ms, and Prim, which used to be slower than QuikGraph, went from 307 ms to 63 ms.
+The reports in [`benchmarks/baseline/`](benchmarks/baseline/) were measured on the same machine with the earlier implementation, in which every graph was a dictionary of edge lists. They are kept for comparison.
 
 ## Where the time goes
 
-The gains come from a few design choices, recorded in a [decision record](../dev/decisions/0003-id-indexed-core-and-generic-costs.md). Vertices get dense integer ids, so algorithms index arrays instead of hashing vertices. Algorithms run on a compressed-sparse-row snapshot of the adjacency, which keeps neighbours contiguous in memory. Weight selectors and heuristics are passed as generic struct parameters, so the just-in-time compiler specializes each search loop. The priority queue is a 4-ary heap with lazy deletion. No algorithm recurses.
+The implementation uses the techniques below, recorded in a [decision record](../dev/decisions/0003-id-indexed-core-and-generic-costs.md); no benchmark isolates the effect of each one. Vertices get dense integer ids, so algorithms index arrays instead of hashing vertices. Algorithms run on a compressed-sparse-row snapshot of the adjacency, which keeps neighbors contiguous in memory. Weight selectors and heuristics are passed as generic struct parameters, so the just-in-time compiler specializes each search loop. The priority queue is a 4-ary heap with lazy deletion. No algorithm recurses.
 
 ## Known gaps
 
@@ -55,4 +57,3 @@ The remaining 18.3 MB, 48 bytes per edge, is allocated while edges are added to 
 
 Flow, matching, coloring, ranking, resilience, measurements and undirected structure analysis still use the previous dictionary-based implementations and are not benchmarked yet. They will move to the core one family at a time; see [What's next](ROADMAP.md).
 
-These numbers come from one machine. Treat ratios as indicative and rerun the suite on your own hardware before relying on a specific figure.

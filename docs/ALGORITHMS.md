@@ -1,4 +1,4 @@
-# Algorithm Catalogue
+# Algorithm catalog
 
 Every algorithm in Net.Code.Graph is an extension method on a graph interface, and `using Net.Code.Graph;` brings all of them into scope. This page lists them all, with the graph kind each accepts, the weight type it reads, what it returns and what it costs. `V` is the number of vertices and `E` the number of edges. The linked pages give the details and the exceptions.
 
@@ -24,7 +24,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`DagShortestPaths(source, weight)`](SHORTEST_PATHS.md) | directed, acyclic | any number | paths to every vertex | `O(V + E)` |
 | [`FloydWarshall(weight)`](SHORTEST_PATHS.md) | directed | any number | distances between all pairs | `O(V³)` |
 | [`Johnson(weight)`](SHORTEST_PATHS.md) | directed | any number | distances between all pairs | `O(V · E log V)` |
-| [`Search.BreadthFirst`, `Search.Dijkstra`, `Search.AStar`](IMPLICIT_SEARCH.md) | none: a neighbour function | none, or any number ≥ 0 | path to a goal | `O((N + M) log N)` for what is explored |
+| [`Search.BreadthFirst`, `Search.Dijkstra`, `Search.AStar`](IMPLICIT_SEARCH.md) | none: a neighbor function | none, or any number ≥ 0 | path to a goal | `O((N + M) log N)` for what is explored |
 
 ## Structure
 

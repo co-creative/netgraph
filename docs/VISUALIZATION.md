@@ -1,4 +1,4 @@
-# Visualization
+# Interactive graph view
 
 `graph view` turns a graph file into an interactive page and opens it in your browser. Use it to see how a graph is shaped, check what an algorithm returns on your own data, or share a picture of a dependency problem with your team.
 
@@ -12,7 +12,7 @@ The command reads GraphML, DOT or GML, writes `city-routes.html` next to the inp
 
 ## What you can do in the view
 
-When the page opens, the vertices spread out from the centre and settle into a force-directed layout. Click a vertex to select it. A wave then travels outward through its shortest-path tree: each vertex lights up when the wave reaches it, at its true distance from the selected vertex. Vertices the wave never reaches stay dark, and the inspector on the right tells you how many vertices the selection can reach. With a vertex selected, click a second vertex to see the cheapest route between them, with its cost and the vertices along the way. If there is no route, the route bar says so and explains why.
+When the page opens, the vertices spread out from the center and settle into a force-directed layout. Click a vertex to select it. A wave then travels outward through its shortest-path tree: each vertex lights up when the wave reaches it, at its true distance from the selected vertex. Vertices the wave never reaches stay dark, and the inspector on the right tells you how many vertices the selection can reach. With a vertex selected, click a second vertex to see the cheapest route between them, with its cost and the vertices along the way. If there is no route, the route bar says so and explains why.
 
 ![The wave spreading from one vertex](images/graph-view-wave.png)
 
@@ -21,7 +21,7 @@ The rail on the left switches between views, each backed by a Net.Code.Graph alg
 | View | What it shows | Algorithm |
 |---|---|---|
 | Structure | Vertex size by degree | — |
-| Components | One colour per (weakly) connected component | Breadth-first search |
+| Components | One color per (weakly) connected component | Breadth-first search |
 | Cycles | Strongly connected components that contain a cycle | `StronglyConnectedComponents` |
 | Influence | Size and warmth by PageRank | `PageRank` |
 | Weak points | Cut vertices and bridges, whose removal splits the graph | `ArticulationPoints`, `Bridges` |

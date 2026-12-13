@@ -1,6 +1,6 @@
-# Beyond the Basics
+# Beyond the basics
 
-With routes, dependencies and weak points under control, which capability pays off next: cheaper networks, higher throughput, better rankings, or full distance tables for planning? This chapter tours the algorithm families that answer those questions, each with the question it answers, a live graph or a short program, and where to read more.
+With routes, dependencies and weak points under control, what comes next: a cheaper network, more throughput, a ranking, or a full table of distances for planning? Each section below takes one of these questions and the algorithm family that answers it.
 
 ## Spanning trees: connect everything for the least cost
 
@@ -135,7 +135,7 @@ record Leg(string Source, string Target, int Hours) : IEdge<string>;
 
 ## Eulerian paths and coloring
 
-Can an inspector walk every street of a district exactly once? An Eulerian trail uses every edge exactly once, and an Eulerian circuit also returns to its start. Unlike most questions about visiting things, this one is easy: a connected undirected graph has an Eulerian circuit when every vertex has even degree, and an Eulerian trail when exactly zero or two vertices have odd degree. Coloring assigns each vertex a color so that adjacent vertices differ, which schedules meetings that share attendees into different slots, or assigns frequencies to transmitters that would interfere.
+Can an inspector walk every street of a district exactly once? An Eulerian trail uses every edge exactly once, and an Eulerian circuit also returns to its start. This question has a simple answer: a connected undirected graph has an Eulerian circuit when every vertex has even degree, and an Eulerian trail when exactly zero or two vertices have odd degree. Coloring assigns each vertex a color so that adjacent vertices differ, which schedules meetings that share attendees into different slots, or assigns frequencies to transmitters that would interfere.
 
 ```csharp
 using Net.Code.Graph;
@@ -151,8 +151,8 @@ Console.WriteLine(streets.GreedyColoring().ColorCount); // 3
 
 ## What comes next
 
-Some famous problems are hard in a precise sense: no algorithm is known that solves every instance quickly. Deciding whether a graph has a Hamiltonian cycle, which visits every vertex exactly once, is one of them, and so is finding the smallest number of colors. Deciding whether two graphs are the same up to renaming, graph isomorphism, sits in between. These need explicit contracts, such as time limits and partial answers, before they belong in a library; [What's next](../ROADMAP.md) lists them with the other algorithm families still to come.
+Some famous problems are hard in a precise sense: no algorithm is known that solves every instance quickly. Deciding whether a graph has a Hamiltonian cycle, which visits every vertex exactly once, is one of them, and so is finding the smallest number of colors. Deciding whether two graphs are the same up to renaming, graph isomorphism, is neither known to be hard in that sense nor known to be easy. These need explicit contracts, such as time limits and partial answers, before they belong in a library; [What's next](../ROADMAP.md) lists them with the other algorithm families still to come.
 
 ## Try it
 
-Open the [city network with the spanning tree question](https://jhgbrt.github.io/graph/playground/?sample=city-routes&ask=tree) and lower the weight of `Marseille -- Milan` to 1. The tree drops `Zurich -- Milan` and takes the new cheap link instead: Milan now joins the tree through Marseille, and the total falls from 43.6 to 41.3 hours. Then try the [PageRank question on the social network](https://jhgbrt.github.io/graph/playground/?sample=social-network&ask=rank) and add a few friends for Erin: watch her climb.
+Open the [city network with the spanning tree question](https://jhgbrt.github.io/graph/playground/?sample=city-routes&ask=tree) and lower the weight of `Marseille -- Milan` to 1. The tree drops `Zurich -- Milan` and takes the new cheap link instead: Milan now joins the tree through Marseille, and the total falls from 43.6 to 41.3 hours. Then try the [PageRank question on the social network](https://jhgbrt.github.io/graph/playground/?sample=social-network&ask=rank) and add a few friends for Erin: her score rises.

@@ -1,4 +1,4 @@
-# All Pages
+# All pages
 
 This page lists every page of the documentation, grouped by what you want to do. The same pages are published as a website at https://jhgbrt.github.io/graph/, with a sidebar, search (press `/`), live graph views and a [playground](https://jhgbrt.github.io/graph/playground/) that runs the library in the browser.
 
@@ -24,16 +24,16 @@ The [graph theory course](graph-theory/README.md) explains each concept from a c
 
 ## Use the library
 
-[How graphs work](GRAPH_MODEL.md) explains the graph types and the rules they follow, and the [algorithm catalogue](ALGORITHMS.md) lists every algorithm on one page, with its graph kind, weight type and cost. The pages below describe each family: what it needs, what it guarantees and how it behaves at the edges, such as on disconnected graphs, negative weights or ties.
+[How graphs work](GRAPH_MODEL.md) explains the graph types and the rules they follow, and the [algorithm catalog](ALGORITHMS.md) lists every algorithm on one page, with its graph kind, weight type and cost. The pages below describe each family: what it needs, what it guarantees and how it behaves at the edges, such as on disconnected graphs, negative weights or ties.
 
 | Page | Covers |
 |---|---|
 | [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search. |
 | [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall and Johnson. |
-| [Implicit search](IMPLICIT_SEARCH.md) | Searching a graph given as a neighbour function, without building it. |
+| [Implicit search](IMPLICIT_SEARCH.md) | Searching a graph given as a neighbor function, without building it. |
 | [Structure](STRUCTURE_ANALYSIS.md) | Topological order, components, cut vertices, bridges and Eulerian paths. |
 | [Minimum spanning trees](MINIMUM_SPANNING_TREES.md) | Kruskal and Prim. |
-| [Maximum flow](MAX_FLOW_MIN_CUT.md) | Edmonds-Karp, with the minimum cut. |
+| [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md) | Edmonds-Karp, with the minimum cut. |
 | [Matching and coloring](MATCHING_AND_COLORING.md) | Greedy and Hopcroft-Karp matching, greedy coloring. |
 | [Measurements](MEASUREMENTS.md) | Degrees, eccentricity, radius, diameter, edge and vertex connectivity. |
 | [Ranking](RANKING.md) | PageRank, closeness and betweenness centrality. |
@@ -43,8 +43,8 @@ The [graph theory course](graph-theory/README.md) explains each concept from a c
 
 ## Use the command line
 
-[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, and running algorithms on them. [Visualization](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route.
+[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, and running algorithms on them. [Interactive graph view](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route.
 
 ## Reference
 
-[Complexity](COMPLEXITY.md) gives the time and memory cost of every operation, and [Performance](PERFORMANCE.md) measures them against QuikGraph with BenchmarkDotNet. [Graph libraries in other languages](LIBRARY_LANDSCAPE.md) compares the library with libraries for other languages. The [glossary](ACRONYMS.md) explains every term and abbreviation used on these pages. [What's next](ROADMAP.md) lists what is planned.
+[Complexity](COMPLEXITY.md) gives the time and memory cost of every operation, and [Performance](PERFORMANCE.md) measures them against QuikGraph with BenchmarkDotNet. [Other graph libraries](LIBRARY_LANDSCAPE.md) compares the library with libraries for other languages. The [glossary](ACRONYMS.md) explains every term and abbreviation used on these pages. [What's next](ROADMAP.md) lists what is planned.

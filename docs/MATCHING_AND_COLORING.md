@@ -1,6 +1,6 @@
-# Matching and Coloring
+# Matching and coloring
 
-A matching pairs vertices along edges so that no vertex is used twice: people with shifts, jobs with machines. A coloring gives every vertex a color so that no edge joins two vertices of the same color: exams in time slots, frequencies for neighbouring transmitters. Both work on undirected graphs.
+A matching pairs vertices along edges so that no vertex is used twice: people with shifts, jobs with machines. A coloring gives every vertex a color so that no edge joins two vertices of the same color: exams in time slots, frequencies for neighboring transmitters. Both work on undirected graphs.
 
 ```csharp
 using Net.Code.Graph;
@@ -39,7 +39,7 @@ A maximal matching cannot be extended by adding an edge; a maximum matching has 
 
 ## Coloring
 
-`GreedyColoring` visits the vertices in the order they were added and gives each the smallest color that none of its colored neighbours has. It never needs more colors than the highest degree plus one, but it does not always find the fewest, which is a hard problem for large graphs. The result depends on the order: a bipartite graph can get three or more colors when the vertices were added in an unlucky order, so more than two colors does not prove that a graph is not bipartite. A self-loop makes coloring impossible, so the method throws `InvalidOperationException` when it finds one.
+`GreedyColoring` visits the vertices in the order they were added and gives each the smallest color that none of its colored neighbors has. It never needs more colors than the highest degree plus one, but it does not always find the fewest, which is a hard problem for large graphs. The result depends on the order: a bipartite graph can get three or more colors when the vertices were added in an unlucky order, so more than two colors does not prove that a graph is not bipartite. A self-loop makes coloring impossible, so the method throws `InvalidOperationException` when it finds one.
 
 ## Complexity
 
@@ -51,5 +51,5 @@ A maximal matching cannot be extended by adding an edge; a maximum matching has 
 
 ## See also
 
-- [Maximum flow](MAX_FLOW_MIN_CUT.md), which solves assignment problems with capacities
+- [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md), which solves assignment problems with capacities
 - Graph theory: [types of graphs](graph-theory/types-of-graphs.md) and [cut vertices, bridges and matchings](graph-theory/weak-points-and-matchings.md)

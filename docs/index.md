@@ -1,7 +1,7 @@
 ---
 title: Net.Code.Graph
 layout: home
-description: A fast, friendly graph library for modern .NET. Learn graph theory, use the library and the graph tool, and try it all in your browser.
+description: A graph library for .NET 11, with a command-line tool, a graph theory course and a playground in the browser.
 ---
 
 <div class="home">
@@ -10,7 +10,7 @@ description: A fast, friendly graph library for modern .NET. Learn graph theory,
 <div>
 <span class="badge"><b>0.x alpha</b> · .NET 11 · MIT</span>
 <h1>Graphs for .NET, <em>fast and friendly</em>.</h1>
-<p>Describe a graph in a few lines and ask it questions in one call: the cheapest route between two depots, which services fail when one goes down, the order in which to build a set of projects. Then look at the answer, in an interactive view computed by the same library.</p>
+<p>Build a graph from a list of edges and get an answer in one call: the cheapest route between two depots, the services that fail when one goes down, the order in which to build a set of projects. <code>graph view</code> draws the same answer in an interactive page.</p>
 <div class="actions">
 <a class="button primary large" href="QUICKSTART.html">Get started</a>
 <a class="button large" href="playground/">Open the playground</a>
@@ -60,12 +60,12 @@ graph CityRoutes {
 <section>
 <div class="wrap">
 <h2>Pick your way in</h2>
-<p class="lead">This site is a course in graph theory and the documentation of the library at the same time. Every concept comes with a graph you can click, the C# that answers the question and the command that does the same from a terminal.</p>
+<p class="lead">This site has two parts: a graph theory course and the library documentation. Each chapter of the course pairs a graph you can click with the C# and the <code>graph</code> command that answer its question.</p>
 <div class="cards">
 <a class="card" href="graph-theory/"><span class="eyebrow">New to graphs</span><h3>Learn graph theory</h3><p>Eleven short chapters. Each one starts from a question a business would ask and ends with the answer, in code and in a live graph.</p><span class="more">Start the course →</span></a>
 <a class="card" href="QUICKSTART.html"><span class="eyebrow">Know your graphs</span><h3>Use the library</h3><p>Build a graph, run traversals, shortest paths, components, spanning trees and flows, and read and write GraphML.</p><span class="more">Read the quickstart →</span></a>
-<a class="card" href="GRAPH_CLI.html"><span class="eyebrow">From a terminal</span><h3>The graph tool</h3><p>Inspect, convert and analyse GraphML, DOT and GML files, and open any of them as an interactive page with one command.</p><span class="more">See the commands →</span></a>
-<a class="card" href="playground/"><span class="eyebrow">Nothing to install</span><h3>The playground</h3><p>The library compiled to WebAssembly. Type a graph, ask a question and get the answer with the C# and the command that give it.</p><span class="more">Open the playground →</span></a>
+<a class="card" href="GRAPH_CLI.html"><span class="eyebrow">From a terminal</span><h3>The graph tool</h3><p>Inspect, convert and analyze GraphML, DOT and GML files, and open any of them as an interactive page with one command.</p><span class="more">See the commands →</span></a>
+<a class="card" href="playground/"><span class="eyebrow">Nothing to install</span><h3>The playground</h3><p>The library running in your browser through WebAssembly. Type a graph and ask a question; the page shows the answer, the C# and the <code>graph</code> command that produce it.</p><span class="more">Open the playground →</span></a>
 </div>
 </div>
 </section>
@@ -73,8 +73,8 @@ graph CityRoutes {
 <section class="band">
 <div class="wrap split">
 <div>
-<h2>One question, three ways</h2>
-<p class="lead">What is the cheapest route from warehouse A to customer zone F? Ask the library, ask the graph tool, or click it in the view. All three run the same Dijkstra implementation.</p>
+<h2>One question in the library, the tool and the view</h2>
+<p class="lead">The cheapest route from warehouse A to customer zone F, computed in C#, with <code>graph run shortest-path</code>, or by clicking two vertices in the view. All three use the same Dijkstra implementation.</p>
 
 ```csharp tab="C#"
 using Net.Code.Graph;
@@ -129,8 +129,8 @@ digraph RouteMap {
 
 <section>
 <div class="wrap">
-<h2>What is in the box</h2>
-<p class="lead">Every algorithm is an extension method that <code>using Net.Code.Graph;</code> brings into scope. Shortest paths and spanning trees work in the weight type you choose, such as <code>int</code>, <code>double</code> or <code>decimal</code>; flow and distance measurements use <code>double</code>. Results are plain objects you can inspect, print and test. The <a href="ALGORITHMS.html">algorithm catalogue</a> lists every method on one page.</p>
+<h2>Algorithms</h2>
+<p class="lead">Every algorithm is an extension method that <code>using Net.Code.Graph;</code> brings into scope. Shortest paths and spanning trees work in the weight type you choose, such as <code>int</code>, <code>double</code> or <code>decimal</code>; flow and distance measurements use <code>double</code>. Results are immutable objects, so they can be kept, compared and asserted in tests. The <a href="ALGORITHMS.html">algorithm catalog</a> lists every method on one page.</p>
 <div class="cards">
 <a class="card" href="TRAVERSAL.html"><h3>Traversal</h3><p>Breadth-first and depth-first search from a start vertex, in a deterministic order.</p></a>
 <a class="card" href="SHORTEST_PATHS.html"><h3>Shortest paths</h3><p>Dijkstra, A*, Bellman-Ford with negative cycles, DAG paths, Floyd-Warshall and Johnson.</p></a>
@@ -148,15 +148,15 @@ digraph RouteMap {
 
 <section class="band">
 <div class="wrap">
-<h2>Fast, and measured</h2>
-<p class="lead">On a graph of 100,000 vertices and 400,000 edges, compared with QuikGraph 2.5.0 in BenchmarkDotNet, while allocating a fraction of the memory.</p>
+<h2>Performance against QuikGraph</h2>
+<p class="lead">Queries on a random directed graph of 100,000 vertices and 400,000 edges that is already built, against QuikGraph 2.5.0, measured with BenchmarkDotNet. These queries allocate 4 to 11 percent of the memory QuikGraph allocates.</p>
 <div class="stats">
 <div class="stat"><b>13×</b><span>faster breadth-first search</span></div>
 <div class="stat"><b>8×</b><span>faster Dijkstra</span></div>
 <div class="stat"><b>9.8×</b><span>faster strongly connected components</span></div>
 <div class="stat"><b>3.9×</b><span>faster Prim minimum spanning tree</span></div>
 </div>
-<p>Building the graph is 1.8 times faster but allocates more. <a href="PERFORMANCE.html">Performance</a> has every number, the method and the known gaps.</p>
+<p>Building the graph is 1.8 times faster and allocates 1.47 times as much memory; building and running one query is 3.6 to 5.8 times faster. <a href="PERFORMANCE.html">Performance</a> lists every scenario, the method and the known gaps.</p>
 </div>
 </section>
 
@@ -164,22 +164,22 @@ digraph RouteMap {
 <div class="wrap split">
 <div>
 <h2>Learn graph theory by doing</h2>
-<p class="lead">The course explains each idea from a concrete question, then answers it three ways: in C#, with the graph tool and in a live graph on the page. Edit any example in the playground to see what changes.</p>
+<p class="lead">Every chapter has live graphs to click, and every example opens in the playground, where you can change the graph and see the answer change with it.</p>
 <p><a class="button primary" href="graph-theory/">Start with the introduction</a></p>
 </div>
 <div>
 <ol class="chapters">
 <li><a href="graph-theory/vertices-and-edges.html">Vertices and edges</a></li>
 <li><a href="graph-theory/modeling-a-graph.html">Modeling a graph</a></li>
-<li><a href="graph-theory/traversal-and-reachability.html">Traversal and reachability</a></li>
-<li><a href="graph-theory/shortest-paths.html">Shortest paths</a></li>
-<li><a href="graph-theory/practice-lab.html">Practice lab</a></li>
 <li><a href="graph-theory/types-of-graphs.html">Types of graphs</a></li>
 <li><a href="graph-theory/representations.html">Representations</a></li>
+<li><a href="graph-theory/traversal-and-reachability.html">Traversal and reachability</a></li>
+<li><a href="graph-theory/shortest-paths.html">Shortest paths</a></li>
 <li><a href="graph-theory/walks-paths-and-cycles.html">Walks, paths and cycles</a></li>
 <li><a href="graph-theory/measurements-and-connectivity.html">Measurements and connectivity</a></li>
 <li><a href="graph-theory/weak-points-and-matchings.html">Weak points and matchings</a></li>
 <li><a href="graph-theory/beyond-the-basics.html">Beyond the basics</a></li>
+<li><a href="graph-theory/practice-lab.html">Practice lab</a></li>
 </ol>
 </div>
 </div>

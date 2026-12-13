@@ -1,16 +1,16 @@
-# Types of Graphs
+# Types of graphs
 
 Is this workload a delivery sequence, a network of mutual relationships, or a two-sided assignment of people to shifts? The answer decides which algorithms apply. Run a build-order algorithm on a graph with a cycle, or a matching algorithm on a graph that is not two-sided, and you get an output that looks plausible and is wrong.
 
-## The idea
+## Types as promises about structure
 
-A graph's type is a promise about its structure, and every algorithm relies on some of those promises. The types below come up again and again; most real graphs are several at once.
+A graph's type is a promise about its structure, and every algorithm relies on some of those promises. Most real graphs are several of the types below at once.
 
 A directed graph has edges with a direction, for one-way relations such as dependencies, flows and links between web pages; an undirected graph has symmetric edges, for relations such as roads, cables and friendships. A weighted graph gives every edge a number, such as a cost, a distance or a capacity. A simple graph has no loops (edges from a vertex to itself) and at most one edge between two vertices; a multigraph allows several.
 
 A complete graph has an edge between every pair of vertices; the complete graph on `n` vertices, written `Kₙ`, has `n(n − 1)/2` edges and is as dense as a simple graph can be. A bipartite graph splits its vertices into two sides so that every edge runs between the sides, never within one: people and shifts, suppliers and customers, students and courses. A directed acyclic graph (DAG) is a directed graph without a directed cycle, which is exactly the kind of graph that has a valid order of work, such as a build order. A tree is a connected undirected graph without cycles; it has exactly one path between any two vertices and `|V| − 1` edges.
 
-A coloring gives every vertex a color so that no edge joins two vertices of the same color; the fewer colors it needs, the better. It is a quick test of structure. The three graphs below are drawn by the graph view's Coloring and Layers views. The complete graph needs four colors, because every vertex touches every other one. The bipartite graph needs only two, one for each side. The DAG is drawn in layers, with every arrow pointing down to a later layer.
+A coloring gives every vertex a color so that no edge joins two vertices of the same color; the fewer colors it needs, the better. Two colors are enough exactly when the graph is bipartite. The three graphs below are drawn by the graph view's Coloring and Layers views. The complete graph needs four colors, because every vertex touches every other one. The bipartite graph needs only two, one for each side. The DAG is drawn in layers, with every arrow pointing down to a later layer.
 
 ```dot live view=coloring height=300
 graph CompleteK4 {
@@ -56,7 +56,7 @@ digraph DependencyDag {
 }
 ```
 
-## Model it
+## Checking a graph's type
 
 The kind of graph you create states its type: `CreateDirected` or `CreateUndirected`, with or without a weighted edge type. Other properties, such as being acyclic, complete or bipartite, follow from the edges, so check them rather than assume them. The checks below use two algorithms that later chapters explain in full: `TopologicalSort`, which reports whether a directed graph has a cycle ([Walks, paths and cycles](walks-paths-and-cycles.md)), and `GreedyColoring`:
 
@@ -76,7 +76,7 @@ Console.WriteLine(sides.GreedyColoring().ColorCount); // 2
 
 A coloring with two colors proves that a graph is bipartite: the two colors are the two sides. A greedy coloring that needs more colors does not prove the opposite, because greedy coloring is not always optimal.
 
-## Answer the question
+## Choosing the algorithm family
 
 Classify the workload by checking its properties, then pick the algorithm family that relies on them: a DAG gets a topological order, a bipartite graph gets a matching, a weighted undirected graph gets a minimum spanning tree. The `graph` tool checks the same properties on files; download [types-complete-k4.dot](dot/types-complete-k4.dot), [types-bipartite.dot](dot/types-bipartite.dot) and [dependency-dag.dot](dot/dependency-dag.dot):
 

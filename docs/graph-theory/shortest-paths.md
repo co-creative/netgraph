@@ -1,16 +1,16 @@
-# Shortest Paths
+# Shortest paths
 
-What is the lowest-cost route from warehouse `A` to customer zone `F`, and how does the decision change when a discount or a penalty makes one leg cheaper, or even negative? Route cost drives fuel, delivery promises and pricing, so the answer has to be the cheapest route, not merely a good one.
+What is the lowest-cost route from warehouse `A` to customer zone `F`, and how does the decision change when a discount or a penalty makes one leg cheaper, or even negative? Route cost drives fuel, delivery promises and pricing, so the answer must be the cheapest route.
 
-## The idea
+## Dijkstra, A* and Bellman-Ford
 
 In a weighted graph every edge has a cost, and the cost of a path is the sum of the costs of its edges. A shortest path between two vertices is a path with the lowest cost; there can be several with the same cost. In an unweighted graph every edge costs one, and the shortest path is the one with the fewest edges, which breadth-first search from [Traversal and reachability](traversal-and-reachability.md) already finds.
 
-Dijkstra's algorithm finds the shortest paths from one source to every vertex when no edge cost is negative. It settles vertices in order of their distance from the source: it always takes the closest unsettled vertex next, and relaxes its edges, which means it lowers a neighbour's best known distance when the route through the settled vertex is cheaper. With a binary heap it runs in `O((|V| + |E|) log |V|)` time. When you only need the route to one target, it can stop as soon as that target is settled.
+Dijkstra's algorithm finds the shortest paths from one source to every vertex when no edge cost is negative. It settles vertices in order of their distance from the source: it always takes the closest unsettled vertex next, and relaxes its edges, which means it lowers a neighbor's best known distance when the route through the settled vertex is cheaper. With a binary heap it runs in `O((|V| + |E|) log |V|)` time. When you only need the route to one target, it can stop as soon as that target is settled.
 
-A* (A-star) is Dijkstra with a sense of direction. Besides the cost so far, `g(n)`, it adds an estimate of the cost still to go, `h(n)`, and expands vertices in order of `f(n) = g(n) + h(n)`. When the estimate never overestimates the remaining cost, and never drops by more than an edge's cost from one vertex to the next (it is consistent), A* still returns a shortest path and usually settles far fewer vertices. A straight-line distance on a map is consistent, because no road is shorter than the straight line. With `h = 0` it is exactly Dijkstra.
+A* (A-star) is Dijkstra guided by an estimate of the remaining cost. Besides the cost so far, `g(n)`, it adds an estimate of the cost still to go, `h(n)`, and expands vertices in order of `f(n) = g(n) + h(n)`. When the estimate never overestimates the remaining cost, and never drops by more than an edge's cost from one vertex to the next (it is consistent), A* still returns a shortest path and usually settles far fewer vertices. A straight-line distance on a map is consistent, because no road is shorter than the straight line. With `h = 0` it is exactly Dijkstra.
 
-Bellman-Ford handles negative costs, such as a rebate on one leg. It relaxes every edge `|V| - 1` times, in `O(|V| · |E|)` time, and then checks once more: if any distance can still drop, a negative cycle can be reached from the source: a loop you could go round forever to make the cost as low as you like. Then no shortest path exists to the vertices behind that loop, and the algorithm says which vertices are involved. A negative cycle that the source cannot reach does not affect the answer.
+Bellman-Ford handles negative costs, such as a rebate on one leg. It relaxes every edge `|V| - 1` times, in `O(|V| · |E|)` time, and then checks once more: if any distance can still drop, a negative cycle can be reached from the source. A negative cycle is a loop that lowers the cost every time you go round it. Then no shortest path exists to the vertices behind that loop, and the algorithm says which vertices are involved. A negative cycle that the source cannot reach does not affect the answer.
 
 In the graph below, `A` and `F` are selected: the highlighted route is the cheapest, at a cost of 6. Click any other vertex to see its route from `A`, or click `A` again and then any target.
 
@@ -37,7 +37,7 @@ digraph RouteMap {
 }
 ```
 
-## Model it
+## Costs on the edge type
 
 Put the cost on the edge type, and tell each algorithm how to read it with a selector. The type of the cost decides the type of the answer: `int` costs give `int` distances, `decimal` costs give `decimal` distances.
 
@@ -58,7 +58,7 @@ Console.WriteLine(cheapest!.Edges.Count); // 4
 record Route(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
-## Answer the question
+## Routing from A to F, with a rebate
 
 When you need the distance to every zone, run Dijkstra once and ask the result. It knows which vertices are unreachable, and builds paths on demand:
 

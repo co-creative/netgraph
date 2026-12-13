@@ -1,8 +1,8 @@
-# Measurements and Connectivity
+# Measurements and connectivity
 
-Where should a response hub be placed in a rail network so that every city can be reached quickly, and which regions become isolated if a link fails? Placing a hub by looking at a map is guesswork; measuring the graph turns it into a calculation that anyone can repeat and check.
+Where should a response hub be placed in a rail network so that every city can be reached quickly, and which regions become isolated if a link fails? Measuring the graph gives a hub location that anyone can recompute.
 
-## The idea
+## Distance, eccentricity and connectivity
 
 The simplest measurement is the degree of a vertex: how many edges touch it. A high degree marks a busy junction, but it says nothing about how far away everything else is. For that, measure distance: the cost of the shortest path between two vertices, as in [Shortest paths](shortest-paths.md).
 
@@ -45,7 +45,7 @@ graph CityRoutes {
 }
 ```
 
-## Model it
+## The rail network
 
 The rail network is undirected, because trains run both ways, and weighted by travel time:
 
@@ -72,7 +72,7 @@ Console.WriteLine($"{most} connections: {string.Join(", ", degrees.Where(pair =>
 record Link(string Source, string Target, double Hours) : IEdge<string>;
 ```
 
-## Answer the question
+## Placing the hub
 
 Place the hub at a center: the city whose farthest destination is closest. Then check how many links can fail before the network splits:
 
@@ -108,9 +108,9 @@ graph run centrality --input city-routes.dot
 graph run resilience --input city-routes.dot --json
 ```
 
-A hub in Frankfurt reaches every city within 10.5 hours; the farthest is Copenhagen. The longest shortest trip in the network, Milan to Copenhagen, takes 18.1 hours. An edge connectivity of 1 means one single link holds part of the network on: Copenhagen hangs on its one connection to Hamburg. That is a bridge, the subject of the next chapter, [Weak points and matchings](weak-points-and-matchings.md).
+A hub in Frankfurt reaches every city within 10.5 hours; the farthest is Copenhagen. The longest shortest trip in the network, Milan to Copenhagen, takes 18.1 hours. An edge connectivity of 1 means that a single link keeps part of the network attached: Copenhagen's only connection is the one to Hamburg. That is a bridge, the subject of the next chapter, [Weak points and matchings](weak-points-and-matchings.md).
 
-For directed graphs, the difference between weak and strong components matters. In a road network with one-way streets, a district can be weakly connected to the rest, so it appears on the map as attached, yet impossible to leave:
+In a directed graph, weak and strong components can disagree. In a road network with one-way streets, a district can be weakly connected to the rest, so it appears on the map as attached, yet impossible to leave:
 
 ```csharp
 using Net.Code.Graph;

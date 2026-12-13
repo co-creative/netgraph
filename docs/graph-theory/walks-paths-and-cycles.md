@@ -1,12 +1,12 @@
-# Walks, Paths and Cycles
+# Walks, paths and cycles
 
-Why is the release pipeline stuck in a loop, and is there still a valid sequence of steps that reaches production? A pipeline whose steps wait on each other in a circle never finishes, and the scheduler rarely says which steps form the circle. Finding the loop, and the steps that are not part of it, is the first step to fixing it.
+Why is the release pipeline stuck in a loop, and is there still a valid sequence of steps that reaches production? A pipeline whose steps wait on each other in a circle never finishes, and the scheduler rarely says which steps form the circle. Fixing it starts with finding the loop and the steps outside it.
 
-## The idea
+## Walks, trails, paths and cycles
 
 A walk is a sequence of vertices in which each one is joined to the next by an edge. A walk may repeat vertices and edges as often as it likes. A trail is a walk that never repeats an edge, and a path is a walk that never repeats a vertex, so every path is a trail and every trail is a walk, but not the other way round. The length of each is the number of edges it uses, not the number of vertices.
 
-A cycle is a walk that ends where it started and repeats no edge and no other vertex on the way. In a directed graph it must follow the arrows, so the two edges `A -> B` and `B -> A` already form a cycle. In an undirected graph a cycle cannot go out and back along the same edge, so without self-loops or parallel edges it needs at least three vertices. A graph without directed cycles is a directed acyclic graph (DAG), and only a DAG has a topological order: an order of its vertices in which every edge points forward. The reason is simple: on a cycle, every vertex would have to come before the vertex it points to, all the way round, which is impossible. Topological sorting therefore doubles as a cycle detector, and it can say which vertices it could not place: the vertices on a cycle, and every vertex that waits for one of them.
+A cycle is a walk that ends where it started and repeats no edge and no other vertex on the way. In a directed graph it must follow the arrows, so the two edges `A -> B` and `B -> A` already form a cycle. In an undirected graph a cycle cannot go out and back along the same edge, so without self-loops or parallel edges it needs at least three vertices. A graph without directed cycles is a directed acyclic graph (DAG), and only a DAG has a topological order: an order of its vertices in which every edge points forward. On a cycle, every vertex would have to come before the vertex it points to, all the way round, which is impossible. Topological sorting therefore doubles as a cycle detector, and it can say which vertices it could not place: the vertices on a cycle, and every vertex that waits for one of them.
 
 To find all the cycles at once, look at strongly connected components: groups of vertices in which every vertex can reach every other vertex along the arrows. A component with more than one vertex always contains a cycle, and every directed cycle lies inside one component. In the graph below, the Cycles view colors the one component that loops, `A`, `B` and `C`; `D` and `E` are not on any cycle.
 
@@ -22,7 +22,7 @@ digraph WalksAndCycles {
 }
 ```
 
-## Model it
+## The pipeline as a graph
 
 The pipeline steps are vertices and "must run before" is the edge. A cycle in that graph is a set of steps that each wait for another step in the set:
 
@@ -38,7 +38,7 @@ Console.WriteLine(string.Join(", ", order.CycleVertices.Order())); // A, B, C, D
 
 The sort could not place any of the five steps: `A`, `B` and `C` wait for each other, and `D` and `E` wait for `C`. To tell the loop apart from the steps that are merely stuck behind it, look at the strongly connected components.
 
-## Answer the question
+## Finding the loop
 
 Find the loop and what lies outside it, then check that the goal is still reachable:
 

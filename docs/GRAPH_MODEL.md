@@ -1,4 +1,4 @@
-# How Graphs Work
+# How graphs work
 
 This page describes the graph types of Net.Code.Graph and the rules they follow: what a vertex and an edge can be, when two vertices are the same, how weights reach the algorithms, what changing a graph costs, how to bring your own graph type, and what is safe to do from several threads.
 
@@ -48,7 +48,7 @@ Two vertices are the same vertex when the graph's comparer says so. The comparer
 
 ## Weights
 
-Weights are not part of the graph. An algorithm that needs them takes a selector, such as `route => route.Km`, and reads the weight from the edge when it needs it. The same graph can therefore be searched by distance, by time or by cost.
+Weights are not stored in the graph. An algorithm that needs them takes a selector, such as `route => route.Km`, and reads each weight from its edge, so one graph can be searched by distance with one selector and by time with another.
 
 The type the selector returns decides the type of the answer. Shortest paths and spanning trees accept any numeric type that implements `INumber<T>`, such as `int`, `long`, `double` or `decimal`, and compute in it with checked arithmetic, so an overflow throws instead of giving a wrong answer. Maximum flow and the distance measurements (eccentricity, radius, diameter) take `double`. PageRank, centrality, coloring, matching and the structure algorithms do not use weights.
 
@@ -62,7 +62,7 @@ The first algorithm call after a change builds a compact, read-only snapshot of 
 
 Every algorithm works on any implementation of `IReadOnlyDirectedGraph<TVertex, TEdge>` or `IReadOnlyUndirectedGraph<TVertex, TEdge>`. The library reads it through `Vertices`, `OutEdges` (directed) or `Edges` (undirected), and `VertexComparer`, so that member must be correct, and builds the same snapshot as for its own graphs, but it cannot know when your graph changes, so it builds the snapshot again for every algorithm call. For repeated queries on a large graph, copy it once into a `DirectedAdjacencyGraph` or `UndirectedGraph`. If your directed graph can list incoming edges directly, implement `InEdges`: the default implementation scans every edge.
 
-When the graph is too large to build, or is defined by a rule, such as the moves of a puzzle or the cells of a grid, use [implicit search](IMPLICIT_SEARCH.md), which takes a function that lists the neighbours of a node.
+When the graph is too large to build, or is defined by a rule, such as the moves of a puzzle or the cells of a grid, use [implicit search](IMPLICIT_SEARCH.md), which takes a function that lists the neighbors of a node.
 
 ## Threads
 

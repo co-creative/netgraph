@@ -1,10 +1,10 @@
-# Graph Theory
+# Graph theory
 
-Which supplier failure stops the most production lines? What is the cheapest delivery route this afternoon? Which build order never waits on a step that has not run? Questions like these share one structure, things and the connections between them, and graph theory is the mathematics of that structure. This course teaches it one question at a time.
+Which supplier failure stops the most production lines? What is the cheapest delivery route this afternoon? Which build order never waits on a step that has not run? Questions like these share one structure, things and the connections between them, and graph theory is the mathematics of that structure.
 
 ## How the course works
 
-Every chapter opens with a business question and works through it in four steps. It explains the idea behind the question in plain language, shows a live graph that you can click to watch the algorithm work, models the question with Net.Code.Graph, and answers it in C# and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://jhgbrt.github.io/graph/playground/): one change to the graph, and a question about what the change does to the answer.
+Every chapter opens with a business question. It explains the concept, shows it on a live graph you can click, models the question with Net.Code.Graph, and answers it in C# and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://jhgbrt.github.io/graph/playground/): one change to the graph, and a question about what the change does to the answer.
 
 Every code example is a complete program, and the documentation's build compiles and runs each one and checks that it prints what its comments say. Copy any of them into a file, add the `Net.Code.Graph` package, and run it. You need no install at all to follow along: the live graphs and the playground run in the browser.
 

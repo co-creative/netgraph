@@ -1,8 +1,8 @@
-# Implicit Search
+# Implicit search
 
-`Search` finds paths in a graph that is never built. You give it a start node and a function that returns a node's neighbours. It explores only what it needs. Use it for puzzles, grids, game states, configuration spaces and any problem where the graph is too large or too dynamic to store, or where you would only throw it away after one query.
+`Search` finds paths in a graph that is never built. You give it a start node and a function that lists a node's neighbors, and it generates only the nodes it visits. Use it for puzzles, grids and other state spaces, for graphs too large to store, and when building a graph would cost more than the one query you need.
 
-The module offers breadth-first search (BFS) for unweighted steps, Dijkstra for non-negative step costs, and A-star (A*) when a lower bound on the remaining cost is available. All three are in the `Net.Code.Graph` namespace.
+`Search.BreadthFirst` runs a breadth-first search (BFS) for steps without costs, `Search.Dijkstra` handles non-negative step costs, and `Search.AStar` runs A* (A-star) when a lower bound on the remaining cost is known. All three are in the `Net.Code.Graph` namespace.
 
 ## A first search
 
@@ -46,7 +46,7 @@ The target is a predicate, so "any exit", "any state where the puzzle is solved"
 
 ## Weighted steps and A*
 
-`Search.Dijkstra` takes neighbours as `(Node, Cost)` pairs. The cost type comes from those pairs, as with the graph algorithms: `int`, `long`, `double`, `decimal` and any other `INumber<T>` value type work. `Search.AStar` adds a heuristic that must never overestimate the remaining cost. With a consistent heuristic the first path to reach the target is optimal.
+`Search.Dijkstra` takes neighbors as `(Node, Cost)` pairs. The cost type comes from those pairs, as with the graph algorithms: `int`, `long`, `double`, `decimal` and any other `INumber<T>` value type work. `Search.AStar` adds a heuristic that must never overestimate the remaining cost. With a consistent heuristic the first path to reach the target is optimal.
 
 ```csharp fragment
 var route = Search.AStar(
@@ -56,7 +56,7 @@ var route = Search.AStar(
     heuristic: node => StraightLineKm(node, goal));
 ```
 
-C# infers `TCost` from the type that the neighbour function returns. A lambda that returns a collection expression, such as `city => [("Brussels", 56)]`, has no return type of its own, because a collection expression only takes the type its target gives it. The compiler then cannot infer the type arguments and reports error CS0411. Name the type arguments, or give the lambda an explicit return type:
+C# infers `TCost` from the type that the neighbor function returns. A lambda that returns a collection expression, such as `city => [("Brussels", 56)]`, has no return type of its own, because a collection expression only takes the type its target gives it. The compiler then cannot infer the type arguments and reports error CS0411. Name the type arguments, or give the lambda an explicit return type:
 
 ```csharp
 using Net.Code.Graph;
@@ -82,13 +82,13 @@ var same = Search.Dijkstra(
 Console.WriteLine($"{route.Cost} and {same.Cost}"); // 56 and 56
 ```
 
-Typing only the lambda parameter, as in `(string city) => [...]`, is not enough, because the return type is still unknown. A local function or method with a declared return type, like `Moves` above, and a lambda that returns an array with a type, such as `new[] { ("Brussels", 56) }`, infer without help. Changing the `Search` signatures would not help: the language gives a collection expression no type of its own, so no overload can infer `TCost` from one.
+Typing only the lambda parameter, as in `(string city) => [...]`, is not enough, because the return type is still unknown. A local function or method with a declared return type, like `Moves` above, and a lambda that returns an array with a type, such as `new[] { ("Brussels", 56) }`, infer without help.
 
 Every step cost must be finite and non-negative; anything else throws `ArgumentOutOfRangeException`. Path costs are summed with checked arithmetic, so an overflow throws instead of giving a wrong answer.
 
-## Faster neighbour functions
+## Faster neighbor functions
 
-An `IEnumerable` neighbour function allocates an enumerator for every node it expands. For hot searches, write the neighbours into a span instead. The search lends you a buffer of `maxDegree` slots, and you return how many you filled:
+An `IEnumerable` neighbor function allocates an enumerator for every node it expands. For hot searches, write the neighbors into a span instead. The search lends you a buffer of `maxDegree` slots, and you return how many you filled:
 
 ```csharp
 using Net.Code.Graph;
@@ -114,7 +114,7 @@ static double CostAt(int x, int y) => 1 + (x * 7 + y * 13) % 3;
 
 Returning more than `maxDegree` items throws `InvalidOperationException`; the buffer is never silently truncated.
 
-## Dense keys: skip hashing entirely
+## Dense node indexes
 
 By default the search tracks nodes in a hash table that uses `SearchOptions.Comparer`, or the default comparer. When every node maps to a small integer, such as a cell index or an enumeration of states, set `DenseIndex` and `DenseSize`. The search then stores its state in flat arrays indexed by that integer and never hashes:
 
@@ -125,9 +125,9 @@ var result = Search.Dijkstra<int, double>(0, Neighbors, maxDegree: 4, isTarget: 
 
 An index outside `[0, DenseSize)` throws `ArgumentOutOfRangeException`. Dense mode allocates `DenseSize` slots up front, so use it only when the key space is not much larger than the part you expect to explore.
 
-## Pack your state
+## Node representation
 
-Search speed depends mostly on how cheap the node type is to hash and compare. A class with several fields and a custom `Equals` costs much more than one integer. When a state fits in 64 bits, pack it into a `long` or a small `readonly record struct` of integers. For example, a sliding puzzle with 16 tiles of 4 bits each fits in one `ulong`. Pass a comparer through `SearchOptions.Comparer` only when the node type's own equality is not the identity you want.
+Search speed depends mainly on the cost of hashing and comparing the node type, and a class with several fields and a custom `Equals` is more expensive to hash than an integer. When a state fits in 64 bits, pack it into a `long` or a small `readonly record struct` of integers. For example, a sliding puzzle with 16 tiles of 4 bits each fits in one `ulong`. Pass a comparer through `SearchOptions.Comparer` only when the node type's own equality is not the identity you want.
 
 ## Choosing between `Search` and a graph
 
@@ -135,6 +135,6 @@ Build a `DirectedAdjacencyGraph` or `UndirectedGraph` when you query the same gr
 
 ## See also
 
-- [Shortest Paths](SHORTEST_PATHS.md)
+- [Shortest paths](SHORTEST_PATHS.md)
 - [Complexity](COMPLEXITY.md)
 - [Performance](PERFORMANCE.md)

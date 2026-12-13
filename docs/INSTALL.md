@@ -53,7 +53,7 @@ Check the installation with `graph --help`, then open your first graph:
 graph view route-map.dot
 ```
 
-[route-map.dot](graph-theory/dot/route-map.dot) is one of the sample graphs of the [graph theory course](graph-theory/README.md); every sample can be downloaded from the chapter that uses it. The [graph tool reference](GRAPH_CLI.md) lists every command.
+[route-map.dot](graph-theory/dot/route-map.dot) is one of the sample graphs of the [graph theory course](graph-theory/README.md); every sample can be downloaded from the chapter that uses it. The [graph tool page](GRAPH_CLI.md) lists every command.
 
 ## Versions
 
@@ -61,4 +61,4 @@ Net.Code.Graph is alpha software: its version starts with 0, every package is a 
 
 ## Where to go next
 
-The [quickstart](QUICKSTART.md) builds a graph and runs the common algorithms in a few minutes. If graphs are new to you, the [graph theory course](graph-theory/README.md) explains each concept from a concrete question.
+The [quickstart](QUICKSTART.md) builds a graph and runs the common algorithms. If graphs are new to you, the [graph theory course](graph-theory/README.md) explains each concept from a concrete question.

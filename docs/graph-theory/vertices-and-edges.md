@@ -1,8 +1,8 @@
-# Vertices and Edges
+# Vertices and edges
 
-Which services must be running before the web shop can work? Before any algorithm can answer that, someone has to write down what depends on what. A graph is that written-down form: the services are its vertices, and each "needs" relation is an edge.
+Which services must be running before the web shop can work? A graph records what depends on what: the services are its vertices, and each "needs" relation is an edge.
 
-## The idea
+## Vertices, edges and direction
 
 A graph `G = (V, E)` is a set of vertices `V` and a set of edges `E`. A vertex (also called a node) stands for one thing: a service, a person, a city, a task. An edge connects two vertices and stands for one relation between them. When the relation has a direction, such as "calls", "depends on" or "flows to", the graph is directed and each edge points from a source to a target, written `A -> B`. When the relation is mutual, such as "is friends with" or "is connected by road to", the graph is undirected and each edge is written `A -- B`.
 
@@ -33,11 +33,11 @@ digraph DependencyDag {
 }
 ```
 
-Three more words appear on every page of this course. Two vertices joined by an edge are adjacent, and the edge is incident to both. The degree of a vertex is the number of edges that touch it; in a directed graph it splits into the in-degree (edges arriving) and the out-degree (edges leaving). A path is a route through the graph: a sequence of vertices in which each one is joined to the next by an edge, and no vertex appears twice. A cycle is a route that comes back to where it started without using any vertex or edge twice on the way. [Walks, paths and cycles](walks-paths-and-cycles.md) makes these definitions exact.
+A few more terms recur throughout the course. Two vertices joined by an edge are adjacent, and the edge is incident to both. The degree of a vertex is the number of edges that touch it; in a directed graph it splits into the in-degree (edges arriving) and the out-degree (edges leaving). A path is a route through the graph: a sequence of vertices in which each one is joined to the next by an edge, and no vertex appears twice. A cycle is a route that comes back to where it started without using any vertex or edge twice on the way. [Walks, paths and cycles](walks-paths-and-cycles.md) makes these definitions exact.
 
-These definitions decide which questions make sense. A build order only exists when the dependency graph has no cycle. Two people are in the same friend group when a path joins them, whichever way the edges were written, but a service is affected by an outage only when a path of dependencies leads to the failed service in the right direction. Getting the direction right is the first modeling decision you make, and the most consequential one.
+These definitions decide which questions make sense. A build order only exists when the dependency graph has no cycle. Two people are in the same friend group when a path joins them, whichever way the edges were written, but a service is affected by an outage only when a path of dependencies leads to the failed service in the right direction. Direction therefore decides which questions you can ask of the graph.
 
-## Model it
+## Writing the graph in code
 
 `Graph.CreateUndirected` and `Graph.CreateDirected` take the edges as a collection expression. With only vertex names, an edge is a `(source, target)` pair:
 
@@ -69,7 +69,7 @@ Console.WriteLine($"{dependencies.VertexCount} services, {dependencies.EdgeCount
 
 The vertices come from the edges, so you rarely add them yourself; `AddVertex` adds one that has no edges yet. Vertices are compared with their type's equality, so two strings with the same text are the same vertex. Keep vertex identity stable: if the value used as a vertex changes after it is added, the graph can no longer find it.
 
-## Answer the question
+## Which services must run
 
 The web shop is `WebApp`. The services it needs, directly or through others, are every vertex reachable from `WebApp` along the arrows, which a breadth-first traversal lists:
 

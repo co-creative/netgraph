@@ -1,4 +1,4 @@
-# Maximum Flow and Minimum Cut
+# Maximum flow and minimum cut
 
 `EdmondsKarpMaxFlow` finds the most that can flow from a source to a sink in a directed graph whose edges have capacities, such as pipes, links or lanes, and the minimum cut: the cheapest set of edges whose removal separates the sink from the source. The two are equal, so the cut shows which edges limit the flow.
 
@@ -28,11 +28,11 @@ The flow is 14: at most 4 can leave `A` directly for `T`, and at most 10 can ent
 
 The result holds `MaxFlow`, the value of the flow; `EdgeFlows`, the flow on every edge of the graph; `MinCutEdges`, the edges that cross from the source side to the sink side; and `SourcePartition` and `SinkPartition`, the vertices on each side of the cut. The same algorithm is available as `graph.Algorithms().Flow().EdmondsKarp(...)`.
 
-## Behaviour
+## Behavior
 
 Capacities are `double` values and must be finite and non-negative; otherwise the method throws `ArgumentOutOfRangeException` on `capacitySelector`. The source and the sink must be in the graph (`ArgumentException` on `source` or `sink`) and must be different vertices (`ArgumentException` on `sink`).
 
-The algorithm repeatedly finds the shortest augmenting path with a breadth-first search over the remaining capacity, exploring edges in insertion order, so the same graph always gives the same flow. Undirected networks are modelled with an edge in each direction. To give a vertex a capacity, split it into an incoming and an outgoing vertex joined by one edge with that capacity.
+The algorithm repeatedly finds the shortest augmenting path with a breadth-first search over the remaining capacity, exploring edges in insertion order, so the same graph always gives the same flow. Undirected networks are modeled with an edge in each direction. To give a vertex a capacity, split it into an incoming and an outgoing vertex joined by one edge with that capacity.
 
 ## Complexity
 

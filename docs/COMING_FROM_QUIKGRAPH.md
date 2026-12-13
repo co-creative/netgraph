@@ -68,15 +68,15 @@ record Road(string Source, string Target, double Km) : IEdge<string>;
 | `SerializeToGraphML`, `DeserializeFromGraphML` | `GraphMlSerializer` |
 | `ToGraphviz()` | `DotSerializer.WriteDirected` and `WriteUndirected` in the `Net.Code.Graph.Graphviz` package |
 
-The [algorithm catalogue](ALGORITHMS.md) lists everything Net.Code.Graph offers, including families QuikGraph does not have, such as matching, coloring, PageRank, centrality, eccentricity and implicit search.
+The [algorithm catalog](ALGORITHMS.md) lists everything Net.Code.Graph offers, including families QuikGraph does not have, such as matching, coloring, PageRank, centrality, eccentricity and implicit search.
 
-## Behaviour that differs
+## Behavior that differs
 
 Results are objects, not delegates. A shortest-path result answers `DistanceTo`, `PathTo` and `IsReachable` for every vertex, and returns `null` instead of `false` with an `out` parameter when there is no path. Results are immutable and stay valid after the graph changes.
 
 Weights are generic. Shortest paths and spanning trees compute in the type the selector returns, `int`, `long`, `decimal` or `double`, with checked arithmetic, so an overflow throws instead of wrapping. Flow and distance measurements use `double`.
 
-There are no algorithm objects, no events such as `DiscoverVertex` or `ExamineEdge`, and no vertex colors. When you need to act during a search, use [implicit search](IMPLICIT_SEARCH.md) with your own neighbour function, or take the result and process it afterwards. Traversals start from one vertex; QuikGraph's mode that walks every component has no counterpart.
+There are no algorithm objects, no events such as `DiscoverVertex` or `ExamineEdge`, and no vertex colors. When you need to act during a search, use [implicit search](IMPLICIT_SEARCH.md) with your own neighbor function, or take the result and process it afterwards. Traversals start from one vertex; QuikGraph's mode that walks every component has no counterpart.
 
 Incoming edges are not indexed. `InEdges` on a directed graph scans every edge, where QuikGraph's `BidirectionalGraph` keeps them per vertex. Algorithms that need incoming edges build their own reverse index once, so this matters only when your code calls `InEdges` in a loop.
 

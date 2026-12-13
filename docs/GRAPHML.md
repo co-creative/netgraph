@@ -1,6 +1,6 @@
 # GraphML
 
-GraphML is an XML format for graphs that most graph tools can read and write, such as yEd, Gephi and NetworkX. `GraphMlSerializer`, in the namespace `Net.Code.Graph.Serialization.GraphMl`, writes a graph to a GraphML string and reads one back, with or without the data attached to vertices and edges. The `graph` tool also reads DOT and GML; the library reads and writes only GraphML.
+GraphML is an Extensible Markup Language (XML) format for graphs that most graph tools can read and write, such as yEd, Gephi and NetworkX. `GraphMlSerializer`, in the namespace `Net.Code.Graph.Serialization.GraphMl`, writes a graph to a GraphML string and reads one back, with or without the data attached to vertices and edges. The `graph` tool also reads DOT and GML; the library reads and writes only GraphML.
 
 ```csharp
 using Net.Code.Graph;

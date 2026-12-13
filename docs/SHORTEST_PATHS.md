@@ -1,4 +1,4 @@
-# Shortest Paths
+# Shortest paths
 
 These methods find the cheapest path between vertices: from one vertex to another, from one vertex to all others, or between all pairs. This page describes which method to call, the cost types, the preconditions and what the results guarantee.
 
@@ -6,7 +6,7 @@ These methods find the cheapest path between vertices: from one vertex to anothe
 
 Most callers want one path between two vertices. `graph.ShortestPath(source, target)` finds the path with the fewest edges, and `graph.ShortestPath(source, target, e => e.Weight)` finds the cheapest one. Both return a `GraphPath`, or `null` when the target cannot be reached. Both stop searching as soon as the target is settled, so a target near the source is found without exploring the rest of the graph.
 
-Using the route map from [Graph Theory: Shortest Paths](graph-theory/shortest-paths.md):
+Using the route map from [Graph theory: shortest Paths](graph-theory/shortest-paths.md):
 
 ```csharp
 using Net.Code.Graph;
@@ -33,7 +33,7 @@ To get paths from one source to every vertex, use `ShortestPaths(source)` for fe
 
 ## Cost types
 
-Costs are generic. The weight selector decides the cost type: `e => e.Weight` on a `double` property gives `double` distances, and `e => e.Minutes` on an `int` property gives `int` distances. Any `struct` implementing `INumber<T>` works, including `long` and `decimal`. Integer costs are exact, avoid floating-point ties that are not quite equal, and compare faster.
+Costs are generic. The weight selector decides the cost type: `e => e.Weight` on a `double` property gives `double` distances, and `e => e.Minutes` on an `int` property gives `int` distances. Any `struct` implementing `INumber<T>` works, including `long` and `decimal`. Integer costs are exact, so two paths of equal cost compare equal; floating-point sums of the same weights added in a different order may not.
 
 Every addition is checked. If a path cost would overflow the cost type, the search throws `OverflowException` instead of returning a wrong path.
 
@@ -57,12 +57,12 @@ A* reports the vertices it settled before reaching the goal. It is optimal when 
 
 ## Deterministic tie behavior
 
-When several paths cost the same, the result is always the same. Vertices with equal distance are settled in the order they were discovered, and edges are examined in insertion order. A vertex keeps the first path that reached it at its final distance. Randomized differential tests check this against the previous implementation on hundreds of multigraphs with parallel edges, self-loops and zero-weight edges.
+When several paths cost the same, the result is always the same. Vertices with equal distance are settled in the order they were discovered, and edges are examined in insertion order. A vertex keeps the first path that reached it at its final distance.
 
 ## See also
 
-- [Implicit Search](IMPLICIT_SEARCH.md)
+- [Implicit search](IMPLICIT_SEARCH.md)
 - [Complexity](COMPLEXITY.md)
 - [Performance](PERFORMANCE.md)
-- [Maximum Flow / Minimum Cut](MAX_FLOW_MIN_CUT.md)
-- [Graph Theory: Shortest Paths](graph-theory/shortest-paths.md)
+- [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md)
+- [Graph theory: shortest paths](graph-theory/shortest-paths.md)

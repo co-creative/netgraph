@@ -1,6 +1,6 @@
-# The graph Tool
+# The graph tool
 
-`graph` is a command-line tool that reads graph files and inspects, converts, draws and analyses them, and opens them as an interactive page. It reads GraphML, DOT and GML. [Install](INSTALL.md) explains how to install it. The examples on this page use the sample files of the course, such as [route-map.dot](graph-theory/dot/route-map.dot) and [dependency-dag.dot](graph-theory/dot/dependency-dag.dot).
+`graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page. It reads GraphML, DOT and Graph Modelling Language (GML) files. [Install](INSTALL.md) explains how to install it. The examples on this page use the sample files of the course, such as [route-map.dot](graph-theory/dot/route-map.dot) and [dependency-dag.dot](graph-theory/dot/dependency-dag.dot).
 
 ```bash
 graph inspect --input route-map.dot
@@ -14,7 +14,7 @@ graph view route-map.dot
 |---|---|
 | `graph view` | Writes an interactive page for the graph and opens it in the browser. |
 | `graph inspect` | Reports whether the graph is directed and how many vertices, edges and data keys it has. |
-| `graph render` | Draws the graph as DOT, SVG or PNG. |
+| `graph render` | Draws the graph as DOT, or as a Scalable Vector Graphics (SVG) or Portable Network Graphics (PNG) image. |
 | `graph convert` | Converts the graph to DOT. |
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 
@@ -79,7 +79,7 @@ graph run pagerank --input social-network.dot --damping 0.9
 | `pagerank` | `--damping` (default 0.85), `--max-iterations` (default 1000), `--tolerance` (default 10⁻⁸) | A score per vertex, whether it converged and after how many rounds. |
 | `centrality` | | Closeness and betweenness per vertex. |
 
-The [algorithm catalogue](ALGORITHMS.md) describes every algorithm in detail.
+The [algorithm catalog](ALGORITHMS.md) describes every algorithm in detail.
 
 ## In a build pipeline
 
