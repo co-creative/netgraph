@@ -26,7 +26,7 @@ var route = roads.ShortestPath("depot", "harbour", road => road.Km);
 record Road(string Source, string Target, int Km) : IEdge<string>;
 ```
 
-Every algorithm is an extension method that `using Net.Code.Graph;` brings into scope. Weights can be any numeric type, and their type decides the type of the answer. Graphs you never build can be searched too, with `Search.BreadthFirst`, `Search.Dijkstra` and `Search.AStar` over a neighbour function.
+Every algorithm is an extension method that `using Net.Code.Graph;` brings into scope. Shortest paths and spanning trees take weights of any numeric type, such as `int`, `double` or `decimal`, and answer in that type; flow and distance measurements use `double`. Graphs you never build can be searched too, with `Search.BreadthFirst`, `Search.Dijkstra` and `Search.AStar` over a neighbour function.
 
 ## See your graph
 

@@ -21,7 +21,7 @@ var into4 = graph.InEdges(4);
 // into4 == [(2, 4)]
 ```
 
-Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery in IntelliSense. Vertices can be any type with value equality: numbers, strings, records or record structs. [Modeling a graph](graph-theory/modeling-a-graph.md) explains how to choose.
+Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery in IntelliSense. Vertices can be any non-null type. Two vertices are the same when their type's equality says so, so numbers, strings, records and record structs work as they are; a class without value equality is compared by reference, unless you give the graph a comparer. [Modeling a graph](graph-theory/modeling-a-graph.md) explains how to choose.
 
 ## Change a graph
 

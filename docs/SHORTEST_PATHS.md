@@ -1,10 +1,10 @@
-# Shortest Path Behavior
+# Shortest Paths
 
-This page describes the shortest-path API, its preconditions and the guarantees of its results.
+These methods find the cheapest path between vertices: from one vertex to another, from one vertex to all others, or between all pairs. This page describes which method to call, the cost types, the preconditions and what the results guarantee.
 
 ## Choosing an entry point
 
-Most callers want one path between two vertices. `graph.ShortestPath(source, target)` finds the path with the fewest edges, and `graph.ShortestPath(source, target, e => e.Weight)` finds the cheapest one. Both return a `GraphPath`, or `null` when the target cannot be reached. Both stop searching as soon as the target is settled, so they never pay for the rest of the graph.
+Most callers want one path between two vertices. `graph.ShortestPath(source, target)` finds the path with the fewest edges, and `graph.ShortestPath(source, target, e => e.Weight)` finds the cheapest one. Both return a `GraphPath`, or `null` when the target cannot be reached. Both stop searching as soon as the target is settled, so a target near the source is found without exploring the rest of the graph.
 
 Using the route map from [Graph Theory: Shortest Paths](graph-theory/shortest-paths.md):
 
@@ -59,10 +59,10 @@ A* reports the vertices it settled before reaching the goal. It is optimal when 
 
 When several paths cost the same, the result is always the same. Vertices with equal distance are settled in the order they were discovered, and edges are examined in insertion order. A vertex keeps the first path that reached it at its final distance. Randomized differential tests check this against the previous implementation on hundreds of multigraphs with parallel edges, self-loops and zero-weight edges.
 
-## See Also
+## See also
 
 - [Implicit Search](IMPLICIT_SEARCH.md)
-- [Complexity Notes](COMPLEXITY.md)
+- [Complexity](COMPLEXITY.md)
 - [Performance](PERFORMANCE.md)
 - [Maximum Flow / Minimum Cut](MAX_FLOW_MIN_CUT.md)
 - [Graph Theory: Shortest Paths](graph-theory/shortest-paths.md)

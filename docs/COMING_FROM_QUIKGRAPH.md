@@ -1,6 +1,6 @@
 # Coming from QuikGraph
 
-Net.Code.Graph covers the algorithms most QuikGraph code uses, with a smaller API: graphs are built from a collection of edges, every algorithm is an extension method that returns a result object, and weights can be any numeric type. It is not a drop-in replacement. The names differ, there are no algorithm objects with events, and some QuikGraph features have no counterpart yet. This page maps one to the other.
+Net.Code.Graph covers the algorithms most QuikGraph code uses, with a smaller API: graphs are built from a collection of edges, every algorithm is an extension method that returns a result object, and shortest paths and spanning trees take weights of any numeric type. It is not a drop-in replacement. The names differ, there are no algorithm objects with events, and some QuikGraph features have no counterpart yet. This page maps one to the other.
 
 ## The same task in both
 

@@ -2,8 +2,6 @@
 
 Net.Code.Graph has two parts you can install: the library, a set of NuGet packages for your own .NET projects, and `graph`, a .NET global tool for working with graph files from a terminal. Both need the .NET 11 SDK. Nothing needs installing to try the library: the [playground](https://jhgbrt.github.io/graph/playground/) runs it in your browser.
 
-Net.Code.Graph is 0.x alpha software. Every package is a prerelease and the API can still change between versions; the [release notes](RELEASE_NOTES.md) list every change that affects existing code.
-
 ## The library
 
 Add the core package to a project:
@@ -28,7 +26,8 @@ The other packages are optional and build on the core package:
 | [Net.Code.Graph](https://www.nuget.org/packages/Net.Code.Graph) | Graph types, algorithms, implicit search, and GraphML reading and writing. |
 | [Net.Code.Graph.Visualization](https://www.nuget.org/packages/Net.Code.Graph.Visualization) | The interactive HTML graph view, for applications that show their own graphs. |
 | [Net.Code.Graph.Graphviz](https://www.nuget.org/packages/Net.Code.Graph.Graphviz) | Writing graphs as Graphviz DOT. |
-This site describes the latest version; the [release notes](RELEASE_NOTES.md) list what each version contains. A bridge to Microsoft Automatic Graph Layout (MSAGL) is planned; see [What's next](ROADMAP.md).
+
+A bridge to Microsoft Automatic Graph Layout (MSAGL) is planned; see [What's next](ROADMAP.md).
 
 ## The graph tool
 
@@ -48,13 +47,6 @@ dotnet tool install --global Net.Code.Graph.Tool --prerelease
 
 The scripts run the .NET CLI command shown in the last tab, so you can also run it yourself. Read [install.ps1](install.ps1) or [install.sh](install.sh) before piping them into a shell.
 
-To try a change in the tool before it is released, pack and install it from a clone of the repository:
-
-```bash
-dotnet pack src/Net.Code.Graph.Tool -c Release -o artifacts
-dotnet tool update --global Net.Code.Graph.Tool --prerelease --add-source artifacts
-```
-
 Check the installation with `graph --help`, then open your first graph:
 
 ```bash
@@ -62,6 +54,10 @@ graph view route-map.dot
 ```
 
 [route-map.dot](graph-theory/dot/route-map.dot) is one of the sample graphs of the [graph theory course](graph-theory/README.md); every sample can be downloaded from the chapter that uses it. The [graph tool reference](GRAPH_CLI.md) lists every command.
+
+## Versions
+
+Net.Code.Graph is alpha software: its version starts with 0, every package is a prerelease, and the API can still change from one version to the next. Every change that affects existing code is listed in the [release notes](RELEASE_NOTES.md), which also say what each version contains. This site describes the latest version.
 
 ## Where to go next
 
