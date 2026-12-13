@@ -152,7 +152,7 @@ public sealed class DocumentationExamplesTests
 
         var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Weight);
 
-        Assert.Equal(3d, result.GetDistance(4));
+        Assert.Equal(3d, result.DistanceTo(4));
     }
 
     [Fact]

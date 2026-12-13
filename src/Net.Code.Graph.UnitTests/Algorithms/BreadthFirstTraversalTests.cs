@@ -57,6 +57,6 @@ public sealed class BreadthFirstTraversalTests
 
         var exception = Assert.Throws<ArgumentException>(() => graph.BreadthFirst(new VertexId(10)));
 
-        Assert.Equal("startVertex", exception.ParamName);
+        Assert.Equal("start", exception.ParamName);
     }
 }

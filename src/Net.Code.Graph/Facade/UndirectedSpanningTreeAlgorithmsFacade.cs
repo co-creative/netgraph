@@ -23,21 +23,17 @@ public sealed class UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge>
     /// Computes a minimum spanning forest using Kruskal's algorithm.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Minimum spanning forest result.</returns>
     public MinimumSpanningForestResult<TVertex, TEdge> Kruskal(
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.KruskalMinimumSpanningForest(weightSelector, vertexComparer);
+        Func<TEdge, double> weightSelector) =>
+        _graph.KruskalMinimumSpanningForest(weightSelector);
 
     /// <summary>
     /// Computes a minimum spanning forest using Prim's algorithm.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Minimum spanning forest result.</returns>
     public MinimumSpanningForestResult<TVertex, TEdge> Prim(
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.PrimMinimumSpanningForest(weightSelector, vertexComparer);
+        Func<TEdge, double> weightSelector) =>
+        _graph.PrimMinimumSpanningForest(weightSelector);
 }

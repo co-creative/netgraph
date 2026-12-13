@@ -22,27 +22,21 @@ public sealed class StructureAlgorithmsFacade<TVertex, TEdge>
     /// <summary>
     /// Computes a topological order.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Topological sort result.</returns>
-    public TopologicalSortResult<TVertex> TopologicalSort(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.TopologicalSort(vertexComparer);
+    public TopologicalSortResult<TVertex> TopologicalSort() =>
+        _graph.TopologicalSort();
 
     /// <summary>
     /// Computes weakly connected components.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Connected components result.</returns>
-    public ConnectedComponentsResult<TVertex> WeaklyConnectedComponents(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.WeaklyConnectedComponents(vertexComparer);
+    public ConnectedComponentsResult<TVertex> WeaklyConnectedComponents() =>
+        _graph.WeaklyConnectedComponents();
 
     /// <summary>
     /// Computes strongly connected components.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Connected components result.</returns>
-    public ConnectedComponentsResult<TVertex> StronglyConnectedComponents(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.StronglyConnectedComponents(vertexComparer);
+    public ConnectedComponentsResult<TVertex> StronglyConnectedComponents() =>
+        _graph.StronglyConnectedComponents();
 }

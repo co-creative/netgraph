@@ -49,7 +49,7 @@ public sealed class QuikGraphParityFlowAndDagShortestPathTests
         var dag = graph.DagShortestPaths(source, edge => edge.Value);
         var dijkstra = graph.Dijkstra(source, edge => edge.Value);
 
-        Assert.Equal(dijkstra.GetDistance(target), dag.GetDistance(target));
+        Assert.Equal(dijkstra.DistanceTo(target), dag.DistanceTo(target));
         Assert.True(dag.TryGetPath(target, out var path));
         Assert.Equal([new VertexId(1), new VertexId(2), new VertexId(5), new VertexId(6)], path);
     }

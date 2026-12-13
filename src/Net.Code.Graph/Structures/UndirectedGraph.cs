@@ -1,94 +1,162 @@
 using System.Collections;
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Core;
 
 namespace Net.Code.Graph.Structures;
 
 /// <summary>
-/// Mutable undirected graph backed by adjacency lists.
+/// Mutable undirected graph. Parallel edges and self-loops are allowed; edges keep their insertion order.
 /// </summary>
+/// <remarks>
+/// Every edge is adjacent to both of its endpoints (a self-loop is listed once). Vertices and edges are stored in
+/// flat, id-indexed arrays; algorithms run on a compressed adjacency snapshot that is cached until the next
+/// mutation. Concurrent reads are safe while nobody mutates the graph.
+/// </remarks>
 /// <typeparam name="TVertex">The vertex type.</typeparam>
 /// <typeparam name="TEdge">The edge type.</typeparam>
 public sealed class UndirectedGraph<TVertex, TEdge> :
     IMutableUndirectedGraph<TVertex, TEdge>,
-    IEnumerable<TEdge>
+    IEnumerable<TEdge>,
+    ITopologyProvider<TVertex, TEdge>
     where TVertex : notnull
     where TEdge : IEdge<TVertex>
 {
-    private readonly Dictionary<TVertex, List<TEdge>> _adjacency;
-    private readonly List<TEdge> _edges = [];
+    private readonly GraphStore<TVertex, TEdge> _store;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UndirectedGraph{TVertex, TEdge}"/> class.
     /// </summary>
-    /// <param name="vertexComparer">Comparer used for vertex equality.</param>
+    /// <param name="vertexComparer">Comparer that defines vertex identity; defaults to <see cref="EqualityComparer{T}.Default"/>.</param>
     public UndirectedGraph(IEqualityComparer<TVertex>? vertexComparer = null)
     {
-        _adjacency = new Dictionary<TVertex, List<TEdge>>(vertexComparer ?? EqualityComparer<TVertex>.Default);
+        _store = new GraphStore<TVertex, TEdge>(undirected: true, vertexComparer);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="UndirectedGraph{TVertex, TEdge}"/> class with room for the
+    /// given number of vertices and edges.
+    /// </summary>
+    /// <param name="vertexCapacity">Number of vertices to reserve room for.</param>
+    /// <param name="edgeCapacity">Number of edges to reserve room for.</param>
+    /// <param name="vertexComparer">Comparer that defines vertex identity; defaults to <see cref="EqualityComparer{T}.Default"/>.</param>
+    public UndirectedGraph(int vertexCapacity, int edgeCapacity, IEqualityComparer<TVertex>? vertexComparer = null)
+    {
+        _store = new GraphStore<TVertex, TEdge>(undirected: true, vertexComparer, vertexCapacity, edgeCapacity);
     }
 
     /// <inheritdoc />
-    public IEnumerable<TVertex> Vertices => _adjacency.Keys;
+    public IEqualityComparer<TVertex> VertexComparer => _store.Comparer;
+
+    /// <summary>
+    /// Gets all vertices in insertion order.
+    /// </summary>
+    public IReadOnlyList<TVertex> Vertices => _store.Vertices;
+
+    /// <summary>
+    /// Gets all edges in insertion order.
+    /// </summary>
+    public IReadOnlyList<TEdge> Edges => _store.Edges;
+
+    IEnumerable<TVertex> IReadOnlyUndirectedGraph<TVertex, TEdge>.Vertices => _store.Vertices;
+
+    IEnumerable<TEdge> IReadOnlyUndirectedGraph<TVertex, TEdge>.Edges => _store.Edges;
 
     /// <inheritdoc />
-    public IEnumerable<TEdge> Edges => _edges;
+    public int VertexCount => _store.VertexCount;
 
     /// <inheritdoc />
-    public int VertexCount => _adjacency.Count;
-
-    /// <inheritdoc />
-    public int EdgeCount => _edges.Count;
+    public int EdgeCount => _store.EdgeCount;
 
     /// <inheritdoc />
     public bool ContainsVertex(TVertex vertex)
     {
         ArgumentNullException.ThrowIfNull(vertex);
-        return _adjacency.ContainsKey(vertex);
+        return _store.ContainsVertex(vertex);
     }
 
     /// <inheritdoc />
     public bool AddVertex(TVertex vertex)
     {
         ArgumentNullException.ThrowIfNull(vertex);
-        return _adjacency.TryAdd(vertex, []);
+        _store.AddVertex(vertex, out var added);
+        return added;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Adds every vertex in <paramref name="vertices"/> that is not yet in the graph.
+    /// </summary>
+    /// <param name="vertices">The vertices to add.</param>
+    public void AddVertices(IEnumerable<TVertex> vertices)
+    {
+        ArgumentNullException.ThrowIfNull(vertices);
+        if (vertices.TryGetNonEnumeratedCount(out var count))
+        {
+            _store.EnsureCapacity(VertexCount + count, 0);
+        }
+
+        foreach (var vertex in vertices)
+        {
+            AddVertex(vertex);
+        }
+    }
+
+    /// <summary>
+    /// Adds an edge, adding its endpoints first when they are new. Parallel edges are kept.
+    /// </summary>
+    /// <param name="edge">The edge to add.</param>
+    /// <returns>Always <see langword="true"/>: every edge is added.</returns>
     public bool AddEdge(TEdge edge)
     {
         ArgumentNullException.ThrowIfNull(edge);
+        ArgumentNullException.ThrowIfNull(edge.Source, nameof(edge));
+        ArgumentNullException.ThrowIfNull(edge.Target, nameof(edge));
+        _store.AddEdge(edge);
+        return true;
+    }
 
-        AddVertex(edge.Source);
-        AddVertex(edge.Target);
-
-        _adjacency[edge.Source].Add(edge);
-        if (!EqualityComparer<TVertex>.Default.Equals(edge.Source, edge.Target))
+    /// <summary>
+    /// Adds every edge in <paramref name="edges"/>, in order.
+    /// </summary>
+    /// <param name="edges">The edges to add.</param>
+    public void AddEdges(IEnumerable<TEdge> edges)
+    {
+        ArgumentNullException.ThrowIfNull(edges);
+        if (edges.TryGetNonEnumeratedCount(out var count))
         {
-            _adjacency[edge.Target].Add(edge);
+            _store.EnsureCapacity(0, EdgeCount + count);
         }
 
-        _edges.Add(edge);
-        return true;
+        foreach (var edge in edges)
+        {
+            AddEdge(edge);
+        }
     }
 
     /// <summary>
     /// Adds an edge to the graph. Enables collection initializer syntax.
     /// </summary>
     /// <param name="edge">The edge to add.</param>
-    public void Add(TEdge edge)
-    {
-        AddEdge(edge);
-    }
+    public void Add(TEdge edge) => AddEdge(edge);
+
+    /// <summary>
+    /// Reserves room for at least the given total number of vertices and edges.
+    /// </summary>
+    /// <param name="vertexCapacity">Total number of vertices.</param>
+    /// <param name="edgeCapacity">Total number of edges.</param>
+    public void EnsureCapacity(int vertexCapacity, int edgeCapacity) => _store.EnsureCapacity(vertexCapacity, edgeCapacity);
 
     /// <inheritdoc />
     public IEnumerable<TEdge> AdjacentEdges(TVertex vertex)
     {
         ArgumentNullException.ThrowIfNull(vertex);
-        return _adjacency.TryGetValue(vertex, out var edges) ? edges : [];
+        return _store.EdgesAt(vertex);
     }
 
     /// <inheritdoc />
-    public IEnumerator<TEdge> GetEnumerator() => _edges.GetEnumerator();
+    public IEnumerator<TEdge> GetEnumerator() => _store.Edges.GetEnumerator();
 
     /// <inheritdoc />
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    Topology<TVertex, TEdge> ITopologyProvider<TVertex, TEdge>.GetTopology() => _store.GetTopology();
 }

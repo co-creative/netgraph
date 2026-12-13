@@ -15,19 +15,17 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="vertex">The vertex.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Out-degree.</returns>
     public static int OutDegree<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        TVertex vertex,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        TVertex vertex)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(vertex);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var degree = 0;
         foreach (var edge in graph.Edges)
         {
@@ -47,19 +45,17 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="vertex">The vertex.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>In-degree.</returns>
     public static int InDegree<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        TVertex vertex,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        TVertex vertex)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(vertex);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var degree = 0;
         foreach (var edge in graph.Edges)
         {
@@ -78,17 +74,15 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Out-degree map.</returns>
     public static IReadOnlyDictionary<TVertex, int> OutDegrees<TVertex, TEdge>(
-        this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         var degrees = vertices.ToDictionary(vertex => vertex, _ => 0, comparer);
 
@@ -118,17 +112,15 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>In-degree map.</returns>
     public static IReadOnlyDictionary<TVertex, int> InDegrees<TVertex, TEdge>(
-        this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         var degrees = vertices.ToDictionary(vertex => vertex, _ => 0, comparer);
 
@@ -160,13 +152,11 @@ public static class GraphMeasurementExtensions
     /// <param name="graph">The graph.</param>
     /// <param name="source">The source vertex.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <param name="options">Shortest-path options.</param>
     /// <returns>Eccentricity value.</returns>
     public static double Eccentricity<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         TVertex source,
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
@@ -179,10 +169,10 @@ public static class GraphMeasurementExtensions
             throw new ArgumentException("The source vertex must exist in the graph.", nameof(source));
         }
 
-        var comparer = options?.VertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
-        var shortestPaths = graph.Dijkstra(source, weightSelector, options);
-        return GetFiniteMaximumDistance(vertices, shortestPaths.GetDistance);
+        var shortestPaths = graph.Dijkstra(source, weightSelector);
+        return GetFiniteMaximumDistance(vertices, vertex => shortestPaths.DistanceTo(vertex) ?? double.PositiveInfinity);
     }
 
     /// <summary>
@@ -192,15 +182,13 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <param name="options">Shortest-path options.</param>
     /// <returns>Radius value.</returns>
     public static double Radius<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.DistanceMetrics(weightSelector, options).Radius;
+        graph.DistanceMetrics(weightSelector).Radius;
 
     /// <summary>
     /// Computes diameter for a directed graph using Dijkstra distances.
@@ -209,15 +197,13 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <param name="options">Shortest-path options.</param>
     /// <returns>Diameter value.</returns>
     public static double Diameter<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.DistanceMetrics(weightSelector, options).Diameter;
+        graph.DistanceMetrics(weightSelector).Diameter;
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers for a directed graph using Dijkstra distances.
@@ -227,19 +213,17 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <param name="options">Shortest-path options.</param>
     /// <returns>Distance metrics result.</returns>
     public static DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(weightSelector);
 
-        var comparer = options?.VertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         var eccentricities = new Dictionary<TVertex, double>(vertices.Count, comparer);
 
@@ -251,8 +235,8 @@ public static class GraphMeasurementExtensions
                 continue;
             }
 
-            var shortestPaths = graph.Dijkstra(source, weightSelector, options);
-            eccentricities[source] = GetFiniteMaximumDistance(vertices, shortestPaths.GetDistance);
+            var shortestPaths = graph.Dijkstra(source, weightSelector);
+            eccentricities[source] = GetFiniteMaximumDistance(vertices, vertex => shortestPaths.DistanceTo(vertex) ?? double.PositiveInfinity);
         }
 
         return CreateDistanceMetricsResult(eccentricities, vertices);
@@ -266,19 +250,17 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="vertex">The vertex.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Degree value.</returns>
     public static int Degree<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        TVertex vertex,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        TVertex vertex)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(vertex);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var degree = 0;
 
         foreach (var edge in graph.Edges)
@@ -305,17 +287,15 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Degree map.</returns>
     public static IReadOnlyDictionary<TVertex, int> Degrees<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         var degrees = vertices.ToDictionary(vertex => vertex, _ => 0, comparer);
 
@@ -356,13 +336,11 @@ public static class GraphMeasurementExtensions
     /// <param name="graph">The graph.</param>
     /// <param name="source">The source vertex.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Eccentricity value.</returns>
     public static double Eccentricity<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         TVertex source,
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
@@ -375,7 +353,7 @@ public static class GraphMeasurementExtensions
             throw new ArgumentException("The source vertex must exist in the graph.", nameof(source));
         }
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         var distances = ComputeUndirectedDistances(graph, source, weightSelector, comparer);
         return GetFiniteMaximumDistance(vertices, vertex => GetDistanceOrInfinity(vertex, distances));
@@ -388,15 +366,13 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Radius value.</returns>
     public static double Radius<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.DistanceMetrics(weightSelector, vertexComparer).Radius;
+        graph.DistanceMetrics(weightSelector).Radius;
 
     /// <summary>
     /// Computes diameter for an undirected graph using Dijkstra distances.
@@ -405,15 +381,13 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Diameter value.</returns>
     public static double Diameter<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.DistanceMetrics(weightSelector, vertexComparer).Diameter;
+        graph.DistanceMetrics(weightSelector).Diameter;
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers for an undirected graph using Dijkstra distances.
@@ -423,19 +397,17 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Distance metrics result.</returns>
     public static DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(weightSelector);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         var eccentricities = new Dictionary<TVertex, double>(vertices.Count, comparer);
 

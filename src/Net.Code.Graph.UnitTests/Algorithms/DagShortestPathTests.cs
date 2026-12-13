@@ -40,7 +40,7 @@ public sealed class DagShortestPathTests
 
         Assert.True(result.TryGetPath(v4, out var path));
         Assert.Equal([v1, v2, v3, v4], path);
-        Assert.Equal(3d, result.GetDistance(v4));
+        Assert.Equal(3d, result.DistanceTo(v4));
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class DagShortestPathTests
 
         Assert.True(result.TryGetPath(d, out var path));
         Assert.Equal([a, b, c, d], path);
-        Assert.Equal(4d, result.GetDistance(d));
+        Assert.Equal(4d, result.DistanceTo(d));
     }
 
     [Fact]

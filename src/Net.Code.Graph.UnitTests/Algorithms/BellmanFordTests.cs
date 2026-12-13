@@ -35,7 +35,7 @@ public sealed class BellmanFordTests
         Assert.False(result.HasNegativeCycle);
         Assert.True(result.TryGetPath(v4, out var path));
         Assert.Equal([v1, v2, v3, v4], path);
-        Assert.Equal(5d, result.GetDistance(v4));
+        Assert.Equal(5d, result.DistanceTo(v4));
     }
 
     [Fact]

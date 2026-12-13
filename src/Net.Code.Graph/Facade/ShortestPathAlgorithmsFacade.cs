@@ -1,10 +1,11 @@
+using System.Numerics;
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.ShortestPaths;
 
 namespace Net.Code.Graph;
 
 /// <summary>
-/// Shortest path algorithms for a graph instance.
+/// Shortest path algorithms for a graph instance. See <see cref="ShortestPathExtensions"/> for details.
 /// </summary>
 /// <typeparam name="TVertex">The vertex type.</typeparam>
 /// <typeparam name="TEdge">The edge type.</typeparam>
@@ -19,81 +20,78 @@ public sealed class ShortestPathAlgorithmsFacade<TVertex, TEdge>
         _graph = graph;
     }
 
-    /// <summary>
-    /// Runs Dijkstra shortest path from a source vertex.
-    /// </summary>
+    /// <summary>Finds a path with the fewest edges from source to target.</summary>
     /// <param name="source">Source vertex.</param>
-    /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Algorithm options.</param>
-    /// <returns>Shortest path result.</returns>
-    public ShortestPathResult<TVertex> Dijkstra(
-        TVertex source,
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.Dijkstra(source, weightSelector, options);
+    /// <param name="target">Target vertex.</param>
+    /// <returns>The path, or <see langword="null"/> when there is none.</returns>
+    public GraphPath<TVertex, TEdge, int>? Between(TVertex source, TVertex target) =>
+        _graph.ShortestPath(source, target);
 
-    /// <summary>
-    /// Runs A* shortest path from source to goal.
-    /// </summary>
+    /// <summary>Finds a cheapest path from source to target.</summary>
+    /// <typeparam name="TCost">The cost type.</typeparam>
+    /// <param name="source">Source vertex.</param>
+    /// <param name="target">Target vertex.</param>
+    /// <param name="weight">Edge weight selector.</param>
+    /// <returns>The path, or <see langword="null"/> when there is none.</returns>
+    public GraphPath<TVertex, TEdge, TCost>? Between<TCost>(TVertex source, TVertex target, Func<TEdge, TCost> weight)
+        where TCost : struct, INumber<TCost> =>
+        _graph.ShortestPath(source, target, weight);
+
+    /// <summary>Runs Dijkstra shortest path from a source vertex.</summary>
+    /// <typeparam name="TCost">The cost type.</typeparam>
+    /// <param name="source">Source vertex.</param>
+    /// <param name="weight">Edge weight selector.</param>
+    /// <returns>Shortest path result.</returns>
+    public ShortestPathResult<TVertex, TEdge, TCost> Dijkstra<TCost>(TVertex source, Func<TEdge, TCost> weight)
+        where TCost : struct, INumber<TCost> =>
+        _graph.Dijkstra(source, weight);
+
+    /// <summary>Runs A* shortest path from source to goal.</summary>
+    /// <typeparam name="TCost">The cost type.</typeparam>
     /// <param name="source">Source vertex.</param>
     /// <param name="goal">Goal vertex.</param>
-    /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="heuristicSelector">Heuristic selector.</param>
-    /// <param name="options">Algorithm options.</param>
+    /// <param name="weight">Edge weight selector.</param>
+    /// <param name="heuristic">Heuristic selector.</param>
     /// <returns>Shortest path result.</returns>
-    public ShortestPathResult<TVertex> AStar(
+    public ShortestPathResult<TVertex, TEdge, TCost> AStar<TCost>(
         TVertex source,
         TVertex goal,
-        Func<TEdge, double> weightSelector,
-        Func<TVertex, double> heuristicSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.AStar(source, goal, weightSelector, heuristicSelector, options);
+        Func<TEdge, TCost> weight,
+        Func<TVertex, TCost> heuristic)
+        where TCost : struct, INumber<TCost> =>
+        _graph.AStar(source, goal, weight, heuristic);
 
-    /// <summary>
-    /// Runs Bellman-Ford shortest path from a source vertex.
-    /// </summary>
+    /// <summary>Runs Bellman-Ford shortest path from a source vertex.</summary>
+    /// <typeparam name="TCost">The cost type.</typeparam>
     /// <param name="source">Source vertex.</param>
-    /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Algorithm options.</param>
+    /// <param name="weight">Edge weight selector.</param>
     /// <returns>Bellman-Ford result.</returns>
-    public BellmanFordResult<TVertex> BellmanFord(
-        TVertex source,
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.BellmanFord(source, weightSelector, options);
+    public BellmanFordResult<TVertex, TEdge, TCost> BellmanFord<TCost>(TVertex source, Func<TEdge, TCost> weight)
+        where TCost : struct, INumber<TCost> =>
+        _graph.BellmanFord(source, weight);
 
-    /// <summary>
-    /// Runs single-source shortest paths on a directed acyclic graph.
-    /// </summary>
+    /// <summary>Runs single-source shortest paths on a directed acyclic graph.</summary>
+    /// <typeparam name="TCost">The cost type.</typeparam>
     /// <param name="source">Source vertex.</param>
-    /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Algorithm options.</param>
+    /// <param name="weight">Edge weight selector.</param>
     /// <returns>Shortest path result.</returns>
-    public ShortestPathResult<TVertex> DagShortestPaths(
-        TVertex source,
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.DagShortestPaths(source, weightSelector, options);
+    public ShortestPathResult<TVertex, TEdge, TCost> DagShortestPaths<TCost>(TVertex source, Func<TEdge, TCost> weight)
+        where TCost : struct, INumber<TCost> =>
+        _graph.DagShortestPaths(source, weight);
 
-    /// <summary>
-    /// Runs Floyd-Warshall all-pairs shortest paths.
-    /// </summary>
-    /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Algorithm options.</param>
+    /// <summary>Runs Floyd-Warshall all-pairs shortest paths.</summary>
+    /// <typeparam name="TCost">The cost type.</typeparam>
+    /// <param name="weight">Edge weight selector.</param>
     /// <returns>All-pairs shortest-path result.</returns>
-    public AllPairsShortestPathResult<TVertex> FloydWarshall(
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.FloydWarshall(weightSelector, options);
+    public AllPairsShortestPathResult<TVertex, TCost> FloydWarshall<TCost>(Func<TEdge, TCost> weight)
+        where TCost : struct, INumber<TCost> =>
+        _graph.FloydWarshall(weight);
 
-    /// <summary>
-    /// Runs Johnson all-pairs shortest paths.
-    /// </summary>
-    /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Algorithm options.</param>
+    /// <summary>Runs Johnson all-pairs shortest paths.</summary>
+    /// <typeparam name="TCost">The cost type.</typeparam>
+    /// <param name="weight">Edge weight selector.</param>
     /// <returns>All-pairs shortest-path result.</returns>
-    public AllPairsShortestPathResult<TVertex> Johnson(
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.Johnson(weightSelector, options);
+    public AllPairsShortestPathResult<TVertex, TCost> Johnson<TCost>(Func<TEdge, TCost> weight)
+        where TCost : struct, INumber<TCost> =>
+        _graph.Johnson(weight);
 }

@@ -21,9 +21,4 @@ public sealed class PageRankOptions<TVertex>
     /// Gets or sets convergence tolerance for L1 delta.
     /// </summary>
     public double Tolerance { get; init; } = 1e-8d;
-
-    /// <summary>
-    /// Gets or sets optional vertex comparer.
-    /// </summary>
-    public IEqualityComparer<TVertex>? VertexComparer { get; init; }
 }

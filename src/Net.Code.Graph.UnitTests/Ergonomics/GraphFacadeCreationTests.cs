@@ -261,7 +261,7 @@ public sealed class GraphFacadeCreationTests
 
         var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Capacity);
 
-        Assert.Equal(3d, result.GetDistance(4));
+        Assert.Equal(3d, result.DistanceTo(4));
     }
 
     [Fact]
@@ -276,7 +276,7 @@ public sealed class GraphFacadeCreationTests
 
         var result = graph.Algorithms().ShortestPath().FloydWarshall(edge => edge.Capacity);
 
-        Assert.Equal(3d, result.GetDistance(1, 3));
+        Assert.Equal(3d, result.DistanceBetween(1, 3));
     }
 
     [Fact]

@@ -14,19 +14,17 @@ public static class MinimumSpanningTreeExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Gets the weight for each edge.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Minimum spanning forest result.</returns>
     public static MinimumSpanningForestResult<TVertex, TEdge> KruskalMinimumSpanningForest<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(weightSelector);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var orderedVertices = GetOrderedVertices(graph, comparer);
         var sets = new DisjointSet<TVertex>(orderedVertices, comparer);
 
@@ -70,19 +68,17 @@ public static class MinimumSpanningTreeExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="weightSelector">Gets the weight for each edge.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Minimum spanning forest result.</returns>
     public static MinimumSpanningForestResult<TVertex, TEdge> PrimMinimumSpanningForest<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        Func<TEdge, double> weightSelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(weightSelector);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var orderedVertices = GetOrderedVertices(graph, comparer);
         var adjacency = CreateAdjacency(graph, weightSelector, comparer);
         var visited = new HashSet<TVertex>(comparer);

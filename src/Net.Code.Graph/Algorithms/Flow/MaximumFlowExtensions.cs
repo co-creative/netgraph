@@ -16,14 +16,12 @@ public static class MaximumFlowExtensions
     /// <param name="source">Source vertex.</param>
     /// <param name="sink">Sink vertex.</param>
     /// <param name="capacitySelector">Edge capacity selector.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Maximum flow result including min-cut information.</returns>
     public static MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         TVertex source,
         TVertex sink,
-        Func<TEdge, double> capacitySelector,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        Func<TEdge, double> capacitySelector)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
@@ -32,7 +30,7 @@ public static class MaximumFlowExtensions
         ArgumentNullException.ThrowIfNull(sink);
         ArgumentNullException.ThrowIfNull(capacitySelector);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
 
         if (!graph.ContainsVertex(source))
         {

@@ -23,7 +23,7 @@ public static class RankingExtensions
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = options?.VertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         return ComputePageRank(
             vertices,
@@ -48,7 +48,7 @@ public static class RankingExtensions
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = options?.VertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         return ComputePageRank(
             vertices,
@@ -64,17 +64,15 @@ public static class RankingExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Centrality metrics result.</returns>
     public static CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(
-        this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         return ComputeCentrality(
             vertices,
@@ -89,17 +87,15 @@ public static class RankingExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Centrality metrics result.</returns>
     public static CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         return ComputeCentrality(
             vertices,

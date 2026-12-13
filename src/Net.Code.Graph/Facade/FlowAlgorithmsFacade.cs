@@ -25,12 +25,10 @@ public sealed class FlowAlgorithmsFacade<TVertex, TEdge>
     /// <param name="source">Source vertex.</param>
     /// <param name="sink">Sink vertex.</param>
     /// <param name="capacitySelector">Edge capacity selector.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Maximum flow result.</returns>
     public MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow(
         TVertex source,
         TVertex sink,
-        Func<TEdge, double> capacitySelector,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.EdmondsKarpMaxFlow(source, sink, capacitySelector, vertexComparer);
+        Func<TEdge, double> capacitySelector) =>
+        _graph.EdmondsKarpMaxFlow(source, sink, capacitySelector);
 }

@@ -22,20 +22,16 @@ public sealed class UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
     /// <summary>
     /// Computes a greedy maximal matching.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Matching result.</returns>
-    public MatchingResult<TVertex, TEdge> GreedyMaximalMatching(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.GreedyMaximalMatching(vertexComparer);
+    public MatchingResult<TVertex, TEdge> GreedyMaximalMatching() =>
+        _graph.GreedyMaximalMatching();
 
     /// <summary>
     /// Computes a maximum bipartite matching with Hopcroft-Karp.
     /// </summary>
     /// <param name="isLeftPartition">Predicate for left partition membership.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Matching result.</returns>
     public MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching(
-        Func<TVertex, bool> isLeftPartition,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.HopcroftKarpMaximumBipartiteMatching(isLeftPartition, vertexComparer);
+        Func<TVertex, bool> isLeftPartition) =>
+        _graph.HopcroftKarpMaximumBipartiteMatching(isLeftPartition);
 }

@@ -13,17 +13,15 @@ public static class MatchingExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Matching result.</returns>
     public static MatchingResult<TVertex, TEdge> GreedyMaximalMatching<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var matchedSet = new HashSet<TVertex>(comparer);
         var matchedVertices = new List<TVertex>();
         var edges = new List<TEdge>();
@@ -65,19 +63,17 @@ public static class MatchingExtensions
     /// <param name="isLeftPartition">
     /// Predicate that returns <see langword="true"/> for vertices in the left partition.
     /// </param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Matching result.</returns>
     public static MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TVertex, bool> isLeftPartition,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        Func<TVertex, bool> isLeftPartition)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(isLeftPartition);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var orderedVertices = GetOrderedVertices(graph, comparer);
         var leftVertices = orderedVertices.Where(isLeftPartition).ToArray();
         var leftSet = new HashSet<TVertex>(leftVertices, comparer);

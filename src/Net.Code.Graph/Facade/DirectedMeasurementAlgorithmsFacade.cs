@@ -24,85 +24,69 @@ public sealed class DirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
     /// Computes out-degree for a vertex.
     /// </summary>
     /// <param name="vertex">Vertex to evaluate.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Out-degree.</returns>
     public int OutDegree(
-        TVertex vertex,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.OutDegree(vertex, vertexComparer);
+        TVertex vertex) =>
+        _graph.OutDegree(vertex);
 
     /// <summary>
     /// Computes in-degree for a vertex.
     /// </summary>
     /// <param name="vertex">Vertex to evaluate.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>In-degree.</returns>
     public int InDegree(
-        TVertex vertex,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.InDegree(vertex, vertexComparer);
+        TVertex vertex) =>
+        _graph.InDegree(vertex);
 
     /// <summary>
     /// Computes out-degree for each vertex.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Out-degree map.</returns>
-    public IReadOnlyDictionary<TVertex, int> OutDegrees(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.OutDegrees(vertexComparer);
+    public IReadOnlyDictionary<TVertex, int> OutDegrees() =>
+        _graph.OutDegrees();
 
     /// <summary>
     /// Computes in-degree for each vertex.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>In-degree map.</returns>
-    public IReadOnlyDictionary<TVertex, int> InDegrees(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.InDegrees(vertexComparer);
+    public IReadOnlyDictionary<TVertex, int> InDegrees() =>
+        _graph.InDegrees();
 
     /// <summary>
     /// Computes eccentricity for a source vertex.
     /// </summary>
     /// <param name="source">Source vertex.</param>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Shortest-path options.</param>
     /// <returns>Eccentricity value.</returns>
     public double Eccentricity(
         TVertex source,
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.Eccentricity(source, weightSelector, options);
+        Func<TEdge, double> weightSelector) =>
+        _graph.Eccentricity(source, weightSelector);
 
     /// <summary>
     /// Computes graph radius.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Shortest-path options.</param>
     /// <returns>Radius value.</returns>
     public double Radius(
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.Radius(weightSelector, options);
+        Func<TEdge, double> weightSelector) =>
+        _graph.Radius(weightSelector);
 
     /// <summary>
     /// Computes graph diameter.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Shortest-path options.</param>
     /// <returns>Diameter value.</returns>
     public double Diameter(
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.Diameter(weightSelector, options);
+        Func<TEdge, double> weightSelector) =>
+        _graph.Diameter(weightSelector);
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="options">Shortest-path options.</param>
     /// <returns>Distance metrics result.</returns>
     public DistanceMetricsResult<TVertex> DistanceMetrics(
-        Func<TEdge, double> weightSelector,
-        ShortestPathOptions<TVertex>? options = null) =>
-        _graph.DistanceMetrics(weightSelector, options);
+        Func<TEdge, double> weightSelector) =>
+        _graph.DistanceMetrics(weightSelector);
 }

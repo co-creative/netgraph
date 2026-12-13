@@ -22,54 +22,42 @@ public sealed class UndirectedStructureAlgorithmsFacade<TVertex, TEdge>
     /// <summary>
     /// Computes articulation points and bridges.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Connectivity analysis result.</returns>
-    public UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.AnalyzeConnectivity(vertexComparer);
+    public UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity() =>
+        _graph.AnalyzeConnectivity();
 
     /// <summary>
     /// Computes articulation points.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Articulation points.</returns>
-    public IReadOnlyList<TVertex> ArticulationPoints(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.ArticulationPoints(vertexComparer);
+    public IReadOnlyList<TVertex> ArticulationPoints() =>
+        _graph.ArticulationPoints();
 
     /// <summary>
     /// Computes bridges.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Bridge edges.</returns>
-    public IReadOnlyList<TEdge> Bridges(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.Bridges(vertexComparer);
+    public IReadOnlyList<TEdge> Bridges() =>
+        _graph.Bridges();
 
     /// <summary>
     /// Computes Eulerian traversal details.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Eulerian traversal result.</returns>
-    public EulerianTraversalResult<TVertex, TEdge> EulerianTraversal(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.EulerianTraversal(vertexComparer);
+    public EulerianTraversalResult<TVertex, TEdge> EulerianTraversal() =>
+        _graph.EulerianTraversal();
 
     /// <summary>
     /// Determines whether an Eulerian path exists.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns><see langword="true"/> when an Eulerian path exists.</returns>
-    public bool HasEulerianPath(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.HasEulerianPath(vertexComparer);
+    public bool HasEulerianPath() =>
+        _graph.HasEulerianPath();
 
     /// <summary>
     /// Determines whether an Eulerian circuit exists.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns><see langword="true"/> when an Eulerian circuit exists.</returns>
-    public bool HasEulerianCircuit(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.HasEulerianCircuit(vertexComparer);
+    public bool HasEulerianCircuit() =>
+        _graph.HasEulerianCircuit();
 }

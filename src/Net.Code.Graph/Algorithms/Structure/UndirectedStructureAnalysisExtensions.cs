@@ -13,17 +13,15 @@ public static class UndirectedStructureAnalysisExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Connectivity analysis result.</returns>
     public static UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var orderedVertices = GetOrderedVertices(graph, comparer);
         var adjacency = CreateVertexAdjacency(orderedVertices, comparer);
         var indexedEdges = graph.Edges.Select((edge, index) => new IndexedEdge<TEdge>(edge, index)).ToArray();
@@ -140,14 +138,12 @@ public static class UndirectedStructureAnalysisExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Articulation points.</returns>
     public static IReadOnlyList<TVertex> ArticulationPoints<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.AnalyzeConnectivity(vertexComparer).ArticulationPoints;
+        graph.AnalyzeConnectivity().ArticulationPoints;
 
     /// <summary>
     /// Computes bridge edges (cut edges) in an undirected graph.
@@ -155,14 +151,12 @@ public static class UndirectedStructureAnalysisExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Bridge edges.</returns>
     public static IReadOnlyList<TEdge> Bridges<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.AnalyzeConnectivity(vertexComparer).Bridges;
+        graph.AnalyzeConnectivity().Bridges;
 
     /// <summary>
     /// Computes Eulerian path/circuit existence and constructs a traversal when available.
@@ -170,17 +164,15 @@ public static class UndirectedStructureAnalysisExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Eulerian traversal analysis result.</returns>
     public static EulerianTraversalResult<TVertex, TEdge> EulerianTraversal<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var orderedVertices = GetOrderedVertices(graph, comparer);
         var indexedEdges = graph.Edges.Select((edge, index) => new IndexedEdge<TEdge>(edge, index)).ToArray();
 
@@ -361,14 +353,12 @@ public static class UndirectedStructureAnalysisExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns><see langword="true"/> when an Eulerian path exists.</returns>
     public static bool HasEulerianPath<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.EulerianTraversal(vertexComparer).HasEulerianPath;
+        graph.EulerianTraversal().HasEulerianPath;
 
     /// <summary>
     /// Determines whether an undirected graph has an Eulerian circuit.
@@ -376,14 +366,12 @@ public static class UndirectedStructureAnalysisExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns><see langword="true"/> when an Eulerian circuit exists.</returns>
     public static bool HasEulerianCircuit<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.EulerianTraversal(vertexComparer).HasEulerianCircuit;
+        graph.EulerianTraversal().HasEulerianCircuit;
 
     private static List<TVertex> GetOrderedVertices<TVertex, TEdge>(
         IReadOnlyUndirectedGraph<TVertex, TEdge> graph,

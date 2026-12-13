@@ -132,8 +132,8 @@ internal static partial class GraphCli
         string weightKey,
         string? heuristicKey)
     {
-        static IReadOnlyList<string> CreatePath(IReadOnlyList<string> path) =>
-            path.ToArray();
+        static IReadOnlyList<string> CreatePath(IReadOnlyList<string>? path) =>
+            path is null ? Array.Empty<string>() : path.ToArray();
 
         if (algorithm.Equals("dijkstra", StringComparison.Ordinal))
         {
@@ -145,8 +145,8 @@ internal static partial class GraphCli
                 Source = source,
                 Target = target,
                 Reachable = reachable,
-                Distance = reachable ? shortestPaths.GetDistance(target) : null,
-                Path = reachable ? CreatePath(path) : Array.Empty<string>()
+                Distance = shortestPaths.DistanceTo(target),
+                Path = CreatePath(path)
             };
         }
 
@@ -160,8 +160,8 @@ internal static partial class GraphCli
                 Source = source,
                 Target = target,
                 Reachable = reachable,
-                Distance = reachable ? shortestPaths.GetDistance(target) : null,
-                Path = reachable ? CreatePath(path) : Array.Empty<string>(),
+                Distance = shortestPaths.DistanceTo(target),
+                Path = CreatePath(path),
                 HasNegativeCycle = shortestPaths.HasNegativeCycle,
                 NegativeCycleVertices = shortestPaths.NegativeCycleVertices
                     .OrderBy(vertex => vertex, StringComparer.Ordinal)
@@ -187,8 +187,8 @@ internal static partial class GraphCli
                 Source = source,
                 Target = target,
                 Reachable = reachable,
-                Distance = reachable ? shortestPaths.GetDistance(target) : null,
-                Path = reachable ? CreatePath(path) : Array.Empty<string>()
+                Distance = shortestPaths.DistanceTo(target),
+                Path = CreatePath(path)
             };
         }
 
@@ -989,7 +989,7 @@ internal static partial class GraphCli
                 var result = graph.DirectedGraph!
                     .Algorithms()
                     .Structure()
-                    .TopologicalSort(StringComparer.Ordinal);
+                    .TopologicalSort();
 
                 var payload = new TopologicalSortCommandResult
                 {
@@ -1058,13 +1058,13 @@ internal static partial class GraphCli
                         directedGraph
                             .Algorithms()
                             .Structure()
-                            .WeaklyConnectedComponents(StringComparer.Ordinal)
+                            .WeaklyConnectedComponents()
                             .Components),
                     "strong" => NormalizeComponents(
                         directedGraph
                             .Algorithms()
                             .Structure()
-                            .StronglyConnectedComponents(StringComparer.Ordinal)
+                            .StronglyConnectedComponents()
                             .Components),
                     _ => throw new CliUsageException("Component kind must be one of: weak, strong.")
                 };
@@ -1293,7 +1293,7 @@ internal static partial class GraphCli
             {
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);
-                var coloring = undirected.Algorithms().Coloring().Greedy(StringComparer.Ordinal);
+                var coloring = undirected.Algorithms().Coloring().Greedy();
                 var result = new ColoringCommandResult
                 {
                     InputDirected = graph.IsDirected,
@@ -1327,7 +1327,7 @@ internal static partial class GraphCli
             {
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);
-                var resilience = undirected.Algorithms().Resilience().Connectivity(StringComparer.Ordinal);
+                var resilience = undirected.Algorithms().Resilience().Connectivity();
                 var result = new ResilienceCommandResult
                 {
                     InputDirected = graph.IsDirected,
@@ -1379,7 +1379,6 @@ internal static partial class GraphCli
                 var graph = LoadGraph(input);
                 var options = new PageRankOptions<string>
                 {
-                    VertexComparer = StringComparer.Ordinal,
                     MaxIterations = maxIterations,
                     DampingFactor = damping,
                     Tolerance = tolerance
@@ -1423,8 +1422,8 @@ internal static partial class GraphCli
             {
                 var graph = LoadGraph(input);
                 var centrality = graph.IsDirected
-                    ? graph.DirectedGraph!.Algorithms().Ranking().CentralityMetrics(StringComparer.Ordinal)
-                    : graph.UndirectedGraph!.Algorithms().Ranking().CentralityMetrics(StringComparer.Ordinal);
+                    ? graph.DirectedGraph!.Algorithms().Ranking().CentralityMetrics()
+                    : graph.UndirectedGraph!.Algorithms().Ranking().CentralityMetrics();
                 var result = new CentralityCommandResult
                 {
                     InputDirected = graph.IsDirected,

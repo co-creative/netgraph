@@ -84,9 +84,9 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         var result = graph.Dijkstra(v1, edge => edge.Weight);
 
-        Assert.Equal(0d, result.GetDistance(v1));
-        Assert.Equal(1d, result.GetDistance(v2));
-        Assert.Equal(2d, result.GetDistance(v3));
+        Assert.Equal(0d, result.DistanceTo(v1));
+        Assert.Equal(1d, result.DistanceTo(v2));
+        Assert.Equal(2d, result.DistanceTo(v3));
         Assert.True(result.TryGetPath(v3, out var path));
         Assert.Equal([v1, v2, v3], path);
     }
@@ -119,7 +119,7 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
         graph.AddEdge(new WeightedStructEdge(v1, v2, -1));
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() => graph.Dijkstra(v1, edge => edge.Weight));
-        Assert.Equal("weightSelector", exception.ParamName);
+        Assert.Equal("weight", exception.ParamName);
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
         graph.AddEdge(new WeightedStructEdge(v1, v2, double.PositiveInfinity));
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() => graph.Dijkstra(v1, edge => edge.Weight));
-        Assert.Equal("weightSelector", exception.ParamName);
+        Assert.Equal("weight", exception.ParamName);
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(
             () => graph.AStar(v1, v2, edge => edge.Weight, _ => 0));
-        Assert.Equal("weightSelector", exception.ParamName);
+        Assert.Equal("weight", exception.ParamName);
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(
             () => graph.AStar(v1, v2, edge => edge.Weight, _ => double.PositiveInfinity));
-        Assert.Equal("heuristicSelector", exception.ParamName);
+        Assert.Equal("heuristic", exception.ParamName);
     }
 
     [Fact]
@@ -206,6 +206,6 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         Assert.True(result.TryGetPath(c, out var path));
         Assert.Equal([a, b, c], path);
-        Assert.Equal(5d, result.GetDistance(c));
+        Assert.Equal(5d, result.DistanceTo(c));
     }
 }

@@ -38,9 +38,9 @@ public sealed class AllPairsShortestPathAlgorithmsTests
         var result = graph.FloydWarshall(edge => edge.Weight);
 
         Assert.False(result.HasNegativeCycle);
-        Assert.Equal(0d, result.GetDistance(v1, v1));
-        Assert.Equal(5d, result.GetDistance(v1, v3));
-        Assert.Equal(6d, result.GetDistance(v1, v4));
+        Assert.Equal(0d, result.DistanceBetween(v1, v1));
+        Assert.Equal(5d, result.DistanceBetween(v1, v3));
+        Assert.Equal(6d, result.DistanceBetween(v1, v4));
         Assert.True(result.TryGetPath(v1, v4, out var path));
         Assert.Equal([v1, v2, v3, v4], path);
     }
@@ -79,7 +79,7 @@ public sealed class AllPairsShortestPathAlgorithmsTests
         var result = graph.Johnson(edge => edge.Weight);
 
         Assert.False(result.HasNegativeCycle);
-        Assert.Equal(1d, result.GetDistance(v1, v4));
+        Assert.Equal(1d, result.DistanceBetween(v1, v4));
         Assert.True(result.TryGetPath(v1, v4, out var path));
         Assert.Equal([v1, v2, v3, v4], path);
     }
@@ -112,7 +112,7 @@ public sealed class AllPairsShortestPathAlgorithmsTests
 
         var result = graph.Johnson(edge => edge.Weight);
 
-        Assert.Equal(5d, result.GetDistance(a, c));
+        Assert.Equal(5d, result.DistanceBetween(a, c));
         Assert.True(result.TryGetPath(a, c, out var path));
         Assert.Equal([a, b, c], path);
     }

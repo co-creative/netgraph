@@ -13,20 +13,18 @@ public static class ColoringExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Coloring result.</returns>
     /// <exception cref="InvalidOperationException">
     /// Thrown when the graph contains a self-loop.
     /// </exception>
     public static GraphColoringResult<TVertex> GreedyColoring<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var orderedVertices = GetOrderedVertices(graph, comparer);
         var colors = new Dictionary<TVertex, int>(orderedVertices.Count, comparer);
         var usedColors = new HashSet<int>();

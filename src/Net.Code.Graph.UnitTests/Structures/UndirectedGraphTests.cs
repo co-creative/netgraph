@@ -89,4 +89,23 @@ public sealed class UndirectedGraphTests
         Assert.Equal(2, graph.EdgeCount);
         Assert.Equal(2, graph.Count());
     }
+
+    [Fact]
+    public void Self_loop_is_detected_with_the_graph_comparer()
+    {
+        var graph = new UndirectedGraph<string, Edge<string>>(StringComparer.OrdinalIgnoreCase);
+
+        graph.AddEdge(new Edge<string>("a", "A"));
+
+        Assert.Equal(1, graph.VertexCount);
+        Assert.Single(graph.AdjacentEdges("a"));
+    }
+
+    [Fact]
+    public void Exposes_the_vertex_comparer()
+    {
+        var graph = new UndirectedGraph<string, Edge<string>>(StringComparer.OrdinalIgnoreCase);
+
+        Assert.Same(StringComparer.OrdinalIgnoreCase, graph.VertexComparer);
+    }
 }

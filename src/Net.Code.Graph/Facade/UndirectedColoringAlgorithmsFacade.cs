@@ -22,9 +22,7 @@ public sealed class UndirectedColoringAlgorithmsFacade<TVertex, TEdge>
     /// <summary>
     /// Computes a deterministic greedy coloring.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Coloring result.</returns>
-    public GraphColoringResult<TVertex> Greedy(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.GreedyColoring(vertexComparer);
+    public GraphColoringResult<TVertex> Greedy() =>
+        _graph.GreedyColoring();
 }

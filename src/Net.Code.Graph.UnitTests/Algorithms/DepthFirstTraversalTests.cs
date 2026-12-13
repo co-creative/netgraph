@@ -70,7 +70,7 @@ public sealed class DepthFirstTraversalTests
 
         var exception = Assert.Throws<ArgumentException>(() => graph.DepthFirst(10));
 
-        Assert.Equal("startVertex", exception.ParamName);
+        Assert.Equal("start", exception.ParamName);
     }
 
     [Fact]
@@ -81,8 +81,8 @@ public sealed class DepthFirstTraversalTests
         graph.AddEdge(new Edge<int>(1, 2));
         graph.AddEdge(new Edge<int>(1, 4));
 
-        var breadthFirst = graph.BreadthFirst(1, new TraversalOptions<int>());
-        var depthFirst = graph.DepthFirst(1, new TraversalOptions<int>());
+        var breadthFirst = graph.BreadthFirst(1);
+        var depthFirst = graph.DepthFirst(1);
 
         Assert.Equal([1, 3, 2, 4], breadthFirst.VisitOrder);
         Assert.Equal([1, 3, 2, 4], depthFirst.VisitOrder);

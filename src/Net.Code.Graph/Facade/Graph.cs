@@ -77,10 +77,7 @@ public static class Graph
         ArgumentNullException.ThrowIfNull(edges);
 
         var graph = CreateDirected<TVertex, TEdge>(vertexComparer);
-        foreach (var edge in edges)
-        {
-            graph.AddEdge(edge);
-        }
+        graph.AddEdges(edges);
 
         return graph;
     }
@@ -135,10 +132,7 @@ public static class Graph
         ArgumentNullException.ThrowIfNull(edges);
 
         var graph = CreateUndirected<TVertex>(vertexComparer);
-        foreach (var edge in edges)
-        {
-            graph.AddEdge(edge);
-        }
+        graph.AddEdges(edges);
 
         return graph;
     }
@@ -173,10 +167,7 @@ public static class Graph
         ArgumentNullException.ThrowIfNull(edges);
 
         var graph = CreateUndirected<TVertex, TEdge>(vertexComparer);
-        foreach (var edge in edges)
-        {
-            graph.AddEdge(edge);
-        }
+        graph.AddEdges(edges);
 
         return graph;
     }

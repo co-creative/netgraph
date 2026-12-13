@@ -46,7 +46,7 @@ public sealed class ShortestPathAlgorithmsTests
 
         Assert.True(result.TryGetPath(v4, out var path));
         Assert.Equal([v1, v2, v3, v4], path);
-        Assert.Equal(4d, result.GetDistance(v4));
+        Assert.Equal(4d, result.DistanceTo(v4));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class ShortestPathAlgorithmsTests
 
         Assert.True(result.TryGetPath(c, out var path));
         Assert.Equal([a, b, c], path);
-        Assert.Equal(5d, result.GetDistance(c));
+        Assert.Equal(5d, result.DistanceTo(c));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class ShortestPathAlgorithmsTests
         var result = graph.Dijkstra(source, edge => edge.Weight);
 
         Assert.False(result.TryGetPath(unreachable, out _));
-        Assert.Equal(double.PositiveInfinity, result.GetDistance(unreachable));
+        Assert.Null(result.DistanceTo(unreachable));
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class ShortestPathAlgorithmsTests
         var dijkstra = graph.Dijkstra(v1, edge => edge.Weight);
         var astar = graph.AStar(v1, v4, edge => edge.Weight, _ => 0d);
 
-        Assert.Equal(dijkstra.GetDistance(v4), astar.GetDistance(v4));
+        Assert.Equal(dijkstra.DistanceTo(v4), astar.DistanceTo(v4));
     }
 
     [Fact]

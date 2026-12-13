@@ -22,27 +22,21 @@ public sealed class UndirectedResilienceAlgorithmsFacade<TVertex, TEdge>
     /// <summary>
     /// Computes edge and vertex connectivity baselines.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Connectivity resilience result.</returns>
-    public ConnectivityResilienceResult<TVertex> Connectivity(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.ConnectivityResilience(vertexComparer);
+    public ConnectivityResilienceResult<TVertex> Connectivity() =>
+        _graph.ConnectivityResilience();
 
     /// <summary>
     /// Computes global edge connectivity.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Edge connectivity value.</returns>
-    public int EdgeConnectivity(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.EdgeConnectivity(vertexComparer);
+    public int EdgeConnectivity() =>
+        _graph.EdgeConnectivity();
 
     /// <summary>
     /// Computes global vertex connectivity.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Vertex connectivity value.</returns>
-    public int VertexConnectivity(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.VertexConnectivity(vertexComparer);
+    public int VertexConnectivity() =>
+        _graph.VertexConnectivity();
 }

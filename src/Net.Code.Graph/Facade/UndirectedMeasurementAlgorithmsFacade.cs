@@ -23,65 +23,53 @@ public sealed class UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
     /// Computes degree for a vertex.
     /// </summary>
     /// <param name="vertex">Vertex to evaluate.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Degree value.</returns>
     public int Degree(
-        TVertex vertex,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.Degree(vertex, vertexComparer);
+        TVertex vertex) =>
+        _graph.Degree(vertex);
 
     /// <summary>
     /// Computes degree for each vertex.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Degree map.</returns>
-    public IReadOnlyDictionary<TVertex, int> Degrees(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.Degrees(vertexComparer);
+    public IReadOnlyDictionary<TVertex, int> Degrees() =>
+        _graph.Degrees();
 
     /// <summary>
     /// Computes eccentricity for a source vertex.
     /// </summary>
     /// <param name="source">Source vertex.</param>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Eccentricity value.</returns>
     public double Eccentricity(
         TVertex source,
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.Eccentricity(source, weightSelector, vertexComparer);
+        Func<TEdge, double> weightSelector) =>
+        _graph.Eccentricity(source, weightSelector);
 
     /// <summary>
     /// Computes graph radius.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Radius value.</returns>
     public double Radius(
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.Radius(weightSelector, vertexComparer);
+        Func<TEdge, double> weightSelector) =>
+        _graph.Radius(weightSelector);
 
     /// <summary>
     /// Computes graph diameter.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Diameter value.</returns>
     public double Diameter(
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.Diameter(weightSelector, vertexComparer);
+        Func<TEdge, double> weightSelector) =>
+        _graph.Diameter(weightSelector);
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers.
     /// </summary>
     /// <param name="weightSelector">Edge weight selector.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Distance metrics result.</returns>
     public DistanceMetricsResult<TVertex> DistanceMetrics(
-        Func<TEdge, double> weightSelector,
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.DistanceMetrics(weightSelector, vertexComparer);
+        Func<TEdge, double> weightSelector) =>
+        _graph.DistanceMetrics(weightSelector);
 }

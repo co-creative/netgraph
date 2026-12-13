@@ -10,6 +10,11 @@ public interface IReadOnlyDirectedGraph<TVertex, TEdge>
     where TEdge : IEdge<TVertex>
 {
     /// <summary>
+    /// Gets the comparer that defines vertex identity in this graph. Algorithms use it for every vertex lookup.
+    /// </summary>
+    IEqualityComparer<TVertex> VertexComparer { get; }
+
+    /// <summary>
     /// Gets all vertices in the graph.
     /// </summary>
     IEnumerable<TVertex> Vertices { get; }

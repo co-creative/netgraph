@@ -1,0 +1,31 @@
+# ADR 0003: Id-Indexed Core, Generic Costs and Graph-Owned Vertex Identity
+
+## Context
+
+The first implementation stored each graph as a `Dictionary<TVertex, List<TEdge>>`, and every algorithm allocated its own dictionaries and hash sets keyed by `TVertex`. Phase `P18` aims for the best measured performance among .NET graph libraries without giving up the scenario-first API. The baseline benchmarks (`docs/PERFORMANCE.md`) showed three problems. Building a graph was 2.7 times slower than QuikGraph. Prim's algorithm was 1.3 times slower than QuikGraph. `StronglyConnectedComponents` crashed with a stack overflow on a 100,000-vertex cycle because it recursed once per vertex.
+
+A randomized differential test against a frozen copy of the old algorithms exposed a correctness bug. Algorithms built their visited sets with `EqualityComparer<TVertex>.Default` unless the caller passed a comparer again through an options object. A graph created with a custom comparer, for example a case-insensitive one, therefore produced wrong traversal orders and paths. Separately, `UndirectedGraph.AddEdge` detected self-loops with the default comparer instead of the graph's comparer.
+
+## Decision
+
+1. **Dense ids inside the graph.** `DirectedAdjacencyGraph` and `UndirectedGraph` give every vertex an `int` id in insertion order, through one dictionary that uses the graph's comparer. Edges get ids in insertion order. Per-vertex adjacency is kept as linked chains in flat arrays, so adding an edge costs O(1) and allocates nothing per vertex.
+2. **A cached compressed-sparse-row snapshot for algorithms.** Algorithms work on an internal, immutable `Topology` made of offsets, neighbour ids and edge ids. The graph builds it on first use and keeps it until the next mutation, so repeated queries on an unchanged graph pay for it once. Graph implementations from outside the library get a topology built on the fly through the public interfaces.
+3. **The graph owns vertex identity.** `IReadOnlyDirectedGraph` and `IReadOnlyUndirectedGraph` expose `VertexComparer`. Every `vertexComparer` parameter, `ShortestPathOptions`, `TraversalOptions` and `PageRankOptions.VertexComparer` was removed: one graph, one definition of equality.
+4. **Generic costs.** Shortest-path algorithms take `Func<TEdge, TCost>` with `TCost : struct, INumber<TCost>`, and the cost type is inferred from the selector. Additions are `checked`, so integer overflow throws instead of returning a wrong path. "Unreachable" is a `null` distance (`DistanceTo` returns `TCost?`), not `double.PositiveInfinity`.
+5. **Paths are first-class.** `GraphPath<TVertex, TEdge, TCost>` is the list of its vertices and also carries `Edges`, which tells parallel edges apart, and `Cost`. `ShortestPath(source, target[, weight])` returns one directly, and stops the search as soon as the target is settled.
+6. **No recursion.** Depth-first search and Kosaraju's strongly connected components run iteratively on explicit array stacks.
+7. **Determinism is kept.** The priority queue is a 4-ary heap keyed by (cost, insertion sequence), which reproduces the old (distance, sequence) tie-breaking exactly. Every vertex order, distance, chosen path, negative-cycle set and component order was verified against the frozen implementation on 600 random multigraphs (with parallel edges, self-loops, zero weights and many ties) for `int`, `string`, record-struct and class-with-comparer vertices.
+
+## Behaviour changes
+
+- `GetDistance(v)` returning `double.PositiveInfinity` became `DistanceTo(v)` returning `null`. All-pairs results use `DistanceBetween(s, t)`.
+- `TryGetPath` returns a `GraphPath` (still an `IReadOnlyList<TVertex>`), and `BellmanFordResult.NegativeCycleVertices` is an ordered `IReadOnlyList<TVertex>`.
+- A* reports only vertices settled before the goal. It used to also expose tentative distances, which were not final.
+- `Distances` dictionaries enumerate in vertex insertion order. They used to enumerate in discovery order.
+- Exception parameter names follow the real parameter names: `start`, `weight`, `heuristic`.
+- With a negative cycle and integer costs, Floyd-Warshall can overflow. It then stops relaxing and reports `HasNegativeCycle`, because the distances have no meaning at that point.
+- Graphs do not yet support removing vertices or edges; dense ids make that a planned extension with tombstones, not part of this change.
+
+## Consequences
+
+Algorithms hash each vertex argument once, at the boundary, and then work on plain arrays. Results store arrays and translate ids back to vertices only when they are read. The cost is a stricter contract: the vertex comparer is fixed when the graph is created, and code that relied on infinite distances must check for `null` instead.

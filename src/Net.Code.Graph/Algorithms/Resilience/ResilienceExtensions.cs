@@ -14,17 +14,15 @@ public static class ResilienceExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Connectivity resilience result.</returns>
     public static ConnectivityResilienceResult<TVertex> ConnectivityResilience<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = vertexComparer ?? EqualityComparer<TVertex>.Default;
+        var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
         if (vertices.Count <= 1)
         {
@@ -61,14 +59,12 @@ public static class ResilienceExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Edge connectivity value.</returns>
     public static int EdgeConnectivity<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.ConnectivityResilience(vertexComparer).EdgeConnectivity;
+        graph.ConnectivityResilience().EdgeConnectivity;
 
     /// <summary>
     /// Computes global vertex connectivity.
@@ -76,14 +72,12 @@ public static class ResilienceExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Vertex connectivity value.</returns>
     public static int VertexConnectivity<TVertex, TEdge>(
-        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex>? vertexComparer = null)
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.ConnectivityResilience(vertexComparer).VertexConnectivity;
+        graph.ConnectivityResilience().VertexConnectivity;
 
     private static int ComputeEdgeConnectivity<TVertex, TEdge>(
         IReadOnlyUndirectedGraph<TVertex, TEdge> graph,

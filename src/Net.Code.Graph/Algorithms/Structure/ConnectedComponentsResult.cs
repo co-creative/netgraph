@@ -7,7 +7,7 @@ namespace Net.Code.Graph.Algorithms.Structure;
 public sealed class ConnectedComponentsResult<TVertex>
     where TVertex : notnull
 {
-    private readonly IReadOnlyDictionary<TVertex, int> _componentByVertex;
+    private readonly Func<TVertex, int> _componentOf;
 
     internal ConnectedComponentsResult(
         IReadOnlyList<IReadOnlyList<TVertex>> components,
@@ -17,7 +17,13 @@ public sealed class ConnectedComponentsResult<TVertex>
         ArgumentNullException.ThrowIfNull(componentByVertex);
 
         Components = components;
-        _componentByVertex = componentByVertex;
+        _componentOf = vertex => componentByVertex.TryGetValue(vertex, out var index) ? index : -1;
+    }
+
+    internal ConnectedComponentsResult(IReadOnlyList<IReadOnlyList<TVertex>> components, Func<TVertex, int> componentOf)
+    {
+        Components = components;
+        _componentOf = componentOf;
     }
 
     /// <summary>
@@ -39,7 +45,8 @@ public sealed class ConnectedComponentsResult<TVertex>
     public bool TryGetComponentIndex(TVertex vertex, out int componentIndex)
     {
         ArgumentNullException.ThrowIfNull(vertex);
-        return _componentByVertex.TryGetValue(vertex, out componentIndex);
+        componentIndex = _componentOf(vertex);
+        return componentIndex >= 0;
     }
 
     /// <summary>
@@ -50,6 +57,7 @@ public sealed class ConnectedComponentsResult<TVertex>
     public int GetComponentIndex(TVertex vertex)
     {
         ArgumentNullException.ThrowIfNull(vertex);
-        return _componentByVertex[vertex];
+        var index = _componentOf(vertex);
+        return index >= 0 ? index : throw new KeyNotFoundException($"The vertex '{vertex}' is not in the graph.");
     }
 }

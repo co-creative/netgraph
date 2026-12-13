@@ -31,9 +31,7 @@ public sealed class DirectedRankingAlgorithmsFacade<TVertex, TEdge>
     /// <summary>
     /// Computes closeness and betweenness centrality.
     /// </summary>
-    /// <param name="vertexComparer">Optional vertex comparer.</param>
     /// <returns>Centrality metrics result.</returns>
-    public CentralityMetricsResult<TVertex> CentralityMetrics(
-        IEqualityComparer<TVertex>? vertexComparer = null) =>
-        _graph.CentralityMetrics(vertexComparer);
+    public CentralityMetricsResult<TVertex> CentralityMetrics() =>
+        _graph.CentralityMetrics();
 }
