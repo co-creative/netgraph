@@ -22,10 +22,9 @@ Use this checklist before publishing a new package version.
 2. Run `dotnet pack src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -c Release` and validate tool package.
 3. Validate package metadata (ID, description, repo URL, license). Every package packs `src/PACKAGE_README.md` as its README; keep its links and image URLs absolute, because nuget.org renders neither relative links nor images outside its allowed domains.
 4. Inspect package contents for XML docs and symbols.
-5. Publish package(s) and symbols.
+5. Publish by pushing the version tag (for example `git tag v0.1.0-alpha.1 && git push origin v0.1.0-alpha.1`). `.github/workflows/release.yml` checks that the tag matches `<Version>`, builds, tests, packs and pushes the packages and symbols with nuget.org trusted publishing; nobody handles an API key. It needs a trusted publishing policy on nuget.org (owner `jhgbrt`, repository `graph`, workflow file `release.yml`, environment `release`), a `release` environment in the GitHub repository, and a `NUGET_USER` secret holding the nuget.org profile name.
 
 ## Post-release
 
-1. Tag release in source control.
-2. Publish release notes.
-3. Track follow-up tasks for deferred improvements.
+1. Publish release notes.
+2. Track follow-up tasks for deferred improvements.
