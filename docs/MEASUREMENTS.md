@@ -40,7 +40,7 @@ The degree of a vertex counts the edges that touch it. A self-loop counts twice 
 
 ## Distances
 
-Distances are shortest-path costs, using the weight selector, which returns `double`. Weights must be finite and non-negative; otherwise the methods throw `ArgumentOutOfRangeException` on `weight`. A weight is checked when the search reaches its edge, so `Eccentricity(source, weight)` does not throw for a bad weight that `source` cannot reach; `DistanceMetrics`, `Radius` and `Diameter` search from every vertex, so they do. To count edges instead of weights, pass `edge => 1.0`. On a directed graph, distances follow the arrows. `Eccentricity` throws `ArgumentException` when the vertex is not in the graph.
+Distances are shortest-path costs, using the weight selector, which returns `double`. Weights must be finite and non-negative; otherwise the methods throw `ArgumentOutOfRangeException` on `weight`. The selector is called once for every edge, before any search starts. A weight is checked when a search reaches its edge, so `Eccentricity(source, weight)` does not throw for a bad weight that `source` cannot reach; `DistanceMetrics`, `Radius` and `Diameter` search from every vertex, so they do. To count edges instead of weights, pass `edge => 1.0`. On a directed graph, distances follow the arrows. `Eccentricity` throws `ArgumentException` when the vertex is not in the graph.
 
 The centers are the vertices whose eccentricity equals the radius: the best places for a hub when what matters is the longest trip.
 
@@ -54,9 +54,10 @@ The edge connectivity of an undirected graph is the smallest number of edges who
 
 | Method | Time |
 |---|---|
-| `Degree`, `InDegree`, `OutDegree` and their dictionaries | `O(V + E)`: each call counts over all edges, so for many vertices use the dictionary once |
+| `Degree`, `InDegree`, `OutDegree` | `O(1)`, or the degree of the vertex for `Degree`, once the adjacency snapshot exists; building it costs `O(V + E)` once per change to the graph |
+| `Degrees`, `InDegrees`, `OutDegrees` | `O(V + E)` |
 | `Eccentricity` | One Dijkstra run: `O((V + E) log V)` |
-| `Radius`, `Diameter`, `DistanceMetrics` | One Dijkstra run per vertex: `O(V · (V + E) log V)` |
+| `Radius`, `Diameter`, `DistanceMetrics` | One Dijkstra run per vertex: `O(V · (V + E) log V)`, spread over the processors from 32 vertices on |
 | `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | One maximum flow per vertex for the edge connectivity, and one per non-adjacent pair among the first κ + 1 vertices for the vertex connectivity (Even's algorithm), each stopping at the minimum degree δ: `O(δ² · V · (V + E))` |
 
 The connectivity methods are meant for graphs of up to a few hundred vertices. For a quick check of a large graph, look for [bridges and cut vertices](STRUCTURE_ANALYSIS.md) first: when there are any, the connectivity is at most 1.
