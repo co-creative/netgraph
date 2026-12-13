@@ -33,13 +33,13 @@ The structure of each graph fixes many answers in advance, which makes these gra
 
 ## Random graphs
 
-A random generator takes a seed as its last argument. With a seed, the graph is the same on every run and on every machine, so a test or a benchmark that uses it is repeatable; without one, every call gives a different graph. Two different seeds give two unrelated graphs. The time each generator takes is proportional to the size of the graph it builds, where `m` is the number of edges.
+A random generator takes a seed as its last argument. With a seed, the graph is the same on every run and on every machine, so a test or a benchmark that uses it is repeatable; without one, every call gives a different graph. Two different seeds give two unrelated graphs. The time each generator takes is proportional to the size of the graph it builds, where `e` is the number of edges.
 
 | Method | Model | Edges | Time |
 |---|---|---|---|
-| `ErdosRenyi(n, p, seed)` | each pair of vertices joined with probability `p` | `p · n(n − 1)/2` on average | `O(n + m)` |
-| `RandomDirected(n, p, seed)` | each ordered pair with probability `p` | `p · n(n − 1)` on average | `O(n + m)` |
-| `RandomDag(n, p, seed)` | each pair with probability `p`, from the lower to the higher vertex | `p · n(n − 1)/2` on average | `O(n + m)` |
+| `ErdosRenyi(n, p, seed)` | each pair of vertices joined with probability `p` | `p · n(n − 1)/2` on average | `O(n + e)` |
+| `RandomDirected(n, p, seed)` | each ordered pair with probability `p` | `p · n(n − 1)` on average | `O(n + e)` |
+| `RandomDag(n, p, seed)` | each pair with probability `p`, from the lower to the higher vertex | `p · n(n − 1)/2` on average | `O(n + e)` |
 | `BarabasiAlbert(n, m, seed)` | each new vertex joins `m` vertices, preferring those with many edges | exactly `m(n − m)` | `O(n · m)` |
 | `WattsStrogatz(n, k, β, seed)` | a ring of `k` near neighbors per vertex, each edge moved with probability `β` | exactly `n · k/2` | `O(n · k)` |
 
@@ -65,7 +65,7 @@ The Watts–Strogatz model starts from a ring lattice, in which every vertex is 
 
 ## Arguments
 
-A size below its minimum, such as a negative count or a cycle of fewer than three vertices, throws `ArgumentOutOfRangeException`, as does a probability outside 0 to 1 or `NaN`, an odd `k`, or a graph with more vertices or edges than an array can hold. The exception names the parameter.
+A size below its minimum, such as a negative count or a cycle of fewer than three vertices, throws `ArgumentOutOfRangeException`, as does a probability outside 0 to 1 or `NaN`, an odd `k`, or a graph with more vertices or edges than an array can hold; for the Erdős–Rényi generators and `RandomDag`, that is the expected number of edges. The exception names the parameter.
 
 ## On the command line
 

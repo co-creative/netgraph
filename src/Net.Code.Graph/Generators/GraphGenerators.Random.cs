@@ -18,7 +18,8 @@ public static partial class GraphGenerators
     /// An undirected graph with <c>p · n(n − 1)/2</c> edges on average. Each edge goes from the lower to the higher vertex.
     /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="vertexCount"/> is negative, or <paramref name="edgeProbability"/> is not between 0 and 1.
+    /// <paramref name="vertexCount"/> is negative, <paramref name="edgeProbability"/> is not between 0 and 1, or the
+    /// expected number of edges is more than an array can hold.
     /// </exception>
     /// <remarks>
     /// Skips from one edge to the next with a geometric jump (Batagelj and Brandes, 2005), so it takes <c>O(n + m)</c>
@@ -30,7 +31,7 @@ public static partial class GraphGenerators
         ThrowIfNotProbability(edgeProbability);
 
         var pairCount = (long)vertexCount * (vertexCount - 1) / 2;
-        var graph = CreateUndirected(vertexCount, ExpectedEdges(pairCount, edgeProbability));
+        var graph = CreateUndirected(vertexCount, ExpectedEdges(pairCount, edgeProbability, nameof(vertexCount)));
         foreach (var (lower, higher) in SampleOrderedPairs(pairCount, edgeProbability, CreateRandom(seed)))
         {
             graph.AddEdge(new Edge<int>(lower, higher));
@@ -51,7 +52,8 @@ public static partial class GraphGenerators
     /// </param>
     /// <returns>A directed graph with <c>p · n(n − 1)</c> edges on average and no self-loops.</returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="vertexCount"/> is negative, or <paramref name="edgeProbability"/> is not between 0 and 1.
+    /// <paramref name="vertexCount"/> is negative, <paramref name="edgeProbability"/> is not between 0 and 1, or the
+    /// expected number of edges is more than an array can hold.
     /// </exception>
     /// <remarks>Skips from one edge to the next with a geometric jump, so it takes <c>O(n + m)</c> time for <c>m</c> edges.</remarks>
     public static DirectedAdjacencyGraph<int, Edge<int>> RandomDirected(int vertexCount, double edgeProbability, int? seed = null)
@@ -60,7 +62,7 @@ public static partial class GraphGenerators
         ThrowIfNotProbability(edgeProbability);
 
         var pairCount = (long)vertexCount * (vertexCount - 1);
-        var graph = CreateDirected(vertexCount, ExpectedEdges(pairCount, edgeProbability));
+        var graph = CreateDirected(vertexCount, ExpectedEdges(pairCount, edgeProbability, nameof(vertexCount)));
         foreach (var index in SampleIndices(pairCount, edgeProbability, CreateRandom(seed)))
         {
             // Row "source" lists the vertexCount - 1 targets other than the source itself.
@@ -87,7 +89,8 @@ public static partial class GraphGenerators
     /// so <c>0, 1, …, n − 1</c> is a topological order.
     /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="vertexCount"/> is negative, or <paramref name="edgeProbability"/> is not between 0 and 1.
+    /// <paramref name="vertexCount"/> is negative, <paramref name="edgeProbability"/> is not between 0 and 1, or the
+    /// expected number of edges is more than an array can hold.
     /// </exception>
     /// <remarks>Skips from one edge to the next with a geometric jump, so it takes <c>O(n + m)</c> time for <c>m</c> edges.</remarks>
     public static DirectedAdjacencyGraph<int, Edge<int>> RandomDag(int vertexCount, double edgeProbability, int? seed = null)
@@ -96,7 +99,7 @@ public static partial class GraphGenerators
         ThrowIfNotProbability(edgeProbability);
 
         var pairCount = (long)vertexCount * (vertexCount - 1) / 2;
-        var graph = CreateDirected(vertexCount, ExpectedEdges(pairCount, edgeProbability));
+        var graph = CreateDirected(vertexCount, ExpectedEdges(pairCount, edgeProbability, nameof(vertexCount)));
         foreach (var (lower, higher) in SampleOrderedPairs(pairCount, edgeProbability, CreateRandom(seed)))
         {
             graph.AddEdge(new Edge<int>(lower, higher));
@@ -281,9 +284,9 @@ public static partial class GraphGenerators
     private static long PairKey(int first, int second, int vertexCount) =>
         first < second ? ((long)first * vertexCount) + second : ((long)second * vertexCount) + first;
 
-    /// <summary>The expected number of edges, as a capacity hint.</summary>
-    private static int ExpectedEdges(long pairCount, double probability) =>
-        (int)Math.Min(Math.Ceiling(pairCount * probability), Array.MaxLength);
+    /// <summary>The expected number of edges, as a capacity hint; a graph expected to outgrow an array is refused.</summary>
+    private static int ExpectedEdges(long pairCount, double probability, string paramName) =>
+        ArraySize((long)Math.Ceiling(pairCount * probability), paramName);
 
     /// <summary>
     /// The pairs <c>(lower, higher)</c> of distinct vertices, each kept with <paramref name="probability"/>, ordered

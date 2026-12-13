@@ -369,6 +369,8 @@ public sealed class GraphGeneratorsTests
         { "edgeProbability", () => GraphGenerators.RandomDirected(10, double.NaN) },
         { "edgeProbability", () => GraphGenerators.RandomDag(10, 2) },
         { "vertexCount", () => GraphGenerators.RandomDag(-1, 0.5) },
+        { "vertexCount", () => GraphGenerators.ErdosRenyi(100_000, 0.5) },
+        { "vertexCount", () => GraphGenerators.RandomDirected(100_000, 0.5) },
         { "edgesPerVertex", () => GraphGenerators.BarabasiAlbert(10, 0) },
         { "vertexCount", () => GraphGenerators.BarabasiAlbert(3, 3) },
         { "vertexCount", () => GraphGenerators.WattsStrogatz(-1, 0, 0.5) },

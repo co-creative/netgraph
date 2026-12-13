@@ -64,7 +64,7 @@ None of these algorithms recurse, so their stack use does not grow with the dept
 
 ## Generators
 
-Every generator takes time proportional to the graph it builds, and sizes the graph for its vertices and edges up front. `n` is the number of vertices and `m` the number of edges.
+Every generator takes time proportional to the graph it builds, and sizes the graph for its vertices and edges up front. `n` is the number of vertices and `e` the number of edges; for `BarabasiAlbert`, `m` is the number of edges each new vertex brings, and for `WattsStrogatz`, `k` is the number of ring neighbors.
 
 | Generator | Time | Extra memory |
 |---|---:|---:|
@@ -72,8 +72,8 @@ Every generator takes time proportional to the graph it builds, and sizes the gr
 | `Complete` | O(n²) | O(1) |
 | `Grid(rows, columns)` | O(rows · columns) | O(1) |
 | `CompleteBipartite(left, right)` | O(left · right) | O(1) |
-| `ErdosRenyi`, `RandomDirected`, `RandomDag` | O(n + m) | O(1) |
-| `BarabasiAlbert(n, m)` | O(n · m) on average | O(n + m) |
+| `ErdosRenyi`, `RandomDirected`, `RandomDag` | O(n + e) | O(1) |
+| `BarabasiAlbert(n, m)` | O(n · m) on average | O(n · m) |
 | `WattsStrogatz(n, k, β)` | O(n · k) on average | O(n · k) |
 
 ## Notes
