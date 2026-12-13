@@ -138,7 +138,7 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     /// <param name="vertex">The vertex to remove.</param>
     /// <returns><see langword="true"/> when the vertex was found and removed; otherwise <see langword="false"/>.</returns>
     /// <remarks>
-    /// The cost is a scan of all edges, because incoming edges are not indexed. The remaining vertices and edges keep their order. Lists and algorithm results obtained
+    /// The cost is a scan of all edges: the incoming-edge index is rebuilt after every change, so it would not be cheaper. The remaining vertices and edges keep their order. Lists and algorithm results obtained
     /// before the removal are not affected by it.
     /// </remarks>
     public bool RemoveVertex(TVertex vertex)
@@ -207,6 +207,30 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
         return _store.EdgesAt(vertex);
     }
 
+    /// <summary>
+    /// Gets all incoming edges for a vertex, in insertion order.
+    /// </summary>
+    /// <param name="vertex">The target vertex.</param>
+    /// <returns>
+    /// Incoming edges, as the graph was when the method was called. If the vertex is unknown, an empty sequence is returned.
+    /// </returns>
+    /// <remarks>
+    /// Incoming edges come from an index that is built on the first call after a change, in O(V + E), and shared with
+    /// the algorithms; after that each call costs the vertex's in-degree.
+    /// </remarks>
+    public IEnumerable<TEdge> InEdges(TVertex vertex)
+    {
+        ArgumentNullException.ThrowIfNull(vertex);
+        var topology = _store.GetTopology();
+        if (!topology.TryGetId(vertex, out var id))
+        {
+            return [];
+        }
+
+        var reverse = topology.Reverse;
+        return EdgesBetween(topology.Edges, reverse.EdgeIds, reverse.Offsets[id], reverse.Offsets[id + 1]);
+    }
+
     /// <inheritdoc />
     public IEnumerator<TEdge> GetEnumerator() => _store.Edges.GetEnumerator();
 
@@ -214,4 +238,12 @@ public sealed class DirectedAdjacencyGraph<TVertex, TEdge> :
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     Topology<TVertex, TEdge> ITopologyProvider<TVertex, TEdge>.GetTopology() => _store.GetTopology();
+
+    private static IEnumerable<TEdge> EdgesBetween(TEdge[] edges, int[] edgeIds, int start, int end)
+    {
+        for (var slot = start; slot < end; slot++)
+        {
+            yield return edges[edgeIds[slot]];
+        }
+    }
 }

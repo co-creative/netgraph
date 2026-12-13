@@ -194,7 +194,7 @@ The view opens without network access, has no console errors on the sample graph
 Close the gaps that a survey of graph libraries in other languages (`LIBRARY_LANDSCAPE.md`) shows against the integer-core libraries (igraph, rustworkx, NetworKit) and the breadth-first libraries (NetworkX), without giving up the typed API or the measured performance.
 
 ### Deliverables
-1. Incoming edges on directed graphs, served from a lazily built transposed topology.
+1. Incoming edges on directed graphs, served from a lazily built transposed topology (done).
 2. Zero-copy views (subgraph by vertex or edge predicate, reversed, undirected projection) passed to the core as masks.
 3. `CancellationToken` overloads for long-running algorithms, and parallel all-pairs shortest paths, betweenness, closeness and PageRank above a measured size threshold.
 4. Graph generators (path, cycle, complete, grid, random G(n, p), Barabási-Albert, Watts-Strogatz) with deterministic seeds.

@@ -25,6 +25,9 @@ var bfs = graph.BreadthFirst(1);
 
 var hops = graph.ShortestPath(1, 4);
 // hops == [1, 2, 4]
+
+var into4 = graph.InEdges(4);
+// into4 == [(2, 4)]
 ```
 
 Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery.

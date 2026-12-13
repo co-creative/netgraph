@@ -210,7 +210,7 @@ internal sealed class GraphStore<TVertex, TEdge>
     }
 
     /// <summary>Removes <paramref name="vertex"/> and every edge that touches it.</summary>
-    /// <remarks>O(degree) in an undirected store; a directed store has no incoming chains, so it scans all edges.</remarks>
+    /// <remarks>O(degree) in an undirected store; a directed store keeps no incoming chains, so it scans all edges.</remarks>
     public bool RemoveVertex(TVertex vertex)
     {
         if (!_ids.TryGetValue(vertex, out var id))

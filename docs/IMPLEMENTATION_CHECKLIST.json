@@ -826,12 +826,12 @@
     {
       "id": "P21",
       "name": "Core Model and Breadth",
-      "status": "not_started",
+      "status": "in_progress",
       "items": [
         {
           "id": "P21.1",
           "title": "Incoming edges on directed graphs (lazily built transposed topology)",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P21.2",

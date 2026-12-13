@@ -47,4 +47,20 @@ public interface IReadOnlyDirectedGraph<TVertex, TEdge>
     /// <param name="vertex">The source vertex.</param>
     /// <returns>Outgoing edges. If the vertex is unknown, an empty sequence is returned.</returns>
     IEnumerable<TEdge> OutEdges(TVertex vertex);
+
+    /// <summary>
+    /// Gets all incoming edges for a vertex, in insertion order.
+    /// </summary>
+    /// <param name="vertex">The target vertex.</param>
+    /// <returns>Incoming edges. If the vertex is unknown, an empty sequence is returned.</returns>
+    /// <remarks>
+    /// The default implementation scans <see cref="Edges"/>, which costs O(E) per call; the library's graphs
+    /// override it with an index.
+    /// </remarks>
+    IEnumerable<TEdge> InEdges(TVertex vertex)
+    {
+        ArgumentNullException.ThrowIfNull(vertex);
+        var comparer = VertexComparer;
+        return Edges.Where(edge => comparer.Equals(edge.Target, vertex));
+    }
 }
