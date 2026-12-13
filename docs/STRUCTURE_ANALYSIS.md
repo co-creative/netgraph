@@ -38,17 +38,17 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 
 `TopologicalSort` uses Kahn's algorithm. It starts with the vertices that have no incoming edge, in the order they were added, and places a vertex as soon as everything that points to it has been placed. On a directed acyclic graph (DAG), `HasCycle` is `false` and `Order` holds every vertex once, with every edge pointing forward.
 
-A graph with a cycle has no topological order. Then `HasCycle` is `true`, `Order` holds the vertices that could be placed, and `CycleVertices` holds the rest: the vertices on a cycle and every vertex that waits for one. The method does not throw. In the graph `E -> A -> B`, `B <-> C`, `C -> D`, `Order` is `E, A` and `CycleVertices` is `B, C, D`. To find only the vertices that form the cycles, take the strongly connected components with more than one vertex.
+A graph with a cycle has no topological order. Then `HasCycle` is `true`, `Order` holds the vertices that could be placed, and `CycleVertices` holds the rest: the vertices on a cycle and every vertex that waits for one. The method does not throw. In the graph `E -> A -> B`, `B <-> C`, `C -> D`, `Order` is `E, A` and `CycleVertices` is `B, C, D`. To find only the vertices that form the cycles, take the strongly connected components with more than one vertex, plus any vertex with an edge to itself.
 
 ## Components
 
-Weak components treat every edge as two-way; strong components use Kosaraju's algorithm. A vertex with no edges is a component of its own. A strongly connected component with more than one vertex always contains a cycle, and every directed cycle lies inside one component. Both methods visit vertices in the order they were added and edges in insertion order, so the result is the same on every run.
+Weak components treat every edge as two-way; strong components use Kosaraju's algorithm. A vertex with no edges is a component of its own. A strongly connected component with more than one vertex always contains a cycle, and every directed cycle lies inside one component. A self-loop is a cycle in a component of one vertex. Both methods visit vertices in the order they were added and edges in insertion order, so the result is the same on every run.
 
 ## Cut vertices, bridges and Eulerian paths
 
 Cut vertices and bridges come from Tarjan's low-link search, in one pass without recursion. Parallel edges are handled: two edges between the same vertices are never bridges, because each one backs up the other.
 
-An Eulerian path uses every edge exactly once; an Eulerian circuit is one that ends where it started. A graph has a circuit when every vertex has an even degree and all vertices with edges are connected, and a path when they are connected and at most two vertices have an odd degree. Isolated vertices are ignored. `EulerianTraversal` builds the path with Hierholzer's algorithm, starting at the first odd-degree vertex when there are two. When no path exists, both flags are `false` and the paths are empty. A graph without edges trivially has a circuit of length 0.
+An Eulerian path uses every edge exactly once; an Eulerian circuit is one that ends where it started. A graph has a circuit when every vertex has an even degree and all vertices with edges are connected, and a path when they are connected and at most two vertices have an odd degree. Isolated vertices are ignored. `EulerianTraversal` builds the path with Hierholzer's algorithm, starting at the first odd-degree vertex when there are two. When no path exists, both flags are `false` and the paths are empty. A graph without edges trivially has a circuit of length 0: `VertexPath` holds its first vertex and `EdgePath` is empty.
 
 ## Complexity
 

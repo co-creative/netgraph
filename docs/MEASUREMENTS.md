@@ -28,7 +28,7 @@ record Link(string Source, string Target, double Hours) : IEdge<string>;
 |---|---|---|
 | `Degree(vertex)`, `Degrees()` | undirected | `int`, or a dictionary from vertex to degree. |
 | `InDegree(vertex)`, `OutDegree(vertex)`, `InDegrees()`, `OutDegrees()` | directed | `int`, or a dictionary from vertex to degree. |
-| `Eccentricity(vertex, weight)` | both | `double`: the distance from `vertex` to the vertex farthest from it. |
+| `Eccentricity(source, weight)` | both | `double`: the distance from `source` to the vertex farthest from it. |
 | `Radius(weight)`, `Diameter(weight)` | both | `double`: the smallest and the largest eccentricity. |
 | `DistanceMetrics(weight)` | both | `DistanceMetricsResult<TVertex>`: `Eccentricities`, `Radius`, `Diameter` and `Centers` in one pass. |
 | `EdgeConnectivity()`, `VertexConnectivity()` | undirected | `int`. |
@@ -40,7 +40,7 @@ The degree of a vertex counts the edges that touch it. A self-loop counts twice 
 
 ## Distances
 
-Distances are shortest-path costs, using the weight selector, which returns `double`. Weights must be finite and non-negative; otherwise the methods throw `ArgumentOutOfRangeException` on `weightSelector`. To count edges instead of weights, pass `edge => 1.0`. On a directed graph, distances follow the arrows. `Eccentricity` throws `ArgumentException` when the vertex is not in the graph.
+Distances are shortest-path costs, using the weight selector, which returns `double`. Weights must be finite and non-negative; otherwise the methods throw `ArgumentOutOfRangeException` on `weight`. A weight is checked when the search reaches its edge, so `Eccentricity(source, weight)` does not throw for a bad weight that `source` cannot reach; `DistanceMetrics`, `Radius` and `Diameter` search from every vertex, so they do. To count edges instead of weights, pass `edge => 1.0`. On a directed graph, distances follow the arrows. `Eccentricity` throws `ArgumentException` when the vertex is not in the graph.
 
 The centers are the vertices whose eccentricity equals the radius: the best places for a hub when what matters is the longest trip.
 

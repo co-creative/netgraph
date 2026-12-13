@@ -46,7 +46,7 @@ A maximal matching cannot be extended by adding an edge; a maximum matching has 
 | Method | Time |
 |---|---|
 | `GreedyMaximalMatching` | `O(V + E)` |
-| `HopcroftKarpMaximumBipartiteMatching` | `O(E · √V)` |
+| `HopcroftKarpMaximumBipartiteMatching` | `O(V · E)`; the textbook `O(E · √V)` bound is not guaranteed, because a phase may augment along a path longer than the shortest |
 | `GreedyColoring` | `O(V + E)` |
 
 ## See also

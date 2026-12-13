@@ -1,6 +1,6 @@
 # Algorithm catalog
 
-Every algorithm in Net.Code.Graph is an extension method on a graph interface, and `using Net.Code.Graph;` brings all of them into scope. This page lists them all, with the graph kind each accepts, the weight type it reads, what it returns and what it costs. `V` is the number of vertices and `E` the number of edges. The linked pages give the details and the exceptions.
+Every algorithm in Net.Code.Graph except [implicit search](IMPLICIT_SEARCH.md), which is the static class `Search`, is an extension method on a graph interface, and `using Net.Code.Graph;` brings all of them into scope. This page lists them all, with the graph kind each accepts, the weight type it reads, what it returns and what it costs. `V` is the number of vertices and `E` the number of edges. The linked pages give the details and the exceptions.
 
 A weight of "any number" means any type that implements `INumber<T>`, such as `int`, `long`, `double` or `decimal`; the result uses the same type. A dash means the method reads no weights.
 
@@ -23,7 +23,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`BellmanFord(source, weight)`](SHORTEST_PATHS.md) | directed | any number | paths and negative cycles | `O(V · E)` |
 | [`DagShortestPaths(source, weight)`](SHORTEST_PATHS.md) | directed, acyclic | any number | paths to every vertex | `O(V + E)` |
 | [`FloydWarshall(weight)`](SHORTEST_PATHS.md) | directed | any number | distances between all pairs | `O(V³)` |
-| [`Johnson(weight)`](SHORTEST_PATHS.md) | directed | any number | distances between all pairs | `O(V · E log V)` |
+| [`Johnson(weight)`](SHORTEST_PATHS.md) | directed | any number | distances between all pairs | `O(V · (V + E) log V)` |
 | [`Search.BreadthFirst`, `Search.Dijkstra`, `Search.AStar`](IMPLICIT_SEARCH.md) | none: a neighbor function | none, or any number ≥ 0 | path to a goal | `O((N + M) log N)` for what is explored |
 
 ## Structure
@@ -50,7 +50,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | Method | Graph | Weight | Returns | Time |
 |---|---|---|---|---|
 | [`GreedyMaximalMatching()`](MATCHING_AND_COLORING.md) | undirected | – | maximal matching | `O(V + E)` |
-| [`HopcroftKarpMaximumBipartiteMatching(isLeft)`](MATCHING_AND_COLORING.md) | undirected, bipartite | – | maximum matching | `O(E · √V)` |
+| [`HopcroftKarpMaximumBipartiteMatching(isLeft)`](MATCHING_AND_COLORING.md) | undirected, bipartite | – | maximum matching | `O(V · E)` |
 | [`GreedyColoring()`](MATCHING_AND_COLORING.md) | undirected | – | a color per vertex | `O(V + E)` |
 
 ## Measurements and ranking
@@ -62,11 +62,11 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`Radius`, `Diameter`, `DistanceMetrics`](MEASUREMENTS.md) | both | `double`, ≥ 0 | distances and centers | `O(V · (V + E) log V)` |
 | [`EdgeConnectivity()`, `VertexConnectivity()`, `ConnectivityResilience()`](MEASUREMENTS.md) | undirected | – | counts | `O(V³ · E²)` worst case |
 | [`PageRank(options)`](RANKING.md) | both | – | score per vertex | `O((V + E) · k)` for `k` iterations |
-| [`CentralityMetrics()`](RANKING.md) | both | – | closeness and betweenness | `O(V · E)` |
+| [`CentralityMetrics()`](RANKING.md) | both | – | closeness and betweenness | `O(V · (V + E))` |
 
 ## The grouped entry point
 
-`graph.Algorithms()` groups the same methods by family, which helps when you are browsing with IntelliSense: `graph.Algorithms().ShortestPath().Dijkstra(...)`, `graph.Algorithms().Flow().EdmondsKarp(...)` and so on. It adds no algorithms of its own.
+`graph.Algorithms()` groups the same methods by family, which helps when you are browsing with IntelliSense, under shorter names: `graph.Algorithms().ShortestPath().Dijkstra(...)`, `graph.Algorithms().Flow().EdmondsKarp(...)`, `Matching().HopcroftKarp(...)`, `SpanningTrees().Kruskal(...)` and so on. It adds no algorithms of its own. On undirected graphs it has no `Traversal()` or `ShortestPath()` group; call the extension methods directly.
 
 ## See also
 

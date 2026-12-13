@@ -28,7 +28,7 @@ Console.WriteLine(centrality.GetBetweenness("Products")); // 3
 
 PageRank imagines a visitor who follows a random outgoing edge with probability `DampingFactor`, and otherwise jumps to a random vertex. A vertex's score is the share of time the visitor spends there. The scores add up to 1. A vertex without outgoing edges passes its score evenly to all vertices, so dead ends do not leak score. In an undirected graph, every edge can be followed both ways.
 
-The method repeats the update until the scores change by at most `Tolerance` in total, or until `MaxIterations` rounds have run. `Converged` says which happened, and `IterationCount` how many rounds were used. The damping factor must lie between 0 and 1; otherwise the method throws `ArgumentOutOfRangeException` on `options`. An empty graph gives no scores.
+The method repeats the update until the scores change by at most `Tolerance` in total, or until `MaxIterations` rounds have run. `Converged` says which happened, and `IterationCount` how many rounds were used. `DampingFactor` must lie between 0 and 1, `MaxIterations` must be positive, and `Tolerance` must be positive and finite; otherwise the method throws `ArgumentOutOfRangeException` on `options`, also on an empty graph. An empty graph gives no scores.
 
 ## Centrality
 
@@ -43,7 +43,7 @@ Betweenness says how many shortest routes pass through a vertex. For every pair 
 | Method | Time | Memory |
 |---|---|---|
 | `PageRank` | `O((V + E) · k)` for `k` iterations | `O(V + E)` |
-| `CentralityMetrics` | `O(V · E)`, Brandes' algorithm | `O(V + E)` |
+| `CentralityMetrics` | `O(V · (V + E))`, Brandes' algorithm | `O(V + E)` |
 
 ## See also
 
