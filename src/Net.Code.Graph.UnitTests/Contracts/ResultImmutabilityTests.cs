@@ -21,6 +21,9 @@ public sealed class ResultImmutabilityTests
 
         var allPairs = graph.FloydWarshall(e => e.Value);
         AssertReadOnly(allPairs.Vertices);
+        AssertReadOnly(allPairs.PathBetween("a", "c")!);
+        Assert.True(allPairs.TryGetPath("a", "c", out var allPairsPath));
+        AssertReadOnly(allPairsPath);
 
         var negative = Graph.CreateDirected<string, Cost>([new("a", "b", 1), new("b", "a", -2)]);
         AssertReadOnly(negative.BellmanFord("a", e => e.Value).NegativeCycleVertices);
@@ -32,6 +35,7 @@ public sealed class ResultImmutabilityTests
         var result = Search.BreadthFirst(0, n => n < 3 ? new[] { n + 1 } : [], n => n == 3);
 
         AssertReadOnly(result.Path);
+        AssertReadOnly(result.PathTo(2)!);
         Assert.Equal([0, 1, 2, 3], result.Path);
     }
 

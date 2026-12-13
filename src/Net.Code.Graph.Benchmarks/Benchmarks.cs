@@ -45,6 +45,26 @@ public class BuildBenchmarks
     /// <summary>An empty graph with the same capacity reserved: the storage itself, without adding anything.</summary>
     [Benchmark]
     public object NetCodeGraph_ReserveOnly() => new DirectedAdjacencyGraph<int, WeightedEdge>(Vertices, _edges.Length);
+
+    /// <summary>Only the argument checks that <c>AddEdge</c> runs on every edge, with the same generic constraints.</summary>
+    [Benchmark]
+    public object NetCodeGraph_AddEdgeChecksOnly()
+    {
+        RunAddEdgeChecks<int, WeightedEdge>(_edges);
+        return _edges;
+    }
+
+    private static void RunAddEdgeChecks<TVertex, TEdge>(IEnumerable<TEdge> edges)
+        where TVertex : notnull
+        where TEdge : Abstractions.IEdge<TVertex>
+    {
+        foreach (var edge in edges)
+        {
+            ArgumentNullException.ThrowIfNull(edge);
+            ArgumentNullException.ThrowIfNull(edge.Source, nameof(edge));
+            ArgumentNullException.ThrowIfNull(edge.Target, nameof(edge));
+        }
+    }
 }
 
 /// <summary>Breadth- and depth-first traversal of a whole sparse random graph.</summary>

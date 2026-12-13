@@ -96,7 +96,7 @@ public sealed class SearchResult<TNode, TCost>
     /// <summary>Gets a cheapest path from <see cref="Start"/> to <paramref name="node"/>, both included.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The path, or <see langword="null"/> when the node was not settled.</returns>
-    public IReadOnlyList<TNode>? PathTo(TNode node) => TryGetSlot(node, out var slot) ? BuildPath(slot) : null;
+    public IReadOnlyList<TNode>? PathTo(TNode node) => TryGetSlot(node, out var slot) ? ReadOnlyResults.List(BuildPath(slot)) : null;
 
     /// <summary>Enumerates every settled node with its cost.</summary>
     /// <returns>The settled nodes, in no particular order.</returns>

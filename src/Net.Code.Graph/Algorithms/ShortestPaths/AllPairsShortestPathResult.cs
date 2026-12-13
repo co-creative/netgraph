@@ -108,7 +108,7 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
             current = next;
         }
 
-        return current == t ? steps : null;
+        return current == t ? steps.AsReadOnly() : null;
     }
 
     /// <summary>Gets the vertices of a shortest path from <paramref name="source"/> to <paramref name="target"/>.</summary>
