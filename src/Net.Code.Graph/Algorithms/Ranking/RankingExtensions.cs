@@ -113,16 +113,8 @@ public static class RankingExtensions
         IEqualityComparer<TVertex> comparer)
         where TVertex : notnull
     {
-        if (vertices.Count == 0)
-        {
-            return new PageRankResult<TVertex>(
-                new Dictionary<TVertex, double>(comparer),
-                iterationCount: 0,
-                converged: true);
-        }
-
         var damping = options?.DampingFactor ?? 0.85d;
-        if (damping < 0d || damping > 1d)
+        if (!(damping >= 0d && damping <= 1d)) // also rejects NaN
         {
             throw new ArgumentOutOfRangeException(
                 nameof(options),
@@ -143,6 +135,14 @@ public static class RankingExtensions
             throw new ArgumentOutOfRangeException(
                 nameof(options),
                 "PageRank tolerance must be a positive finite number.");
+        }
+
+        if (vertices.Count == 0)
+        {
+            return new PageRankResult<TVertex>(
+                new Dictionary<TVertex, double>(comparer),
+                iterationCount: 0,
+                converged: true);
         }
 
         var vertexCount = vertices.Count;

@@ -10,6 +10,8 @@ Distance measurements follow the textbook definition on graphs that are not conn
 
 Undirected graphs gain `ConnectedComponents()`, which groups the vertices joined by a path; directed graphs already had `WeaklyConnectedComponents()` and `StronglyConnectedComponents()`.
 
+The weight parameter of `Eccentricity`, `Radius`, `Diameter` and `DistanceMetrics` is now called `weight`, like that of every shortest-path method, and a bad weight is reported under that name on directed and undirected graphs alike. `PageRank` rejects a NaN damping factor, and checks its options on an empty graph too.
+
 ## 0.1.0-alpha.1
 
 This is the first alpha of the rewritten library. It shares only its package name with `Net.Code.Graph` 0.0.1-preview.1 from January 2024, and code written against that preview will not compile against it. While the version starts with 0, the API can still change between releases; every behavioural change is recorded in the [decision records](decisions/).

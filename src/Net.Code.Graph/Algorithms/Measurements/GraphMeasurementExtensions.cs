@@ -151,18 +151,18 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="source">The source vertex.</param>
-    /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
+    /// <param name="weight">Edge weight selector (non-negative, finite).</param>
     /// <returns>The largest distance from <paramref name="source"/> to any vertex, or <see cref="double.PositiveInfinity"/> when some vertex is unreachable from it.</returns>
     public static double Eccentricity<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         TVertex source,
-        Func<TEdge, double> weightSelector)
+        Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(weightSelector);
+        ArgumentNullException.ThrowIfNull(weight);
 
         if (!graph.ContainsVertex(source))
         {
@@ -171,7 +171,7 @@ public static class GraphMeasurementExtensions
 
         var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
-        var shortestPaths = graph.Dijkstra(source, weightSelector);
+        var shortestPaths = graph.Dijkstra(source, weight);
         return GetMaximumDistance(vertices, vertex => shortestPaths.DistanceTo(vertex) ?? double.PositiveInfinity);
     }
 
@@ -181,14 +181,14 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
+    /// <param name="weight">Edge weight selector (non-negative, finite).</param>
     /// <returns>The smallest eccentricity, or <see cref="double.PositiveInfinity"/> when no vertex reaches every other vertex.</returns>
     public static double Radius<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector)
+        Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.DistanceMetrics(weightSelector).Radius;
+        graph.DistanceMetrics(weight).Radius;
 
     /// <summary>
     /// Computes diameter for a directed graph using Dijkstra distances.
@@ -196,14 +196,14 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
+    /// <param name="weight">Edge weight selector (non-negative, finite).</param>
     /// <returns>The largest eccentricity, or <see cref="double.PositiveInfinity"/> when the graph is not (strongly) connected.</returns>
     public static double Diameter<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector)
+        Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.DistanceMetrics(weightSelector).Diameter;
+        graph.DistanceMetrics(weight).Diameter;
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers for a directed graph using Dijkstra distances.
@@ -213,16 +213,16 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
+    /// <param name="weight">Edge weight selector (non-negative, finite).</param>
     /// <returns>Distance metrics result.</returns>
     public static DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector)
+        Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
-        ArgumentNullException.ThrowIfNull(weightSelector);
+        ArgumentNullException.ThrowIfNull(weight);
 
         var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
@@ -236,7 +236,7 @@ public static class GraphMeasurementExtensions
                 continue;
             }
 
-            var shortestPaths = graph.Dijkstra(source, weightSelector);
+            var shortestPaths = graph.Dijkstra(source, weight);
             eccentricities[source] = GetMaximumDistance(vertices, vertex => shortestPaths.DistanceTo(vertex) ?? double.PositiveInfinity);
         }
 
@@ -336,18 +336,18 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="source">The source vertex.</param>
-    /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
+    /// <param name="weight">Edge weight selector (non-negative, finite).</param>
     /// <returns>The largest distance from <paramref name="source"/> to any vertex, or <see cref="double.PositiveInfinity"/> when some vertex is unreachable from it.</returns>
     public static double Eccentricity<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         TVertex source,
-        Func<TEdge, double> weightSelector)
+        Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(weightSelector);
+        ArgumentNullException.ThrowIfNull(weight);
 
         if (!graph.ContainsVertex(source))
         {
@@ -356,7 +356,7 @@ public static class GraphMeasurementExtensions
 
         var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
-        var distances = ComputeUndirectedDistances(graph, source, weightSelector, comparer);
+        var distances = ComputeUndirectedDistances(graph, source, weight, comparer);
         return GetMaximumDistance(vertices, vertex => GetDistanceOrInfinity(vertex, distances));
     }
 
@@ -366,14 +366,14 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
+    /// <param name="weight">Edge weight selector (non-negative, finite).</param>
     /// <returns>The smallest eccentricity, or <see cref="double.PositiveInfinity"/> when no vertex reaches every other vertex.</returns>
     public static double Radius<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector)
+        Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.DistanceMetrics(weightSelector).Radius;
+        graph.DistanceMetrics(weight).Radius;
 
     /// <summary>
     /// Computes diameter for an undirected graph using Dijkstra distances.
@@ -381,14 +381,14 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
+    /// <param name="weight">Edge weight selector (non-negative, finite).</param>
     /// <returns>The largest eccentricity, or <see cref="double.PositiveInfinity"/> when the graph is not (strongly) connected.</returns>
     public static double Diameter<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector)
+        Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex> =>
-        graph.DistanceMetrics(weightSelector).Diameter;
+        graph.DistanceMetrics(weight).Diameter;
 
     /// <summary>
     /// Computes eccentricities, radius, diameter, and centers for an undirected graph using Dijkstra distances.
@@ -398,16 +398,16 @@ public static class GraphMeasurementExtensions
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="weightSelector">Edge weight selector (non-negative, finite).</param>
+    /// <param name="weight">Edge weight selector (non-negative, finite).</param>
     /// <returns>Distance metrics result.</returns>
     public static DistanceMetricsResult<TVertex> DistanceMetrics<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TEdge, double> weightSelector)
+        Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
-        ArgumentNullException.ThrowIfNull(weightSelector);
+        ArgumentNullException.ThrowIfNull(weight);
 
         var comparer = graph.VertexComparer;
         var vertices = GetOrderedVertices(graph, comparer);
@@ -421,7 +421,7 @@ public static class GraphMeasurementExtensions
                 continue;
             }
 
-            var distances = ComputeUndirectedDistances(graph, source, weightSelector, comparer);
+            var distances = ComputeUndirectedDistances(graph, source, weight, comparer);
             eccentricities[source] = GetMaximumDistance(vertices, vertex => GetDistanceOrInfinity(vertex, distances));
         }
 
@@ -548,7 +548,7 @@ public static class GraphMeasurementExtensions
     private static Dictionary<TVertex, double> ComputeUndirectedDistances<TVertex, TEdge>(
         IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         TVertex source,
-        Func<TEdge, double> weightSelector,
+        Func<TEdge, double> weight,
         IEqualityComparer<TVertex> comparer)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
@@ -580,13 +580,13 @@ public static class GraphMeasurementExtensions
 
             foreach (var edge in graph.AdjacentEdges(vertex))
             {
-                var weight = weightSelector(edge);
-                EnsureNonNegativeFiniteWeight(weight, nameof(weightSelector));
+                var edgeWeight = weight(edge);
+                EnsureNonNegativeFiniteWeight(edgeWeight, nameof(weight));
 
                 var neighbor = comparer.Equals(edge.Source, vertex)
                     ? edge.Target
                     : edge.Source;
-                var tentative = currentDistance + weight;
+                var tentative = currentDistance + edgeWeight;
 
                 if (!distances.TryGetValue(neighbor, out var existing) || tentative < existing)
                 {

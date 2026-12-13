@@ -95,4 +95,26 @@ public sealed class RankingAlgorithmsTests
         Assert.True(centrality.GetCloseness(a) > 0d);
         Assert.True(centrality.GetBetweenness(a) >= 0d);
     }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(-0.1)]
+    [InlineData(1.1)]
+    public void PageRank_rejects_a_damping_factor_outside_zero_to_one(double damping)
+    {
+        var graph = Graph.CreateDirected<int>([(1, 2)]);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => graph.PageRank(new PageRankOptions<int> { DampingFactor = damping }));
+        Assert.Equal("options", exception.ParamName);
+    }
+
+    [Fact]
+    public void PageRank_checks_its_options_on_an_empty_graph_too()
+    {
+        var graph = Graph.CreateDirected<int>();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => graph.PageRank(new PageRankOptions<int> { DampingFactor = 5 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => graph.PageRank(new PageRankOptions<int> { MaxIterations = 0 }));
+        Assert.Empty(graph.PageRank().Scores);
+    }
 }

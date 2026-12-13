@@ -134,4 +134,15 @@ public sealed class GraphMeasurementAlgorithmsTests
         Assert.Equal(0d, metrics.Diameter);
         Assert.Equal(["A"], metrics.Centers);
     }
+
+    [Fact]
+    public void Measurements_name_the_weight_parameter_like_the_shortest_path_methods()
+    {
+        var directed = Graph.CreateDirected<int>([(1, 2), (2, 1)]);
+        var undirected = Graph.CreateUndirected<int>([(1, 2)]);
+
+        Assert.Equal("weight", Assert.Throws<ArgumentOutOfRangeException>(() => directed.Diameter(weight: _ => -1d)).ParamName);
+        Assert.Equal("weight", Assert.Throws<ArgumentOutOfRangeException>(() => undirected.Diameter(weight: _ => -1d)).ParamName);
+        Assert.Equal("weight", Assert.Throws<ArgumentOutOfRangeException>(() => undirected.Eccentricity(1, weight: _ => double.NaN)).ParamName);
+    }
 }
