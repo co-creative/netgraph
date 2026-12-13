@@ -1,6 +1,6 @@
 # Algorithm catalog
 
-Every algorithm in Net.Code.Graph except [implicit search](IMPLICIT_SEARCH.md), which is the static class `Search`, is an extension method on a graph interface, and `using Net.Code.Graph;` brings all of them into scope. This page lists them all, with the graph kind each accepts, the weight type it reads, what it returns and what it costs. `V` is the number of vertices and `E` the number of edges. The linked pages give the details and the exceptions.
+Every algorithm in Net.Code.Graph except [implicit search](IMPLICIT_SEARCH.md), which is the static class `Search`, and the [assignment problem](ASSIGNMENT.md), which is the static class `Assignment`, is an extension method on a graph interface, and `using Net.Code.Graph;` brings all of them into scope. This page lists them all, with the graph kind each accepts, the weight type it reads, what it returns and what it costs. `V` is the number of vertices and `E` the number of edges. The linked pages give the details and the exceptions.
 
 A weight of "any number" means any type that implements `INumber<T>`, such as `int`, `long`, `double` or `decimal`; the result uses the same type. A dash means the method reads no weights.
 
@@ -57,6 +57,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`GreedyMaximalMatching()`](MATCHING_AND_COLORING.md) | undirected | – | maximal matching | `O(V + E)` |
 | [`HopcroftKarpMaximumBipartiteMatching(isLeft)`](MATCHING_AND_COLORING.md) | undirected, bipartite | – | maximum matching | `O(V · E)` |
 | [`GreedyColoring()`](MATCHING_AND_COLORING.md) | undirected | – | a color per vertex | `O(V + E)` |
+| [`Assignment.Hungarian(costs)`](ASSIGNMENT.md) | none: a cost matrix | any number | a column per row at minimum total cost | `O(n² · m)` for `n ≤ m` rows and columns |
 
 ## Isomorphism
 

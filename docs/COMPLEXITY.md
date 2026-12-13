@@ -67,6 +67,7 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `EdmondsKarpMaxFlow` | O(V · E²) | O(V + E) |
 | `GreedyMaximalMatching`, `GreedyColoring` | O(V + E) | O(V) |
 | `HopcroftKarpMaximumBipartiteMatching` | O(V · E) | O(V) |
+| `Assignment.Hungarian` on an `n × m` matrix, `n ≤ m` | O(n² · m) | O(n + m) |
 | `IsIsomorphicTo`, `FindIsomorphism`, `FindSubgraphIsomorphisms` | exponential in the worst case, after invariant checks and color refinement in O((V + E) log V) per round | O(V + E) |
 | `Degree`, `InDegree`, `OutDegree` and their dictionaries | O(V + E) per call | O(V) |
 | `Eccentricity` | O((V + E) log V) | O(V) |

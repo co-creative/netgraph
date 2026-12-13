@@ -62,6 +62,7 @@
         { "path": "MINIMUM_SPANNING_TREES.md", "title": "Minimum spanning trees" },
         { "path": "MAX_FLOW_MIN_CUT.md", "title": "Maximum flow and minimum cut" },
         { "path": "MATCHING_AND_COLORING.md", "title": "Matching and coloring" },
+        { "path": "ASSIGNMENT.md", "title": "Assignment" },
         { "path": "ISOMORPHISM.md", "title": "Isomorphism" },
         { "path": "MEASUREMENTS.md", "title": "Measurements" },
         { "path": "RANKING.md", "title": "Ranking" },

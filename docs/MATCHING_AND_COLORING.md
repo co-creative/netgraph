@@ -52,4 +52,5 @@ A maximal matching cannot be extended by adding an edge; a maximum matching has 
 ## See also
 
 - [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md), which solves assignment problems with capacities
+- [Assignment](ASSIGNMENT.md), which pairs rows with columns of a cost matrix at the lowest total cost
 - Graph theory: [types of graphs](graph-theory/types-of-graphs.md) and [cut vertices, bridges and matchings](graph-theory/weak-points-and-matchings.md)
