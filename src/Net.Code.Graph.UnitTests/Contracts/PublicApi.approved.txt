@@ -251,7 +251,7 @@ M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IEnumerable<TVertex> Vertices
 T:Net.Code.Graph.MatchingExtensions
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
-M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Boolean> isLeftPartition)
+M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Boolean> isLeftPartition, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.MaximumFlowExtensions
 M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector)
 T:Net.Code.Graph.MinimumSpanningTreeExtensions
@@ -484,7 +484,7 @@ M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximal()
-M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarp(System.Func<TVertex, System.Boolean> isLeftPartition)
+M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarp(System.Func<TVertex, System.Boolean> isLeftPartition, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
 M:Method:System.Int32 Degree(TVertex vertex)
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Degrees()

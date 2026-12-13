@@ -29,8 +29,10 @@ public sealed class UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
     /// Computes a maximum bipartite matching with Hopcroft-Karp.
     /// </summary>
     /// <param name="isLeftPartition">Predicate for left partition membership.</param>
+    /// <param name="cancellationToken">A token that cancels the search between phases.</param>
     /// <returns>Matching result.</returns>
     public MatchingResult<TVertex, TEdge> HopcroftKarp(
-        Func<TVertex, bool> isLeftPartition) =>
-        _graph.HopcroftKarpMaximumBipartiteMatching(isLeftPartition);
+        Func<TVertex, bool> isLeftPartition,
+        CancellationToken cancellationToken = default) =>
+        _graph.HopcroftKarpMaximumBipartiteMatching(isLeftPartition, cancellationToken);
 }
