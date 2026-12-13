@@ -128,6 +128,12 @@ internal static partial class GraphCli
                     .WithDescription("Compute PageRank scores.");
 
                 run.AddCommand(
+                        "communities",
+                        (string input, string algorithm = "louvain", double resolution = 1d, int? seed = null, string? weightKey = null, bool json = false) =>
+                            runtime.RunCommunities(input, algorithm, resolution, seed, weightKey, json))
+                    .WithDescription("Find communities (louvain, leiden or label-propagation) on the undirected projection.");
+
+                run.AddCommand(
                         "centrality",
                         (string input, bool json = false) => runtime.RunCentrality(input, json))
                     .WithDescription("Compute closeness and betweenness centrality.");
@@ -249,6 +255,18 @@ internal static partial class GraphCli
         {
             throw new GraphDataException(
                 $"Edge '{edge.Source}' -> '{edge.Target}' has non-finite weight '{rawWeight}' for key '{weightKey}'.");
+        }
+
+        return weight;
+    }
+
+    private static double ReadNonNegativeWeight(AttributedEdge edge, string weightKey)
+    {
+        var weight = ReadWeight(edge, weightKey);
+        if (weight < 0d)
+        {
+            throw new GraphDataException(
+                $"Edge '{edge.Source}' -> '{edge.Target}' has negative weight '{weight.ToString(CultureInfo.InvariantCulture)}' for key '{weightKey}'.");
         }
 
         return weight;
@@ -1495,6 +1513,67 @@ internal static partial class GraphCli
             });
         }
 
+        public int RunCommunities(
+            string input,
+            string algorithm,
+            double resolution,
+            int? seed,
+            string? weightKey,
+            bool json)
+        {
+            return ExecuteCommon(() =>
+            {
+                var name = algorithm.ToLowerInvariant();
+                if (name is not ("louvain" or "leiden" or "label-propagation"))
+                {
+                    throw new CliUsageException("Algorithm must be one of: louvain, leiden, label-propagation.");
+                }
+
+                if (!double.IsFinite(resolution) || resolution < 0d)
+                {
+                    throw new CliUsageException("resolution must be a finite, non-negative number.");
+                }
+
+                var graph = LoadGraph(input);
+                var undirected = AsUndirectedGraph(graph);
+                var communities = undirected.Algorithms().Communities();
+                Func<AttributedEdge, double> weight = weightKey is null
+                    ? static _ => 1d
+                    : edge => ReadNonNegativeWeight(edge, weightKey);
+                var detected = name switch
+                {
+                    "louvain" => communities.Louvain(weight, resolution, seed),
+                    "leiden" => communities.Leiden(weight, resolution, seed: seed),
+                    _ => communities.LabelPropagation(weight, seed),
+                };
+                var result = new CommunitiesCommandResult
+                {
+                    Algorithm = name,
+                    InputDirected = graph.IsDirected,
+                    Modularity = detected.Modularity,
+                    Communities = NormalizeComponents(detected.Communities)
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"algorithm: {result.Algorithm}");
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"communityCount: {result.Communities.Count}");
+                    _console.WriteLine($"modularity: {result.Modularity.ToString("G17", CultureInfo.InvariantCulture)}");
+                    for (var i = 0; i < result.Communities.Count; i++)
+                    {
+                        _console.WriteLine($"community: {i} -> {string.Join(", ", result.Communities[i])}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            });
+        }
+
         private int ExecuteCommon(Func<int> execute)
         {
             try
@@ -1693,6 +1772,17 @@ internal static partial class GraphCli
         public required int IterationCount { get; init; }
 
         public required IReadOnlyDictionary<string, double> Scores { get; init; }
+    }
+
+    private sealed class CommunitiesCommandResult
+    {
+        public required string Algorithm { get; init; }
+
+        public required bool InputDirected { get; init; }
+
+        public required double Modularity { get; init; }
+
+        public required IReadOnlyList<IReadOnlyList<string>> Communities { get; init; }
     }
 
     private sealed class CentralityCommandResult

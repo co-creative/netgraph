@@ -66,6 +66,7 @@
         { "path": "MEASUREMENTS.md", "title": "Measurements" },
         { "path": "RANKING.md", "title": "Ranking" },
         { "path": "FILES.md", "title": "Reading and writing files" },
+        { "path": "COMMUNITIES.md", "title": "Communities" },
         { "path": "GRAPHML.md", "title": "GraphML" },
         { "path": "GRAPHVIZ.md", "title": "Graphviz DOT" },
         { "path": "COMING_FROM_QUIKGRAPH.md", "title": "Coming from QuikGraph" }

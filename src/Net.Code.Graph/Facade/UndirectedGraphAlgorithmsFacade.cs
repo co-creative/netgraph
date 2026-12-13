@@ -58,4 +58,10 @@ public sealed class UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Ranking facade.</returns>
     public UndirectedRankingAlgorithmsFacade<TVertex, TEdge> Ranking() => new(_graph);
+
+    /// <summary>
+    /// Gets community detection algorithms.
+    /// </summary>
+    /// <returns>Community detection facade.</returns>
+    public UndirectedCommunityAlgorithmsFacade<TVertex, TEdge> Communities() => new(_graph);
 }

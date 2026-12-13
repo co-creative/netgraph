@@ -29,6 +29,7 @@ internal sealed record LiveOptions(string? View, string? From, string? To, strin
         ["tree"] = "tree",
         ["influence"] = "rank",
         ["coloring"] = "coloring",
+        ["communities"] = "communities",
     };
 
     /// <summary>

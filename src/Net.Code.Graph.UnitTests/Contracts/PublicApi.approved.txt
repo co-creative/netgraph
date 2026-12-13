@@ -2,6 +2,12 @@ T:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex>
 M:Method:System.Int32 GetColor(TVertex vertex)
 M:Property:System.Int32 ColorCount
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Colors
+T:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex>
+M:Method:System.Int32 CommunityOf(TVertex vertex)
+M:Method:System.Boolean TryGetCommunityOf(TVertex vertex, out System.Int32 community)
+M:Property:System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<TVertex>> Communities
+M:Property:System.Int32 Count
+M:Property:System.Double Modularity
 T:Net.Code.Graph.Algorithms.Flow.EdgeFlow<TEdge>
 M:Constructor:Net.Code.Graph.Algorithms.Flow.EdgeFlow<TEdge>(TEdge Edge, System.Double Flow)
 M:Method:System.Void Deconstruct(out TEdge Edge, out System.Double Flow)
@@ -123,6 +129,17 @@ M:Property:TVertex Item[System.Int32 index]
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> VisitOrder
 T:Net.Code.Graph.ColoringExtensions
 M:Method:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex> GreedyColoring<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+T:Net.Code.Graph.CommunityDetectionExtensions
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> LabelPropagation<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed, System.Int32 maxIterations, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> LabelPropagation<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Nullable<System.Int32> seed, System.Int32 maxIterations, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> Leiden<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Double resolution, System.Double theta, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> Leiden<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Double resolution, System.Double theta, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> Louvain<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Double resolution, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> Louvain<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Double resolution, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Double Modularity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<TVertex>> communities, System.Double resolution)
+M:Method:System.Double Modularity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<TVertex>> communities, System.Func<TEdge, System.Double> weight, System.Double resolution)
+M:Method:System.Double Modularity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Int32> communityOf, System.Double resolution)
+M:Method:System.Double Modularity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Int32> communityOf, System.Func<TEdge, System.Double> weight, System.Double resolution)
 T:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, TEdge>
 M:Constructor:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, TEdge>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Constructor:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, TEdge>(System.Int32 vertexCapacity, System.Int32 edgeCapacity, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
@@ -481,6 +498,17 @@ M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> 
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex start)
 T:Net.Code.Graph.UndirectedColoringAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex> Greedy()
+T:Net.Code.Graph.UndirectedCommunityAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> LabelPropagation(System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed, System.Int32 maxIterations, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> LabelPropagation(System.Nullable<System.Int32> seed, System.Int32 maxIterations, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> Leiden(System.Double resolution, System.Double theta, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> Leiden(System.Func<TEdge, System.Double> weight, System.Double resolution, System.Double theta, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> Louvain(System.Double resolution, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> Louvain(System.Func<TEdge, System.Double> weight, System.Double resolution, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Double Modularity(System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<TVertex>> communities, System.Double resolution)
+M:Method:System.Double Modularity(System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<TVertex>> communities, System.Func<TEdge, System.Double> weight, System.Double resolution)
+M:Method:System.Double Modularity(System.Func<TVertex, System.Int32> communityOf, System.Double resolution)
+M:Method:System.Double Modularity(System.Func<TVertex, System.Int32> communityOf, System.Func<TEdge, System.Double> weight, System.Double resolution)
 T:Net.Code.Graph.UndirectedGraph<TVertex, TEdge>
 M:Constructor:Net.Code.Graph.UndirectedGraph<TVertex, TEdge>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Constructor:Net.Code.Graph.UndirectedGraph<TVertex, TEdge>(System.Int32 vertexCapacity, System.Int32 edgeCapacity, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
@@ -504,6 +532,7 @@ M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.UndirectedColoringAlgorithmsFacade<TVertex, TEdge> Coloring()
+M:Method:Net.Code.Graph.UndirectedCommunityAlgorithmsFacade<TVertex, TEdge> Communities()
 M:Method:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge> Matching()
 M:Method:Net.Code.Graph.UndirectedMeasurementAlgorithmsFacade<TVertex, TEdge> Measurements()
 M:Method:Net.Code.Graph.UndirectedRankingAlgorithmsFacade<TVertex, TEdge> Ranking()

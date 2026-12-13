@@ -16,6 +16,8 @@ Two new shortest-path methods: `BidirectionalShortestPath` searches from both en
 
 `IsIsomorphicTo`, `FindIsomorphism` and `FindSubgraphIsomorphisms` test whether two graphs are the same up to renaming their vertices, and find every place where a pattern occurs as an induced subgraph, with the VF2 algorithm and optional vertex and edge predicates ([Isomorphism](ISOMORPHISM.md)). `graph run isomorphism` compares two files.
 
+Community detection finds groups of vertices that are more connected to each other than to the rest: `Leiden`, `Louvain` and `LabelPropagation` on undirected graphs, with optional weights, a resolution and a seed, and `Modularity` scores any partition ([Communities](COMMUNITIES.md)). `graph run communities` prints them, the graph view has a Communities view, and the playground answers the question.
+
 `GraphGenerators` builds standard graphs (path, cycle, complete, star, grid, complete bipartite, balanced tree) and random ones (Erdős–Rényi, random DAG, Barabási–Albert, Watts–Strogatz); a seed makes a random graph reproducible ([Graph generators](GENERATORS.md)). `graph generate` writes them as DOT.
 
 Adding edges with value-type vertices or edges no longer boxes them for the argument checks. Building a graph of 400,000 edges allocates 0.76 times as much memory as QuikGraph, where it allocated 1.47 times as much ([Performance](PERFORMANCE.md)).

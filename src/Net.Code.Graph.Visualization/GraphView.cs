@@ -12,7 +12,8 @@ namespace Net.Code.Graph.Visualization;
 /// <para>
 /// The page needs no network access and no installation: open it in any modern browser. It lays the graph out with
 /// an animated force simulation and offers views for components, cycles, influence (PageRank), weak points
-/// (articulation points and bridges), topological layers, the minimum spanning tree and a vertex coloring. Clicking
+/// (articulation points and bridges), topological layers, the minimum spanning tree, a vertex coloring and communities
+/// (Louvain). Clicking
 /// a vertex sends a wave through its shortest-path tree; clicking a second vertex shows the route between them.
 /// </para>
 /// <para>

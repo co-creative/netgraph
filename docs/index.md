@@ -142,6 +142,7 @@ digraph RouteMap {
 <a class="card" href="ISOMORPHISM.html"><h3>Isomorphism</h3><p>Whether two graphs are the same up to renaming, and every place a pattern occurs (VF2).</p></a>
 <a class="card" href="MEASUREMENTS.html"><h3>Measurements</h3><p>Degrees, eccentricity, radius, diameter and centers, edge and vertex connectivity.</p></a>
 <a class="card" href="RANKING.html"><h3>Ranking</h3><p>PageRank, closeness and betweenness centrality.</p></a>
+<a class="card" href="COMMUNITIES.html"><h3>Communities</h3><p>Leiden, Louvain and label propagation, scored by modularity.</p></a>
 <a class="card" href="GRAPHML.html"><h3>Files and views</h3><p>GraphML in the library; DOT and GML in the graph tool; an interactive HTML view for any graph.</p></a>
 </div>
 </div>
