@@ -184,13 +184,13 @@ internal static class Analyses
 
     private static (string, string, string) Components(Context context)
     {
-        var components = context.InReadingOrder(context.Directed.WeaklyConnectedComponents().Components);
+        var directed = context.Document.IsDirected;
+        var result = directed ? context.Directed.WeaklyConnectedComponents() : context.Undirected.ConnectedComponents();
+        var components = context.InReadingOrder(result.Components);
         var answer = $"{Count(components.Count, "component", "components")}: {string.Join(" ", components.Select(Set))}";
-        var note = context.Document.IsDirected
-            ? string.Empty
-            : "// Weak components ignore edge directions, so a directed graph with the same edges has the same components.\n";
-        var code = context.Code(CodeShape.Directed, $$"""
-            {{note}}var components = graph.WeaklyConnectedComponents();
+        var method = directed ? "WeaklyConnectedComponents" : "ConnectedComponents";
+        var code = context.Code(directed ? CodeShape.Directed : CodeShape.Undirected, $$"""
+            var components = graph.{{method}}();
             foreach (var component in components.Components)
             {
                 Console.WriteLine(string.Join(", ", component));

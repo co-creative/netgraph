@@ -33,6 +33,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`TopologicalSort()`](STRUCTURE_ANALYSIS.md) | directed | – | order, or the vertices on and behind cycles | `O(V + E)` |
 | [`WeaklyConnectedComponents()`](STRUCTURE_ANALYSIS.md) | directed | – | components | `O(V + E)` |
 | [`StronglyConnectedComponents()`](STRUCTURE_ANALYSIS.md) | directed | – | components | `O(V + E)` |
+| [`ConnectedComponents()`](STRUCTURE_ANALYSIS.md) | undirected | – | components | `O(V + E)` |
 | [`ArticulationPoints()`, `Bridges()`, `AnalyzeConnectivity()`](STRUCTURE_ANALYSIS.md) | undirected | – | cut vertices, bridges | `O(V + E)` |
 | [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | undirected | – | path through every edge | `O(V + E)` |
 

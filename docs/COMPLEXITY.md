@@ -46,6 +46,7 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `StronglyConnectedComponents` | O(V + E) | O(V + E), reverse adjacency cached |
 | `WeaklyConnectedComponents` | O(V + E) | O(V + E), two-way adjacency cached |
 | `Search.*` (implicit graphs) | O((N + M) log N) for N nodes and M steps explored | O(N), or O(DenseSize) in dense mode |
+| `ConnectedComponents` (undirected) | O(V + E) | O(V) |
 | `ArticulationPoints`, `Bridges`, `AnalyzeConnectivity` | O(V + E) | O(V + E) |
 | `EulerianTraversal`, `HasEulerianPath`, `HasEulerianCircuit` | O(V + E) | O(V + E) |
 | `KruskalMinimumSpanningForest`, `PrimMinimumSpanningForest` | O(E log E) | O(V + E) |

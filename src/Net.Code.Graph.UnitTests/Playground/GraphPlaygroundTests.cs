@@ -181,7 +181,8 @@ public sealed class GraphPlaygroundTests
         Assert.Equal("2 components: {A, B} {D, C}", Ask("digraph G { A -> B; D -> C; }", "components").Answer);
         var undirected = Ask("graph G { A -- B; C; }", "components");
         Assert.Equal("2 components: {A, B} {C}", undirected.Answer);
-        Assert.Contains("Graph.CreateDirected<string>(", undirected.CSharp, StringComparison.Ordinal);
+        Assert.Contains("Graph.CreateUndirected<string>(", undirected.CSharp, StringComparison.Ordinal);
+        Assert.Contains("graph.ConnectedComponents()", undirected.CSharp, StringComparison.Ordinal);
     }
 
     [Fact]

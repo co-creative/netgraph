@@ -14,7 +14,7 @@ var rail = Graph.CreateUndirected<string, Link>(
 Console.WriteLine(rail.Degree("Brussels")); // 3
 
 var metrics = rail.DistanceMetrics(link => link.Hours);
-Console.WriteLine($"radius {metrics.Radius}, diameter {metrics.Diameter}, center {string.Join(", ", metrics.Centers)}"); // radius 3, diameter 5, center Brussels, Cologne
+Console.WriteLine($"radius {metrics.Radius}, diameter {metrics.Diameter}, center {string.Join(", ", metrics.Centers)}"); // radius 3, diameter 4, center Brussels
 
 var resilience = rail.ConnectivityResilience();
 Console.WriteLine($"{resilience.EdgeConnectivity} links, {resilience.VertexConnectivity} cities"); // 2 links, 2 cities
@@ -44,7 +44,7 @@ Distances are shortest-path costs, using the weight selector, which returns `dou
 
 The centers are the vertices whose eccentricity equals the radius: the best places for a hub when what matters is the longest trip.
 
-When a vertex cannot reach every other vertex, its eccentricity is `double.PositiveInfinity`. On a graph that is not connected every eccentricity is infinite, and so are the radius and the diameter; then every vertex ties as a center. On a directed graph, a finite diameter needs every vertex to reach every other along the arrows, so a chain or a directed acyclic graph has an infinite diameter, while a vertex that reaches everything keeps a finite eccentricity. A graph with a single vertex has eccentricity, radius and diameter 0. Infinity means that some vertex cannot be reached, not that a distance is very large: check connectivity first, or measure each component separately. The methods never throw for a graph that is not connected.
+When a vertex cannot reach every other vertex, its eccentricity is `double.PositiveInfinity`. On a graph that is not connected every eccentricity is infinite, and so are the radius and the diameter; then every vertex ties as a center. On a directed graph, a finite diameter needs every vertex to reach every other along the arrows, so a chain or a directed acyclic graph has an infinite diameter, while a vertex that reaches everything keeps a finite eccentricity. A graph with a single vertex has eccentricity, radius and diameter 0. Infinity means that some vertex cannot be reached, not that a distance is very large: check connectivity first, for example with `graph.ConnectedComponents().ComponentCount == 1` on an undirected graph, or measure each component separately. The methods never throw for a graph that is not connected.
 
 ## Connectivity
 

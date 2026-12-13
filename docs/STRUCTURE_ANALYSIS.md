@@ -1,6 +1,6 @@
 # Structure
 
-These methods describe how a graph is put together. On a directed graph they find a topological order and the weakly and strongly connected components. On an undirected graph they find the cut vertices and bridges whose loss splits the graph, and Eulerian paths, which use every edge exactly once.
+These methods describe how a graph is put together. On a directed graph they find a topological order and the weakly and strongly connected components. On an undirected graph they find the connected components, the cut vertices and bridges whose loss splits the graph, and Eulerian paths, which use every edge exactly once.
 
 ```csharp
 using Net.Code.Graph;
@@ -23,6 +23,7 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 | `TopologicalSort()` | directed | `TopologicalSortResult<TVertex>`: `Order`, `HasCycle`, `CycleVertices`. |
 | `WeaklyConnectedComponents()` | directed | `ConnectedComponentsResult<TVertex>`: groups of vertices joined when edge directions are ignored. |
 | `StronglyConnectedComponents()` | directed | `ConnectedComponentsResult<TVertex>`: groups in which every vertex reaches every other along the arrows. |
+| `ConnectedComponents()` | undirected | `ConnectedComponentsResult<TVertex>`: groups of vertices joined by a path. |
 | `ArticulationPoints()` | undirected | `IReadOnlyList<TVertex>`: the cut vertices. |
 | `Bridges()` | undirected | `IReadOnlyList<TEdge>`: the edges whose removal disconnects their endpoints. |
 | `AnalyzeConnectivity()` | undirected | `UndirectedConnectivityResult<TVertex, TEdge>`: `ArticulationPoints` and `Bridges` from one search. |
@@ -31,7 +32,7 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 
 `ConnectedComponentsResult` lists `Components` and their `ComponentCount`, and finds the component of a vertex with `GetComponentIndex(vertex)` or `TryGetComponentIndex(vertex, out index)`.
 
-Undirected graphs have no components method of their own yet; it is listed in [What's next](ROADMAP.md). Until then, `ConnectivityResilience().IsConnected` from [Measurements](MEASUREMENTS.md) says whether an undirected graph is connected, and a traversal from each vertex not yet visited lists the components.
+`ConnectedComponents()` on an undirected graph returns the same result type. Components are listed in the order of their first vertex, and the vertices of a component in breadth-first order from it.
 
 ## Topological order
 

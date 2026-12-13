@@ -12,7 +12,7 @@ var rank = links.PageRank();
 Console.WriteLine(string.Join(", ", rank.Scores.OrderByDescending(pair => pair.Value).Select(pair => pair.Key))); // Products, Checkout, Home, Blog
 
 var centrality = links.CentralityMetrics();
-Console.WriteLine(centrality.GetBetweenness("Products")); // 4
+Console.WriteLine(centrality.GetBetweenness("Products")); // 3
 ```
 
 ## Methods

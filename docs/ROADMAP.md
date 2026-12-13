@@ -10,8 +10,6 @@ Long-running algorithms will accept a `CancellationToken`, and the algorithms th
 
 ## Algorithms
 
-Undirected graphs will get a connected-components method of their own; today only directed graphs have one, as weak and strong components.
-
 These algorithm families are planned:
 
 | Family | What it answers |

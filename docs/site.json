@@ -51,14 +51,20 @@
       "searchWeight": 1.3,
       "title": "Use the library",
       "pages": [
+        { "path": "GRAPH_MODEL.md", "title": "How graphs work" },
+        { "path": "ALGORITHMS.md", "title": "Algorithm catalogue" },
         { "path": "TRAVERSAL.md", "title": "Traversal" },
         { "path": "SHORTEST_PATHS.md", "title": "Shortest paths" },
         { "path": "IMPLICIT_SEARCH.md", "title": "Implicit search" },
-        { "path": "STRUCTURE_ANALYSIS.md", "title": "Structure analysis" },
+        { "path": "STRUCTURE_ANALYSIS.md", "title": "Structure" },
         { "path": "MINIMUM_SPANNING_TREES.md", "title": "Minimum spanning trees" },
-        { "path": "MAX_FLOW_MIN_CUT.md", "title": "Maximum flow and minimum cut" },
+        { "path": "MAX_FLOW_MIN_CUT.md", "title": "Maximum flow" },
+        { "path": "MATCHING_AND_COLORING.md", "title": "Matching and coloring" },
+        { "path": "MEASUREMENTS.md", "title": "Measurements" },
+        { "path": "RANKING.md", "title": "Ranking" },
         { "path": "GRAPHML.md", "title": "GraphML" },
-        { "path": "GRAPHVIZ.md", "title": "Graphviz DOT" }
+        { "path": "GRAPHVIZ.md", "title": "Graphviz DOT" },
+        { "path": "COMING_FROM_QUIKGRAPH.md", "title": "Coming from QuikGraph" }
       ]
     },
     {
@@ -74,7 +80,6 @@
       "searchWeight": 0.8,
       "title": "Reference",
       "pages": [
-        { "path": "GRAPH_MODEL.md", "title": "How graphs work" },
         { "path": "COMPLEXITY.md", "title": "Complexity" },
         { "path": "PERFORMANCE.md", "title": "Performance" },
         { "path": "LIBRARY_LANDSCAPE.md", "title": "Other graph libraries" },
