@@ -69,4 +69,23 @@ Routes need a shortest-path tree for every possible starting vertex, which takes
 
 The page draws with the browser's 2D canvas, and its speed depends mostly on the number of edges. Measured on a laptop with an integrated Intel Arc GPU in Microsoft Edge: a graph of 2,000 vertices and about 3,000 edges animates at 40 to 60 frames per second and settles within seconds; 20,000 vertices and about 30,000 edges runs at about 8 frames per second while the layout settles, which is usable but not smooth; a 100,000-vertex graph takes seconds per frame and is not practical to explore. Page generation is not the bottleneck at any of these sizes. A renderer that uses the graphics card (WebGL) for large graphs is tracked with the live mode in phase P20 of the [implementation checklist](IMPLEMENTATION_CHECKLIST.json). Graphs with self-loops have no proper coloring, so the Coloring view is turned off for them.
 
-For automated checks, the page exposes `window.graphView` (select a vertex, show a route, switch views, read frame timings). `tools/check-viewer.mjs` uses it to load a page in a headless Chromium browser, replay clicks, keys, wheel and drag input, save screenshots and fail on any console error.
+## Linking to a view and scripting it
+
+A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views below, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree` and `coloring`.
+
+A page that embeds the view, for example in an `iframe`, can drive it through `window.graphView`. Every call checks its input and returns whether it changed anything, so a call that does not apply is harmless:
+
+| Member | Effect |
+|---|---|
+| `lens(key)` | Switches to a view; `false` when the key is unknown or the view does not apply to this graph. |
+| `lenses()` | Lists every view as `{ key, name, available, why }`, where `why` explains an unavailable view. |
+| `indexOf(label)` | Returns a vertex's index in `data.labels`, or `-1`. |
+| `select(index)` | Selects a vertex and starts its wave; `-1` clears the selection. |
+| `route(index)` | Shows the route from the selected vertex; `false` without a selection, above the route limit, or for the selected vertex itself. |
+| `settled()` | Whether the layout has come to rest. |
+| `screenOf(index)` | The vertex's position in page pixels, or `null`. |
+| `data` | The embedded graph data. |
+
+Indexes are stable within one generated file but can change when the file is generated again, so links and stored state should use labels. When the page is inside a frame, every change of view, selection or route is also posted to the parent window as `{ type: "graphView", view, from, to }`, with labels or `null`. Inside an `about:srcdoc` frame the page does not try to update its own address.
+
+`tools/check-viewer.mjs` uses the same interface to load a page in a headless Chromium browser, replay clicks, keys, wheel and drag input, save screenshots and fail on any console error.

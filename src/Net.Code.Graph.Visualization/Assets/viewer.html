@@ -368,6 +368,14 @@
     el.innerHTML = text;
   }
 
+  /** Switches to an available view; returns false, changing nothing, for an unknown or unavailable key. */
+  function setLens(key) {
+    const l = lenses.find(candidate => candidate.key === key);
+    if (!l || !l.available) return false;
+    lens = key; applyLens(); syncHash();
+    return true;
+  }
+
   function buildLensButtons() {
     const nav = document.getElementById("lenses");
     lenses.forEach((l, i) => {
@@ -375,7 +383,7 @@
       b.type = "button"; b.dataset.lens = l.key; b.disabled = !l.available;
       b.innerHTML = `<kbd>${i + 1}</kbd>${l.name}`;
       if (!l.available) b.title = l.why ?? "";
-      b.addEventListener("click", () => { lens = l.key; applyLens(); });
+      b.addEventListener("click", () => setLens(l.key));
       nav.appendChild(b);
     });
   }
@@ -398,7 +406,39 @@
     } else {
       wave = null;
     }
-    renderInspector(); renderRoute(); hideHint();
+    renderInspector(); renderRoute(); hideHint(); syncHash();
+  }
+
+  const isVertex = v => Number.isInteger(v) && v >= 0 && v < n;
+
+  /** Shows the route from the selected vertex to v; returns false when there is no selection, no routes, or v is not another vertex. */
+  function setRoute(v) {
+    if (selected < 0 || !routes.available || !isVertex(v) || v === selected) return false;
+    routeTo = v; renderRoute(); syncHash();
+    return true;
+  }
+
+  // ---------- Deep links: #view=<lens>&from=<label>&to=<label> -------------------------------------------------
+  // Every change is also posted to an embedding page as { type: "graphView", view, from, to } (labels, or null).
+  let hashReady = false; // the incoming hash is read before anything may rewrite it
+  function syncHash() {
+    if (!hashReady) return;
+    const state = { type: "graphView", view: lens, from: selected >= 0 ? data.labels[selected] : null, to: routeTo >= 0 ? data.labels[routeTo] : null };
+    if (window.parent !== window) window.parent.postMessage(state, "*");
+    if (location.protocol === "about:") return; // srcdoc frames have no URL of their own to update
+    const params = new URLSearchParams();
+    if (state.view !== "structure") params.set("view", state.view);
+    if (state.from !== null) params.set("from", state.from);
+    if (state.to !== null) params.set("to", state.to);
+    const hash = params.toString();
+    try { history.replaceState(null, "", hash ? `#${hash}` : location.pathname + location.search); } catch { /* sandboxed frames may refuse */ }
+  }
+  function applyHash() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const view = params.get("view"), from = params.get("from"), to = params.get("to");
+    if (view) setLens(view);
+    if (from !== null) { const v = data.labels.indexOf(from); if (v >= 0) select(v); }
+    if (to !== null) setRoute(data.labels.indexOf(to));
   }
 
   function routeVertices(source, target) {
@@ -770,7 +810,7 @@
     if (p.moved) return;
     const v = p.node;
     if (v < 0) { select(-1); return; }
-    if (selected >= 0 && v !== selected && routes.available) { routeTo = v; renderRoute(); return; }
+    if (setRoute(v)) return;
     select(v);
   };
   canvas.addEventListener("pointerup", release);
@@ -801,7 +841,7 @@
   }
   function choose(v) {
     find.value = ""; matches.innerHTML = ""; find.blur();
-    if (selected >= 0 && v !== selected && routes.available) { routeTo = v; renderRoute(); } else select(v);
+    if (!setRoute(v)) select(v);
     autoFit = false; flyTo({ x: x[v], y: y[v], k: Math.max(camera.k, 1.6) });
   }
   find.addEventListener("input", showMatches);
@@ -823,7 +863,7 @@
     else if (ev.key === "Escape") select(-1);
     else if (ev.key === "f" || ev.key === "F") flyTo(fitTarget());
     else if (ev.key === "?") document.getElementById("keys").showModal();
-    else if (/^[1-8]$/.test(ev.key)) { const l = lenses[+ev.key - 1]; if (l.available) { lens = l.key; applyLens(); } }
+    else if (/^[1-8]$/.test(ev.key)) setLens(lenses[+ev.key - 1].key);
   });
   document.getElementById("fit").addEventListener("click", () => flyTo(fitTarget()));
   document.getElementById("help").addEventListener("click", () => document.getElementById("keys").showModal());
@@ -863,8 +903,21 @@
     const until = now() + 1000; while (alpha >= 0.004 && now() < until) tick(); autoFit = false; Object.assign(camera, fitTarget());
   }
   else { const target = fitTarget(); camera.x = target.x; camera.y = target.y; camera.k = target.k * 2.2; }
-  // A small handle for automation and debugging; the page does not depend on it.
-  window.graphView = { data, select: v => select(v), route: v => { routeTo = v; renderRoute(); }, lens: k => { lens = k; applyLens(); }, settled: () => alpha < 0.004, screenOf: v => toScreen(x[v], y[v]), timings };
+  // The page's scripting contract, documented in docs/VISUALIZATION.md. Every call validates its input and reports
+  // whether it changed anything, so a host page (such as the playground) can drive the view safely.
+  applyHash(); hashReady = true; syncHash();
+  addEventListener("hashchange", applyHash);
+  window.graphView = Object.freeze({
+    data,
+    lenses: () => lenses.map(l => ({ key: l.key, name: l.name, available: l.available, why: l.available ? undefined : l.why })),
+    lens: key => setLens(key),
+    indexOf: label => data.labels.indexOf(label),
+    select: v => { if (v !== -1 && !isVertex(v)) return false; select(v); return true; },
+    route: v => setRoute(v),
+    settled: () => alpha < 0.004,
+    screenOf: v => (isVertex(v) ? toScreen(x[v], y[v]) : null),
+    timings, // diagnostics only; not part of the contract
+  });
   requestAnimationFrame(frame);
 })();
 </script>
