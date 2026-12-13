@@ -1,7 +1,8 @@
 name: Pages
 
-# Builds the documentation site from docs/ with Jekyll, adds the Blazor WebAssembly playground under /playground/,
-# and deploys both to GitHub Pages. Requires Settings > Pages > Source: GitHub Actions.
+# Builds the documentation site from docs/ with src/Net.Code.Graph.Site, adds the Blazor WebAssembly playground under
+# /playground/, and deploys both to GitHub Pages. The site build fails on any broken link, missing page or live graph
+# that does not render. Requires Settings > Pages > Source: GitHub Actions.
 on:
   push:
     branches:
@@ -29,12 +30,6 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      - name: Build documentation
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./docs
-          destination: ./_site
-
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -43,12 +38,16 @@ jobs:
       - name: Publish playground
         run: dotnet publish src/Net.Code.Graph.Playground/Net.Code.Graph.Playground.csproj --configuration Release --output playground
 
-      # The Jekyll step runs in a container and leaves _site owned by root.
       - name: Add playground to site
         run: |
-          sudo cp -r playground/wwwroot _site/playground
-          sudo sed -i 's|<base href="/" />|<base href="${{ steps.pages.outputs.base_path }}/playground/" />|' _site/playground/index.html
+          mkdir -p _site
+          cp -r playground/wwwroot _site/playground
+          sed -i 's|<base href="/" />|<base href="${{ steps.pages.outputs.base_path }}/playground/" />|' _site/playground/index.html
           grep -q '<base href="${{ steps.pages.outputs.base_path }}/playground/" />' _site/playground/index.html
+
+      # Runs after the playground is in place: the build keeps the playground folder and checks links into it.
+      - name: Build documentation
+        run: dotnet run --project src/Net.Code.Graph.Site --configuration Release -- docs _site --keep playground
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
