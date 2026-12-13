@@ -1,0 +1,470 @@
+using System.Globalization;
+using System.Text;
+using Net.Code.Graph.Formats;
+
+namespace Net.Code.Graph.Playground;
+
+/// <summary>Which vertices an analysis needs from the reader.</summary>
+internal enum AnalysisInput
+{
+    /// <summary>The analysis looks at the whole graph.</summary>
+    None,
+
+    /// <summary>The analysis starts from one vertex.</summary>
+    From,
+
+    /// <summary>The analysis runs between two vertices.</summary>
+    FromTo,
+}
+
+/// <summary>
+/// One question the playground can answer about a graph, with the graph view it shows the answer in.
+/// </summary>
+/// <param name="Key">The key used in playground links, such as <c>path</c>.</param>
+/// <param name="Title">The name shown in the question list.</param>
+/// <param name="Input">The vertices the question needs.</param>
+/// <param name="View">The graph view key that shows the answer (see <c>graphView.lens</c>).</param>
+/// <param name="DirectedOnly">Whether the question only applies to directed graphs.</param>
+internal sealed record Analysis(string Key, string Title, AnalysisInput Input, string View, bool DirectedOnly = false);
+
+/// <summary>
+/// The answer to an analysis: a sentence for the reader, the same question in C# and on the command line, and what
+/// the graph view should show.
+/// </summary>
+internal sealed record AnalysisResult(string Answer, string CSharp, string Cli, string View, string? From, string? To);
+
+/// <summary>
+/// The questions the playground answers, each computed with Net.Code.Graph and written out as the C# and the
+/// <c>graph</c> command that give the same answer.
+/// </summary>
+internal static class Analyses
+{
+    /// <summary>Gets every analysis, in the order the playground lists them.</summary>
+    public static IReadOnlyList<Analysis> All { get; } =
+    [
+        new("path", "Shortest path", AnalysisInput.FromTo, "structure"),
+        new("bfs", "Breadth-first order", AnalysisInput.From, "structure"),
+        new("dfs", "Depth-first order", AnalysisInput.From, "structure"),
+        new("order", "Topological order", AnalysisInput.None, "layers", DirectedOnly: true),
+        new("components", "Connected components", AnalysisInput.None, "components"),
+        new("cycles", "Cycles (strong components)", AnalysisInput.None, "cycles", DirectedOnly: true),
+        new("weak", "Cut vertices and bridges", AnalysisInput.None, "weak"),
+        new("tree", "Minimum spanning tree", AnalysisInput.None, "tree"),
+        new("matching", "Maximal matching", AnalysisInput.None, "structure"),
+        new("rank", "PageRank", AnalysisInput.None, "influence"),
+        new("coloring", "Coloring", AnalysisInput.None, "coloring"),
+    ];
+
+    /// <summary>Gets the analysis the playground opens with.</summary>
+    public static Analysis Default => All[0];
+
+    /// <summary>Finds an analysis by key.</summary>
+    /// <returns>The analysis, or <see langword="null"/> when the key is unknown.</returns>
+    public static Analysis? Find(string? key) => All.FirstOrDefault(analysis => analysis.Key == key);
+
+    /// <summary>Says why an analysis does not apply to a graph.</summary>
+    /// <returns>The reason, or <see langword="null"/> when it applies.</returns>
+    public static string? WhyUnavailable(Analysis analysis, PlaygroundGraph graph)
+    {
+        ArgumentNullException.ThrowIfNull(analysis);
+        ArgumentNullException.ThrowIfNull(graph);
+        if (graph.Document is null)
+        {
+            return "The graph could not be read.";
+        }
+
+        if (analysis.DirectedOnly && !graph.Document.IsDirected)
+        {
+            return $"{analysis.Title} applies to directed graphs.";
+        }
+
+        return analysis.Input != AnalysisInput.None && graph.Vertices.Count == 0 ? "The graph has no vertices." : null;
+    }
+
+    /// <summary>
+    /// Runs an analysis on a graph.
+    /// </summary>
+    /// <param name="analysis">The question.</param>
+    /// <param name="graph">A graph that was read without error.</param>
+    /// <param name="from">The start vertex, for analyses that need one.</param>
+    /// <param name="to">The end vertex, for analyses that need one.</param>
+    public static AnalysisResult Run(Analysis analysis, PlaygroundGraph graph, string? from, string? to)
+    {
+        ArgumentNullException.ThrowIfNull(analysis);
+        ArgumentNullException.ThrowIfNull(graph);
+        var document = graph.Document ?? throw new ArgumentException("The graph could not be read.", nameof(graph));
+        if (WhyUnavailable(analysis, graph) is { } reason)
+        {
+            return new(reason, string.Empty, string.Empty, "structure", null, null);
+        }
+
+        from = analysis.Input == AnalysisInput.None ? null : from ?? graph.Vertices[0];
+        to = analysis.Input == AnalysisInput.FromTo ? to ?? graph.Vertices[^1] : null;
+        var context = new Context(document, graph.WeightKey, graph.FileName);
+        try
+        {
+            var (answer, csharp, cli) = analysis.Key switch
+            {
+                "path" => ShortestPath(context, from!, to!),
+                "bfs" => Traversal(context, from!, breadthFirst: true),
+                "dfs" => Traversal(context, from!, breadthFirst: false),
+                "order" => TopologicalOrder(context),
+                "components" => Components(context),
+                "cycles" => Cycles(context),
+                "weak" => WeakPoints(context),
+                "tree" => SpanningTree(context),
+                "matching" => Matching(context),
+                "rank" => PageRank(context),
+                "coloring" => Coloring(context),
+                _ => throw new ArgumentOutOfRangeException(nameof(analysis), analysis.Key, "Unknown analysis."),
+            };
+            return new(answer, csharp, cli, analysis.View, from, to);
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
+            return new(Clean(exception), string.Empty, string.Empty, "structure", from, to);
+        }
+    }
+
+    private static (string, string, string) ShortestPath(Context context, string from, string to)
+    {
+        var document = context.Document;
+        var key = context.WeightKey;
+        object? path = (document.IsDirected, key) switch
+        {
+            (true, null) => document.DirectedGraph!.ShortestPath(from, to),
+            (true, _) => document.DirectedGraph!.ShortestPath(from, to, context.Weight),
+            (false, null) => document.UndirectedGraph!.ShortestPath(from, to),
+            (false, _) => document.UndirectedGraph!.ShortestPath(from, to, context.Weight),
+        };
+        var answer = path?.ToString() ?? $"There is no path from {from} to {to}{(document.IsDirected ? " along the edge directions" : string.Empty)}.";
+        var weight = key is null ? string.Empty : ", link => link.Weight";
+        var code = context.Code(CodeShape.AsRead, $"""
+            var path = graph.ShortestPath({Literal(from)}, {Literal(to)}{weight});
+            Console.WriteLine(path?.ToString() ?? "No path");
+            """);
+        var weightOption = key is null || key == GraphDocument.DefaultWeightKey ? string.Empty : $" --weight-key {Quote(key)}";
+        return (answer, code, context.Cli("run shortest-path", $"--source {Quote(from)} --target {Quote(to)}{weightOption}"));
+    }
+
+    private static (string, string, string) Traversal(Context context, string from, bool breadthFirst)
+    {
+        var document = context.Document;
+        IReadOnlyList<string> order = (document.IsDirected, breadthFirst) switch
+        {
+            (true, true) => document.DirectedGraph!.BreadthFirst(from).VisitOrder,
+            (true, false) => document.DirectedGraph!.DepthFirst(from).VisitOrder,
+            (false, true) => document.UndirectedGraph!.BreadthFirst(from).VisitOrder,
+            (false, false) => document.UndirectedGraph!.DepthFirst(from).VisitOrder,
+        };
+        var method = breadthFirst ? "BreadthFirst" : "DepthFirst";
+        var unreached = context.Vertices.Count - order.Count;
+        var answer = string.Join(" -> ", order) + (unreached > 0 ? $"{Environment.NewLine}{Count(unreached, "vertex", "vertices")} cannot be reached from {from}." : string.Empty);
+        var code = context.Code(CodeShape.AsRead, $"""
+            var order = graph.{method}({Literal(from)});
+            Console.WriteLine(string.Join(" -> ", order));
+            """);
+        return (answer, code, context.Cli("run traversal", $"--start {Quote(from)} --strategy {(breadthFirst ? "bfs" : "dfs")}"));
+    }
+
+    private static (string, string, string) TopologicalOrder(Context context)
+    {
+        var sort = context.Document.DirectedGraph!.TopologicalSort();
+        var answer = sort.HasCycle
+            ? $"There is no order: the graph has a cycle. These vertices are on it or wait for it: {string.Join(", ", context.InReadingOrder([[.. sort.CycleVertices]])[0])}."
+            : string.Join(" -> ", sort.Order);
+        var code = context.Code(CodeShape.AsRead, """
+            var sort = graph.TopologicalSort();
+            Console.WriteLine(sort.HasCycle
+                ? "Cycle through " + string.Join(", ", sort.CycleVertices)
+                : string.Join(" -> ", sort.Order));
+            """);
+        return (answer, code, context.Cli("run topological-sort"));
+    }
+
+    private static (string, string, string) Components(Context context)
+    {
+        var components = context.InReadingOrder(context.Directed.WeaklyConnectedComponents().Components);
+        var answer = $"{Count(components.Count, "component", "components")}: {string.Join(" ", components.Select(Set))}";
+        var note = context.Document.IsDirected
+            ? string.Empty
+            : "// Weak components ignore edge directions, so a directed graph with the same edges has the same components.\n";
+        var code = context.Code(CodeShape.Directed, $$"""
+            {{note}}var components = graph.WeaklyConnectedComponents();
+            foreach (var component in components.Components)
+            {
+                Console.WriteLine(string.Join(", ", component));
+            }
+            """);
+        return (answer, code, context.Cli("run components", "--kind weak"));
+    }
+
+    private static (string, string, string) Cycles(Context context)
+    {
+        var graph = context.Document.DirectedGraph!;
+        var cyclic = context.InReadingOrder(graph.StronglyConnectedComponents().Components
+            .Where(component => component.Count > 1 || graph.OutEdges(component[0]).Any(edge => edge.Target == component[0])));
+        var answer = cyclic.Count == 0
+            ? "The graph has no cycles: every strongly connected component is a single vertex."
+            : $"{Count(cyclic.Count, "strong component contains", "strong components contain")} a cycle: {string.Join(" ", cyclic.Select(Set))}";
+        var code = context.Code(CodeShape.AsRead, """
+            var cycles = graph.StronglyConnectedComponents().Components
+                .Where(c => c.Count > 1 || graph.OutEdges(c[0]).Any(e => e.Target == c[0]))
+                .ToList();
+            Console.WriteLine(cycles.Count == 0 ? "No cycles" : $"{cycles.Count} with a cycle:");
+            foreach (var component in cycles)
+            {
+                Console.WriteLine(string.Join(", ", component));
+            }
+            """);
+        return (answer, code, context.Cli("run components", "--kind strong"));
+    }
+
+    private static (string, string, string) WeakPoints(Context context)
+    {
+        var weak = context.Undirected.AnalyzeConnectivity();
+        var cut = weak.ArticulationPoints.Count == 0 ? "no cut vertices" : $"cut {(weak.ArticulationPoints.Count == 1 ? "vertex" : "vertices")} {string.Join(", ", weak.ArticulationPoints)}";
+        var bridges = weak.Bridges.Count == 0 ? "no bridges" : $"{(weak.Bridges.Count == 1 ? "bridge" : "bridges")} {string.Join(", ", weak.Bridges.Select(edge => $"{edge.Source} -- {edge.Target}"))}";
+        var answer = $"{char.ToUpperInvariant(cut[0])}{cut[1..]}; {bridges}.";
+        var code = context.Code(CodeShape.Undirected, """
+            var weak = graph.AnalyzeConnectivity();
+            Console.WriteLine("Cut vertices: " + string.Join(", ", weak.ArticulationPoints));
+            Console.WriteLine("Bridges: " + string.Join(", ", weak.Bridges.Select(b => $"{b.Source} -- {b.Target}")));
+            """);
+        return (answer, code, context.Cli("run cut-vertices") + Environment.NewLine + context.Cli("run bridges"));
+    }
+
+    private static (string, string, string) SpanningTree(Context context)
+    {
+        var forest = context.Undirected.KruskalMinimumSpanningForest(context.UndirectedWeight);
+        var edges = string.Join(", ", forest.Edges.Select(edge => context.WeightKey is null
+            ? $"{edge.Source} -- {edge.Target}"
+            : $"{edge.Source} -- {edge.Target} ({Number(context.UndirectedWeight(edge))})"));
+        var kind = forest.IsSpanningTree ? "Spanning tree" : $"Spanning forest of {forest.ComponentCount} trees";
+        var answer = $"{kind}, total weight {Number(forest.TotalWeight)}: {edges}";
+        var weight = context.WeightKey is null ? "_ => 1" : "link => link.Weight";
+        var code = context.Code(CodeShape.Undirected, $$$"""
+            var tree = graph.KruskalMinimumSpanningForest({{{weight}}});
+            Console.WriteLine($"Total weight {tree.TotalWeight}");
+            foreach (var edge in tree.Edges)
+            {
+                Console.WriteLine($"{edge.Source} -- {edge.Target}");
+            }
+            """);
+        return (answer, code, "# graph view draws the spanning tree (press 7 in the view):" + Environment.NewLine + $"graph view {context.FileName}");
+    }
+
+    private static (string, string, string) Matching(Context context)
+    {
+        var matching = context.Undirected.GreedyMaximalMatching();
+        var answer = matching.Size == 0
+            ? "The graph has no edges to match."
+            : $"{Count(matching.Size, "pair", "pairs")}: {string.Join(", ", matching.Edges.Select(edge => $"{edge.Source} -- {edge.Target}"))}";
+        var code = context.Code(CodeShape.Undirected, """
+            var matching = graph.GreedyMaximalMatching();
+            foreach (var pair in matching.Edges)
+            {
+                Console.WriteLine($"{pair.Source} -- {pair.Target}");
+            }
+            """);
+        return (answer, code, context.Cli("run maximal-matching"));
+    }
+
+    private static (string, string, string) PageRank(Context context)
+    {
+        var document = context.Document;
+        var rank = document.IsDirected ? document.DirectedGraph!.PageRank() : document.UndirectedGraph!.PageRank();
+        var top = rank.Scores.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal).Take(5);
+        var answer = string.Join(", ", top.Select(pair => $"{pair.Key} {pair.Value.ToString("0.000", CultureInfo.InvariantCulture)}"))
+            + (rank.Scores.Count > 5 ? ", …" : string.Empty);
+        var code = context.Code(CodeShape.AsRead, """
+            var rank = graph.PageRank();
+            foreach (var (vertex, score) in rank.Scores.OrderByDescending(pair => pair.Value))
+            {
+                Console.WriteLine($"{vertex} {score:0.000}");
+            }
+            """);
+        return (answer, code, context.Cli("run pagerank"));
+    }
+
+    private static (string, string, string) Coloring(Context context)
+    {
+        var coloring = context.Undirected.GreedyColoring();
+        var groups = context.InReadingOrder(coloring.Colors.GroupBy(pair => pair.Value).Select(group => group.Select(pair => pair.Key).ToList()))
+            .Select(Set);
+        var answer = $"{Count(coloring.ColorCount, "color", "colors")}: {string.Join(" ", groups)}";
+        var code = context.Code(CodeShape.Undirected, """
+            var coloring = graph.GreedyColoring();
+            foreach (var group in coloring.Colors.GroupBy(pair => pair.Value))
+            {
+                Console.WriteLine($"Color {group.Key}: {string.Join(", ", group.Select(pair => pair.Key))}");
+            }
+            """);
+        return (answer, code, context.Cli("run coloring"));
+    }
+
+    private static string Set(IReadOnlyList<string> vertices) => "{" + string.Join(", ", vertices) + "}";
+
+    private static string Count(int count, string singular, string plural) =>
+        $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+
+    private static string Number(double value) => value.ToString("G", CultureInfo.InvariantCulture);
+
+    private static string Literal(string value) =>
+        "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)
+            .Replace("\n", "\\n", StringComparison.Ordinal).Replace("\r", "\\r", StringComparison.Ordinal) + "\"";
+
+    private static string Quote(string value) =>
+        value.Length > 0 && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.') ? value : "\"" + value.Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
+
+    private static string Clean(Exception exception) =>
+        exception is ArgumentException { ParamName: { } name }
+            ? exception.Message.Replace($" (Parameter '{name}')", string.Empty, StringComparison.Ordinal)
+            : exception.Message;
+
+    /// <summary>How the generated C# builds the graph.</summary>
+    private enum CodeShape
+    {
+        /// <summary>Directed or undirected, as the text declares it.</summary>
+        AsRead,
+
+        /// <summary>Directed, whatever the text declares.</summary>
+        Directed,
+
+        /// <summary>Undirected; a directed graph contributes each connected pair once.</summary>
+        Undirected,
+    }
+
+    /// <summary>One graph, prepared for the analyses: its projections and the code that rebuilds it.</summary>
+    private sealed class Context(GraphDocument document, string? weightKey, string fileName)
+    {
+        private DirectedAdjacencyGraph<string, AttributedEdge>? _directed;
+        private UndirectedGraph<string, AttributedEdge>? _undirected;
+        private Dictionary<string, int>? _position;
+
+        public GraphDocument Document { get; } = document;
+
+        public string? WeightKey { get; } = weightKey;
+
+        public IReadOnlyList<string> Vertices { get; } = [.. document.Vertices];
+
+        public string FileName { get; } = fileName;
+
+        /// <summary>The graph as a directed graph; an undirected graph keeps each edge in the direction it was written.</summary>
+        public DirectedAdjacencyGraph<string, AttributedEdge> Directed => _directed ??= Document.IsDirected ? Document.DirectedGraph! : ToDirected();
+
+        /// <summary>The graph as an undirected graph; a directed graph keeps one edge per connected pair, the lightest.</summary>
+        public UndirectedGraph<string, AttributedEdge> Undirected => _undirected ??= Document.IsDirected ? ToUndirected() : Document.UndirectedGraph!;
+
+        /// <summary>Orders each group's vertices, and then the groups, by where the text first mentions them.</summary>
+        public IReadOnlyList<IReadOnlyList<string>> InReadingOrder(IEnumerable<IReadOnlyList<string>> groups)
+        {
+            _position ??= Vertices.Select((vertex, index) => (vertex, index)).ToDictionary(pair => pair.vertex, pair => pair.index, StringComparer.Ordinal);
+            var position = _position;
+            return [.. groups
+                .Select(group => (IReadOnlyList<string>)[.. group.OrderBy(vertex => position[vertex])])
+                .OrderBy(group => position[group[0]])];
+        }
+
+        public double Weight(AttributedEdge edge) =>
+            edge.TryGetNumber(WeightKey!, out var value) ? value : throw new ArgumentException($"Edge {edge.Source} -> {edge.Target} has no number for '{WeightKey}'.");
+
+        public double UndirectedWeight(AttributedEdge edge) => WeightKey is null ? 1 : Weight(edge);
+
+        public string Cli(string command, string arguments = "") => $"graph {command} --input {FileName}{(arguments.Length == 0 ? string.Empty : " " + arguments)}";
+
+        /// <summary>Writes a complete program: the graph, built with a collection expression, then the analysis.</summary>
+        public string Code(CodeShape shape, string analysis)
+        {
+            var directed = shape switch
+            {
+                CodeShape.Directed => true,
+                CodeShape.Undirected => false,
+                _ => Document.IsDirected,
+            };
+            var edges = (directed || !Document.IsDirected ? Document.Edges : Undirected.Edges).ToList();
+            var weighted = WeightKey is not null;
+            var code = new StringBuilder();
+            code.AppendLine("using Net.Code.Graph;");
+
+            code.AppendLine();
+            if (shape == CodeShape.Undirected && Document.IsDirected)
+            {
+                code.AppendLine("// This question is about an undirected graph, so each connected pair becomes one undirected edge.");
+            }
+
+            code.AppendLine(CultureInfo.InvariantCulture, $"var graph = Graph.{(directed ? "CreateDirected" : "CreateUndirected")}<{(weighted ? "string, Link" : "string")}>(");
+            code.AppendLine("[");
+            foreach (var edge in edges)
+            {
+                var weight = weighted ? ", " + Number(Weight(edge)) : string.Empty;
+                code.AppendLine(CultureInfo.InvariantCulture, $"    new({Literal(edge.Source)}, {Literal(edge.Target)}{weight}),");
+            }
+
+            code.AppendLine("]);");
+            var connected = edges.SelectMany(edge => new[] { edge.Source, edge.Target }).ToHashSet(StringComparer.Ordinal);
+            foreach (var vertex in Vertices.Where(vertex => !connected.Contains(vertex)))
+            {
+                code.AppendLine(CultureInfo.InvariantCulture, $"graph.AddVertex({Literal(vertex)});");
+            }
+
+            code.AppendLine();
+            code.AppendLine(analysis.ReplaceLineEndings("\n").TrimEnd());
+            if (weighted)
+            {
+                code.AppendLine();
+                code.AppendLine("record Link(string Source, string Target, double Weight) : IEdge<string>;");
+            }
+
+            return code.ToString().ReplaceLineEndings("\n");
+        }
+
+        private DirectedAdjacencyGraph<string, AttributedEdge> ToDirected()
+        {
+            var graph = Graph.CreateDirected<string, AttributedEdge>(StringComparer.Ordinal);
+            foreach (var vertex in Vertices)
+            {
+                graph.AddVertex(vertex);
+            }
+
+            foreach (var edge in Document.Edges)
+            {
+                graph.AddEdge(edge);
+            }
+
+            return graph;
+        }
+
+        private UndirectedGraph<string, AttributedEdge> ToUndirected()
+        {
+            var graph = Graph.CreateUndirected<string, AttributedEdge>(StringComparer.Ordinal);
+            foreach (var vertex in Vertices)
+            {
+                graph.AddVertex(vertex);
+            }
+
+            var lightest = new Dictionary<(string, string), AttributedEdge>();
+            var order = new List<(string, string)>();
+            foreach (var edge in Document.Edges)
+            {
+                var pair = string.CompareOrdinal(edge.Source, edge.Target) <= 0 ? (edge.Source, edge.Target) : (edge.Target, edge.Source);
+                if (!lightest.TryGetValue(pair, out var kept))
+                {
+                    order.Add(pair);
+                    lightest[pair] = edge;
+                }
+                else if (WeightKey is not null && Weight(edge) < Weight(kept))
+                {
+                    lightest[pair] = edge;
+                }
+            }
+
+            foreach (var pair in order)
+            {
+                graph.AddEdge(lightest[pair]);
+            }
+
+            return graph;
+        }
+    }
+}

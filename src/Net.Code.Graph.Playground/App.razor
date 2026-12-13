@@ -1,83 +1,131 @@
 @using Microsoft.JSInterop
 @inject IJSRuntime JS
+@inject NavigationManager Navigation
 @implements IDisposable
 
-<PageTitle>Net.Code.Graph playground</PageTitle>
+<PageTitle>Playground · Net.Code.Graph</PageTitle>
 
-<header>
-    <a class="brand" href="../">Net.Code.Graph</a>
-    <span class="tag">playground</span>
-    <nav>
-        <a href="../QUICKSTART.html">Quickstart</a>
-        <a href="../graph-theory/README.html">Graph theory</a>
+<header class="site-header">
+    <a class="brand" href="../"><span class="mark" aria-hidden="true"></span>Net.Code.Graph</a>
+    <nav aria-label="Site">
+        <a href="../graph-theory/">Learn</a>
+        <a href="../QUICKSTART.html">Library</a>
+        <a href="../GRAPH_CLI.html">Command line</a>
+        <a href="./" aria-current="page">Playground</a>
         <a href="https://github.com/jhgbrt/graph">GitHub</a>
     </nav>
 </header>
 
-<main>
-    <section class="editor">
-        <p class="intro">Edit a graph in DOT, GML or GraphML. Net.Code.Graph runs here in your browser: it reads the text, computes the analyses and draws the result.</p>
-
-        <label class="row">
-            Sample
-            <select value="@_sample" @onchange="ChooseSample">
-                @foreach (var name in Samples.Names)
-                {
-                    <option value="@name">@name</option>
-                }
-            </select>
-        </label>
-
-        <textarea spellcheck="false" aria-label="Graph text" @bind="_text" @bind:event="oninput" @bind:after="TextChanged"></textarea>
-
-        @if (_graph.Error is { } error)
-        {
-            <p class="status error" role="alert">@error</p>
-        }
-        else
-        {
-            <p class="status">@Summary</p>
-
-            <h2>Shortest path</h2>
-            <div class="row">
-                <select aria-label="From" value="@_source" @onchange="e => Route(e.Value as string, _target)">
-                    @foreach (var vertex in _graph.Vertices)
+<main class="playground">
+    <section class="panel" aria-label="Graph and question">
+        <div class="group">
+            <div class="group-head">
+                <h1>Graph</h1>
+                <select aria-label="Sample graph" value="@SampleValue" @onchange="ChooseSample">
+                    @if (_sample is null)
                     {
-                        <option value="@vertex">@vertex</option>
+                        <option value="">Your graph</option>
                     }
-                </select>
-                <span>to</span>
-                <select aria-label="To" value="@_target" @onchange="e => Route(_source, e.Value as string)">
-                    @foreach (var vertex in _graph.Vertices)
+                    @foreach (var name in Samples.Names)
                     {
-                        <option value="@vertex">@vertex</option>
+                        <option value="@name">@name</option>
                     }
                 </select>
             </div>
-            <p class="result">@_path</p>
+            <textarea spellcheck="false" aria-label="Graph text in DOT, GML or GraphML" @bind="_text" @bind:event="oninput" @bind:after="TextChanged"></textarea>
+            @if (_graph.Error is { } error)
+            {
+                <p class="status error" role="alert">@error</p>
+            }
+            else
+            {
+                <p class="status">@Summary</p>
+            }
+            <div class="actions">
+                <button type="button" @onclick="Share">@(_shared ? "Link copied" : "Copy link")</button>
+                <button type="button" @onclick="Download">Download @_graph.FileName</button>
+            </div>
+        </div>
 
-            <details>
-                <summary>The same in C#</summary>
-                <button type="button" class="copy" @onclick="CopyCode">@(_copied ? "Copied" : "Copy")</button>
-                <pre><code>@_code</code></pre>
-            </details>
+        @if (_graph.Error is null)
+        {
+            <div class="group">
+                <div class="group-head">
+                    <h2>Ask</h2>
+                    <select aria-label="Question" value="@_analysis.Key" @onchange="ChooseAnalysis">
+                        @foreach (var analysis in Analyses.All)
+                        {
+                            var why = Analyses.WhyUnavailable(analysis, _graph);
+                            <option value="@analysis.Key" disabled="@(why is not null)" title="@why">@analysis.Title</option>
+                        }
+                    </select>
+                </div>
+
+                @if (_analysis.Input != AnalysisInput.None)
+                {
+                    <div class="vertices">
+                        <label>
+                            <span>@(_analysis.Input == AnalysisInput.FromTo ? "From" : "Start at")</span>
+                            <select value="@_source" @onchange="e => ChooseVertices(e.Value as string, _target)">
+                                @foreach (var vertex in _graph.Vertices)
+                                {
+                                    <option value="@vertex">@vertex</option>
+                                }
+                            </select>
+                        </label>
+                        @if (_analysis.Input == AnalysisInput.FromTo)
+                        {
+                            <label>
+                                <span>To</span>
+                                <select value="@_target" @onchange="e => ChooseVertices(_source, e.Value as string)">
+                                    @foreach (var vertex in _graph.Vertices)
+                                    {
+                                        <option value="@vertex">@vertex</option>
+                                    }
+                                </select>
+                            </label>
+                        }
+                    </div>
+                    <p class="hint">Or click vertices in the view.</p>
+                }
+
+                <output class="answer" aria-live="polite">@_result?.Answer</output>
+
+                @if (_result is { CSharp.Length: > 0 } result)
+                {
+                    <div class="tabs" role="tablist">
+                        <button type="button" role="tab" aria-selected="@(_tab == Tab.CSharp ? "true" : "false")" @onclick="() => SelectTab(Tab.CSharp)">C#</button>
+                        <button type="button" role="tab" aria-selected="@(_tab == Tab.Cli ? "true" : "false")" @onclick="() => SelectTab(Tab.Cli)">Command line</button>
+                        <button type="button" class="copy" @onclick="CopyCode">@(_copied ? "Copied" : "Copy")</button>
+                    </div>
+                    <pre class="code" role="tabpanel"><code>@(_tab == Tab.CSharp ? result.CSharp : result.Cli)</code></pre>
+                }
+            </div>
         }
     </section>
 
-    <iframe title="Graph view" srcdoc="@_view"></iframe>
+    <iframe id="graph-view" title="Graph view" srcdoc="@_view"></iframe>
 </main>
 
 @code {
-    private string _sample = Samples.Default;
+    private enum Tab { CSharp, Cli }
+
+    private string? _sample = Samples.Default;
     private string _text = Samples.Read(Samples.Default);
     private PlaygroundGraph _graph = PlaygroundGraph.Failed("Loading…");
+    private Analysis _analysis = Analyses.Default;
+    private AnalysisResult? _result;
     private string _view = string.Empty;
     private string? _source;
     private string? _target;
-    private string _path = string.Empty;
-    private string _code = string.Empty;
+    private Tab _tab = Tab.CSharp;
     private bool _copied;
+    private bool _shared;
+    private bool _viewStale = true;
     private CancellationTokenSource? _pending;
+    private DotNetObjectReference<App>? _self;
+
+    private string SampleValue => _sample ?? string.Empty;
 
     private string Summary
     {
@@ -90,18 +138,127 @@
         }
     }
 
-    protected override void OnInitialized() => Load();
+    protected override void OnInitialized()
+    {
+        var link = PlaygroundLink.Parse(new Uri(Navigation.Uri).Query);
+        if (link.Graph is not null)
+        {
+            _sample = null;
+            _text = link.Graph;
+        }
+        else if (link.Sample is not null && Samples.Names.Contains(link.Sample))
+        {
+            _sample = link.Sample;
+            _text = Samples.Read(link.Sample);
+        }
+
+        _analysis = Analyses.Find(link.Ask) ?? Analyses.Default;
+        _source = link.From;
+        _target = link.To;
+        Load();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            if (firstRender)
+            {
+                _self = DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("playground.init", _self);
+            }
+
+            if (_viewStale && _result is not null)
+            {
+                _viewStale = false;
+                await JS.InvokeVoidAsync("playground.show", _result.View, _result.From, _result.To);
+                await JS.InvokeVoidAsync("playground.setQuery", CurrentLink().ToQuery());
+            }
+        }
+        catch (JSException)
+        {
+            // Without the script the page still works; the view just opens in its default state.
+        }
+    }
+
+    /// <summary>Called by the view when the reader clicks vertices, so the question follows the clicks.</summary>
+    [JSInvokable]
+    public async Task OnViewSelection(string? from, string? to)
+    {
+        if (_analysis.Input == AnalysisInput.None || from is null || _graph.Error is not null)
+        {
+            return;
+        }
+
+        _source = from;
+        if (_analysis.Input == AnalysisInput.FromTo && to is not null)
+        {
+            _target = to;
+        }
+
+        _result = Analyses.Run(_analysis, _graph, _source, _target);
+        _copied = false;
+        StateHasChanged();
+        try
+        {
+            await JS.InvokeVoidAsync("playground.setQuery", CurrentLink().ToQuery());
+        }
+        catch (JSException)
+        {
+            // The address stays as it was; the link button still copies the current state.
+        }
+    }
+
+    private PlaygroundLink CurrentLink() => new()
+    {
+        Sample = _sample,
+        Graph = _sample is null ? _text : null,
+        Ask = _analysis == Analyses.Default ? null : _analysis.Key,
+        From = _analysis.Input == AnalysisInput.None ? null : _source,
+        To = _analysis.Input == AnalysisInput.FromTo ? _target : null,
+    };
+
+    private void SelectTab(Tab tab)
+    {
+        _tab = tab;
+        _copied = false;
+    }
 
     private void ChooseSample(ChangeEventArgs e)
     {
-        _sample = e.Value as string ?? Samples.Default;
-        _text = Samples.Read(_sample);
+        if (e.Value is not string name || !Samples.Names.Contains(name))
+        {
+            return;
+        }
+
+        _sample = name;
+        _text = Samples.Read(name);
+        _source = null;
+        _target = null;
         Load();
+    }
+
+    private void ChooseAnalysis(ChangeEventArgs e)
+    {
+        _analysis = Analyses.Find(e.Value as string) ?? Analyses.Default;
+        Ask();
+    }
+
+    private void ChooseVertices(string? source, string? target)
+    {
+        _source = source;
+        _target = target;
+        Ask();
     }
 
     /// <summary>Waits for a pause in typing, so the view does not restart on every key.</summary>
     private async Task TextChanged()
     {
+        if (_sample is not null && _text != Samples.Read(_sample))
+        {
+            _sample = null;
+        }
+
         _pending?.Cancel();
         _pending?.Dispose();
         _pending = new CancellationTokenSource();
@@ -122,42 +279,63 @@
         _graph = GraphPlayground.Load(_text);
         if (_graph.Error is not null)
         {
+            _result = null;
             return;
         }
 
         _view = _graph.Html;
-        var vertices = _graph.Vertices;
-        Route(
-            _source is not null && vertices.Contains(_source) ? _source : vertices.FirstOrDefault(),
-            _target is not null && vertices.Contains(_target) ? _target : vertices.LastOrDefault());
-    }
-
-    private void Route(string? source, string? target)
-    {
-        _source = source;
-        _target = target;
-        _copied = false;
-        if (source is null || target is null)
+        if (Analyses.WhyUnavailable(_analysis, _graph) is not null)
         {
-            _path = "Add a vertex to find paths.";
-            _code = string.Empty;
-            return;
+            _analysis = Analyses.Default;
         }
 
-        _path = GraphPlayground.DescribeShortestPath(_graph, source, target);
-        _code = GraphPlayground.ToCSharp(_graph, source, target);
+        Ask();
+    }
+
+    private void Ask()
+    {
+        var vertices = _graph.Vertices;
+        _source = _source is not null && vertices.Contains(_source) ? _source : vertices.FirstOrDefault();
+        _target = _target is not null && vertices.Contains(_target) ? _target : vertices.LastOrDefault();
+        _result = Analyses.Run(_analysis, _graph, _source, _target);
+        _copied = false;
+        _shared = false;
+        _viewStale = true;
     }
 
     private async Task CopyCode()
     {
+        if (_result is not null)
+        {
+            _copied = await Copy(_tab == Tab.CSharp ? _result.CSharp : _result.Cli);
+        }
+    }
+
+    private async Task Share() => _shared = await Copy(Navigation.BaseUri + CurrentLink().ToQuery());
+
+    private async Task Download()
+    {
         try
         {
-            await JS.InvokeVoidAsync("navigator.clipboard.writeText", _code);
-            _copied = true;
+            await JS.InvokeVoidAsync("playground.download", _graph.FileName, _text);
         }
         catch (JSException)
         {
-            // The browser refused clipboard access; the code stays selectable in the panel.
+            // The browser refused the download; the text stays in the editor.
+        }
+    }
+
+    private async Task<bool> Copy(string text)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            return true;
+        }
+        catch (JSException)
+        {
+            // The browser refused clipboard access; the text stays selectable on the page.
+            return false;
         }
     }
 
@@ -165,5 +343,6 @@
     {
         _pending?.Cancel();
         _pending?.Dispose();
+        _self?.Dispose();
     }
 }

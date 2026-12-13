@@ -1,13 +1,16 @@
-/* Matches the dark palette of the graph view in the frame next to it. */
+/* The playground uses the dark palette of the graph view in its frame, and the header of the documentation site. */
 :root {
     color-scheme: dark;
     --bg: #071820;
     --panel: #0b2230;
+    --raised: #0f2b3b;
     --line: #1c3a4a;
     --text: #d8e8ee;
     --muted: #8aa6b2;
     --accent: #6fe3f0;
+    --accent-ink: #04222a;
     --error: #ff8a80;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
@@ -17,49 +20,73 @@ html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text);
 
 #app { height: 100%; display: flex; flex-direction: column; }
 
-header {
-    display: flex; align-items: center; gap: .75rem;
-    padding: .6rem 1rem; border-bottom: 1px solid var(--line);
-}
-header .brand { color: var(--text); font-weight: 600; text-decoration: none; }
-header .tag { color: var(--bg); background: var(--accent); border-radius: 999px; padding: 0 .5rem; font-size: .8rem; }
-header nav { margin-left: auto; display: flex; gap: 1rem; }
 a { color: var(--accent); }
 
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 420px) 1fr; }
+/* Site header, kept in step with docs/assets/site.css. */
+.site-header {
+    display: flex; align-items: center; gap: 1.5rem;
+    height: 3.25rem; padding: 0 1.25rem; flex: none;
+    background: rgba(7, 24, 32, 0.92); border-bottom: 1px solid var(--line);
+}
+.site-header .brand { display: flex; align-items: center; gap: .55rem; color: var(--text); font-weight: 650; text-decoration: none; letter-spacing: .01em; }
+.site-header .mark { width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--accent); box-shadow: 0 0 0 3px rgba(111, 227, 240, .18), inset 0 0 0 3px var(--bg), inset 0 0 0 6px var(--accent); }
+.site-header nav { display: flex; gap: .25rem; margin-left: auto; overflow-x: auto; }
+.site-header nav a { color: var(--muted); text-decoration: none; padding: .35rem .7rem; border-radius: 6px; white-space: nowrap; font-size: .92rem; }
+.site-header nav a:hover { color: var(--text); background: var(--raised); }
+.site-header nav a[aria-current="page"] { color: var(--accent-ink); background: var(--accent); }
 
-.editor {
-    display: flex; flex-direction: column; gap: .6rem;
+.playground { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(340px, 440px) 1fr; }
+
+.panel {
+    display: flex; flex-direction: column; gap: 1rem;
     padding: 1rem; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line);
 }
-.intro, .status { color: var(--muted); margin: 0; font-size: .9rem; }
-.status.error { color: var(--error); white-space: pre-wrap; }
-.row { display: flex; align-items: center; gap: .5rem; }
-h2 { font-size: 1rem; margin: .6rem 0 0; }
+
+.group { display: flex; flex-direction: column; gap: .55rem; }
+.group + .group { border-top: 1px solid var(--line); padding-top: 1rem; }
+.group-head { display: flex; align-items: center; gap: .75rem; }
+.group-head h1, .group-head h2 { font-size: .8rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; min-width: 3.2rem; }
 
 select, textarea, button {
     font: inherit; color: var(--text); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 6px; padding: .3rem .5rem;
+    border: 1px solid var(--line); border-radius: 6px; padding: .35rem .55rem;
 }
 select { flex: 1; min-width: 0; }
+option:disabled { color: #4f6b77; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
 textarea {
-    min-height: 16rem; flex: 1 0 16rem; resize: vertical;
-    font-family: "Cascadia Code", Consolas, monospace; font-size: .85rem; line-height: 1.45;
+    font-variant-ligatures: none;
+    min-height: 14rem; flex: 1 0 14rem; resize: vertical;
+    font-family: var(--mono); font-size: .84rem; line-height: 1.5; tab-size: 2;
 }
-select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-.result { margin: 0; font-family: "Cascadia Code", Consolas, monospace; font-size: .9rem; }
+.status, .hint { color: var(--muted); margin: 0; font-size: .86rem; }
+.status.error { color: var(--error); white-space: pre-wrap; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.actions button { font-size: .85rem; }
 
-details { position: relative; border: 1px solid var(--line); border-radius: 6px; padding: .5rem; }
-summary { cursor: pointer; }
-.copy { position: absolute; top: .35rem; right: .5rem; cursor: pointer; font-size: .8rem; }
-pre { margin: .5rem 0 0; overflow-x: auto; font-size: .8rem; line-height: 1.4; }
+.vertices { display: flex; gap: .75rem; }
+.vertices label { flex: 1; display: flex; flex-direction: column; gap: .25rem; font-size: .8rem; color: var(--muted); }
 
-iframe { width: 100%; height: 100%; border: 0; display: block; }
+.answer {
+    display: block; white-space: pre-wrap; font-family: var(--mono); font-variant-ligatures: none; font-size: .9rem; line-height: 1.5;
+    padding: .7rem .8rem; border-radius: 8px; background: var(--raised); border-left: 3px solid var(--accent);
+}
 
-@media (max-width: 800px) {
-    main { grid-template-columns: 1fr; grid-template-rows: auto 70vh; }
-    .editor { border-right: 0; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; align-items: center; gap: .25rem; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-radius: 6px 6px 0 0; background: none; color: var(--muted); padding: .4rem .7rem; font-size: .85rem; }
+.tabs button[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.tabs .copy { margin-left: auto; color: var(--accent); }
+pre.code { margin: 0; padding: .7rem .8rem; overflow-x: auto; font-family: var(--mono); font-variant-ligatures: none; font-size: .78rem; line-height: 1.45; background: var(--bg); border-radius: 0 0 8px 8px; border: 1px solid var(--line); border-top: 0; }
+
+iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+
+@media (max-width: 860px) {
+    .site-header { gap: .75rem; }
+    .playground { grid-template-columns: 1fr; grid-template-rows: auto 75vh; overflow-y: auto; }
+    .panel { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
 }
 
 #blazor-error-ui {

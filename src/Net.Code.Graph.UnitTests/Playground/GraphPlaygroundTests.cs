@@ -13,6 +13,9 @@ public sealed class GraphPlaygroundTests
         }
         """;
 
+    private static AnalysisResult Ask(string text, string key, string? from = null, string? to = null) =>
+        Analyses.Run(Analyses.Find(key)!, GraphPlayground.Load(text), from, to);
+
     [Fact]
     public void Load_renders_a_view_and_infers_the_weight_key()
     {
@@ -20,6 +23,7 @@ public sealed class GraphPlaygroundTests
 
         Assert.Null(graph.Error);
         Assert.Equal("weight", graph.WeightKey);
+        Assert.Equal("graph.dot", graph.FileName);
         Assert.Equal(["A", "B", "C"], graph.Vertices);
         Assert.StartsWith("<!DOCTYPE html>", graph.Html.TrimStart(), StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<title>Roads</title>", graph.Html, StringComparison.Ordinal);
@@ -45,56 +49,60 @@ public sealed class GraphPlaygroundTests
         Assert.Null(graph.Document);
         Assert.Empty(graph.Html);
         Assert.Empty(graph.Vertices);
+        Assert.All(Analyses.All, analysis => Assert.NotNull(Analyses.WhyUnavailable(analysis, graph)));
     }
 
     [Fact]
     public void Shortest_path_uses_weights_when_the_graph_has_them()
     {
-        var graph = GraphPlayground.Load(WeightedDot);
+        var result = Ask(WeightedDot, "path", "A", "C");
 
-        Assert.Equal("A -> B -> C (cost 4.5)", GraphPlayground.DescribeShortestPath(graph, "A", "C"));
+        Assert.Equal("A -> B -> C (cost 4.5)", result.Answer);
+        Assert.Equal(("A", "C"), (result.From, result.To));
+        Assert.Equal("graph run shortest-path --input graph.dot --source A --target C", result.Cli);
     }
 
     [Fact]
-    public void Shortest_path_counts_steps_in_an_unweighted_graph()
-    {
-        var graph = GraphPlayground.Load("graph G { A -- B; B -- C; A -- D; D -- C; }");
-
-        Assert.Equal("A -> B -> C (cost 2)", GraphPlayground.DescribeShortestPath(graph, "A", "C"));
-    }
+    public void Shortest_path_counts_steps_in_an_unweighted_graph() =>
+        Assert.Equal("A -> B -> C (cost 2)", Ask("graph G { A -- B; B -- C; A -- D; D -- C; }", "path", "A", "C").Answer);
 
     [Fact]
-    public void Shortest_path_says_when_there_is_none()
-    {
-        var graph = GraphPlayground.Load("digraph G { A -> B; C; }");
-
-        Assert.Equal("There is no path from B to A.", GraphPlayground.DescribeShortestPath(graph, "B", "A"));
-    }
+    public void Shortest_path_says_when_there_is_none() =>
+        Assert.Equal("There is no path from B to A along the edge directions.", Ask("digraph G { A -> B; C; }", "path", "B", "A").Answer);
 
     [Fact]
     public void Shortest_path_explains_negative_weights_instead_of_throwing()
     {
-        var graph = GraphPlayground.Load("digraph G { A -> B [weight=-1]; }");
+        var result = Ask("digraph G { A -> B [weight=-1]; }", "path", "A", "B");
 
-        Assert.Null(graph.Error);
-        Assert.Equal("Edge weights must be non-negative.", GraphPlayground.DescribeShortestPath(graph, "A", "B"));
+        Assert.Equal("Edge weights must be non-negative.", result.Answer);
+        Assert.Empty(result.CSharp);
+    }
+
+    [Fact]
+    public void Questions_without_vertices_default_to_the_first_and_last_vertex()
+    {
+        var result = Ask(WeightedDot, "path");
+
+        Assert.Equal(("A", "C"), (result.From, result.To));
     }
 
     [Fact]
     public void CSharp_for_a_weighted_graph_uses_a_record_edge_and_the_weight()
     {
-        var code = GraphPlayground.ToCSharp(GraphPlayground.Load(WeightedDot), "A", "C");
+        var code = Ask(WeightedDot, "path", "A", "C").CSharp;
 
         Assert.Contains("var graph = Graph.CreateDirected<string, Link>(", code, StringComparison.Ordinal);
         Assert.Contains("    new(\"B\", \"C\", 2.5),", code, StringComparison.Ordinal);
         Assert.Contains("var path = graph.ShortestPath(\"A\", \"C\", link => link.Weight);", code, StringComparison.Ordinal);
         Assert.Contains("record Link(string Source, string Target, double Weight) : IEdge<string>;", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("\r", code, StringComparison.Ordinal);
     }
 
     [Fact]
     public void CSharp_for_an_unweighted_undirected_graph_uses_default_edges_and_adds_isolated_vertices()
     {
-        var code = GraphPlayground.ToCSharp(GraphPlayground.Load("graph G { A -- \"say \\\"hi\\\"\"; Lonely; }"), "A", "Lonely");
+        var code = Ask("graph G { A -- \"say \\\"hi\\\"\"; Lonely; }", "path", "A", "Lonely").CSharp;
 
         Assert.Contains("var graph = Graph.CreateUndirected<string>(", code, StringComparison.Ordinal);
         Assert.Contains("    new(\"A\", \"say \\\"hi\\\"\"),", code, StringComparison.Ordinal);
@@ -103,7 +111,7 @@ public sealed class GraphPlaygroundTests
     }
 
     [Theory]
-    [InlineData("""
+    [InlineData("graph.graphml", """
         <graphml xmlns="http://graphml.graphdrawing.org/xmlns">
           <key id="weight" for="edge" attr.name="weight" attr.type="double" />
           <graph edgedefault="directed">
@@ -114,7 +122,7 @@ public sealed class GraphPlaygroundTests
           </graph>
         </graphml>
         """)]
-    [InlineData("""
+    [InlineData("graph.gml", """
         graph [
           directed 1
           node [ id "A" ]
@@ -125,19 +133,117 @@ public sealed class GraphPlaygroundTests
           edge [ source "A" target "C" weight 10 ]
         ]
         """)]
-    public void GraphML_and_GML_are_detected_from_the_text_alone(string text)
+    public void GraphML_and_GML_are_detected_from_the_text_alone(string fileName, string text)
     {
         var graph = GraphPlayground.Load(text);
+        var result = Analyses.Run(Analyses.Default, graph, "A", "C");
 
         Assert.Null(graph.Error);
         Assert.True(graph.Document!.IsDirected);
-        Assert.Equal("A -> B -> C (cost 3)", GraphPlayground.DescribeShortestPath(graph, "A", "C"));
+        Assert.Equal(fileName, graph.FileName);
+        Assert.Equal("A -> B -> C (cost 3)", result.Answer);
+        Assert.Contains("--input " + fileName, result.Cli, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Every_sample_loads()
+    public void Traversals_list_the_visit_order_and_say_what_they_cannot_reach()
+    {
+        const string text = "digraph G { A -> B; A -> C; B -> D; E; }";
+
+        Assert.Equal($"A -> B -> C -> D{Environment.NewLine}1 vertex cannot be reached from A.", Ask(text, "bfs", "A").Answer);
+        Assert.StartsWith("A -> B -> D -> C", Ask(text, "dfs", "A").Answer, StringComparison.Ordinal);
+        Assert.Equal("graph run traversal --input graph.dot --start A --strategy dfs", Ask(text, "dfs", "A").Cli);
+        Assert.Null(Ask(text, "bfs", "A").To);
+    }
+
+    [Fact]
+    public void Topological_order_lists_the_order_or_names_the_cycle()
+    {
+        Assert.Equal("Build -> Test -> Ship", Ask("digraph G { Build -> Test; Test -> Ship; }", "order").Answer);
+        Assert.StartsWith("There is no order:", Ask("digraph G { A -> B; B -> A; }", "order").Answer, StringComparison.Ordinal);
+        Assert.Equal("layers", Ask("digraph G { A -> B; }", "order").View);
+    }
+
+    [Theory]
+    [InlineData("order")]
+    [InlineData("cycles")]
+    public void Directed_only_questions_explain_why_they_do_not_apply_to_undirected_graphs(string key)
+    {
+        var graph = GraphPlayground.Load("graph G { A -- B; }");
+
+        Assert.NotNull(Analyses.WhyUnavailable(Analyses.Find(key)!, graph));
+        Assert.Empty(Analyses.Run(Analyses.Find(key)!, graph, null, null).CSharp);
+    }
+
+    [Fact]
+    public void Components_work_for_directed_and_undirected_graphs()
+    {
+        Assert.Equal("2 components: {A, B} {D, C}", Ask("digraph G { A -> B; D -> C; }", "components").Answer);
+        var undirected = Ask("graph G { A -- B; C; }", "components");
+        Assert.Equal("2 components: {A, B} {C}", undirected.Answer);
+        Assert.Contains("Graph.CreateDirected<string>(", undirected.CSharp, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Cycles_report_only_the_strong_components_that_contain_one()
+    {
+        Assert.Equal("1 strong component contains a cycle: {A, B, C}", Ask("digraph G { A -> B; B -> C; C -> A; C -> D; }", "cycles").Answer);
+        Assert.StartsWith("The graph has no cycles", Ask("digraph G { A -> B; }", "cycles").Answer, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Weak_points_list_cut_vertices_and_bridges()
+    {
+        var result = Ask(Samples.Read("cut-vertex-bridge"), "weak");
+
+        Assert.Equal("Cut vertices B, C, E; bridges A -- B, B -- C, C -- D, C -- E, E -- F.", result.Answer);
+        Assert.Equal("weak", result.View);
+        Assert.Contains("graph run bridges --input graph.dot", result.Cli, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Undirected_questions_on_a_directed_graph_use_each_connected_pair_once_and_say_so()
+    {
+        var result = Ask("digraph G { A -> B [weight=4]; B -> A [weight=1]; B -> C [weight=2]; }", "tree");
+
+        Assert.Equal("Spanning tree, total weight 3: B -- A (1), B -- C (2)", result.Answer);
+        Assert.Contains("Graph.CreateUndirected<string, Link>(", result.CSharp, StringComparison.Ordinal);
+        Assert.Contains("each connected pair becomes one undirected edge", result.CSharp, StringComparison.Ordinal);
+        Assert.Contains("    new(\"B\", \"A\", 1),", result.CSharp, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Matching_rank_and_coloring_answer_in_one_line()
+    {
+        Assert.Equal("2 pairs: U1 -- V1, U2 -- V2", Ask("graph G { U1 -- V1; U1 -- V2; U2 -- V2; }", "matching").Answer);
+        Assert.StartsWith("Hub ", Ask("digraph G { A -> Hub; B -> Hub; C -> Hub; Hub -> A; }", "rank").Answer, StringComparison.Ordinal);
+        Assert.Equal("2 colors: {A, C} {B}", Ask("graph G { A -- B; B -- C; }", "coloring").Answer);
+    }
+
+    [Fact]
+    public void Every_question_answers_every_sample_with_code_and_a_command()
     {
         Assert.Contains(Samples.Default, Samples.Names);
-        Assert.All(Samples.Names, name => Assert.Null(GraphPlayground.Load(Samples.Read(name)).Error));
+        foreach (var name in Samples.Names)
+        {
+            var graph = GraphPlayground.Load(Samples.Read(name));
+            Assert.Null(graph.Error);
+            foreach (var analysis in Analyses.All.Where(analysis => Analyses.WhyUnavailable(analysis, graph) is null))
+            {
+                var result = Analyses.Run(analysis, graph, null, null);
+                Assert.False(string.IsNullOrWhiteSpace(result.Answer), $"{analysis.Key} on {name}");
+                Assert.StartsWith("using Net.Code.Graph;", result.CSharp, StringComparison.Ordinal);
+                Assert.Contains("graph ", result.Cli, StringComparison.Ordinal);
+            }
+        }
+    }
+
+    [Fact]
+    public void Analysis_keys_are_unique_and_found_by_key()
+    {
+        Assert.Equal(Analyses.All.Count, Analyses.All.Select(analysis => analysis.Key).Distinct(StringComparer.Ordinal).Count());
+        Assert.Same(Analyses.All[3], Analyses.Find(Analyses.All[3].Key));
+        Assert.Null(Analyses.Find("nope"));
+        Assert.Null(Analyses.Find(null));
     }
 }

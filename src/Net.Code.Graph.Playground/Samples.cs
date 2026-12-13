@@ -10,7 +10,7 @@ internal static class Samples
     private const string Prefix = "samples/";
 
     /// <summary>The sample to open first.</summary>
-    public const string Default = "route-map";
+    public const string Default = "city-routes";
 
     /// <summary>Sample names, without folder or extension, in alphabetical order.</summary>
     public static IReadOnlyList<string> Names { get; } =
