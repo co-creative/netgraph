@@ -174,7 +174,7 @@ M:Method:System.String ToString()
 M:Property:TVertex Source
 M:Property:TVertex Target
 T:Net.Code.Graph.FlowAlgorithmsFacade<TVertex, TEdge>
-M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarp(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector)
+M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarp(TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.Graph
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Edge<TVertex>> CreateDirected<TVertex>(System.Collections.Generic.IEnumerable<Net.Code.Graph.Edge<TVertex>> edges, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Edge<TVertex>> CreateDirected<TVertex>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
@@ -253,7 +253,7 @@ T:Net.Code.Graph.MatchingExtensions
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Boolean> isLeftPartition, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.MaximumFlowExtensions
-M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector)
+M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.MinimumSpanningTreeExtensions
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> KruskalMinimumSpanningForest<TVertex, TEdge, TCost>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight)
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> PrimMinimumSpanningForest<TVertex, TEdge, TCost>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight)

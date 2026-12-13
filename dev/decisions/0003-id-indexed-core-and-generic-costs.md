@@ -46,6 +46,12 @@ Three facade members broke the rule and were renamed: `Matching().GreedyMaximalM
 
 Collections exposed by results are now read-only views. Before this change, a caller could cast `SearchResult.Path`, `GraphPath.Vertices`, `MinimumSpanningForestResult.Edges` and similar properties back to an array, `List<T>`, `HashSet<T>` or `Dictionary<TKey, TValue>` and change the result, including cached paths that later readers share. Each result now wraps its collections once, when it is created or when they are first read, so reads do not allocate. A cast to `T[]` now fails, and a cast to `IList<T>`, `ICollection<T>` or `IDictionary<TKey, TValue>` gives a collection whose mutators throw `NotSupportedException`.
 
+## Addendum: flow, matching, coloring, measurements, ranking, resilience and Eulerian traversal
+
+These families moved to the core one at a time. Before each move, the dictionary-based implementation was copied into the test project (`Oracles/Legacy*.cs`), and randomized differential tests compare it with the new code on several hundred multigraphs with parallel edges, self-loops and isolated vertices, for `int`, `string`, record-struct and class vertices with a custom comparer. Results, their order, tie-breaking and exceptions are unchanged, with the exceptions listed here.
+
+- **Flow partitions use the graph's comparer.** `EdmondsKarpMaxFlow` built its sink partition and its minimum cut by testing membership in an array of the source partition with `Enumerable.Contains`, which uses the default equality of `TVertex`, not the graph's comparer. When the caller passed a source vertex that was equal to the graph's vertex but a different instance, as a custom comparer allows, that vertex appeared in both partitions and the edges leaving it were missing from the minimum cut. The source partition also held the caller's instance instead of the graph's. The core uses vertex ids, so the source vertex is in the source partition only, as the graph's instance, and its edges are in the cut. The oracle carries the same fix, marked in its code, so the differential tests compare everything else.
+
 ## Consequences
 
 Algorithms hash each vertex argument once, at the boundary, and then work on plain arrays. Results store arrays and translate ids back to vertices only when they are read. The cost is a stricter contract: the vertex comparer is fixed when the graph is created, and code that relied on infinite distances must check for `null` instead.
