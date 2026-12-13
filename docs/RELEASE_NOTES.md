@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+Views let an algorithm run on another reading of a graph without building a new one: `Reversed()` turns every edge of a directed graph around, `AsUndirected()` reads a directed graph as undirected, and `Subgraph(...)` keeps the vertices and edges that match predicates, or a given set of vertices and the edges between them. Views copy nothing, follow later changes to the graph, and can be combined ([How graphs work](GRAPH_MODEL.md#views)).
+
 All-pairs shortest paths return the same `GraphPath` as the single-source algorithms: `PathBetween` and `TryGetPath` on the result of `FloydWarshall` and `Johnson` give the vertices, the edges and the cost of the path, so parallel edges are told apart. The result type gains the edge type as a parameter, `AllPairsShortestPathResult<TVertex, TEdge, TCost>`; code that wrote the type out needs the extra argument, and code that used `var` compiles unchanged.
 
 ## 0.1.0-alpha.2

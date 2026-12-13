@@ -1,6 +1,6 @@
 # How graphs work
 
-This page describes the graph types of Net.Code.Graph and the rules they follow: what a vertex and an edge can be, when two vertices are the same, how weights reach the algorithms, what changing a graph costs, how to bring your own graph type, and what is safe to do from several threads.
+This page describes the graph types of Net.Code.Graph and the rules they follow: what a vertex and an edge can be, when two vertices are the same, how weights reach the algorithms, what changing a graph costs, how to look at part of a graph through a view, how to bring your own graph type, and what is safe to do from several threads.
 
 ## Packages and namespaces
 
@@ -57,6 +57,32 @@ The type the selector returns decides the type of the answer. Shortest paths and
 Adding a vertex or an edge takes amortized constant time. Removing a vertex removes its edges too. Removal marks the vertex or edge as removed in place, and the next read, such as listing vertices or edges or running an algorithm, compacts the graph once, in `O(|V| + |E|)`; removing many items and then reading costs one compaction, not one per item.
 
 The first algorithm call after a change builds a compact, read-only snapshot of the adjacency, in `O(|V| + |E|)`, and later calls reuse it until the graph changes again. Results never depend on the graph after they are returned: a path, an order or a set of components obtained before a change stays valid, and keeps describing the graph as it was.
+
+## Views
+
+A view lets an algorithm run on a different reading of a graph without building a new one. `Reversed()` turns every edge of a directed graph around, so a search from a vertex finds what leads to it instead of what it leads to. `AsUndirected()` reads a directed graph as undirected, so the algorithms for undirected graphs, such as bridges and articulation points, apply to it. `Subgraph(vertexPredicate, edgePredicate)` keeps the vertices and edges that match, and `Subgraph(vertices)` keeps a set of vertices and the edges between them.
+
+```csharp
+using Net.Code.Graph;
+
+var roads = Graph.CreateUndirected<string, Road>(
+[
+    new("Antwerp", "Brussels", 45, Open: true),
+    new("Brussels", "Liège", 97, Open: false),
+    new("Antwerp", "Hasselt", 80, Open: true),
+    new("Hasselt", "Liège", 42, Open: true),
+]);
+
+var open = roads.Subgraph(edgePredicate: road => road.Open);
+Console.WriteLine(open.ShortestPath("Brussels", "Liège", road => road.Km)); // Brussels -> Antwerp -> Hasselt -> Liège (cost 167)
+
+var builds = Graph.CreateDirected<string>([("app", "lib"), ("lib", "core"), ("tool", "core")]);
+Console.WriteLine(string.Join(", ", builds.Reversed().BreadthFirst("core"))); // core, lib, tool, app
+
+record Road(string Source, string Target, int Km, bool Open) : IEdge<string>;
+```
+
+A view copies neither the vertices nor the edges, and it follows the graph: after a change to the graph, the next call on the view sees the change. `Reversed()` and `AsUndirected()` reuse the adjacency snapshot of the graph. A subgraph builds its own snapshot of what it keeps, in `O(|V| + |E|)`, the first time it is used after the graph changes, so its predicates should depend only on the vertex or edge they are given. The edges of a reversed view are `ReversedEdge<TVertex, TEdge>` values, whose `Source` is the vertex the edge leaves in the view; `Original` gives the edge of the graph, for example to read its weight with `e => e.Original.Km`. Views are read-only and can be combined, as in `graph.Reversed().Subgraph(vertexPredicate: v => v != "core")`.
 
 ## Your own graph type
 

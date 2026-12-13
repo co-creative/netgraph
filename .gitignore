@@ -18,3 +18,4 @@ Benchmarks/
 /traces
 artifacts/
 artifacts-*.log
+.claude/worktrees/

@@ -31,6 +31,15 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | Enumerate `Vertices` / `Edges` | O(V) / O(E) | `IReadOnlyList<T>` views, no copy. |
 | Adjacency snapshot | O(V + E), once per mutation | Every non-self edge appears at both endpoints. |
 
+## Views
+
+| Operation | Complexity | Notes |
+|---|---:|---|
+| `Reversed()`, `AsUndirected()`, `Subgraph(...)` | O(1) | Creates the view; nothing is copied. |
+| `Reversed()` snapshot | O(E), once per mutation of the graph | Reuses the graph's in-adjacency; wraps each edge in a `ReversedEdge`. |
+| `AsUndirected()` snapshot | O(V + E), once per mutation of the graph | Reuses the graph's both-ways adjacency, built once and shared. |
+| `Subgraph(...)` snapshot | O(V + E), once per mutation of the graph | Runs each predicate once per vertex and edge. |
+
 ## Algorithms on the snapshot
 
 | Algorithm | Time | Extra memory |

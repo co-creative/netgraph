@@ -154,6 +154,16 @@ M:Method:System.Double Radius(System.Func<TEdge, System.Double> weight)
 T:Net.Code.Graph.DirectedRankingAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics()
 M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
+T:Net.Code.Graph.DirectedSubgraphView<TVertex, TEdge>
+M:Method:System.Boolean ContainsVertex(TVertex vertex)
+M:Method:System.Collections.Generic.IEnumerable<TEdge> InEdges(TVertex vertex)
+M:Method:System.Collections.Generic.IEnumerable<TEdge> OutEdges(TVertex vertex)
+M:Property:System.Int32 EdgeCount
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> Graph
+M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
+M:Property:System.Int32 VertexCount
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.Edge<TVertex>
 M:Constructor:Net.Code.Graph.Edge<TVertex>(TVertex Source, TVertex Target)
 M:Method:System.Void Deconstruct(out TVertex Source, out TVertex Target)
@@ -202,6 +212,13 @@ M:Method:System.Int32 OutDegree<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirected
 M:Method:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> OutDegrees<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight)
 M:Method:System.Double Radius<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight)
+T:Net.Code.Graph.GraphViewExtensions
+M:Method:Net.Code.Graph.UndirectedGraphView<TVertex, TEdge> AsUndirected<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
+M:Method:Net.Code.Graph.ReversedGraphView<TVertex, TEdge> Reversed<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
+M:Method:Net.Code.Graph.DirectedSubgraphView<TVertex, TEdge> Subgraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEnumerable<TVertex> vertices)
+M:Method:Net.Code.Graph.DirectedSubgraphView<TVertex, TEdge> Subgraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Predicate<TVertex> vertexPredicate, System.Predicate<TEdge> edgePredicate)
+M:Method:Net.Code.Graph.UndirectedSubgraphView<TVertex, TEdge> Subgraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEnumerable<TVertex> vertices)
+M:Method:Net.Code.Graph.UndirectedSubgraphView<TVertex, TEdge> Subgraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Predicate<TVertex> vertexPredicate, System.Predicate<TEdge> edgePredicate)
 T:Net.Code.Graph.IEdge<TVertex>
 M:Property:TVertex Source
 M:Property:TVertex Target
@@ -254,6 +271,26 @@ T:Net.Code.Graph.ResilienceExtensions
 M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> ConnectivityResilience<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Int32 EdgeConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Int32 VertexConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+T:Net.Code.Graph.ReversedEdge<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.ReversedEdge<TVertex, TEdge>(TEdge Original)
+M:Method:System.Void Deconstruct(out TEdge Original)
+M:Method:System.Boolean Equals(Net.Code.Graph.ReversedEdge<TVertex, TEdge> other)
+M:Method:System.Boolean Equals(System.Object obj)
+M:Method:System.Int32 GetHashCode()
+M:Method:System.String ToString()
+M:Property:TEdge Original
+M:Property:TVertex Source
+M:Property:TVertex Target
+T:Net.Code.Graph.ReversedGraphView<TVertex, TEdge>
+M:Method:System.Boolean ContainsVertex(TVertex vertex)
+M:Method:System.Collections.Generic.IEnumerable<Net.Code.Graph.ReversedEdge<TVertex, TEdge>> InEdges(TVertex vertex)
+M:Method:System.Collections.Generic.IEnumerable<Net.Code.Graph.ReversedEdge<TVertex, TEdge>> OutEdges(TVertex vertex)
+M:Property:System.Int32 EdgeCount
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.ReversedEdge<TVertex, TEdge>> Edges
+M:Property:Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> Graph
+M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
+M:Property:System.Int32 VertexCount
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.Search
 M:Method:Net.Code.Graph.SearchResult<TNode, TCost> AStar<TNode, TCost>(TNode start, Net.Code.Graph.NeighborWriter<TNode, System.ValueTuple<TNode, TCost>> neighbors, System.Int32 maxDegree, System.Func<TNode, System.Boolean> isTarget, System.Func<TNode, TCost> heuristic, Net.Code.Graph.SearchOptions<TNode> options)
 M:Method:Net.Code.Graph.SearchResult<TNode, TCost> AStar<TNode, TCost>(TNode start, System.Func<TNode, System.Collections.Generic.IEnumerable<System.ValueTuple<TNode, TCost>>> neighbors, System.Func<TNode, System.Boolean> isTarget, System.Func<TNode, TCost> heuristic, Net.Code.Graph.SearchOptions<TNode> options)
@@ -384,6 +421,15 @@ M:Method:Net.Code.Graph.UndirectedRankingAlgorithmsFacade<TVertex, TEdge> Rankin
 M:Method:Net.Code.Graph.UndirectedResilienceAlgorithmsFacade<TVertex, TEdge> Resilience()
 M:Method:Net.Code.Graph.UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge> SpanningTrees()
 M:Method:Net.Code.Graph.UndirectedStructureAlgorithmsFacade<TVertex, TEdge> Structure()
+T:Net.Code.Graph.UndirectedGraphView<TVertex, TEdge>
+M:Method:System.Collections.Generic.IEnumerable<TEdge> AdjacentEdges(TVertex vertex)
+M:Method:System.Boolean ContainsVertex(TVertex vertex)
+M:Property:System.Int32 EdgeCount
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> Graph
+M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
+M:Property:System.Int32 VertexCount
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximal()
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarp(System.Func<TVertex, System.Boolean> isLeftPartition)
@@ -420,3 +466,12 @@ M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> 
 M:Method:Net.Code.Graph.Algorithms.Structure.EulerianTraversalResult<TVertex, TEdge> EulerianTraversal<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Boolean HasEulerianCircuit<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Boolean HasEulerianPath<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+T:Net.Code.Graph.UndirectedSubgraphView<TVertex, TEdge>
+M:Method:System.Collections.Generic.IEnumerable<TEdge> AdjacentEdges(TVertex vertex)
+M:Method:System.Boolean ContainsVertex(TVertex vertex)
+M:Property:System.Int32 EdgeCount
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> Graph
+M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
+M:Property:System.Int32 VertexCount
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
