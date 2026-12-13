@@ -32,6 +32,19 @@ public class BuildBenchmarks
 
     [Benchmark]
     public object NetCodeGraph_Build() => Graph.CreateDirected<int, WeightedEdge>(_edges);
+
+    /// <summary>The same build with vertex and edge capacity reserved up front, to isolate growth cost.</summary>
+    [Benchmark]
+    public object NetCodeGraph_BuildPresized()
+    {
+        var graph = new DirectedAdjacencyGraph<int, WeightedEdge>(Vertices, _edges.Length);
+        graph.AddEdges(_edges);
+        return graph;
+    }
+
+    /// <summary>An empty graph with the same capacity reserved: the storage itself, without adding anything.</summary>
+    [Benchmark]
+    public object NetCodeGraph_ReserveOnly() => new DirectedAdjacencyGraph<int, WeightedEdge>(Vertices, _edges.Length);
 }
 
 /// <summary>Breadth- and depth-first traversal of a whole sparse random graph.</summary>

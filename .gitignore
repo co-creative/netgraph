@@ -13,6 +13,8 @@ packages
 .vs
 BenchmarkDotNet.Artifacts/
 Benchmarks/
+# The published BenchmarkDotNet reports that docs/PERFORMANCE.md cites.
+!docs/benchmarks/
 /traces
 artifacts/
 artifacts-*.log
