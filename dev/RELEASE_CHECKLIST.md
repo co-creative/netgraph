@@ -1,6 +1,6 @@
 # Release Checklist
 
-Use this checklist before publishing a new package version.
+Use this checklist before publishing a new package version. Versions follow semantic versioning: from 1.0.0 on, a breaking change to the public API needs a new major version ([ADR 0008](decisions/0008-conventions-for-1.0.md)), and every release gets a section in `docs/RELEASE_NOTES.md`.
 
 ## Pre-release
 

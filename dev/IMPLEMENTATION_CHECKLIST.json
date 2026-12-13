@@ -468,29 +468,34 @@
     {
       "id": "P12",
       "name": "Performance and Scalability Program",
-      "status": "not_started",
+      "status": "done",
       "items": [
         {
           "id": "P12.1",
           "title": "Add BenchmarkDotNet project and benchmark harness",
-          "status": "not_started"
+          "status": "done",
+          "notes": "src/Net.Code.Graph.Benchmarks (BenchmarkDotNet, in-process toolchain)."
         },
         {
           "id": "P12.2",
           "title": "Establish baseline benchmarks for traversal and shortest-path algorithms",
-          "status": "not_started"
+          "status": "done",
+          "notes": "docs/benchmarks/baseline and docs/benchmarks/2026-12-13."
         },
         {
           "id": "P12.3",
           "title": "Add representative graph fixtures for sparse, dense, and disconnected workloads",
-          "status": "not_started"
+          "status": "done",
+          "notes": "Fixtures: sparse random, grid, random DAG; SNAP graphs in the cross-library comparison."
         },
         {
           "id": "P12.4",
           "title": "Apply targeted hot-path optimizations with regression checks",
-          "status": "not_started"
+          "status": "done",
+          "notes": "Id-indexed CSR core, struct weight selectors, 4-ary heap (P19); no boxing in AddEdge (P19.14)."
         }
-      ]
+      ],
+      "notes": "Delivered by the performance program P19: src/Net.Code.Graph.Benchmarks, reports in docs/benchmarks/."
     },
     {
       "id": "P13",
@@ -559,17 +564,20 @@
         {
           "id": "P15.1",
           "title": "Automate NuGet package publish workflow with release gates",
-          "status": "not_started"
+          "status": "done",
+          "notes": ".github/workflows/release.yml publishes on a v* tag with nuget.org trusted publishing."
         },
         {
           "id": "P15.2",
           "title": "Define versioning and changelog policy for regular releases",
-          "status": "not_started"
+          "status": "done",
+          "notes": "Semantic versioning from 1.0.0 (breaks need a major version, ADR 0008); docs/RELEASE_NOTES.md is the changelog."
         },
         {
           "id": "P15.3",
           "title": "Publish cookbook-style docs and migration guidance",
-          "status": "in_progress"
+          "status": "done",
+          "notes": "docs/PROBLEMS.md, docs/COMING_FROM_QUIKGRAPH.md, task-oriented library pages."
         },
         {
           "id": "P15.4",
@@ -579,12 +587,14 @@
         {
           "id": "P15.5",
           "title": "Publish a GitHub Pages site from docs/ (landing page, graph theory introduction, library docs, CLI install scripts)",
-          "status": "in_progress"
+          "status": "done",
+          "notes": "Site built by src/Net.Code.Graph.Site, deployed by .github/workflows/pages.yml."
         },
         {
           "id": "P15.6",
           "title": "Blazor WebAssembly playground on the site: edit DOT/GML/GraphML, live graph view, shortest path and generated C#, deployed by .github/workflows/pages.yml",
-          "status": "in_progress"
+          "status": "done",
+          "notes": "src/Net.Code.Graph.Playground served at /playground/."
         }
       ]
     },
@@ -807,12 +817,14 @@
         {
           "id": "P19.13",
           "title": "AllPairsShortestPathResult.PathBetween/TryGetPath return GraphPath (TEdge on the result, next-edge matrices in the kernels)",
-          "status": "not_started"
+          "status": "done",
+          "notes": "AllPairsShortestPathResult<TVertex, TEdge, TCost>.PathBetween/TryGetPath return GraphPath."
         },
         {
           "id": "P19.14",
           "title": "Close the graph-build memory gap: no boxing in AddEdge argument validation for value-type edges and vertices, measured with BuildBenchmarks",
-          "status": "not_started"
+          "status": "done",
+          "notes": "Guard.NotNull<T> instead of ThrowIfNull(object); build allocates 20.4 MB (was 37.75 MB), QuikGraph 26.9 MB."
         }
       ]
     },
@@ -839,7 +851,8 @@
         {
           "id": "P20.4",
           "title": "Large graphs: live mode for graphs above the route limit (local server answering route queries with the library) and a WebGL renderer for graphs above about 20,000 edges (2D canvas measured at about 8 fps for 20,000 vertices, seconds per frame at 100,000)",
-          "status": "not_started"
+          "status": "in_progress",
+          "notes": "Live mode and WebGL renderer in progress."
         }
       ]
     },
@@ -856,32 +869,38 @@
         {
           "id": "P21.2",
           "title": "Zero-copy views: subgraph by predicate, reversed, undirected projection (masks in the core)",
-          "status": "not_started"
+          "status": "done",
+          "notes": "Reversed(), AsUndirected(), Subgraph(...) views (src/Net.Code.Graph/Views)."
         },
         {
           "id": "P21.3",
           "title": "CancellationToken overloads; parallel all-pairs, betweenness, closeness and PageRank above a measured threshold",
-          "status": "not_started"
+          "status": "in_progress",
+          "notes": "Cancellation and measured parallelism for Floyd-Warshall and Johnson done (docs/benchmarks/2026-12-13/AllPairsBenchmarks.md); centrality and PageRank with the core port."
         },
         {
           "id": "P21.4",
           "title": "Graph generators with deterministic seeds (path, cycle, complete, grid, G(n,p), Barabasi-Albert, Watts-Strogatz)",
-          "status": "not_started"
+          "status": "done",
+          "notes": "GraphGenerators and graph generate."
         },
         {
           "id": "P21.5",
           "title": "DOT and GML readers/writers in the library, shared with the graph tool",
-          "status": "not_started"
+          "status": "done",
+          "notes": "GraphReader/GraphWriter for GraphML, DOT and GML in the main package; Graphviz package retired (ADR 0008)."
         },
         {
           "id": "P21.6",
           "title": "Community detection (Louvain, Leiden), Yen k-shortest paths, bidirectional Dijkstra, VF2 isomorphism",
-          "status": "not_started"
+          "status": "done",
+          "notes": "Louvain/Leiden/label propagation/modularity, Yen k shortest paths, bidirectional Dijkstra, VF2 (ADR 0009)."
         },
         {
           "id": "P21.7",
           "title": "Cross-library benchmark against rustworkx, igraph and NetworKit on SNAP and GAP graphs",
-          "status": "not_started"
+          "status": "in_progress",
+          "notes": "Harness in src/Net.Code.Graph.Benchmarks/CrossLibrary and CrossLibraryBenchmarks (SNAP web-Google, roadNet-PA)."
         }
       ]
     }
@@ -900,7 +919,8 @@
     {
       "id": "C3",
       "title": "Add benchmark project after shortest path stabilization",
-      "status": "not_started"
+      "status": "done",
+      "notes": "src/Net.Code.Graph.Benchmarks."
     },
     {
       "id": "C4",
