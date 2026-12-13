@@ -11,6 +11,7 @@ Use one file per decision with a sortable name (`NNNN-short-title.md`). Recorded
 - [0006: Graph types in the root namespace](0006-graph-types-in-the-root-namespace.md)
 - [0007: Infinite eccentricity when a vertex is unreachable](0007-infinite-eccentricity-when-a-vertex-is-unreachable.md)
 - [0008: API conventions fixed for 1.0](0008-conventions-for-1.0.md)
+- [0009: k shortest paths with Yen](0009-k-shortest-paths-with-yen.md)
 
 Suggested template:
 
