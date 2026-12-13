@@ -426,4 +426,22 @@ public sealed class DocumentationExamplesTests
         Assert.Equal(6, plan.TotalWeight);
         Assert.Equal(plan.Edges.ToHashSet(), network.PrimMinimumSpanningForest(cable => cable.Cost).Edges.ToHashSet());
     }
+
+    private sealed record Road(string Source, string Target, int Km) : IEdge<string>;
+
+    [Fact]
+    public void Readme_example_matches()
+    {
+        var roads = Graph.CreateDirected<string, Road>(
+        [
+            new("depot", "north", 4),
+            new("depot", "east", 2),
+            new("east", "north", 1),
+            new("north", "harbour", 5),
+        ]);
+
+        var route = roads.ShortestPath("depot", "harbour", road => road.Km);
+
+        Assert.Equal("depot -> east -> north -> harbour (cost 8)", route!.ToString());
+    }
 }

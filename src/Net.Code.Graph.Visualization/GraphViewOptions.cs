@@ -1,0 +1,38 @@
+using Net.Code.Graph.Abstractions;
+
+namespace Net.Code.Graph.Visualization;
+
+/// <summary>
+/// Controls how <see cref="GraphView"/> labels and weighs a graph.
+/// </summary>
+/// <typeparam name="TVertex">The vertex type.</typeparam>
+/// <typeparam name="TEdge">The edge type.</typeparam>
+public sealed class GraphViewOptions<TVertex, TEdge>
+    where TVertex : notnull
+    where TEdge : IEdge<TVertex>
+{
+    /// <summary>The default for <see cref="RouteVertexLimit"/>.</summary>
+    public const int DefaultRouteVertexLimit = 400;
+
+    /// <summary>Gets the page title. Defaults to "Graph".</summary>
+    public string Title { get; init; } = "Graph";
+
+    /// <summary>Gets the text shown for a vertex. Defaults to the vertex's culture-invariant string form.</summary>
+    public Func<TVertex, string>? VertexLabel { get; init; }
+
+    /// <summary>Gets the text shown for an edge, or <see langword="null"/> to show none.</summary>
+    public Func<TEdge, string>? EdgeLabel { get; init; }
+
+    /// <summary>
+    /// Gets the weight of an edge, used for routes and the spanning tree. When <see langword="null"/>, every edge
+    /// counts as one step.
+    /// </summary>
+    public Func<TEdge, double>? EdgeWeight { get; init; }
+
+    /// <summary>
+    /// Gets the largest vertex count for which routes are precomputed. The view stores a shortest-path tree for every
+    /// vertex, which takes O(V²) space; above this limit, pings and routes are turned off and every other view still
+    /// works. Defaults to <see cref="DefaultRouteVertexLimit"/>.
+    /// </summary>
+    public int RouteVertexLimit { get; init; } = DefaultRouteVertexLimit;
+}

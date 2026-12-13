@@ -4,7 +4,7 @@ using Net.Code.Graph.Tool.Infrastructure;
 
 namespace Net.Code.Graph.UnitTests.Tooling;
 
-public sealed class GraphCliTests
+public sealed partial class GraphCliTests
 {
     [Fact]
     public async Task Inspect_json_outputs_graph_summary()

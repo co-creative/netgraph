@@ -18,6 +18,7 @@ Use algorithm behavior contracts:
 - [Traversal](TRAVERSAL.md)
 - [Shortest Paths](SHORTEST_PATHS.md)
 - [Implicit Search](IMPLICIT_SEARCH.md)
+- [Visualization](VISUALIZATION.md)
 - [Performance](PERFORMANCE.md)
 - [Structure Analysis](STRUCTURE_ANALYSIS.md)
 - [Minimum Spanning Trees](MINIMUM_SPANNING_TREES.md)

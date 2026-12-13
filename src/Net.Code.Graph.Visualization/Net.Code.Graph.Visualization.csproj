@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <PackageId>Net.Code.Graph.Visualization</PackageId>
+    <Version>0.1.0-alpha</Version>
+    <Authors>Net.Code.Graph Contributors</Authors>
+    <Description>Interactive, self-contained HTML views of Net.Code.Graph graphs, with algorithm results computed by the library.</Description>
+    <PackageTags>graph;visualization;html;dotnet</PackageTags>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/jhgbrt/graph</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
+    <EmbeddedResource Include="Assets\viewer.html" LogicalName="Net.Code.Graph.Visualization.viewer.html" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

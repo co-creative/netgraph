@@ -25,13 +25,14 @@ internal static partial class GraphCli
         string[] args,
         IGraphToolConsole? console = null,
         IProcessRunner? processRunner = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IBrowserLauncher? browser = null)
     {
         ArgumentNullException.ThrowIfNull(args);
 
         var toolConsole = console ?? SystemGraphToolConsole.Instance;
         var runner = processRunner ?? new SystemProcessRunner();
-        var runtime = new CommandRuntime(toolConsole, runner);
+        var runtime = new CommandRuntime(toolConsole, runner, browser ?? SystemBrowserLauncher.Instance);
 
         var builder = CoconaApp.CreateBuilder(args);
         var app = builder.Build();
@@ -46,6 +47,12 @@ internal static partial class GraphCli
                 (string input, string format = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null) =>
                     runtime.RenderAsync(input, format, output, graphName, vertexLabelKey, edgeLabelKey, cancellationToken))
             .WithDescription("Render graph input to DOT, SVG, or PNG.");
+
+        app.AddCommand(
+                "view",
+                ([Argument(Description = "Graph file: GraphML, DOT or GML")] string input, string? output = null, bool noOpen = false, string? title = null, string? weightKey = null, string? vertexLabelKey = null) =>
+                    runtime.View(input, output, noOpen, title, weightKey, vertexLabelKey))
+            .WithDescription("Open an interactive view of the graph in the browser: layout, routes, components, influence and more.");
 
         app.AddCommand(
                 "convert",
@@ -675,10 +682,11 @@ internal static partial class GraphCli
         format.Equals("svg", StringComparison.OrdinalIgnoreCase) ||
         format.Equals("png", StringComparison.OrdinalIgnoreCase);
 
-    private sealed class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner)
+    private sealed partial class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner, IBrowserLauncher browser)
     {
         private readonly IGraphToolConsole _console = console;
         private readonly IProcessRunner _processRunner = processRunner;
+        private readonly IBrowserLauncher _browser = browser;
 
         public int Inspect(string input, bool json) =>
             ExecuteCommon(() =>

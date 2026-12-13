@@ -28,10 +28,21 @@ dotnet tool run graph -- --help
 
 ## Top-Level Commands
 
+- `graph view`
 - `graph inspect`
 - `graph render`
 - `graph convert`
 - `graph run ...`
+
+## `view`
+
+```bash
+graph view services.dot
+graph view network.graphml --weight-key cost --title "Network"
+graph view big.gml --output report.html --no-open
+```
+
+Writes a self-contained interactive page (layout, routes, components, cycles, influence, weak points, layers, spanning tree, coloring) and opens it in the default browser. Unlike the other commands, the input is a positional argument. See [Visualization](VISUALIZATION.md).
 
 ## `inspect`
 

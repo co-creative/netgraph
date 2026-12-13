@@ -794,16 +794,26 @@
     {
       "id": "P20",
       "name": "Interactive Visualization",
-      "status": "not_started",
+      "status": "in_progress",
       "items": [
         {
           "id": "P20.1",
           "title": "One-command interactive viewer from the graph tool (self-contained HTML, no install)",
-          "status": "not_started"
+          "status": "completed"
         },
         {
           "id": "P20.2",
-          "title": "Animated algorithm overlays (traversal, shortest path, components, ranking)",
+          "title": "Animated algorithm overlays (shortest-path wave and routes, components, cycles, influence, weak points, layers, spanning tree, coloring)",
+          "status": "completed"
+        },
+        {
+          "id": "P20.3",
+          "title": "Library entry point (Net.Code.Graph.Visualization: GraphView.ToHtml / Save)",
+          "status": "completed"
+        },
+        {
+          "id": "P20.4",
+          "title": "Live mode for graphs above the route limit (local server answering route queries with the library)",
           "status": "not_started"
         }
       ]

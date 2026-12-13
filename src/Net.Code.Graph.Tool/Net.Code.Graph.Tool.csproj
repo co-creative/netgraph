@@ -9,7 +9,7 @@
     <PackageId>Net.Code.Graph.Tool</PackageId>
     <Version>0.1.0-alpha</Version>
     <Authors>Net.Code.Graph Contributors</Authors>
-    <Description>CLI tooling for Net.Code.Graph: inspect, render, convert, and run algorithms on GraphML inputs.</Description>
+    <Description>CLI tooling for Net.Code.Graph: view graphs interactively in the browser, inspect, render, convert, and run algorithms on GraphML, DOT and GML files.</Description>
     <PackageTags>graph;graphml;graphviz;dotnet-tool</PackageTags>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>
@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
     <ProjectReference Include="..\Net.Code.Graph.Graphviz\Net.Code.Graph.Graphviz.csproj" />
+    <ProjectReference Include="..\Net.Code.Graph.Visualization\Net.Code.Graph.Visualization.csproj" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
