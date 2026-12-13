@@ -32,7 +32,7 @@ public static class DirectedEulerianExtensions
         ArgumentNullException.ThrowIfNull(graph);
 
         var topology = Topology<TVertex, TEdge>.Of(graph);
-        var (vertexIds, edgeIds, circuit) = EulerianCore.DirectedTrail(topology);
+        var (vertexIds, edgeIds, circuit) = DirectedEulerianCore.DirectedTrail(topology);
         if (vertexIds is null)
         {
             return new EulerianTraversalResult<TVertex, TEdge>(false, false, [], []);

@@ -1,7 +1,7 @@
 namespace Net.Code.Graph.Core;
 
 /// <summary>Hierholzer's algorithm on a directed topology.</summary>
-internal static class EulerianCore
+internal static class DirectedEulerianCore
 {
     /// <summary>
     /// The Eulerian trail of a directed graph as vertex ids and edge ids, and whether it is a circuit; null arrays when
