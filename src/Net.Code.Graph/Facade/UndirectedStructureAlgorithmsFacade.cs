@@ -1,3 +1,4 @@
+using Net.Code.Graph.Algorithms.Isomorphism;
 using Net.Code.Graph.Algorithms.Structure;
 
 namespace Net.Code.Graph;
@@ -66,4 +67,54 @@ public sealed class UndirectedStructureAlgorithmsFacade<TVertex, TEdge>
     /// <returns><see langword="true"/> when an Eulerian circuit exists.</returns>
     public bool HasEulerianCircuit() =>
         _graph.HasEulerianCircuit();
+    /// <summary>
+    /// Determines whether this graph is isomorphic to another graph.
+    /// </summary>
+    /// <typeparam name="TOtherEdge">The edge type of the other graph.</typeparam>
+    /// <param name="other">The other graph.</param>
+    /// <param name="vertexMatch">Optional predicate that a vertex of this graph and its image must satisfy.</param>
+    /// <param name="edgeMatch">Optional predicate that an edge of this graph and its image must satisfy.</param>
+    /// <param name="cancellationToken">A token that cancels the search.</param>
+    /// <returns><see langword="true"/> when the graphs are isomorphic; otherwise <see langword="false"/>.</returns>
+    public bool IsIsomorphicTo<TOtherEdge>(
+        IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other,
+        Func<TVertex, TVertex, bool>? vertexMatch = null,
+        Func<TEdge, TOtherEdge, bool>? edgeMatch = null,
+        CancellationToken cancellationToken = default)
+        where TOtherEdge : IEdge<TVertex> =>
+        _graph.IsIsomorphicTo(other, vertexMatch, edgeMatch, cancellationToken);
+
+    /// <summary>
+    /// Finds a vertex mapping that shows this graph is isomorphic to another graph.
+    /// </summary>
+    /// <typeparam name="TOtherEdge">The edge type of the other graph.</typeparam>
+    /// <param name="other">The other graph.</param>
+    /// <param name="vertexMatch">Optional predicate that a vertex of this graph and its image must satisfy.</param>
+    /// <param name="edgeMatch">Optional predicate that an edge of this graph and its image must satisfy.</param>
+    /// <param name="cancellationToken">A token that cancels the search.</param>
+    /// <returns>Isomorphism result.</returns>
+    public IsomorphismResult<TVertex> FindIsomorphism<TOtherEdge>(
+        IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other,
+        Func<TVertex, TVertex, bool>? vertexMatch = null,
+        Func<TEdge, TOtherEdge, bool>? edgeMatch = null,
+        CancellationToken cancellationToken = default)
+        where TOtherEdge : IEdge<TVertex> =>
+        _graph.FindIsomorphism(other, vertexMatch, edgeMatch, cancellationToken);
+
+    /// <summary>
+    /// Finds every occurrence of a pattern as an induced subgraph of this graph.
+    /// </summary>
+    /// <typeparam name="TPatternEdge">The edge type of the pattern.</typeparam>
+    /// <param name="pattern">The pattern to look for.</param>
+    /// <param name="vertexMatch">Optional predicate that a pattern vertex and its image must satisfy.</param>
+    /// <param name="edgeMatch">Optional predicate that a pattern edge and its image must satisfy.</param>
+    /// <param name="cancellationToken">A token that cancels the search while the sequence is enumerated.</param>
+    /// <returns>A lazily evaluated sequence of mappings from pattern vertices to vertices of this graph.</returns>
+    public IEnumerable<IReadOnlyDictionary<TVertex, TVertex>> FindSubgraphIsomorphisms<TPatternEdge>(
+        IReadOnlyUndirectedGraph<TVertex, TPatternEdge> pattern,
+        Func<TVertex, TVertex, bool>? vertexMatch = null,
+        Func<TPatternEdge, TEdge, bool>? edgeMatch = null,
+        CancellationToken cancellationToken = default)
+        where TPatternEdge : IEdge<TVertex> =>
+        _graph.FindSubgraphIsomorphisms(pattern, vertexMatch, edgeMatch, cancellationToken);
 }

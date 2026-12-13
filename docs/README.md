@@ -35,6 +35,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 | [Minimum spanning trees](MINIMUM_SPANNING_TREES.md) | Kruskal and Prim. |
 | [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md) | Edmonds-Karp, with the minimum cut. |
 | [Matching and coloring](MATCHING_AND_COLORING.md) | Greedy and Hopcroft-Karp matching, greedy coloring. |
+| [Isomorphism](ISOMORPHISM.md) | Whether two graphs are the same up to renaming, and where a pattern occurs in a graph (VF2). |
 | [Measurements](MEASUREMENTS.md) | Degrees, eccentricity, radius, diameter, edge and vertex connectivity. |
 | [Ranking](RANKING.md) | PageRank, closeness and betweenness centrality. |
 | [GraphML](GRAPHML.md) | Reading and writing GraphML files. |

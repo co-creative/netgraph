@@ -29,6 +29,8 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Edge connectivity](graph-theory/measurements-and-connectivity.md) | The smallest number of edges whose removal disconnects the graph. |
 | [Eulerian path and circuit](STRUCTURE_ANALYSIS.md) | A walk that uses every edge exactly once; a circuit ends where it started. |
 | [Heuristic](graph-theory/shortest-paths.md) | An estimate of the remaining cost to the goal, used by A*. |
+| [Induced subgraph](ISOMORPHISM.md) | A set of vertices of a graph together with every edge of the graph between them. |
+| [Isomorphic graphs](ISOMORPHISM.md) | Two graphs that become the same when the vertices of one are renamed; the renaming is an isomorphism. |
 | [Matching](graph-theory/weak-points-and-matchings.md) | A set of edges in which no vertex appears twice. A maximum matching has the most edges possible. |
 | [Maximum flow and minimum cut](graph-theory/beyond-the-basics.md) | The most that can flow from a source to a sink, and the cheapest set of edges that separates them; the two are equal. |
 | [Minimum spanning tree (MST)](graph-theory/beyond-the-basics.md) | The edges that connect every vertex of an undirected graph at the lowest total weight. |
@@ -62,4 +64,5 @@ This page explains the terms of graph theory used on this site, each with a link
 | JSON | JavaScript Object Notation. |
 | MSAGL | Microsoft Automatic Graph Layout. |
 | SSSP | Single-source shortest paths: the shortest paths from one vertex to all others. |
+| VF2 | The second version of the Vento-Foggia graph matching algorithm, by Cordella, Foggia, Sansone and Vento, used for isomorphism and subgraph search. |
 | XML | Extensible Markup Language. |

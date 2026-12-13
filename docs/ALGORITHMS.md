@@ -53,6 +53,13 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`HopcroftKarpMaximumBipartiteMatching(isLeft)`](MATCHING_AND_COLORING.md) | undirected, bipartite | – | maximum matching | `O(V · E)` |
 | [`GreedyColoring()`](MATCHING_AND_COLORING.md) | undirected | – | a color per vertex | `O(V + E)` |
 
+## Isomorphism
+
+| Method | Graph | Weight | Returns | Time |
+|---|---|---|---|---|
+| [`IsIsomorphicTo(other)`, `FindIsomorphism(other)`](ISOMORPHISM.md) | both | – | whether the graphs are isomorphic, and a vertex mapping | exponential worst case |
+| [`FindSubgraphIsomorphisms(pattern)`](ISOMORPHISM.md) | both | – | every occurrence of the pattern as an induced subgraph, lazily | exponential worst case |
+
 ## Measurements and ranking
 
 | Method | Graph | Weight | Returns | Time |

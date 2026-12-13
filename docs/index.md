@@ -139,6 +139,7 @@ digraph RouteMap {
 <a class="card" href="MINIMUM_SPANNING_TREES.html"><h3>Spanning trees</h3><p>Kruskal and Prim minimum spanning forests, with any weight type.</p></a>
 <a class="card" href="MAX_FLOW_MIN_CUT.html"><h3>Flow</h3><p>Edmonds-Karp maximum flow, with the minimum cut that limits it.</p></a>
 <a class="card" href="MATCHING_AND_COLORING.html"><h3>Matching and coloring</h3><p>Greedy and Hopcroft-Karp matching, greedy vertex coloring.</p></a>
+<a class="card" href="ISOMORPHISM.html"><h3>Isomorphism</h3><p>Whether two graphs are the same up to renaming, and every place a pattern occurs (VF2).</p></a>
 <a class="card" href="MEASUREMENTS.html"><h3>Measurements</h3><p>Degrees, eccentricity, radius, diameter and centers, edge and vertex connectivity.</p></a>
 <a class="card" href="RANKING.html"><h3>Ranking</h3><p>PageRank, closeness and betweenness centrality.</p></a>
 <a class="card" href="GRAPHML.html"><h3>Files and views</h3><p>GraphML in the library; DOT and GML in the graph tool; an interactive HTML view for any graph.</p></a>

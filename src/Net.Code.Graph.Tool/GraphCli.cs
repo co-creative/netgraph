@@ -122,6 +122,12 @@ internal static partial class GraphCli
                         "centrality",
                         (string input, bool json = false) => runtime.RunCentrality(input, json))
                     .WithDescription("Compute closeness and betweenness centrality.");
+
+                run.AddCommand(
+                        "isomorphism",
+                        ([Argument("first", Description = "First graph file: GraphML, DOT or GML")] string first, [Argument("second", Description = "Second graph file, of the same kind (directed or undirected)")] string second, bool json = false) =>
+                            runtime.RunIsomorphism(first, second, json))
+                    .WithDescription("Test whether two graphs are isomorphic and print a vertex mapping.");
             })
             .WithDescription("Run algorithm scenarios.");
 
@@ -1312,6 +1318,46 @@ internal static partial class GraphCli
             });
         }
 
+        public int RunIsomorphism(string first, string second, bool json)
+        {
+            return ExecuteCommon(() =>
+            {
+                var firstGraph = LoadGraph(first);
+                var secondGraph = LoadGraph(second);
+                if (firstGraph.IsDirected != secondGraph.IsDirected)
+                {
+                    _console.WriteErrorLine("Both graphs must be directed, or both undirected.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                var isomorphism = firstGraph.IsDirected
+                    ? firstGraph.DirectedGraph!.FindIsomorphism(secondGraph.DirectedGraph!)
+                    : firstGraph.UndirectedGraph!.FindIsomorphism(secondGraph.UndirectedGraph!);
+                var result = new IsomorphismCommandResult
+                {
+                    InputDirected = firstGraph.IsDirected,
+                    IsIsomorphic = isomorphism.IsIsomorphic,
+                    Mapping = isomorphism.Mapping
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                }
+                else
+                {
+                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                    _console.WriteLine($"isIsomorphic: {result.IsIsomorphic.ToString().ToLowerInvariant()}");
+                    foreach (var entry in result.Mapping)
+                    {
+                        _console.WriteLine($"map: {entry.Key} -> {entry.Value}");
+                    }
+                }
+
+                return ExitCodes.Success;
+            });
+        }
+
         private int ExecuteCommon(Func<int> execute)
         {
             try
@@ -1501,6 +1547,15 @@ internal static partial class GraphCli
         public required IReadOnlyDictionary<string, double> Closeness { get; init; }
 
         public required IReadOnlyDictionary<string, double> Betweenness { get; init; }
+    }
+
+    private sealed class IsomorphismCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required bool IsIsomorphic { get; init; }
+
+        public required IReadOnlyDictionary<string, string> Mapping { get; init; }
     }
 
     private sealed class UndirectedEdgeCommandResult

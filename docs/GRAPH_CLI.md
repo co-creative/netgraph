@@ -18,7 +18,7 @@ graph view route-map.dot
 | `graph convert` | Converts the graph to DOT. |
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 
-Every command takes the input file with `--input`; `graph view` also accepts it as its first argument. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+Every command takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
 Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring and resilience, read a directed file as undirected, with every edge usable in both directions. Weights are read from the edge attribute `weight` unless an option names another one.
 
@@ -64,6 +64,7 @@ graph run shortest-path --input route-map.dot --source A --target F --algorithm 
 graph run traversal --input dependency-dag.dot --start Domain --reverse
 graph run components --input walks-and-cycles.dot --kind strong --json
 graph run pagerank --input social-network.dot --damping 0.9
+graph run isomorphism first.dot second.graphml
 ```
 
 | Command | Options | Answer |
@@ -78,6 +79,7 @@ graph run pagerank --input social-network.dot --damping 0.9
 | `resilience` | | Whether the graph is connected, and its edge and vertex connectivity. |
 | `pagerank` | `--damping` (default 0.85), `--max-iterations` (default 1000), `--tolerance` (default 10⁻⁸) | A score per vertex, whether it converged and after how many rounds. |
 | `centrality` | | Closeness and betweenness per vertex. |
+| `isomorphism <first> <second>` | Two graph files instead of `--input`, both directed or both undirected | Whether the graphs are the same up to renaming their vertices, and the mapping from the first file's vertices to the second's. Graphs that differ are an answer, not an error: the exit code is 0. |
 
 The [algorithm catalog](ALGORITHMS.md) describes every algorithm in detail.
 
@@ -105,7 +107,7 @@ The tool also exits with a non-zero code when it cannot read a file or a command
 | 1 | A required option is missing or has an invalid value, or the input file does not exist. |
 | 2 | A file exists but cannot be read, or the output cannot be written. |
 | 3 | The input cannot be parsed, or uses a feature the reader does not support. |
-| 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight, or the graph is of the wrong kind, such as an undirected file for `topological-sort`. |
+| 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight, or the graph is of the wrong kind, such as an undirected file for `topological-sort`, or a directed and an undirected file for `isomorphism`. |
 | 5 | A required program is missing, such as Graphviz `dot` for SVG and PNG. |
 | 6 | An external program failed. |
 | 129 | Help was shown, or the command line has an unknown command or option. This code comes from Cocona, the command-line library the tool uses. |
