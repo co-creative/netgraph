@@ -30,8 +30,8 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 | `ArticulationPoints()` | undirected | `IReadOnlyList<TVertex>`: the cut vertices. |
 | `Bridges()` | undirected | `IReadOnlyList<TEdge>`: the edges whose removal disconnects their endpoints. |
 | `AnalyzeConnectivity()` | undirected | `UndirectedConnectivityResult<TVertex, TEdge>`: `ArticulationPoints` and `Bridges` from one search. |
-| `EulerianTraversal()` | undirected | `EulerianTraversalResult<TVertex, TEdge>`: `HasEulerianPath`, `HasEulerianCircuit`, `VertexPath`, `EdgePath`. |
-| `HasEulerianPath()`, `HasEulerianCircuit()` | undirected | `bool`. |
+| `EulerianTraversal()` | both | `EulerianTraversalResult<TVertex, TEdge>`: `HasEulerianPath`, `HasEulerianCircuit`, `VertexPath`, `EdgePath`. |
+| `HasEulerianPath()`, `HasEulerianCircuit()` | both | `bool`. |
 
 `ConnectedComponentsResult` lists `Components` and their `ComponentCount`, and finds the component of a vertex with `GetComponentIndex(vertex)` or `TryGetComponentIndex(vertex, out index)`.
 
@@ -96,6 +96,17 @@ QuikGraph rejects cyclic graphs for both operations. Net.Code.Graph computes the
 Cut vertices and bridges come from Tarjan's low-link search, in one pass without recursion. Parallel edges are handled: two edges between the same vertices are never bridges, because each one backs up the other.
 
 An Eulerian path uses every edge exactly once; an Eulerian circuit is one that ends where it started. A graph has a circuit when every vertex has an even degree and all vertices with edges are connected, and a path when they are connected and at most two vertices have an odd degree. Isolated vertices are ignored. `EulerianTraversal` builds the path with Hierholzer's algorithm, starting at the first odd-degree vertex when there are two. When no path exists, both flags are `false` and the paths are empty. A graph without edges trivially has a circuit of length 0: `VertexPath` holds its first vertex and `EdgePath` is empty.
+
+On a directed graph the walk must follow the arrows. It has a circuit when every vertex has as many incoming as outgoing edges and the vertices with edges are connected, and a trail when, in addition, one vertex has one outgoing edge too many, where the trail starts, and one vertex one incoming edge too many, where it ends. A self-loop counts once in each direction. Otherwise the same rules apply: the circuit starts at the first vertex with an edge, edges are taken in insertion order, and the methods have the same names and result type as on undirected graphs.
+
+```csharp
+using Net.Code.Graph;
+
+var oneWay = Graph.CreateDirected<string>([("A", "B"), ("B", "C"), ("C", "A"), ("A", "C")]);
+var tour = oneWay.EulerianTraversal();
+Console.WriteLine($"{tour.HasEulerianPath}, {tour.HasEulerianCircuit}"); // True, False
+Console.WriteLine(string.Join(" -> ", tour.VertexPath)); // A -> B -> C -> A -> C
+```
 
 ## Complexity
 

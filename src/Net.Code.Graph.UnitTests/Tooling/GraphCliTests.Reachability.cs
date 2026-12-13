@@ -117,4 +117,36 @@ public sealed partial class GraphCliTests
         Assert.Equal(4, exitCode);
         Assert.NotEmpty(console.ErrorLines);
     }
+
+    [Theory]
+    [InlineData("digraph { a -> b; b -> c; c -> a; }", true, "a -> b -> c -> a")]
+    [InlineData("digraph { a -> b; c -> b; }", false, "")]
+    [InlineData("graph { a -- b; c -- b; }", true, "a -> b -> c")]
+    public async Task Run_eulerian_follows_edge_directions_on_directed_input(string dot, bool hasPath, string path)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("walk.dot", dot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["run", "eulerian", "--input", inputPath, "--json"], console, new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.Equal(hasPath, document.RootElement.GetProperty("hasEulerianPath").GetBoolean());
+        Assert.Equal(path, string.Join(" -> ", document.RootElement.GetProperty("path").EnumerateArray().Select(vertex => vertex.GetString())));
+    }
+
+    [Fact]
+    public async Task Run_eulerian_prints_the_path()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("walk.dot", "digraph { a -> b; b -> a; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["run", "eulerian", "--input", inputPath], console, new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains("hasEulerianCircuit: true", console.OutputText, StringComparison.Ordinal);
+        Assert.Contains("path: a -> b -> a", console.OutputText, StringComparison.Ordinal);
+    }
 }

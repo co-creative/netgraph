@@ -76,6 +76,27 @@ public sealed class StructureAlgorithmsFacade<TVertex, TEdge>
         _graph.TransitiveReduction(cancellationToken);
 
     /// <summary>
+    /// Finds whether an Eulerian trail or circuit exists, and builds one when it does.
+    /// </summary>
+    /// <returns>Eulerian traversal result.</returns>
+    public EulerianTraversalResult<TVertex, TEdge> EulerianTraversal() =>
+        _graph.EulerianTraversal();
+
+    /// <summary>
+    /// Determines whether an Eulerian trail exists.
+    /// </summary>
+    /// <returns><see langword="true"/> when an Eulerian trail exists.</returns>
+    public bool HasEulerianPath() =>
+        _graph.HasEulerianPath();
+
+    /// <summary>
+    /// Determines whether an Eulerian circuit exists.
+    /// </summary>
+    /// <returns><see langword="true"/> when an Eulerian circuit exists.</returns>
+    public bool HasEulerianCircuit() =>
+        _graph.HasEulerianCircuit();
+
+    /// <summary>
     /// Determines whether this graph is isomorphic to another graph.
     /// </summary>
     /// <typeparam name="TOtherEdge">The edge type of the other graph.</typeparam>

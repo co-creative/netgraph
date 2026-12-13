@@ -23,10 +23,43 @@ internal static partial class GraphCli
                 "transitive-reduction",
                 (string input, bool json = false) => runtime.RunTransitiveReduction(input, json))
             .WithDescription("Keep the fewest edges of a directed acyclic graph that preserve reachability, and list the edges left out.");
+
+        run.AddCommand(
+                "eulerian",
+                (string input, bool json = false) => runtime.RunEulerian(input, json))
+            .WithDescription("Find a walk that uses every edge exactly once, along the arrows on a directed graph.");
     }
 
     private sealed partial class CommandRuntime
     {
+        public int RunEulerian(string input, bool json) =>
+            ExecuteCommon(() =>
+            {
+                var graph = LoadGraph(input);
+                var traversal = graph.IsDirected
+                    ? graph.DirectedGraph!.EulerianTraversal()
+                    : graph.UndirectedGraph!.EulerianTraversal();
+                var result = new EulerianCommandResult
+                {
+                    InputDirected = graph.IsDirected,
+                    HasEulerianPath = traversal.HasEulerianPath,
+                    HasEulerianCircuit = traversal.HasEulerianCircuit,
+                    Path = [.. traversal.VertexPath],
+                };
+
+                if (json)
+                {
+                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    return ExitCodes.Success;
+                }
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"hasEulerianPath: {result.HasEulerianPath.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"hasEulerianCircuit: {result.HasEulerianCircuit.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"path: {string.Join(" -> ", result.Path)}");
+                return ExitCodes.Success;
+            });
+
         public int RunCondensation(string input, bool json) =>
             ExecuteCommon(() =>
             {
@@ -150,6 +183,17 @@ internal static partial class GraphCli
 
                 return ExitCodes.Success;
             });
+    }
+
+    private sealed class EulerianCommandResult
+    {
+        public required bool InputDirected { get; init; }
+
+        public required bool HasEulerianPath { get; init; }
+
+        public required bool HasEulerianCircuit { get; init; }
+
+        public required IReadOnlyList<string> Path { get; init; }
     }
 
     private sealed class CondensationCommandResult

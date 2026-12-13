@@ -40,7 +40,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`TransitiveReduction()`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed, acyclic | – | a new graph with the fewest edges that keep reachability | `O(V · E / 64 + E log E)` |
 | [`ConnectedComponents()`](STRUCTURE_ANALYSIS.md) | undirected | – | components | `O(V + E)` |
 | [`ArticulationPoints()`, `Bridges()`, `AnalyzeConnectivity()`](STRUCTURE_ANALYSIS.md) | undirected | – | cut vertices, bridges | `O(V + E)` |
-| [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | undirected | – | path through every edge | `O(V + E)` |
+| [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | both | – | path through every edge | `O(V + E)` |
 
 ## Spanning trees and flow
 

@@ -108,6 +108,7 @@ graph run communities --input social-network.dot --algorithm leiden --seed 7
 | `condensation` | | The strongly connected components, in topological order, and the edges between them with the number of original edges each stands for. |
 | `transitive-closure` | | An edge for every pair of vertices joined by a path; edges the graph does not have are marked as added. |
 | `transitive-reduction` | | The fewest edges of a directed acyclic graph that keep the same reachability, and the edges left out. A cycle is an algorithm error (exit code 4). |
+| `eulerian` | | Whether a walk uses every edge exactly once and, if it also returns to its start, a circuit; the walk itself. A directed input is walked along its arrows. |
 | `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. Parallel edges back each other up, so they are never bridges. |
 | `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. |
 | `coloring` | | A greedy coloring and the number of colors it uses. |

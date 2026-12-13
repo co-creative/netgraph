@@ -182,6 +182,10 @@ M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
 M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
+T:Net.Code.Graph.DirectedEulerianExtensions
+M:Method:Net.Code.Graph.Algorithms.Structure.EulerianTraversalResult<TVertex, TEdge> EulerianTraversal<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
+M:Method:System.Boolean HasEulerianCircuit<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
+M:Method:System.Boolean HasEulerianPath<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
 T:Net.Code.Graph.DirectedMeasurementAlgorithmsFacade<TVertex, TEdge>
 M:Method:System.Double Diameter(System.Func<TEdge, System.Double> weight)
 M:Method:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex> DistanceMetrics(System.Func<TEdge, System.Double> weight)
@@ -499,8 +503,11 @@ M:Method:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, TEd
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, TEdge, TCost> ShortestPaths<TVertex, TEdge, TCost>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex source, System.Func<TEdge, TCost> weight)
 T:Net.Code.Graph.StructureAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Condensation.CondensationResult<TVertex, TEdge> Condensation()
+M:Method:Net.Code.Graph.Algorithms.Structure.EulerianTraversalResult<TVertex, TEdge> EulerianTraversal()
 M:Method:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex> FindIsomorphism<TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex>> FindSubgraphIsomorphisms<TPatternEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TPatternEdge> pattern, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TPatternEdge, TEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Boolean HasEulerianCircuit()
+M:Method:System.Boolean HasEulerianPath()
 M:Method:System.Boolean IsIsomorphicTo<TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> StronglyConnectedComponents()
 M:Method:Net.Code.Graph.Algorithms.Structure.TopologicalSortResult<TVertex> TopologicalSort()
