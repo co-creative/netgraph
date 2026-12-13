@@ -6,7 +6,7 @@ This page describes the shortest-path API, its preconditions and the guarantees 
 
 Most callers want one path between two vertices. `graph.ShortestPath(source, target)` finds the path with the fewest edges, and `graph.ShortestPath(source, target, e => e.Weight)` finds the cheapest one. Both return a `GraphPath`, or `null` when the target cannot be reached. Both stop searching as soon as the target is settled, so they never pay for the rest of the graph.
 
-Using the route map from [Graph Theory: Shortest Paths](graph-theory/04-shortest-paths.md):
+Using the route map from [Graph Theory: Shortest Paths](graph-theory/shortest-paths.md):
 
 ```csharp
 using Net.Code.Graph;
@@ -65,4 +65,4 @@ When several paths cost the same, the result is always the same. Vertices with e
 - [Complexity Notes](COMPLEXITY.md)
 - [Performance](PERFORMANCE.md)
 - [Maximum Flow / Minimum Cut](MAX_FLOW_MIN_CUT.md)
-- [Graph Theory: Shortest Paths](graph-theory/04-shortest-paths.md)
+- [Graph Theory: Shortest Paths](graph-theory/shortest-paths.md)

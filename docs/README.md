@@ -10,17 +10,17 @@ The [overview](index.md) shows what the library does on one page. [Install](INST
 
 The [graph theory course](graph-theory/README.md) explains each concept from a concrete business question, models it with Net.Code.Graph and answers the question in C# and on the command line. Every chapter has live graphs to click and links that open its examples in the playground.
 
-1. [Vertices and edges](graph-theory/01-core-concepts.md)
-2. [Modeling a graph](graph-theory/02-modeling-graphs-in-net-code-graph.md)
-3. [Traversal and reachability](graph-theory/03-traversal-and-reachability.md)
-4. [Shortest paths](graph-theory/04-shortest-paths.md)
-5. [Practice lab](graph-theory/05-cli-practice-lab.md)
-6. [Types of graphs](graph-theory/06-types-of-graphs.md)
-7. [Graph representations](graph-theory/07-graph-representations.md)
-8. [Walks, paths and cycles](graph-theory/08-walks-paths-and-cycles.md)
-9. [Measurements and connectivity](graph-theory/09-graph-measurements-and-connectivity.md)
-10. [Weak points and matchings](graph-theory/10-cut-vertices-bridges-and-matchings.md)
-11. [Beyond the basics](graph-theory/11-advanced-concepts-and-algorithm-roadmap.md)
+1. [Vertices and edges](graph-theory/vertices-and-edges.md)
+2. [Modeling a graph](graph-theory/modeling-a-graph.md)
+3. [Types of graphs](graph-theory/types-of-graphs.md)
+4. [Representations](graph-theory/representations.md)
+5. [Traversal and reachability](graph-theory/traversal-and-reachability.md)
+6. [Shortest paths](graph-theory/shortest-paths.md)
+7. [Walks, paths and cycles](graph-theory/walks-paths-and-cycles.md)
+8. [Measurements and connectivity](graph-theory/measurements-and-connectivity.md)
+9. [Weak points and matchings](graph-theory/weak-points-and-matchings.md)
+10. [Beyond the basics](graph-theory/beyond-the-basics.md)
+11. [Practice lab](graph-theory/practice-lab.md)
 
 ## Use the library
 
@@ -47,4 +47,4 @@ The [graph theory course](graph-theory/README.md) explains each concept from a c
 
 ## Reference
 
-[Complexity](COMPLEXITY.md) gives the time and memory cost of every operation, and [Performance](PERFORMANCE.md) measures them against QuikGraph with BenchmarkDotNet. [Graph libraries in other languages](LIBRARY_LANDSCAPE.md) compares the library with libraries for other languages. The [acronym glossary](ACRONYMS.md) expands every abbreviation used on these pages. [What's next](ROADMAP.md) lists what is planned.
+[Complexity](COMPLEXITY.md) gives the time and memory cost of every operation, and [Performance](PERFORMANCE.md) measures them against QuikGraph with BenchmarkDotNet. [Graph libraries in other languages](LIBRARY_LANDSCAPE.md) compares the library with libraries for other languages. The [glossary](ACRONYMS.md) explains every term and abbreviation used on these pages. [What's next](ROADMAP.md) lists what is planned.

@@ -72,4 +72,4 @@ Reading is safe from several threads at once: listing vertices and edges and run
 
 - [Complexity](COMPLEXITY.md) gives the cost of every operation.
 - [Performance](PERFORMANCE.md) measures the design against QuikGraph.
-- [Graph theory: modeling a graph](graph-theory/02-modeling-graphs-in-net-code-graph.md) explains the choices behind vertex and edge types.
+- [Graph theory: modeling a graph](graph-theory/modeling-a-graph.md) explains the choices behind vertex and edge types.

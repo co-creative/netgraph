@@ -1,128 +1,110 @@
-# Graph CLI
+# The graph Tool
 
-`graph` is a command-line tool that reads graph files and inspects, converts, draws and analyses them, and opens them as an interactive page. It reads GraphML, DOT and GML. [Install](INSTALL.md) explains how to install it.
+`graph` is a command-line tool that reads graph files and inspects, converts, draws and analyses them, and opens them as an interactive page. It reads GraphML, DOT and GML. [Install](INSTALL.md) explains how to install it. The examples on this page use the sample files of the course, such as [route-map.dot](graph-theory/dot/route-map.dot) and [dependency-dag.dot](graph-theory/dot/dependency-dag.dot).
 
-## Input and Output Support
+```bash
+graph inspect --input route-map.dot
+graph run shortest-path --input route-map.dot --source A --target F
+graph view route-map.dot
+```
 
-Input formats: GraphML, DOT, GML.  
-Render outputs: DOT, SVG, PNG.  
-Convert outputs: DOT.
+## Commands
 
-Algorithm scenarios are available through `graph run` for shortest path, traversal, topological sort, components, cut vertices, bridges, maximal matching, coloring, resilience, PageRank, and centrality.
+| Command | Does |
+|---|---|
+| `graph view` | Writes an interactive page for the graph and opens it in the browser. |
+| `graph inspect` | Reports whether the graph is directed and how many vertices, edges and data keys it has. |
+| `graph render` | Draws the graph as DOT, SVG or PNG. |
+| `graph convert` | Converts the graph to DOT. |
+| `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 
-## Top-Level Commands
+Every command takes the input file with `--input`; `graph view` also accepts it as its first argument. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
-- `graph view`
-- `graph inspect`
-- `graph render`
-- `graph convert`
-- `graph run ...`
+Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring and resilience, read a directed file as undirected, with every edge usable in both directions. Weights are read from the edge attribute `weight` unless an option names another one.
 
-## `view`
+## view
 
 ```bash
 graph view route-map.dot
 graph view network.graphml --weight-key cost --title "Network"
 graph view big.gml --output report.html --no-open
-graph view --input route-map.dot
 ```
 
-Writes a self-contained interactive page (layout, routes, components, cycles, influence, weak points, layers, spanning tree, coloring) and opens it in the default browser. The input file can be given as a positional argument, the short form, or with `--input`, as for the other commands. Giving both, or neither, is an error. See [Visualization](VISUALIZATION.md).
+| Option | Meaning |
+|---|---|
+| `file` or `--input` | The graph file. Give one of the two. |
+| `--output` | Where to write the page. Default: the input name with `.html`, next to the input. |
+| `--no-open` | Write the page without opening it. |
+| `--title` | The title shown on the page. |
+| `--weight-key` | The edge attribute that holds the weight. Default: `weight`. |
+| `--vertex-label-key` | The vertex attribute to show as its label. |
 
-## `inspect`
+The page is self-contained and works offline. [Interactive graph view](VISUALIZATION.md) describes what it can do.
+
+## inspect, render and convert
 
 ```bash
-graph inspect --input sample.graphml
-graph inspect --input sample.dot --json
-graph inspect --input sample.gml --json
+graph inspect --input route-map.dot --json
+graph render --input route-map.dot --format svg --output route-map.svg
+graph convert --input network.graphml --output network.dot
 ```
 
-## `render`
+| Option | Commands | Meaning |
+|---|---|---|
+| `--format` | render | `dot` (default), `svg` or `png`. SVG and PNG need [Graphviz](https://graphviz.org/) installed, with `dot` on the `PATH`. |
+| `--to` | convert | `dot`, the only target format. |
+| `--output` | render, convert | The file to write. Default: the input name with the new extension, next to the input. A DOT input gets `name.out.dot`, so the input is never overwritten. |
+| `--graph-name` | render, convert | The name of the graph in the DOT output. Default: `G`. |
+| `--vertex-label-key`, `--edge-label-key` | render, convert | The attributes to use as vertex and edge labels. |
+
+## run
 
 ```bash
-graph render --input sample.graphml --format dot --output sample.dot
-graph render --input sample.dot --format svg --output sample.svg
-graph render --input sample.gml --format png --output sample.png
+graph run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h
+graph run traversal --input dependency-dag.dot --start Domain --reverse
+graph run components --input walks-and-cycles.dot --kind strong --json
+graph run pagerank --input social-network.dot --damping 0.9
 ```
 
-For `svg/png`, Graphviz must be installed and `dot` must be available on `PATH`.
+| Command | Options | Answer |
+|---|---|---|
+| `shortest-path` | `--source`, `--target`; `--algorithm` `dijkstra` (default), `bellman-ford` or `astar`; `--weight-key` (default `weight`); `--heuristic-key`, the vertex attribute with the A* estimate | The cheapest path and its cost. |
+| `traversal` | `--start`; `--strategy` `bfs` (default) or `dfs`; `--reverse` to follow edges backwards | The vertices in visit order. |
+| `topological-sort` | | An order in which every edge points forward, or the vertices on and behind a cycle. |
+| `components` | `--kind` `weak` (default) or `strong` | The connected components. |
+| `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. |
+| `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. |
+| `coloring` | | A greedy coloring and the number of colors it uses. |
+| `resilience` | | Whether the graph is connected, and its edge and vertex connectivity. |
+| `pagerank` | `--damping` (default 0.85), `--max-iterations` (default 1000), `--tolerance` (default 10⁻⁸) | A score per vertex, whether it converged and after how many rounds. |
+| `centrality` | | Closeness and betweenness per vertex. |
 
-## `convert`
+The [algorithm catalogue](ALGORITHMS.md) describes every algorithm in detail.
 
-```bash
-graph convert --input sample.graphml --to dot --output sample.dot
-graph convert --input sample.dot --to dot --output normalized.dot
-graph convert --input sample.gml --to dot --output sample.dot
+## In a build pipeline
+
+With `--json`, every `run` command is a building block for a check. A dependency graph with a cycle has no valid build order, so a pipeline can refuse to continue when one appears:
+
+```powershell tab="PowerShell"
+$order = graph run topological-sort --input dependency-dag.dot --json | ConvertFrom-Json
+if ($order.hasCycle) { throw "Dependency cycle through $($order.cycleVertices -join ', ')." }
 ```
 
-## `run shortest-path`
-
-```bash
-graph run shortest-path --input weighted.graphml --source A --target C
-graph run shortest-path --input weighted.dot --source A --target C --algorithm bellman-ford --json
-graph run shortest-path --input weighted.gml --source A --target C --algorithm astar --heuristic-key h --json
+```bash tab="Bash"
+graph run topological-sort --input dependency-dag.dot --json | jq -e '.hasCycle == false' > /dev/null \
+  || { echo "Dependency cycle found." >&2; exit 1; }
 ```
 
-Defaults: `--algorithm dijkstra`, `--weight-key weight`.
-
-## `run traversal`
-
-```bash
-graph run traversal --input dependency.dot --start WebApp --strategy bfs --json
-graph run traversal --input dependency.dot --start WebApp --strategy dfs
-```
-
-Default: `--strategy bfs`.
-
-## `run topological-sort`
-
-```bash
-graph run topological-sort --input dependency.dot --json
-```
-
-## `run components`
-
-```bash
-graph run components --input graph.dot --kind weak --json
-graph run components --input graph.dot --kind strong
-```
-
-Default: `--kind weak`.
-
-## `run cut-vertices`, `run bridges`, `run maximal-matching`
-
-```bash
-graph run cut-vertices --input undirected.dot --json
-graph run bridges --input undirected.dot --json
-graph run maximal-matching --input bipartite.dot --json
-```
-
-These commands operate on the undirected projection of the input graph.  
-`maximal-matching` is greedy, so it returns a maximal matching, not necessarily a maximum matching.
-
-## `run coloring`, `run resilience`
-
-```bash
-graph run coloring --input undirected.dot --json
-graph run resilience --input undirected.dot --json
-```
-
-These commands operate on the undirected projection of the input graph.  
-`coloring` uses deterministic greedy coloring (not guaranteed optimal).  
-`resilience` reports baseline edge and vertex connectivity values.
-
-## `run pagerank`, `run centrality`
-
-```bash
-graph run pagerank --input directed.dot --json
-graph run pagerank --input directed.dot --max-iterations 2000 --damping 0.85 --tolerance 1e-9
-graph run centrality --input directed.dot --json
-graph run centrality --input undirected.dot --json
-```
-
-`pagerank` supports directed and undirected input and reports convergence plus iteration count.  
-`centrality` reports closeness and betweenness.
+The tool also exits with a non-zero code when it cannot read a file or a command fails, so a malformed graph stops the pipeline too.
 
 ## Exit codes
 
-Exit codes are `0` for success, `1` for usage/validation errors, `2` for I/O errors, `3` for GraphML parse/support errors, `4` for algorithm execution errors, `5` for missing dependencies (for example Graphviz `dot`), and `6` for runtime failure from external tool execution.
+| Code | Meaning |
+|---|---|
+| 0 | Success. |
+| 1 | The command or its options are wrong. |
+| 2 | A file cannot be read or written. |
+| 3 | The input cannot be parsed, or uses a feature the reader does not support. |
+| 4 | The algorithm cannot run on this input, for example because a vertex is missing. |
+| 5 | A required program is missing, such as Graphviz `dot` for SVG and PNG. |
+| 6 | An external program failed. |

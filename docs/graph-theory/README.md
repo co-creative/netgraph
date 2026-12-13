@@ -4,25 +4,33 @@ Which supplier failure stops the most production lines? What is the cheapest del
 
 ## How the course works
 
-Every chapter opens with a business question and follows the same four steps. It explains the idea behind the question in plain language, shows a live graph that you can click to watch the algorithm work, models the question with Net.Code.Graph, and answers it in C# and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://jhgbrt.github.io/graph/playground/): one change to the graph, and a question about what the change does to the answer.
+Every chapter opens with a business question and works through it in four steps. It explains the idea behind the question in plain language, shows a live graph that you can click to watch the algorithm work, models the question with Net.Code.Graph, and answers it in C# and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://jhgbrt.github.io/graph/playground/): one change to the graph, and a question about what the change does to the answer.
 
 Every code example is a complete program, and the documentation's build compiles and runs each one and checks that it prints what its comments say. Copy any of them into a file, add the `Net.Code.Graph` package, and run it. You need no install at all to follow along: the live graphs and the playground run in the browser.
 
 ## Chapters
 
-The first five chapters cover what everyone working with graphs uses daily, and the practice lab puts them together. The rest go deeper into structure and the algorithm families built on it.
+The first chapters build the vocabulary: what a graph is, how to model one and which kinds there are. The middle chapters answer the questions most graph work comes down to, such as what can be reached and what is cheapest. The later ones look at structure and the algorithm families built on it, and the practice lab puts everything together.
 
-1. [Vertices and edges](01-core-concepts.md): what a graph is, and how many people a rumour can reach.
-2. [Modeling a graph](02-modeling-graphs-in-net-code-graph.md): choosing vertex and edge types, and what makes two vertices the same.
-3. [Traversal and reachability](03-traversal-and-reachability.md): breadth-first and depth-first search, and the blast radius of an outage.
-4. [Shortest paths](04-shortest-paths.md): Dijkstra, A* and Bellman-Ford, and the cheapest delivery route.
-5. [Practice lab](05-cli-practice-lab.md): a short loop of looking, changing and asking again, in the playground and in a build pipeline.
-6. [Types of graphs](06-types-of-graphs.md): directed, weighted, complete, bipartite and acyclic graphs, and which algorithms rely on which.
-7. [Graph representations](07-graph-representations.md): adjacency lists and matrices, and keeping a large graph within its memory budget.
-8. [Walks, paths and cycles](08-walks-paths-and-cycles.md): why a pipeline gets stuck, and how to find the loop.
-9. [Measurements and connectivity](09-graph-measurements-and-connectivity.md): degree, eccentricity, centers and components, and where to place a hub.
-10. [Weak points and matchings](10-cut-vertices-bridges-and-matchings.md): single points of failure, and pairing suppliers with customers.
-11. [Beyond the basics](11-advanced-concepts-and-algorithm-roadmap.md): spanning trees, flow, ranking, distance tables and what comes next.
+1. [Vertices and edges](vertices-and-edges.md): what a graph is, and which services a web shop needs.
+2. [Modeling a graph](modeling-a-graph.md): choosing vertex and edge types, and what makes two vertices the same.
+3. [Types of graphs](types-of-graphs.md): directed, weighted, complete, bipartite and acyclic graphs, and which algorithms rely on which.
+4. [Representations](representations.md): adjacency lists and matrices, and keeping a large graph within its memory budget.
+5. [Traversal and reachability](traversal-and-reachability.md): breadth-first and depth-first search, and the blast radius of an outage.
+6. [Shortest paths](shortest-paths.md): Dijkstra, A* and Bellman-Ford, and the cheapest delivery route.
+7. [Walks, paths and cycles](walks-paths-and-cycles.md): why a pipeline gets stuck, and how to find the loop.
+8. [Measurements and connectivity](measurements-and-connectivity.md): degree, eccentricity, centers and components, and where to place a hub.
+9. [Weak points and matchings](weak-points-and-matchings.md): single points of failure, and pairing suppliers with customers.
+10. [Beyond the basics](beyond-the-basics.md): spanning trees, flow, ranking, distance tables and what comes next.
+11. [Practice lab](practice-lab.md): a short loop of looking, changing and asking again, in the playground and on the command line.
+
+## Notation
+
+A few symbols appear throughout. A graph is written `G = (V, E)`: `V` is its set of vertices and `E` its set of edges. `|V|` is the number of vertices and `|E|` the number of edges; a graph with 18 cities and 26 train connections has `|V| = 18` and `|E| = 26`. An edge from `A` to `B` is written `A -> B` when it has a direction and `A -- B` when it has none, as in the DOT files of the course.
+
+The cost of an algorithm is given in big-O notation, which says how its running time grows with the size of the graph, ignoring constant factors. `O(|V| + |E|)` means that the time grows in proportion to the number of vertices plus the number of edges: double the graph, double the time. `O(|V|²)` grows with the square: double the graph, four times the time. The reference pages shorten `O(|V| + |E|)` to `O(V + E)`.
+
+The [glossary](../ACRONYMS.md) explains every term and abbreviation of the course, such as BFS, DFS and DAG, and links to the chapter that teaches it.
 
 ## Sample graphs
 
@@ -40,7 +48,6 @@ The chapters share a small set of graphs, so that you can compare the answers of
 | [cut-vertex-bridge.dot](dot/cut-vertex-bridge.dot) | A network held together by single links. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=cut-vertex-bridge) |
 | [matching-bipartite.dot](dot/matching-bipartite.dot) | Suppliers and the customers each can serve. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=matching-bipartite) |
 
-The [acronym glossary](../ACRONYMS.md) expands shorthand such as BFS, DFS and DAG.
 
 ## Sources
 

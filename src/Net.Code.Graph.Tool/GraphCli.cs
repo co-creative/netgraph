@@ -27,6 +27,9 @@ internal static partial class GraphCli
     {
         ArgumentNullException.ThrowIfNull(args);
 
+        // Options such as --damping 0.85 are written with a dot on every machine. The change stays inside this call.
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
         var toolConsole = console ?? SystemGraphToolConsole.Instance;
         var runner = processRunner ?? new SystemProcessRunner();
         var runtime = new CommandRuntime(toolConsole, runner, browser ?? SystemBrowserLauncher.Instance);
@@ -251,6 +254,17 @@ internal static partial class GraphCli
         }
 
         return heuristic;
+    }
+
+    /// <summary>
+    /// The input path with a new extension; <c>graph.out.dot</c> instead of <c>graph.dot</c> when that would be the input itself.
+    /// </summary>
+    private static string DefaultOutputPath(string input, string extension)
+    {
+        var path = Path.ChangeExtension(input, extension);
+        return string.Equals(Path.GetFullPath(path), Path.GetFullPath(input), StringComparison.OrdinalIgnoreCase)
+            ? Path.ChangeExtension(input, "out." + extension)
+            : path;
     }
 
     private static DirectedAdjacencyGraph<string, AttributedEdge> AsDirectedGraph(GraphDocument graph)
@@ -677,7 +691,7 @@ internal static partial class GraphCli
 
                 var graph = LoadGraph(input);
                 var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
-                var outputPath = output ?? Path.ChangeExtension(input, format);
+                var outputPath = output ?? DefaultOutputPath(input, format);
 
                 if (format.Equals("dot", StringComparison.OrdinalIgnoreCase))
                 {
@@ -712,7 +726,7 @@ internal static partial class GraphCli
 
                 var graph = LoadGraph(input);
                 var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
-                var outputPath = output ?? Path.ChangeExtension(input, "dot");
+                var outputPath = output ?? DefaultOutputPath(input, "dot");
 
                 WriteTextFile(outputPath, dot);
                 _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");

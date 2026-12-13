@@ -21,7 +21,7 @@ var into4 = graph.InEdges(4);
 // into4 == [(2, 4)]
 ```
 
-Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery in IntelliSense. Vertices can be any type with value equality: numbers, strings, records or record structs. [Modeling a graph](graph-theory/02-modeling-graphs-in-net-code-graph.md) explains how to choose.
+Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery in IntelliSense. Vertices can be any type with value equality: numbers, strings, records or record structs. [Modeling a graph](graph-theory/modeling-a-graph.md) explains how to choose.
 
 ## Change a graph
 
@@ -62,7 +62,7 @@ var fromOne = graph.Dijkstra(1, edge => edge.Weight);
 readonly record struct WeightedEdge(int Source, int Target, double Weight) : IEdge<int>;
 ```
 
-The cost type follows the weight selector: an `int` weight gives `int` distances and a `decimal` weight gives `decimal` distances. Negative weights need Bellman-Ford, which also reports negative cycles. [Shortest paths](SHORTEST_PATHS.md) covers every algorithm, and the [shortest paths chapter](graph-theory/04-shortest-paths.md) shows them on a live graph.
+The cost type follows the weight selector: an `int` weight gives `int` distances and a `decimal` weight gives `decimal` distances. Negative weights need Bellman-Ford, which also reports negative cycles. [Shortest paths](SHORTEST_PATHS.md) covers every algorithm, and the [shortest paths chapter](graph-theory/shortest-paths.md) shows them on a live graph.
 
 ## Search a graph you never build
 
@@ -99,7 +99,7 @@ var order = graph.TopologicalSort();
 // order.HasCycle == false, order.Order == [1, 4, 2, 5, 3] or another valid order
 ```
 
-Undirected graphs add cut vertices and bridges, the single points of failure of a network. [Structure analysis](STRUCTURE_ANALYSIS.md) lists every method, and the [weak points chapter](graph-theory/10-cut-vertices-bridges-and-matchings.md) shows them in a live graph.
+Undirected graphs add cut vertices and bridges, the single points of failure of a network. [Structure analysis](STRUCTURE_ANALYSIS.md) lists every method, and the [weak points chapter](graph-theory/weak-points-and-matchings.md) shows them in a live graph.
 
 ## Build a minimum spanning forest
 

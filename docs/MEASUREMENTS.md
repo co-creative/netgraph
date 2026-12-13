@@ -65,4 +65,4 @@ The connectivity methods are meant for graphs of up to a few hundred vertices. F
 
 - [Ranking](RANKING.md) for PageRank, closeness and betweenness
 - [Shortest paths](SHORTEST_PATHS.md)
-- [Graph theory: measurements and connectivity](graph-theory/09-graph-measurements-and-connectivity.md)
+- [Graph theory: measurements and connectivity](graph-theory/measurements-and-connectivity.md)

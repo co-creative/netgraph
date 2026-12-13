@@ -4,11 +4,11 @@ Where should a response hub be placed in a rail network so that every city can b
 
 ## The idea
 
-The simplest measurement is the degree of a vertex: how many edges touch it. A high degree marks a busy junction, but it says nothing about how far away everything else is. For that, measure distance: the cost of the shortest path between two vertices, as in [chapter 4](04-shortest-paths.md).
+The simplest measurement is the degree of a vertex: how many edges touch it. A high degree marks a busy junction, but it says nothing about how far away everything else is. For that, measure distance: the cost of the shortest path between two vertices, as in [Shortest paths](shortest-paths.md).
 
 The eccentricity of a vertex is its distance to the vertex farthest from it: the worst case for a hub placed there. The radius of a graph is the smallest eccentricity of any vertex, and the vertices that achieve it are the centers of the graph; they are the best places for a hub when what matters is the worst trip. The diameter is the largest eccentricity: the longest shortest trip anywhere in the network. Every one of these needs the graph to be connected, because an unreachable vertex is infinitely far away.
 
-Connectivity asks whether, and how well, the graph holds together. An undirected graph is connected when there is a path between every two vertices; otherwise it falls apart into connected components. Directed graphs have two notions. Weakly connected components ignore the arrows, while strongly connected components (from [chapter 8](08-walks-paths-and-cycles.md)) require a path in both directions. For resilience, the edge connectivity of a graph is the smallest number of edges whose removal disconnects it, and the vertex connectivity is the smallest number of vertices. A network with edge connectivity 1 has a single link whose failure splits it.
+Connectivity asks whether, and how well, the graph holds together. An undirected graph is connected when there is a path between every two vertices; otherwise it falls apart into connected components. Directed graphs have two notions. Weakly connected components ignore the arrows, while strongly connected components (from [Walks, paths and cycles](walks-paths-and-cycles.md)) require a path in both directions. For resilience, the edge connectivity of a graph is the smallest number of edges whose removal disconnects it, and the vertex connectivity is the smallest number of vertices. A network with edge connectivity 1 has a single link whose failure splits it.
 
 Click a city in the network below to see how far the others are: the wave reaches each one at its true travel time. The Influence view, key `4`, sizes cities by how central they are to the flow through the network.
 
@@ -108,7 +108,7 @@ graph run centrality --input city-routes.dot
 graph run resilience --input city-routes.dot --json
 ```
 
-A hub in Frankfurt reaches every city within 10.5 hours; the farthest is Copenhagen. The longest shortest trip in the network, Milan to Copenhagen, takes 18.1 hours. An edge connectivity of 1 means one single link holds part of the network on: Copenhagen hangs on its one connection to Hamburg. That is a bridge, the subject of the [next chapter](10-cut-vertices-bridges-and-matchings.md).
+A hub in Frankfurt reaches every city within 10.5 hours; the farthest is Copenhagen. The longest shortest trip in the network, Milan to Copenhagen, takes 18.1 hours. An edge connectivity of 1 means one single link holds part of the network on: Copenhagen hangs on its one connection to Hamburg. That is a bridge, the subject of the next chapter, [Weak points and matchings](weak-points-and-matchings.md).
 
 For directed graphs, the difference between weak and strong components matters. In a road network with one-way streets, a district can be weakly connected to the rest, so it appears on the map as attached, yet impossible to leave:
 

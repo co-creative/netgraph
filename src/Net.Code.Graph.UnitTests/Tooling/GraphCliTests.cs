@@ -467,6 +467,59 @@ public sealed partial class GraphCliTests
     }
 
     [Fact]
+    public async Task Decimal_options_use_a_dot_whatever_the_culture()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("pagerank.dot", DirectedPageRankDot);
+        var console = new RecordingConsole();
+        var previous = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("nl-BE");
+        try
+        {
+            var exitCode = await GraphCli.RunAsync(
+                ["run", "pagerank", "--input", inputPath, "--damping", "0.5", "--json"],
+                console,
+                new FakeProcessRunner());
+
+            Assert.Equal(0, exitCode);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [Fact]
+    public async Task Render_without_output_never_overwrites_a_dot_input()
+    {
+        using var temp = new TempDirectory();
+        const string original = "digraph G { A -> B; }";
+        var inputPath = temp.WriteFile("graph.dot", original);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["render", "--input", inputPath], console, new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal(original, File.ReadAllText(inputPath));
+        Assert.True(File.Exists(temp.GetPath("graph.out.dot")));
+    }
+
+    [Fact]
+    public async Task Convert_without_output_never_overwrites_a_dot_input()
+    {
+        using var temp = new TempDirectory();
+        const string original = "digraph G { A -> B; }";
+        var inputPath = temp.WriteFile("graph.dot", original);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["convert", "--input", inputPath], console, new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal(original, File.ReadAllText(inputPath));
+        Assert.True(File.Exists(temp.GetPath("graph.out.dot")));
+    }
+
+    [Fact]
     public async Task Run_pagerank_outputs_scores()
     {
         using var temp = new TempDirectory();

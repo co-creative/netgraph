@@ -35,4 +35,4 @@ Both run in `O(|V| + |E|)` time for the part of the graph they reach.
 
 - [Shortest paths](SHORTEST_PATHS.md)
 - [Structure analysis](STRUCTURE_ANALYSIS.md)
-- [Graph theory: traversal and reachability](graph-theory/03-traversal-and-reachability.md)
+- [Graph theory: traversal and reachability](graph-theory/traversal-and-reachability.md)

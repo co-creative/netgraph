@@ -12,6 +12,10 @@ Undirected graphs gain `ConnectedComponents()`, which groups the vertices joined
 
 The weight parameter of `Eccentricity`, `Radius`, `Diameter` and `DistanceMetrics` is now called `weight`, like that of every shortest-path method, and a bad weight is reported under that name on directed and undirected graphs alike. `PageRank` rejects a NaN damping factor, and checks its options on an empty graph too.
 
+The `graph` tool: `graph run traversal --reverse` follows edges backwards, which answers "what depends on this?" without a second file. Numbers in options, such as `--damping 0.9`, are read with a dot on every machine; before, a machine set to a language that writes decimals with a comma rejected them. `graph render` and `graph convert` without `--output` no longer overwrite a DOT input; they write `name.out.dot` next to it.
+
+The documentation site is rebuilt: a graph theory course with live graphs and a playground that runs the library in the browser, an algorithm catalogue, reference pages for every algorithm family, and a page for readers coming from QuikGraph.
+
 ## 0.1.0-alpha.1
 
 This is the first alpha of the rewritten library. It shares only its package name with `Net.Code.Graph` 0.0.1-preview.1 from January 2024, and code written against that preview will not compile against it. While the version starts with 0, the API can still change between releases; every change that affects existing code is listed on this page.

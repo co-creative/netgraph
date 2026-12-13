@@ -169,17 +169,17 @@ digraph RouteMap {
 </div>
 <div>
 <ol class="chapters">
-<li><a href="graph-theory/01-core-concepts.html">Vertices and edges</a></li>
-<li><a href="graph-theory/02-modeling-graphs-in-net-code-graph.html">Modeling a graph</a></li>
-<li><a href="graph-theory/03-traversal-and-reachability.html">Traversal and reachability</a></li>
-<li><a href="graph-theory/04-shortest-paths.html">Shortest paths</a></li>
-<li><a href="graph-theory/05-cli-practice-lab.html">Practice lab</a></li>
-<li><a href="graph-theory/06-types-of-graphs.html">Types of graphs</a></li>
-<li><a href="graph-theory/07-graph-representations.html">Representations</a></li>
-<li><a href="graph-theory/08-walks-paths-and-cycles.html">Walks, paths and cycles</a></li>
-<li><a href="graph-theory/09-graph-measurements-and-connectivity.html">Measurements and connectivity</a></li>
-<li><a href="graph-theory/10-cut-vertices-bridges-and-matchings.html">Weak points and matchings</a></li>
-<li><a href="graph-theory/11-advanced-concepts-and-algorithm-roadmap.html">Beyond the basics</a></li>
+<li><a href="graph-theory/vertices-and-edges.html">Vertices and edges</a></li>
+<li><a href="graph-theory/modeling-a-graph.html">Modeling a graph</a></li>
+<li><a href="graph-theory/traversal-and-reachability.html">Traversal and reachability</a></li>
+<li><a href="graph-theory/shortest-paths.html">Shortest paths</a></li>
+<li><a href="graph-theory/practice-lab.html">Practice lab</a></li>
+<li><a href="graph-theory/types-of-graphs.html">Types of graphs</a></li>
+<li><a href="graph-theory/representations.html">Representations</a></li>
+<li><a href="graph-theory/walks-paths-and-cycles.html">Walks, paths and cycles</a></li>
+<li><a href="graph-theory/measurements-and-connectivity.html">Measurements and connectivity</a></li>
+<li><a href="graph-theory/weak-points-and-matchings.html">Weak points and matchings</a></li>
+<li><a href="graph-theory/beyond-the-basics.html">Beyond the basics</a></li>
 </ol>
 </div>
 </div>

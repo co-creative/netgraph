@@ -33,17 +33,17 @@
       "title": "Learn graph theory",
       "pages": [
         { "path": "graph-theory/README.md", "title": "Introduction" },
-        { "path": "graph-theory/01-core-concepts.md", "title": "1. Vertices and edges" },
-        { "path": "graph-theory/02-modeling-graphs-in-net-code-graph.md", "title": "2. Modeling a graph" },
-        { "path": "graph-theory/03-traversal-and-reachability.md", "title": "3. Traversal and reachability" },
-        { "path": "graph-theory/04-shortest-paths.md", "title": "4. Shortest paths" },
-        { "path": "graph-theory/05-cli-practice-lab.md", "title": "5. Practice lab" },
-        { "path": "graph-theory/06-types-of-graphs.md", "title": "6. Types of graphs" },
-        { "path": "graph-theory/07-graph-representations.md", "title": "7. Representations" },
-        { "path": "graph-theory/08-walks-paths-and-cycles.md", "title": "8. Walks, paths and cycles" },
-        { "path": "graph-theory/09-graph-measurements-and-connectivity.md", "title": "9. Measurements and connectivity" },
-        { "path": "graph-theory/10-cut-vertices-bridges-and-matchings.md", "title": "10. Weak points and matchings" },
-        { "path": "graph-theory/11-advanced-concepts-and-algorithm-roadmap.md", "title": "11. Beyond the basics" }
+        { "path": "graph-theory/vertices-and-edges.md", "title": "1. Vertices and edges" },
+        { "path": "graph-theory/modeling-a-graph.md", "title": "2. Modeling a graph" },
+        { "path": "graph-theory/types-of-graphs.md", "title": "3. Types of graphs" },
+        { "path": "graph-theory/representations.md", "title": "4. Representations" },
+        { "path": "graph-theory/traversal-and-reachability.md", "title": "5. Traversal and reachability" },
+        { "path": "graph-theory/shortest-paths.md", "title": "6. Shortest paths" },
+        { "path": "graph-theory/walks-paths-and-cycles.md", "title": "7. Walks, paths and cycles" },
+        { "path": "graph-theory/measurements-and-connectivity.md", "title": "8. Measurements and connectivity" },
+        { "path": "graph-theory/weak-points-and-matchings.md", "title": "9. Weak points and matchings" },
+        { "path": "graph-theory/beyond-the-basics.md", "title": "10. Beyond the basics" },
+        { "path": "graph-theory/practice-lab.md", "title": "11. Practice lab" }
       ]
     },
     {
@@ -83,7 +83,7 @@
         { "path": "COMPLEXITY.md", "title": "Complexity" },
         { "path": "PERFORMANCE.md", "title": "Performance" },
         { "path": "LIBRARY_LANDSCAPE.md", "title": "Other graph libraries" },
-        { "path": "ACRONYMS.md", "title": "Acronyms" },
+        { "path": "ACRONYMS.md", "title": "Glossary" },
         { "path": "RELEASE_NOTES.md", "title": "Release notes" },
         { "path": "ROADMAP.md", "title": "What's next" },
         { "path": "README.md", "title": "All pages" }

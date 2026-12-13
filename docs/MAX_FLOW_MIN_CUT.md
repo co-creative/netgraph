@@ -42,4 +42,4 @@ The algorithm repeatedly finds the shortest augmenting path with a breadth-first
 
 - [Matching and coloring](MATCHING_AND_COLORING.md), for assignments without capacities
 - [Measurements](MEASUREMENTS.md), whose connectivity methods are built on maximum flow
-- [Graph theory: advanced concepts](graph-theory/11-advanced-concepts-and-algorithm-roadmap.md)
+- [Graph theory: advanced concepts](graph-theory/beyond-the-basics.md)

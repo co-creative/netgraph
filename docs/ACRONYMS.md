@@ -1,21 +1,65 @@
-# Acronym Glossary
+# Glossary
 
-This glossary defines common acronyms used throughout the documentation.
+This page explains the terms of graph theory used on this site, each with a link to the page that teaches it, and then the abbreviations.
 
-- `API`: Application Programming Interface.
-- `ADR`: Architecture Decision Record.
-- `A*`: A-star shortest-path algorithm.
-- `BFS`: Breadth-First Search.
-- `CI`: Continuous Integration.
-- `CLI`: Command-Line Interface.
-- `DAG`: Directed Acyclic Graph.
-- `DFS`: Depth-First Search.
-- `DOT`: Graphviz DOT graph description format.
-- `GML`: Graph Modeling Language.
-- `I/O`: Input/Output.
-- `JSON`: JavaScript Object Notation.
-- `L1`: Manhattan norm (sum of absolute differences).
-- `MSAGL`: Microsoft Automatic Graph Layout.
-- `MST`: Minimum Spanning Tree.
-- `SSSP`: Single-Source Shortest Path.
-- `XML`: Extensible Markup Language.
+## Terms
+
+| Term | Meaning |
+|---|---|
+| [A* (A-star)](graph-theory/shortest-paths.md) | A shortest-path algorithm that uses an estimate of the remaining cost to search towards the goal. |
+| [Adjacent](graph-theory/vertices-and-edges.md) | Two vertices joined by an edge. |
+| [Betweenness centrality](RANKING.md) | How many shortest paths between other vertices pass through a vertex. |
+| [Bipartite graph](graph-theory/types-of-graphs.md) | A graph whose vertices split into two sides, with every edge running between the sides. |
+| [Breadth-first search (BFS)](graph-theory/traversal-and-reachability.md) | A traversal that visits vertices in order of their distance in edges from the start. |
+| [Bridge](graph-theory/weak-points-and-matchings.md) | An edge whose removal disconnects the graph. |
+| [Center](graph-theory/measurements-and-connectivity.md) | A vertex whose eccentricity equals the radius: the best place for a hub. |
+| [Closeness centrality](RANKING.md) | How near a vertex is to all others, from the inverse of its average distance. |
+| [Coloring](graph-theory/types-of-graphs.md) | A color for every vertex so that no edge joins two vertices of the same color. |
+| [Complete graph (Kₙ)](graph-theory/types-of-graphs.md) | A graph with an edge between every pair of its `n` vertices. |
+| [Connected component](graph-theory/measurements-and-connectivity.md) | A largest group of vertices in which every vertex can reach every other. |
+| [Cut vertex (articulation point)](graph-theory/weak-points-and-matchings.md) | A vertex whose removal disconnects the graph. |
+| [Cycle](graph-theory/walks-paths-and-cycles.md) | A walk that ends where it started without repeating an edge or another vertex. |
+| [Degree](graph-theory/vertices-and-edges.md) | The number of edges that touch a vertex; in-degree and out-degree count incoming and outgoing edges. |
+| [Depth-first search (DFS)](graph-theory/traversal-and-reachability.md) | A traversal that follows one branch as deep as it goes before trying the next. |
+| [Diameter](graph-theory/measurements-and-connectivity.md) | The largest eccentricity: the longest shortest path in the graph. |
+| [Directed acyclic graph (DAG)](graph-theory/types-of-graphs.md) | A directed graph without directed cycles; exactly the graphs with a topological order. |
+| [Directed graph](graph-theory/vertices-and-edges.md) | A graph whose edges point from a source to a target. |
+| [Eccentricity](graph-theory/measurements-and-connectivity.md) | The distance from a vertex to the vertex farthest from it. |
+| [Edge](graph-theory/vertices-and-edges.md) | A connection between two vertices, standing for one relation between them. |
+| [Edge connectivity](graph-theory/measurements-and-connectivity.md) | The smallest number of edges whose removal disconnects the graph. |
+| [Eulerian path and circuit](STRUCTURE_ANALYSIS.md) | A walk that uses every edge exactly once; a circuit ends where it started. |
+| [Heuristic](graph-theory/shortest-paths.md) | An estimate of the remaining cost to the goal, used by A*. |
+| [Matching](graph-theory/weak-points-and-matchings.md) | A set of edges in which no vertex appears twice. A maximum matching has the most edges possible. |
+| [Maximum flow and minimum cut](graph-theory/beyond-the-basics.md) | The most that can flow from a source to a sink, and the cheapest set of edges that separates them; the two are equal. |
+| [Minimum spanning tree (MST)](graph-theory/beyond-the-basics.md) | The edges that connect every vertex of an undirected graph at the lowest total weight. |
+| [Negative cycle](graph-theory/shortest-paths.md) | A cycle whose edge weights add up to less than zero; no shortest path through it exists. |
+| [PageRank](graph-theory/beyond-the-basics.md) | A score for every vertex, high when important vertices point to it. |
+| [Path](graph-theory/walks-paths-and-cycles.md) | A walk that never repeats a vertex. |
+| [Radius](graph-theory/measurements-and-connectivity.md) | The smallest eccentricity in the graph. |
+| [Reachable](graph-theory/traversal-and-reachability.md) | A vertex is reachable from another when a path leads from the one to the other. |
+| [Strongly connected component](graph-theory/walks-paths-and-cycles.md) | A largest group of vertices in a directed graph in which every vertex reaches every other along the arrows. |
+| [Topological order](graph-theory/walks-paths-and-cycles.md) | An order of the vertices of a directed graph in which every edge points forward. |
+| [Trail](graph-theory/walks-paths-and-cycles.md) | A walk that never repeats an edge. |
+| [Tree](graph-theory/types-of-graphs.md) | A connected undirected graph without cycles. |
+| [Undirected graph](graph-theory/vertices-and-edges.md) | A graph whose edges have no direction. |
+| [Vertex (node)](graph-theory/vertices-and-edges.md) | One thing in a graph: a service, a person, a city, a task. |
+| [Vertex connectivity](graph-theory/measurements-and-connectivity.md) | The smallest number of vertices whose removal disconnects the graph. |
+| [Walk](graph-theory/walks-paths-and-cycles.md) | A sequence of vertices in which each is joined to the next by an edge. |
+| [Weakly connected component](graph-theory/measurements-and-connectivity.md) | A largest group of vertices that are connected when edge directions are ignored. |
+| [Weight](graph-theory/modeling-a-graph.md) | A number on an edge, such as a cost, a distance or a capacity. |
+
+## Abbreviations
+
+| Abbreviation | Meaning |
+|---|---|
+| API | Application programming interface. |
+| CI | Continuous integration: building and testing every change automatically. |
+| CLI | Command-line interface. |
+| CSR | Compressed sparse row, the compact adjacency layout the algorithms run on. |
+| DOT | The graph description language of Graphviz. |
+| GML | Graph Modelling Language, a text format for graphs. |
+| GraphML | An XML format for graphs. |
+| JSON | JavaScript Object Notation. |
+| MSAGL | Microsoft Automatic Graph Layout. |
+| SSSP | Single-source shortest paths: the shortest paths from one vertex to all others. |
+| XML | Extensible Markup Language. |

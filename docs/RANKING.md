@@ -48,4 +48,4 @@ Betweenness says how many shortest routes pass through a vertex. For every pair 
 ## See also
 
 - [Measurements](MEASUREMENTS.md) for degrees, eccentricity and connectivity
-- [Graph theory: advanced concepts](graph-theory/11-advanced-concepts-and-algorithm-roadmap.md)
+- [Graph theory: advanced concepts](graph-theory/beyond-the-basics.md)

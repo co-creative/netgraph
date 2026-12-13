@@ -41,4 +41,4 @@ Both run in `O(E log E)` time and `O(V + E)` memory. Kruskal sorts the edges and
 ## See also
 
 - [Structure](STRUCTURE_ANALYSIS.md)
-- [Graph theory: advanced concepts](graph-theory/11-advanced-concepts-and-algorithm-roadmap.md)
+- [Graph theory: advanced concepts](graph-theory/beyond-the-basics.md)

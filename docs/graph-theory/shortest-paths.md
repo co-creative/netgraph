@@ -4,7 +4,7 @@ What is the lowest-cost route from warehouse `A` to customer zone `F`, and how d
 
 ## The idea
 
-In a weighted graph every edge has a cost, and the cost of a path is the sum of the costs of its edges. A shortest path between two vertices is a path with the lowest cost; there can be several with the same cost. In an unweighted graph every edge costs one, and the shortest path is the one with the fewest edges, which breadth-first search from [chapter 3](03-traversal-and-reachability.md) already finds.
+In a weighted graph every edge has a cost, and the cost of a path is the sum of the costs of its edges. A shortest path between two vertices is a path with the lowest cost; there can be several with the same cost. In an unweighted graph every edge costs one, and the shortest path is the one with the fewest edges, which breadth-first search from [Traversal and reachability](traversal-and-reachability.md) already finds.
 
 Dijkstra's algorithm finds the shortest paths from one source to every vertex when no edge cost is negative. It settles vertices in order of their distance from the source: it always takes the closest unsettled vertex next, and relaxes its edges, which means it lowers a neighbour's best known distance when the route through the settled vertex is cheaper. With a binary heap it runs in `O((|V| + |E|) log |V|)` time. When you only need the route to one target, it can stop as soon as that target is settled.
 

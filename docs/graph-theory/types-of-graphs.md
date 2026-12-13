@@ -58,7 +58,7 @@ digraph DependencyDag {
 
 ## Model it
 
-The kind of graph you create states its type: `CreateDirected` or `CreateUndirected`, with or without a weighted edge type. Other properties, such as being acyclic, complete or bipartite, follow from the edges, so check them rather than assume them:
+The kind of graph you create states its type: `CreateDirected` or `CreateUndirected`, with or without a weighted edge type. Other properties, such as being acyclic, complete or bipartite, follow from the edges, so check them rather than assume them. The checks below use two algorithms that later chapters explain in full: `TopologicalSort`, which reports whether a directed graph has a cycle ([Walks, paths and cycles](walks-paths-and-cycles.md)), and `GreedyColoring`:
 
 ```csharp
 using Net.Code.Graph;

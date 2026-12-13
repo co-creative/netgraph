@@ -58,4 +58,4 @@ Every method on this page runs in `O(|V| + |E|)` time and memory.
 
 - [Traversal](TRAVERSAL.md)
 - [Measurements](MEASUREMENTS.md) for connectivity numbers
-- Graph theory: [walks, paths and cycles](graph-theory/08-walks-paths-and-cycles.md) and [cut vertices, bridges and matchings](graph-theory/10-cut-vertices-bridges-and-matchings.md)
+- Graph theory: [walks, paths and cycles](graph-theory/walks-paths-and-cycles.md) and [cut vertices, bridges and matchings](graph-theory/weak-points-and-matchings.md)
