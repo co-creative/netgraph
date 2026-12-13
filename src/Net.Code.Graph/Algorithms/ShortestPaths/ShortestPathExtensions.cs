@@ -245,17 +245,20 @@ public static class ShortestPathExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <typeparam name="TCost">The cost type, inferred from <paramref name="weight"/>.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="weight">Gets the cost of an edge; must be finite, may be negative.</param>
+    /// <param name="weight">Gets the cost of an edge; must be finite, may be negative. Called once per edge, before the search.</param>
+    /// <param name="cancellationToken">Cancels the search between rounds.</param>
     /// <returns>All-pairs distances and paths.</returns>
+    /// <remarks>On graphs of about a hundred vertices and more, the rows of each round are relaxed in parallel; the result is the same as a sequential run.</remarks>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public static AllPairsShortestPathResult<TVertex, TEdge, TCost> FloydWarshall<TVertex, TEdge, TCost>(
-        this IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight)
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, CancellationToken cancellationToken = default)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost>
     {
         var topology = Topology<TVertex, TEdge>.Of(graph);
         ArgumentNullException.ThrowIfNull(weight);
-        return ShortestPathCore.FloydWarshall(topology, weight);
+        return ShortestPathCore.FloydWarshall(topology, weight, cancellationToken);
     }
 
     /// <summary>
@@ -266,18 +269,21 @@ public static class ShortestPathExtensions
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <typeparam name="TCost">The cost type, inferred from <paramref name="weight"/>.</typeparam>
     /// <param name="graph">The graph.</param>
-    /// <param name="weight">Gets the cost of an edge; must be finite, may be negative.</param>
+    /// <param name="weight">Gets the cost of an edge; must be finite, may be negative. Called once per edge, before the search.</param>
+    /// <param name="cancellationToken">Cancels the search between source vertices.</param>
     /// <returns>All-pairs distances and paths.</returns>
+    /// <remarks>On graphs of about a hundred vertices and more, the searches from different sources run in parallel; the result is the same as a sequential run.</remarks>
     /// <exception cref="InvalidOperationException">The graph has a negative cycle.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public static AllPairsShortestPathResult<TVertex, TEdge, TCost> Johnson<TVertex, TEdge, TCost>(
-        this IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight)
+        this IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, CancellationToken cancellationToken = default)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost>
     {
         var topology = Topology<TVertex, TEdge>.Of(graph);
         ArgumentNullException.ThrowIfNull(weight);
-        return ShortestPathCore.Johnson(topology, weight);
+        return ShortestPathCore.Johnson(topology, weight, cancellationToken);
     }
 
     private static ShortestPathResult<TVertex, TEdge, TCost> Search<TVertex, TEdge, TCost>(

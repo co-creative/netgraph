@@ -301,66 +301,75 @@ internal static class ShortestPathCore
         return new Tree<TCost>(cost, parentEdge, reached, [], 0, -1);
     }
 
-    /// <summary>Floyd-Warshall over dense |V| x |V| matrices.</summary>
+    /// <summary>
+    /// Floyd-Warshall over dense |V| x |V| matrices. Above <see cref="Parallelism.AllPairsVertexThreshold"/> vertices
+    /// the rows of each round run in parallel; a negative cycle or an overflow repeats the run sequentially, so the
+    /// result is always the sequential one.
+    /// </summary>
     public static AllPairsShortestPathResult<TVertex, TEdge, TCost> FloydWarshall<TVertex, TEdge, TCost>(
-        Topology<TVertex, TEdge> topology, Func<TEdge, TCost> weight)
+        Topology<TVertex, TEdge> topology, Func<TEdge, TCost> weight, CancellationToken cancellationToken)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost>
     {
         var n = topology.VertexCount;
-        var (distance, reachable, next) = AllocateMatrices<TCost>(n);
-
-        for (var e = 0; e < topology.EdgeCount; e++)
+        var weights = new TCost[topology.EdgeCount];
+        for (var e = 0; e < weights.Length; e++)
         {
-            var w = weight(topology.Edges[e]);
-            RequireFinite(w);
-            var cell = (topology.Sources[e] * n) + topology.Targets[e];
-            if (!reachable[cell] || w < distance[cell])
+            weights[e] = weight(topology.Edges[e]);
+            RequireFinite(weights[e]);
+        }
+
+        if (Parallelism.UseParallel(n, Parallelism.AllPairsVertexThreshold))
+        {
+            try
             {
-                reachable[cell] = true;
-                distance[cell] = w;
-                next[cell] = e;
+                var (distance, reachable, next) = InitialMatrices(topology, weights);
+                for (var k = 0; k < n; k++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    RelaxRow(k, k, n, distance, reachable, next);
+                    var round = k;
+                    Parallel.For(0, n, new ParallelOptions { CancellationToken = cancellationToken }, i =>
+                    {
+                        if (i != round)
+                        {
+                            RelaxRow(i, round, n, distance, reachable, next);
+                        }
+                    });
+                }
+
+                if (!HasNegativeDiagonal(distance, n))
+                {
+                    return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false);
+                }
+            }
+            catch (AggregateException exception) when (exception.InnerExceptions.All(inner => inner is OverflowException))
+            {
+                // Repeated sequentially below, which gives the sequential outcome for the overflow.
             }
         }
 
+        return FloydWarshallSequential(topology, weights, cancellationToken);
+    }
+
+    private static AllPairsShortestPathResult<TVertex, TEdge, TCost> FloydWarshallSequential<TVertex, TEdge, TCost>(
+        Topology<TVertex, TEdge> topology, TCost[] weights, CancellationToken cancellationToken)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost>
+    {
+        var n = topology.VertexCount;
+        var (distance, reachable, next) = InitialMatrices(topology, weights);
         var hasNegativeCycle = false;
         try
         {
             for (var k = 0; k < n; k++)
             {
-                var rowK = k * n;
+                cancellationToken.ThrowIfCancellationRequested();
                 for (var i = 0; i < n; i++)
                 {
-                    var rowI = i * n;
-                    if (!reachable[rowI + k])
-                    {
-                        continue;
-                    }
-
-                    var ik = distance[rowI + k];
-                    var hop = next[rowI + k];
-                    for (var j = 0; j < n; j++)
-                    {
-                        if (!reachable[rowK + j])
-                        {
-                            continue;
-                        }
-
-                        var candidate = checked(ik + distance[rowK + j]);
-                        if (!TCost.IsFinite(candidate))
-                        {
-                            continue;
-                        }
-
-                        var cell = rowI + j;
-                        if (!reachable[cell] || candidate < distance[cell])
-                        {
-                            reachable[cell] = true;
-                            distance[cell] = candidate;
-                            next[cell] = hop;
-                        }
-                    }
+                    RelaxRow(i, k, n, distance, reachable, next);
                 }
             }
         }
@@ -374,9 +383,68 @@ internal static class ShortestPathCore
         return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle);
     }
 
+    private static (TCost[] Distance, bool[] Reachable, int[] Next) InitialMatrices<TVertex, TEdge, TCost>(
+        Topology<TVertex, TEdge> topology, TCost[] weights)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost>
+    {
+        var n = topology.VertexCount;
+        var (distance, reachable, next) = AllocateMatrices<TCost>(n);
+        for (var e = 0; e < weights.Length; e++)
+        {
+            var w = weights[e];
+            var cell = (topology.Sources[e] * n) + topology.Targets[e];
+            if (!reachable[cell] || w < distance[cell])
+            {
+                reachable[cell] = true;
+                distance[cell] = w;
+                next[cell] = e;
+            }
+        }
+
+        return (distance, reachable, next);
+    }
+
+    /// <summary>One Floyd-Warshall step for row <paramref name="i"/>: paths from i that go through <paramref name="k"/>.</summary>
+    private static void RelaxRow<TCost>(int i, int k, int n, TCost[] distance, bool[] reachable, int[] next)
+        where TCost : struct, INumber<TCost>
+    {
+        var rowI = i * n;
+        if (!reachable[rowI + k])
+        {
+            return;
+        }
+
+        var rowK = k * n;
+        var ik = distance[rowI + k];
+        var hop = next[rowI + k];
+        for (var j = 0; j < n; j++)
+        {
+            if (!reachable[rowK + j])
+            {
+                continue;
+            }
+
+            var candidate = checked(ik + distance[rowK + j]);
+            if (!TCost.IsFinite(candidate))
+            {
+                continue;
+            }
+
+            var cell = rowI + j;
+            if (!reachable[cell] || candidate < distance[cell])
+            {
+                reachable[cell] = true;
+                distance[cell] = candidate;
+                next[cell] = hop;
+            }
+        }
+    }
+
     /// <summary>Johnson's algorithm: Bellman-Ford potentials, then Dijkstra from every vertex on reweighted edges.</summary>
     public static AllPairsShortestPathResult<TVertex, TEdge, TCost> Johnson<TVertex, TEdge, TCost>(
-        Topology<TVertex, TEdge> topology, Func<TEdge, TCost> weight)
+        Topology<TVertex, TEdge> topology, Func<TEdge, TCost> weight, CancellationToken cancellationToken)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost>
@@ -396,6 +464,8 @@ internal static class ShortestPathCore
         var potential = new TCost[n];
         for (var round = 0; round < n - 1; round++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             var changed = false;
             for (var e = 0; e < m; e++)
             {
@@ -436,33 +506,82 @@ internal static class ShortestPathCore
             reweighted[e] = w;
         }
 
-        var (distance, reachable, next) = AllocateMatrices<TCost>(n);
-        var firstEdge = new int[n];
-        for (var s = 0; s < n; s++)
-        {
-            var tree = Dijkstra<TVertex, TEdge, TCost, ArrayWeights<TCost>>(topology, s, new ArrayWeights<TCost>(reweighted), target: -1, heuristic: null);
-            var row = s * n;
-            for (var i = 0; i < tree.SettledCount; i++)
-            {
-                var v = tree.SettleOrder[i];
-                if (v == s)
-                {
-                    firstEdge[v] = -1;
-                }
-                else
-                {
-                    var parentEdge = tree.ParentEdge[v];
-                    var parent = sources[parentEdge];
-                    firstEdge[v] = parent == s ? parentEdge : firstEdge[parent];
-                }
+        var reweightedEdges = new ArrayWeights<TCost>(reweighted);
 
-                reachable[row + v] = true;
-                distance[row + v] = checked(tree.Cost[v] - potential[s] + potential[v]);
-                next[row + v] = firstEdge[v];
+        // Each source fills its own row, so the rows can be computed in any order, also in parallel. An exception in
+        // the parallel run repeats the run sequentially, which throws what the sequential order meets first.
+        if (Parallelism.UseParallel(n, Parallelism.AllPairsVertexThreshold))
+        {
+            var (distance, reachable, next) = AllocateMatrices<TCost>(n);
+            try
+            {
+                Parallel.For(
+                    0,
+                    n,
+                    new ParallelOptions { CancellationToken = cancellationToken },
+                    () => new int[n],
+                    (s, _, firstEdge) =>
+                    {
+                        JohnsonRow(topology, reweightedEdges, potential, s, firstEdge, distance, reachable, next);
+                        return firstEdge;
+                    },
+                    _ => { });
+                return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false);
+            }
+            catch (AggregateException)
+            {
+                // Repeated sequentially below.
             }
         }
 
-        return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false);
+        {
+            var (distance, reachable, next) = AllocateMatrices<TCost>(n);
+            var firstEdge = new int[n];
+            for (var s = 0; s < n; s++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                JohnsonRow(topology, reweightedEdges, potential, s, firstEdge, distance, reachable, next);
+            }
+
+            return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false);
+        }
+    }
+
+    /// <summary>Fills row <paramref name="s"/> of the Johnson matrices from one Dijkstra run on the reweighted edges.</summary>
+    private static void JohnsonRow<TVertex, TEdge, TCost>(
+        Topology<TVertex, TEdge> topology,
+        ArrayWeights<TCost> reweighted,
+        TCost[] potential,
+        int s,
+        int[] firstEdge,
+        TCost[] distance,
+        bool[] reachable,
+        int[] next)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost>
+    {
+        var n = topology.VertexCount;
+        var tree = Dijkstra<TVertex, TEdge, TCost, ArrayWeights<TCost>>(topology, s, reweighted, target: -1, heuristic: null);
+        var row = s * n;
+        for (var i = 0; i < tree.SettledCount; i++)
+        {
+            var v = tree.SettleOrder[i];
+            if (v == s)
+            {
+                firstEdge[v] = -1;
+            }
+            else
+            {
+                var parentEdge = tree.ParentEdge[v];
+                var parent = topology.Sources[parentEdge];
+                firstEdge[v] = parent == s ? parentEdge : firstEdge[parent];
+            }
+
+            reachable[row + v] = true;
+            distance[row + v] = checked(tree.Cost[v] - potential[s] + potential[v]);
+            next[row + v] = firstEdge[v];
+        }
     }
 
     /// <summary>Validates a heuristic value.</summary>

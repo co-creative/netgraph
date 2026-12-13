@@ -81,16 +81,18 @@ public sealed class ShortestPathAlgorithmsFacade<TVertex, TEdge>
     /// <summary>Runs Floyd-Warshall all-pairs shortest paths.</summary>
     /// <typeparam name="TCost">The cost type.</typeparam>
     /// <param name="weight">Edge weight selector.</param>
+    /// <param name="cancellationToken">Cancels the computation.</param>
     /// <returns>All-pairs shortest-path result.</returns>
-    public AllPairsShortestPathResult<TVertex, TEdge, TCost> FloydWarshall<TCost>(Func<TEdge, TCost> weight)
+    public AllPairsShortestPathResult<TVertex, TEdge, TCost> FloydWarshall<TCost>(Func<TEdge, TCost> weight, CancellationToken cancellationToken = default)
         where TCost : struct, INumber<TCost> =>
-        _graph.FloydWarshall(weight);
+        _graph.FloydWarshall(weight, cancellationToken);
 
     /// <summary>Runs Johnson all-pairs shortest paths.</summary>
     /// <typeparam name="TCost">The cost type.</typeparam>
     /// <param name="weight">Edge weight selector.</param>
+    /// <param name="cancellationToken">Cancels the computation.</param>
     /// <returns>All-pairs shortest-path result.</returns>
-    public AllPairsShortestPathResult<TVertex, TEdge, TCost> Johnson<TCost>(Func<TEdge, TCost> weight)
+    public AllPairsShortestPathResult<TVertex, TEdge, TCost> Johnson<TCost>(Func<TEdge, TCost> weight, CancellationToken cancellationToken = default)
         where TCost : struct, INumber<TCost> =>
-        _graph.Johnson(weight);
+        _graph.Johnson(weight, cancellationToken);
 }
