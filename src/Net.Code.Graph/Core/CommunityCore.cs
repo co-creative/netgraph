@@ -170,6 +170,7 @@ internal static class CommunityCore
         var refineRandom = new Random(seed ?? DefaultRefinementSeed);
         var level = graph;
         var community = Identity(level.Count);
+        var aggregatedUnrefined = false;
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -185,10 +186,12 @@ internal static class CommunityCore
             var refinedCount = Renumber(refined);
             if (refinedCount == level.Count)
             {
-                // Refinement merged nothing, so aggregating it would not shrink the graph. As leidenalg does, aggregate
-                // the unrefined partition instead; the split below keeps every community connected.
+                // Refinement merged nothing, so aggregating it would not shrink the graph and the loop would not end.
+                // Aggregate the unrefined partition instead. Its communities come from local moving, not refinement,
+                // so they lose the guarantee of being connected; the split below restores it.
                 refined = community;
                 refinedCount = count;
+                aggregatedUnrefined = true;
             }
 
             var next = new int[refinedCount];
@@ -202,7 +205,15 @@ internal static class CommunityCore
             community = next;
         }
 
-        SplitDisconnected(graph, membership);
+        if (aggregatedUnrefined)
+        {
+            SplitDisconnected(graph, membership);
+        }
+        else
+        {
+            Renumber(membership);
+        }
+
         return membership;
     }
 
@@ -456,7 +467,8 @@ internal static class CommunityCore
     /// <summary>
     /// The refinement of Leiden: inside every community, start from singletons and merge each node that is still alone
     /// and well connected to its community into a well-connected sub-community, chosen at random with probability
-    /// proportional to <c>exp(ΔQ / θ)</c> among the moves that do not lower modularity (staying alone gains 0).
+    /// proportional to <c>exp(ΔQ / θ)</c> among the moves that do not lower modularity (staying alone gains 0). ΔQ is
+    /// the change in modularity itself, so it shrinks as the graph grows.
     /// </summary>
     /// <returns>The refined community of every node; refined communities are subsets of the given ones.</returns>
     private static int[] Refine(

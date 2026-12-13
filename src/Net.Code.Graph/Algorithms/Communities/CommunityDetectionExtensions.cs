@@ -88,7 +88,8 @@ public static class CommunityDetectionExtensions
     /// <param name="resolution">The resolution γ: above 1 favors more, smaller communities; below 1 fewer, larger ones.</param>
     /// <param name="theta">
     /// The randomness θ of the refinement step: a vertex joins a sub-community with probability proportional to
-    /// <c>exp(ΔQ / θ)</c>, so a small θ almost always takes the best move.
+    /// <c>exp(ΔQ / θ)</c>, where ΔQ is the change in modularity. The smaller θ is compared with ΔQ, the more often the
+    /// best merge wins.
     /// </param>
     /// <param name="seed">
     /// The seed of the vertex order and the refinement step, or <see langword="null"/> for insertion order and a fixed
@@ -124,7 +125,8 @@ public static class CommunityDetectionExtensions
     /// <param name="resolution">The resolution γ: above 1 favors more, smaller communities; below 1 fewer, larger ones.</param>
     /// <param name="theta">
     /// The randomness θ of the refinement step: a vertex joins a sub-community with probability proportional to
-    /// <c>exp(ΔQ / θ)</c>, so a small θ almost always takes the best move.
+    /// <c>exp(ΔQ / θ)</c>, where ΔQ is the change in modularity. The smaller θ is compared with ΔQ, the more often the
+    /// best merge wins.
     /// </param>
     /// <param name="seed">
     /// The seed of the vertex order and the refinement step, or <see langword="null"/> for insertion order and a fixed
