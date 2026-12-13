@@ -35,7 +35,7 @@ A maximal matching cannot be extended by adding an edge; a maximum matching has 
 
 `GreedyMaximalMatching` takes the edges in insertion order and keeps every edge whose two ends are still free. It skips self-loops. Its matching has at least half as many edges as a maximum matching.
 
-`HopcroftKarpMaximumBipartiteMatching` finds a maximum matching when the graph is bipartite. `isLeftPartition` returns `true` for the vertices on one side. Every edge must join the two sides; otherwise the method throws `ArgumentException` on `isLeftPartition`. When `GreedyColoring` uses two colors, the graph is bipartite and the colors are its two sides.
+`HopcroftKarpMaximumBipartiteMatching` finds a maximum matching when the graph is bipartite. `isLeftPartition` returns `true` for the vertices on one side. Every edge must join the two sides; otherwise the method throws `ArgumentException` on `isLeftPartition`. The search for augmenting paths uses no recursion, so long alternating paths cannot overflow the stack, and an optional `CancellationToken` as the last argument is checked once per phase. When `GreedyColoring` uses two colors, the graph is bipartite and the colors are its two sides.
 
 ## Coloring
 

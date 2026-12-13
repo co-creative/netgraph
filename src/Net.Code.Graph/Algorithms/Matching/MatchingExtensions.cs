@@ -1,5 +1,5 @@
-
 using Net.Code.Graph.Algorithms.Matching;
+using Net.Code.Graph.Core;
 
 namespace Net.Code.Graph;
 
@@ -9,7 +9,8 @@ namespace Net.Code.Graph;
 public static class MatchingExtensions
 {
     /// <summary>
-    /// Computes a greedy maximal matching.
+    /// Computes a greedy maximal matching: edges are taken in insertion order whenever both endpoints are still free.
+    /// Self-loops are never taken. Runs in O(|V| + |E|).
     /// </summary>
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
@@ -22,229 +23,73 @@ public static class MatchingExtensions
     {
         ArgumentNullException.ThrowIfNull(graph);
 
-        var comparer = graph.VertexComparer;
-        var matchedSet = new HashSet<TVertex>(comparer);
-        var matchedVertices = new List<TVertex>();
-        var edges = new List<TEdge>();
-
-        foreach (var edge in graph.Edges)
+        var topology = Topology<TVertex, TEdge>.Of(graph);
+        var (edgeIds, vertexIds) = MatchingCore.GreedyMaximal(topology);
+        var edges = new TEdge[edgeIds.Count];
+        for (var i = 0; i < edges.Length; i++)
         {
-            if (comparer.Equals(edge.Source, edge.Target))
-            {
-                continue;
-            }
-
-            if (matchedSet.Contains(edge.Source) || matchedSet.Contains(edge.Target))
-            {
-                continue;
-            }
-
-            edges.Add(edge);
-            AddMatchedVertex(edge.Source);
-            AddMatchedVertex(edge.Target);
+            edges[i] = topology.Edges[edgeIds[i]];
         }
 
-        return new MatchingResult<TVertex, TEdge>(edges, matchedVertices);
-
-        void AddMatchedVertex(TVertex vertex)
+        var vertices = new TVertex[vertexIds.Count];
+        for (var i = 0; i < vertices.Length; i++)
         {
-            if (matchedSet.Add(vertex))
-            {
-                matchedVertices.Add(vertex);
-            }
+            vertices[i] = topology.Vertices[vertexIds[i]];
         }
+
+        return new MatchingResult<TVertex, TEdge>(edges, vertices);
     }
 
     /// <summary>
     /// Computes a maximum bipartite matching using the Hopcroft-Karp algorithm.
     /// </summary>
+    /// <remarks>
+    /// <paramref name="isLeftPartition"/> is called once per vertex, in insertion order. Matched edges are reported in
+    /// the insertion order of their left vertex. The search uses no recursion.
+    /// </remarks>
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
     /// <param name="graph">The graph.</param>
     /// <param name="isLeftPartition">
     /// Predicate that returns <see langword="true"/> for vertices in the left partition.
     /// </param>
+    /// <param name="cancellationToken">A token that cancels the search between phases.</param>
     /// <returns>Matching result.</returns>
+    /// <exception cref="ArgumentException">An edge has both endpoints in the same partition.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
     public static MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(
         this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        Func<TVertex, bool> isLeftPartition)
+        Func<TVertex, bool> isLeftPartition,
+        CancellationToken cancellationToken = default)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(isLeftPartition);
 
-        var comparer = graph.VertexComparer;
-        var orderedVertices = GetOrderedVertices(graph, comparer);
-        var leftVertices = orderedVertices.Where(isLeftPartition).ToArray();
-        var leftSet = new HashSet<TVertex>(leftVertices, comparer);
-        var adjacency = leftVertices.ToDictionary(vertex => vertex, _ => new List<AdjacentEdge<TVertex, TEdge>>(), comparer);
-
-        foreach (var edge in graph.Edges.Select((edge, index) => new IndexedEdge<TEdge>(edge, index)))
+        var topology = Topology<TVertex, TEdge>.Of(graph);
+        var isLeft = new bool[topology.VertexCount];
+        for (var v = 0; v < isLeft.Length; v++)
         {
-            var sourceIsLeft = leftSet.Contains(edge.Edge.Source);
-            var targetIsLeft = leftSet.Contains(edge.Edge.Target);
-            if (sourceIsLeft == targetIsLeft)
-            {
-                throw new ArgumentException(
-                    "All edges must cross the two partitions defined by isLeftPartition.",
-                    nameof(isLeftPartition));
-            }
-
-            var left = sourceIsLeft ? edge.Edge.Source : edge.Edge.Target;
-            var right = sourceIsLeft ? edge.Edge.Target : edge.Edge.Source;
-            adjacency[left].Add(new AdjacentEdge<TVertex, TEdge>(right, edge.Edge, edge.Index));
+            isLeft[v] = isLeftPartition(topology.Vertices[v]);
         }
 
-        var pairLeft = new Dictionary<TVertex, TVertex>(comparer);
-        var pairRight = new Dictionary<TVertex, TVertex>(comparer);
-        var pairEdge = new Dictionary<TVertex, TEdge>(comparer);
-        var distance = new Dictionary<TVertex, int>(comparer);
-
-        while (BuildLayers())
-        {
-            foreach (var left in leftVertices)
-            {
-                if (!pairLeft.ContainsKey(left))
-                {
-                    FindAugmentingPath(left);
-                }
-            }
-        }
-
+        var pairEdge = MatchingCore.HopcroftKarp(topology, isLeft, cancellationToken);
         var edges = new List<TEdge>();
-        var matchedVertices = new List<TVertex>();
-        var matchedSet = new HashSet<TVertex>(comparer);
-
-        foreach (var left in leftVertices)
+        var vertices = new List<TVertex>();
+        for (var v = 0; v < pairEdge.Length; v++)
         {
-            if (!pairEdge.TryGetValue(left, out var edge))
+            if (pairEdge[v] < 0)
             {
                 continue;
             }
 
-            edges.Add(edge);
-            AddMatchedVertex(left);
-            AddMatchedVertex(pairLeft[left]);
+            var e = pairEdge[v];
+            edges.Add(topology.Edges[e]);
+            vertices.Add(topology.Vertices[v]);
+            vertices.Add(topology.Vertices[topology.Opposite(e, v)]);
         }
 
-        return new MatchingResult<TVertex, TEdge>(edges, matchedVertices);
-
-        bool BuildLayers()
-        {
-            var queue = new Queue<TVertex>();
-            foreach (var left in leftVertices)
-            {
-                if (pairLeft.ContainsKey(left))
-                {
-                    distance[left] = int.MaxValue;
-                }
-                else
-                {
-                    distance[left] = 0;
-                    queue.Enqueue(left);
-                }
-            }
-
-            var foundFreeRight = false;
-            while (queue.Count > 0)
-            {
-                var left = queue.Dequeue();
-                var leftDistance = distance[left];
-                if (!adjacency.TryGetValue(left, out var neighbors))
-                {
-                    continue;
-                }
-
-                foreach (var adjacent in neighbors)
-                {
-                    if (!pairRight.TryGetValue(adjacent.Right, out var matchedLeft))
-                    {
-                        foundFreeRight = true;
-                        continue;
-                    }
-
-                    if (!distance.TryGetValue(matchedLeft, out var matchedDistance) || matchedDistance != int.MaxValue)
-                    {
-                        continue;
-                    }
-
-                    distance[matchedLeft] = leftDistance + 1;
-                    queue.Enqueue(matchedLeft);
-                }
-            }
-
-            return foundFreeRight;
-        }
-
-        bool FindAugmentingPath(TVertex left)
-        {
-            if (!adjacency.TryGetValue(left, out var neighbors))
-            {
-                distance[left] = int.MaxValue;
-                return false;
-            }
-
-            foreach (var adjacent in neighbors)
-            {
-                if (!pairRight.TryGetValue(adjacent.Right, out var matchedLeft) ||
-                    (distance.TryGetValue(matchedLeft, out var matchedDistance) &&
-                     matchedDistance == distance[left] + 1 &&
-                     FindAugmentingPath(matchedLeft)))
-                {
-                    pairLeft[left] = adjacent.Right;
-                    pairRight[adjacent.Right] = left;
-                    pairEdge[left] = adjacent.Edge;
-                    return true;
-                }
-            }
-
-            distance[left] = int.MaxValue;
-            return false;
-        }
-
-        void AddMatchedVertex(TVertex vertex)
-        {
-            if (matchedSet.Add(vertex))
-            {
-                matchedVertices.Add(vertex);
-            }
-        }
+        return new MatchingResult<TVertex, TEdge>(edges, vertices);
     }
-
-    private static List<TVertex> GetOrderedVertices<TVertex, TEdge>(
-        IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
-        IEqualityComparer<TVertex> comparer)
-        where TVertex : notnull
-        where TEdge : IEdge<TVertex>
-    {
-        var vertices = new List<TVertex>();
-        var seen = new HashSet<TVertex>(comparer);
-
-        foreach (var vertex in graph.Vertices)
-        {
-            if (seen.Add(vertex))
-            {
-                vertices.Add(vertex);
-            }
-        }
-
-        foreach (var edge in graph.Edges)
-        {
-            if (seen.Add(edge.Source))
-            {
-                vertices.Add(edge.Source);
-            }
-
-            if (seen.Add(edge.Target))
-            {
-                vertices.Add(edge.Target);
-            }
-        }
-
-        return vertices;
-    }
-
-    private readonly record struct IndexedEdge<TEdge>(TEdge Edge, int Index);
-    private readonly record struct AdjacentEdge<TVertex, TEdge>(TVertex Right, TEdge Edge, int Sequence);
 }

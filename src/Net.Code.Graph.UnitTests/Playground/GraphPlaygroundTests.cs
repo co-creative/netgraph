@@ -63,6 +63,22 @@ public sealed class GraphPlaygroundTests
     }
 
     [Fact]
+    public void Alternative_routes_list_the_cheapest_paths_in_order()
+    {
+        var result = Ask("graph G { A -- B; B -- C; A -- D; D -- C; A -- E; E -- F; F -- C; A -- G; G -- H; H -- I; I -- C; }", "routes", "A", "C");
+
+        Assert.Equal(
+            string.Join(Environment.NewLine, "1. A -> B -> C (cost 2)", "2. A -> D -> C (cost 2)", "3. A -> E -> F -> C (cost 3)"),
+            result.Answer);
+        Assert.Equal("graph run k-shortest-paths --input graph.dot --source A --target C --k 3", result.Cli);
+        Assert.Contains("graph.KShortestPaths(\"A\", \"C\", 3)", result.CSharp, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Alternative_routes_say_when_there_is_none() =>
+        Assert.Equal("There is no path from B to A along the edge directions.", Ask("digraph G { A -> B; }", "routes", "B", "A").Answer);
+
+    [Fact]
     public void Shortest_path_counts_steps_in_an_unweighted_graph() =>
         Assert.Equal("A -> B -> C (cost 2)", Ask("graph G { A -- B; B -- C; A -- D; D -- C; }", "path", "A", "C").Answer);
 

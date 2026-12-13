@@ -88,10 +88,10 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 
 | Method | Graph | Weight | Returns | Time |
 |---|---|---|---|---|
-| [`Degree`, `Degrees`, `InDegree`, `OutDegree`, `InDegrees`, `OutDegrees`](MEASUREMENTS.md) | both | – | counts | `O(V + E)` |
+| [`Degree`, `Degrees`, `InDegree`, `OutDegree`, `InDegrees`, `OutDegrees`](MEASUREMENTS.md) | both | – | counts | `O(1)` per vertex, `O(V + E)` for a dictionary |
 | [`Eccentricity(vertex, weight)`](MEASUREMENTS.md) | both | `double`, ≥ 0 | distance | `O((V + E) log V)` |
 | [`Radius`, `Diameter`, `DistanceMetrics`](MEASUREMENTS.md) | both | `double`, ≥ 0 | distances and centers | `O(V · (V + E) log V)` |
-| [`EdgeConnectivity()`, `VertexConnectivity()`, `ConnectivityResilience()`](MEASUREMENTS.md) | undirected | – | counts | `O(V³ · E²)` worst case |
+| [`EdgeConnectivity()`, `VertexConnectivity()`, `ConnectivityResilience()`](MEASUREMENTS.md) | undirected | – | counts | `O(δ² · V · (V + E))`, δ the minimum degree |
 | [`PageRank(options)`](RANKING.md) | both | – | score per vertex | `O((V + E) · k)` for `k` iterations |
 | [`CentralityMetrics()`](RANKING.md) | both | – | closeness and betweenness | `O(V · (V + E))` |
 

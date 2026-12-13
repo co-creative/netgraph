@@ -80,7 +80,8 @@
       "title": "Command line and views",
       "pages": [
         { "path": "GRAPH_CLI.md", "title": "The graph tool" },
-        { "path": "VISUALIZATION.md", "title": "Interactive graph view" }
+        { "path": "VISUALIZATION.md", "title": "Interactive graph view" },
+        { "path": "MSAGL.md", "title": "Layout with MSAGL" }
       ]
     },
     {

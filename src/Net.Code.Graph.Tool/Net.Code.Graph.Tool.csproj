@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
+    <ProjectReference Include="..\Net.Code.Graph.Msagl\Net.Code.Graph.Msagl.csproj" />
     <ProjectReference Include="..\Net.Code.Graph.Visualization\Net.Code.Graph.Visualization.csproj" />
     <None Include="..\PACKAGE_README.md" Pack="true" PackagePath="\README.md" />
   </ItemGroup>

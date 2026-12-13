@@ -41,6 +41,41 @@ All figures come from the machine described under Setup; rerun the suite on your
 
 The simplest form, at 16.6 ms, is 3.5 times as fast as QuikGraph's Dijkstra on the grid graph it has already built (58.2 ms).
 
+## Other algorithm families
+
+Flow, matching, coloring, Eulerian traversal, measurements, ranking and resilience moved from dictionary-based implementations to the id-indexed core. Each was measured on one representative graph before and after the move, on the machine described under Setup; the reports are in [`families/before`](benchmarks/2026-12-13/families/before/FlowBenchmarks.md) and [`families/after`](benchmarks/2026-12-13/families/after/FlowBenchmarks.md), one file per family.
+
+| Algorithm and graph | Before | After | Speed-up | Allocated before | Allocated after |
+|---|---:|---:|---:|---:|---:|
+| `EdmondsKarpMaxFlow`, directed 100 × 100 grid, corner to corner | 45.91 ms | 1.84 ms | 25× | 15.32 MB | 3.60 MB |
+| `GreedyMaximalMatching`, bipartite, 50,000 vertices per side, degree 3 | 4.93 ms | 1.77 ms | 2.8× | 7.61 MB | 2.54 MB |
+| `HopcroftKarp`, same graph | 96.2 ms | 22.0 ms | 4.4× | 38.95 MB | 8.09 MB |
+| `GreedyColoring`, undirected, 100,000 vertices, about 400,000 edges, no self-loops | 56.95 ms | 6.24 ms | 9.1× | 16.62 MB | 2.84 MB |
+| `EulerianTraversal`, undirected, 100,000 vertices, four random cycles through all of them | 283.0 ms | 26.7 ms | 10.6× | 66.4 MB | 15.36 MB |
+| `InDegrees`, directed, 100,000 vertices, 400,000 edges | 12.95 ms | 1.52 ms | 8.5× | 7.68 MB | 2.45 MB |
+| `DistanceMetrics`, directed, 1,000 vertices, 4,000 edges | 197.0 ms | 24.1 ms | 8.2× | 32.83 MB | 0.31 MB |
+| `DistanceMetrics`, undirected, same edges | 488.9 ms | 39.8 ms | 12.3× | 314.64 MB | 0.68 MB |
+| `PageRank`, directed, 100,000 vertices, 400,000 edges | 95.8 ms | 19.0 ms | 5.1× | 35.63 MB | 7.58 MB |
+| `CentralityMetrics`, directed, 2,000 vertices, 8,000 edges | 362.5 ms | 43.9 ms | 8.3× | 415.52 MB | 2.47 MB |
+| `CentralityMetrics`, undirected, same edges | 511.5 ms | 68.7 ms | 7.4× | 460.36 MB | 2.47 MB |
+| `ConnectivityResilience`, undirected, 40 vertices, 160 edges | 144.5 ms | 0.76 ms | 190× | 287.16 MB | 0.06 MB |
+
+The `DistanceMetrics`, `PageRank` and `CentralityMetrics` rows include the parallel work described in the next section, on 8 cores; the sequential rows of the threshold reports show the single-thread times at smaller sizes. The `ConnectivityResilience` row also includes an algorithmic change: vertex connectivity follows Even's algorithm and checks fewer vertex pairs, edge connectivity computes flows from one vertex only, and each flow stops once it reaches the best value found so far. The results are the same as before; randomized differential tests compare every family with the earlier implementation.
+
+## Parallel algorithms
+
+Betweenness and closeness centrality, PageRank, and the distance measurements (`DistanceMetrics`, `Radius`, `Diameter`) split their work over the processors once a graph reaches a measured size, on a machine with more than one processor. The results do not depend on it: every floating-point sum receives the same terms in the same order as on one processor, so the values are equal to the last bit whatever the number of processors. Centrality runs its per-source searches in batches, each into its own row, and then adds the rows to the totals in source order; PageRank gathers each vertex's incoming shares in ascending source order, the order in which a sequential pass adds them.
+
+The thresholds come from three reports, [distance measurements](benchmarks/2026-12-13/families/parallel/DistanceMetricsThresholdBenchmarks.md), [centrality](benchmarks/2026-12-13/families/parallel/CentralityThresholdBenchmarks.md) and [PageRank](benchmarks/2026-12-13/families/parallel/PageRankThresholdBenchmarks.md), which run the sequential and the parallel path on the same sparse random graphs, with four edges per vertex, on the machine described under Setup (8 cores):
+
+| Algorithm | Threshold | Below it | At or above it |
+|---|---|---:|---:|
+| `DistanceMetrics`, `Radius`, `Diameter` | 32 vertices | 16 vertices: parallel 0.90× of sequential | 32 vertices: 0.32×; 512 vertices: 0.16× |
+| `CentralityMetrics` | 64 vertices | 32 vertices: parallel 2.27× of sequential | 64 vertices: 0.60×; 512 vertices: 0.24× |
+| `PageRank` | 40,000 vertices plus edges | 20,000: parallel 1.40× of sequential | 40,000: 0.85×; 320,000: 0.54× |
+
+At 16 vertices the parallel distance measurements saved about one microsecond in eleven, so the threshold sits at 32 vertices, the first size where the saving is large.
+
 ## Parallel all-pairs shortest paths
 
 Floyd-Warshall and Johnson split their work over threads on larger graphs, and give the same result as a sequential run, bit for bit. [`AllPairsBenchmarks.md`](benchmarks/2026-12-13/AllPairsBenchmarks.md) measures both on sparse random directed graphs with four edges per vertex, run sequentially and in parallel on 8 cores. Johnson, which runs one Dijkstra search per source vertex, is about as fast in parallel at 32 vertices (26 µs against 30 µs) and 4.4 times as fast at 256 vertices (2.3 ms against 9.9 ms), so it runs in parallel from 32 vertices on. Floyd-Warshall can only split each of its |V| rounds, and the cost of starting a round in parallel outweighs the gain below about 100 vertices: at 64 vertices the parallel run takes 567 µs against 311 µs, at 128 vertices 2.1 ms against 2.6 ms, and at 256 vertices 8.0 ms against 18.1 ms. It runs in parallel from 128 vertices on.
@@ -56,6 +91,4 @@ The implementation uses the techniques below, recorded in a [decision record](..
 ## Known gaps
 
 Building a graph used to allocate more than QuikGraph: 37.75 MB against 25.61 MB. A breakdown run, in [`BuildBenchmarks-breakdown.md`](benchmarks/2026-12-13/BuildBenchmarks-breakdown.md), traced 18.3 MB of that to the argument checks in `AddEdge`, which boxed every value-type edge and vertex. The checks now box nothing, and the build allocates 20.4 MB against QuikGraph's 26.9 MB. The rest is storage (13.9 MB for 100,000 vertices and 400,000 edges) and growth: `Graph.CreateDirected` knows the edge count in advance but not the vertex count, so the vertex storage grows by doubling. The build and cold-start reports were measured again after this change, on a machine that was busier than during the other runs, so their absolute times are higher than the others; compare them through the ratios.
-
-Flow, matching, coloring, ranking, resilience, measurements and undirected structure analysis still use the previous dictionary-based implementations and are not benchmarked yet. They will move to the core one family at a time; see [What's next](ROADMAP.md).
 

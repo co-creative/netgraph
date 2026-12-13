@@ -25,7 +25,8 @@ public sealed partial class DocumentationSnippetTests
         Assembly[] library =
         [
             typeof(Graph).Assembly,
-            typeof(Net.Code.Graph.Msagl.MsaglBridge).Assembly,
+            typeof(Net.Code.Graph.Msagl.MsaglLayout).Assembly,
+            typeof(Microsoft.Msagl.Core.Layout.GeometryGraph).Assembly,
             typeof(Net.Code.Graph.Visualization.GraphView).Assembly,
         ];
         return [.. platform.Concat(library.Select(assembly => assembly.Location)).Distinct(StringComparer.OrdinalIgnoreCase).Select(path => MetadataReference.CreateFromFile(path))];
