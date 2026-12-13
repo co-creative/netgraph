@@ -80,8 +80,8 @@ public static class ShortestPathExtensions
     /// returns, but when several paths cost the same, the two methods may choose different ones. The choice is
     /// deterministic: the search advances the side with the smaller tentative distance (the forward side on a tie) and
     /// keeps the first connection found at the final cost. On a directed graph the backward search follows edges
-    /// against their direction. The search usually settles far fewer vertices than a one-sided search, and pays for
-    /// it with a second set of distance arrays.
+    /// against their direction. When the target is far from the source, the two searches together usually settle
+    /// fewer vertices than one search from the source, at the price of a second set of distance arrays.
     /// </remarks>
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>

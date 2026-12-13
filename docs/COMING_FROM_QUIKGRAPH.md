@@ -58,7 +58,7 @@ record Road(string Source, string Target, double Km) : IEdge<string>;
 | `ShortestPathsBellmanFord(weight, source, out hasNegativeCycle)` | `BellmanFord(source, weight)`, with `HasNegativeCycle` on the result |
 | `ShortestPathsDag(weight, source)` | `DagShortestPaths(source, weight)` |
 | `FloydWarshallAllShortestPathAlgorithm` | `FloydWarshall(weight)`, or `Johnson(weight)` for sparse graphs |
-| `RankedShortestPathHoffmanPavley(weight, source, target, k)` | `KShortestPaths(source, target, k, weight)`, Yen's algorithm; it returns loopless paths only, where Hoffman-Pavley may return paths that repeat a vertex ([decision](../dev/decisions/0009-k-shortest-paths-are-loopless.md)) |
+| `RankedShortestPathHoffmanPavley(weight, source, target, k)` | `KShortestPaths(source, target, k, weight)`, Yen's algorithm; also on undirected graphs, with ties in a fixed order ([decision](../dev/decisions/0009-k-shortest-paths-with-yen.md)) |
 | `TopologicalSort()`, which throws `NonAcyclicGraphException` | `TopologicalSort()`, which returns `HasCycle` and the vertices it could not place |
 | `IsDirectedAcyclicGraph()` | `TopologicalSort().HasCycle` is `false` |
 | `StronglyConnectedComponents(dictionary)`, `WeaklyConnectedComponents(dictionary)` | `StronglyConnectedComponents()`, `WeaklyConnectedComponents()`: a result instead of a filled dictionary |

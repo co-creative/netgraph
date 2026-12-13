@@ -148,7 +148,8 @@ internal static class ShortestPathCore
         var meeting = new Meeting<TCost>(-1, -1, -1, TCost.Zero);
         while (forward.TryPeekLive(out var topForward) && backward.TryPeekLive(out var topBackward))
         {
-            if (meeting.Edge >= 0 && checked(topForward + topBackward) >= meeting.Cost)
+            // topForward + topBackward >= cost, written so that it cannot overflow.
+            if (meeting.Edge >= 0 && (topForward >= meeting.Cost || topBackward >= meeting.Cost - topForward))
             {
                 break;
             }

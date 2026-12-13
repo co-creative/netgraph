@@ -8,8 +8,8 @@ This page explains the terms of graph theory used on this site, each with a link
 |---|---|
 | [A* (A-star)](graph-theory/shortest-paths.md) | A shortest-path algorithm that uses an estimate of the remaining cost to search towards the goal. |
 | [Adjacent](graph-theory/vertices-and-edges.md) | Two vertices joined by an edge. |
-| [Bidirectional search](SHORTEST_PATHS.md#searching-from-both-ends) | A shortest-path search that grows from the source and from the target at once and stops when the two meet. |
 | [Betweenness centrality](RANKING.md) | How many shortest paths between other vertices pass through a vertex. |
+| [Bidirectional search](SHORTEST_PATHS.md#searching-from-both-ends) | A shortest-path search that grows from the source and from the target at once and stops when the two meet. |
 | [Bipartite graph](graph-theory/types-of-graphs.md) | A graph whose vertices split into two sides, with every edge running between the sides. |
 | [Breadth-first search (BFS)](graph-theory/traversal-and-reachability.md) | A traversal that visits vertices in order of their distance in edges from the start. |
 | [Bridge](graph-theory/weak-points-and-matchings.md) | An edge whose removal disconnects the graph. |

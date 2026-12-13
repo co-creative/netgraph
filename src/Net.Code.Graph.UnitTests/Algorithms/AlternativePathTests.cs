@@ -196,6 +196,18 @@ public sealed class AlternativePathTests
     }
 
     [Fact]
+    public void BidirectionalShortestPath_does_not_overflow_where_dijkstra_does_not()
+    {
+        var graph = Graph.CreateDirected<string, Road>(
+        [
+            new("S", "T", 1_500_000_000), new("S", "A", 1_200_000_000), new("B", "T", 1_200_000_000),
+        ]);
+
+        Assert.Equal(1_500_000_000, graph.ShortestPath("S", "T", e => e.Weight)?.Cost);
+        Assert.Equal(1_500_000_000, graph.BidirectionalShortestPath("S", "T", e => e.Weight)?.Cost);
+    }
+
+    [Fact]
     public void BidirectionalShortestPath_validates_its_arguments()
     {
         var graph = YenExample();
