@@ -32,12 +32,12 @@ var graph = Graph.CreateDirected<string>(
 var adjacency = graph.Vertices.ToDictionary(
     v => v,
     v => graph.OutEdges(v).Select(e => e.Target).ToArray(),
-    StringComparer.Ordinal);
+    graph.VertexComparer);
 
 var vertices = graph.Vertices.OrderBy(v => v, StringComparer.Ordinal).ToArray();
 var indexByVertex = vertices
     .Select((vertex, index) => (vertex, index))
-    .ToDictionary(pair => pair.vertex, pair => pair.index, StringComparer.Ordinal);
+    .ToDictionary(pair => pair.vertex, pair => pair.index, graph.VertexComparer);
 var matrix = new int[vertices.Length, vertices.Length];
 
 foreach (var edge in graph.Edges)
@@ -45,6 +45,8 @@ foreach (var edge in graph.Edges)
     matrix[indexByVertex[edge.Source], indexByVertex[edge.Target]] = 1;
 }
 ```
+
+Both dictionaries use `graph.VertexComparer`, so they treat two vertices as equal exactly when the graph does. The `StringComparer.Ordinal` passed to `OrderBy` only fixes the row and column order of the matrix.
 
 ## Solve the Question
 

@@ -74,7 +74,7 @@ Removing a vertex or an edge marks it dead in place; the next read that needs de
 ## Core Domain Model
 ### Vertices
 - Generic vertex type parameter `TVertex`.
-- `TVertex` equality via comparer supplied by graph implementations/options.
+- `TVertex` equality is owned by the graph: an optional `IEqualityComparer<TVertex>` passed when the graph is created, exposed as `VertexComparer`. Algorithms take no comparer of their own.
 
 ### Edges
 - Minimal `IEdge<TVertex>` with `Source` and `Target`.
@@ -90,7 +90,7 @@ Removing a vertex or an edge marks it dead in place; the next read that needs de
 ### Concrete Structures
 - Directed adjacency graph.
 - Undirected graph.
-- Internal representation based on adjacency sets/dictionaries with configurable comparers.
+- Internal representation based on dense integer ids, flat edge arrays and per-vertex adjacency chains (see Core Engine); the vertex comparer is fixed at creation.
 
 ## API Style
 ### Construction
@@ -125,7 +125,7 @@ Algorithms are extension methods on the read-only graph interfaces, for example 
 
 Each algorithm should expose:
 - A simple path for common usage.
-- A configurable path (comparers, selectors, observers, cancellation where relevant).
+- A configurable path (selectors, options, cancellation where relevant). Vertex identity always comes from the graph's `VertexComparer`.
 - Deterministic behavior where ties occur (documented).
 
 Current implementation has expanded beyond MVP to include additional families such as flow/min-cut, matching (including Hopcroft-Karp), all-pairs shortest paths, resilience metrics, coloring, ranking/centrality, and Eulerian analysis.
