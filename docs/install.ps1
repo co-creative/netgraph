@@ -21,7 +21,7 @@ if ($installed) {
     Write-Host "Installing $package..."
     & dotnet tool install --global $package --prerelease
 }
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ($LASTEXITCODE -ne 0) { throw "dotnet tool exited with code $LASTEXITCODE." }
 
 $toolsDir = Join-Path $HOME '.dotnet\tools'
 if (-not (($env:PATH -split [IO.Path]::PathSeparator) -contains $toolsDir)) {
