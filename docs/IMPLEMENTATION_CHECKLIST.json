@@ -777,7 +777,7 @@
         {
           "id": "P19.9",
           "title": "Publish measured results in docs/PERFORMANCE.md (warm, cold, implicit)",
-          "status": "in_progress"
+          "status": "completed"
         },
         {
           "id": "P19.10",
