@@ -26,6 +26,8 @@ Flow, matching, coloring, Eulerian traversal, measurements, ranking and resilien
 
 Most algorithms that QuikGraph had and this library lacked are now in: `Condensation()` of strongly connected components into a DAG, `TransitiveClosure` and `TransitiveReduction`, the Hungarian algorithm for the assignment problem (`Assignment.Hungarian`), Eulerian trails and circuits on directed graphs, `MaximalCliques`, `MaximumClique` and an approximate minimum vertex cover, offline `LowestCommonAncestors`, seeded `RandomWalk`, `IncrementalConnectedComponents`, an approximate traveling salesman tour and Kernighan–Lin bisection ([Cliques](CLIQUES.md), [Assignment](ASSIGNMENT.md), [Tours and partitions](TOURS_AND_PARTITIONS.md), [Structure analysis](STRUCTURE_ANALYSIS.md)). Each has a `graph run` command except the assignment, whose input is a matrix. [Coming from QuikGraph](COMING_FROM_QUIKGRAPH.md) lists what remains.
 
+The graph view handles large graphs. Above 2,500 vertices plus edges it draws with WebGL on the graphics card, with the layout in a background worker: a 20,000-vertex graph moves at 60 frames per second instead of about 1, and a 100,000-vertex graph stays interactive. `graph view --live` keeps a small local server running that computes routes on demand, so routes work at any size; `GraphViewServer` offers the same from code ([Interactive graph view](VISUALIZATION.md)).
+
 Adding edges with value-type vertices or edges no longer boxes them for the argument checks. Building a graph of 400,000 edges allocates 0.76 times as much memory as QuikGraph, where it allocated 1.47 times as much ([Performance](PERFORMANCE.md)).
 
 ## 0.1.0-alpha.2

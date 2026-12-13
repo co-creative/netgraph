@@ -833,7 +833,7 @@
     {
       "id": "P20",
       "name": "Interactive Visualization",
-      "status": "in_progress",
+      "status": "done",
       "items": [
         {
           "id": "P20.1",
@@ -853,10 +853,11 @@
         {
           "id": "P20.4",
           "title": "Large graphs: live mode for graphs above the route limit (local server answering route queries with the library) and a WebGL renderer for graphs above about 20,000 edges (2D canvas measured at about 8 fps for 20,000 vertices, seconds per frame at 100,000)",
-          "status": "in_progress",
-          "notes": "Live mode and WebGL renderer in progress."
+          "status": "done",
+          "notes": "WebGL renderer above 2,500 vertices+edges, layout worker, graph view --live (ADR 0013); measured in docs/VISUALIZATION.md."
         }
-      ]
+      ],
+      "notes": ""
     },
     {
       "id": "P21",
