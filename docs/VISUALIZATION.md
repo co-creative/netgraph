@@ -35,6 +35,7 @@ Drag a vertex to move it, drag the background to pan and use the wheel to zoom. 
 
 | Option | Meaning |
 |---|---|
+| `--input <file>` | The graph file, as for the other `graph` commands. Use it instead of the positional argument, not with it. |
 | `--output <file>` | Where to write the page. Defaults to the input path with an `.html` extension. |
 | `--no-open` | Write the page without starting a browser. |
 | `--title <text>` | The page title. Defaults to the input file name. |

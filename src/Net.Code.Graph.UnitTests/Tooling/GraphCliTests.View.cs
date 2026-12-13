@@ -70,6 +70,44 @@ public sealed partial class GraphCliTests
         Assert.Contains("missing required weight key 'cost'", console.ErrorText, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task View_accepts_the_input_as_an_option_like_the_other_commands()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("routes.dot", DirectedWeightedDot);
+        var browser = new RecordingBrowser();
+
+        var exitCode = await GraphCli.RunAsync(["view", "--input", inputPath, "--no-open"], new RecordingConsole(), new FakeProcessRunner(), browser: browser);
+
+        Assert.Equal(0, exitCode);
+        Assert.Empty(browser.Opened);
+        Assert.Equal("routes", GraphViewTests.Data(File.ReadAllText(Path.ChangeExtension(inputPath, ".html"))).GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task View_without_an_input_fails_clearly()
+    {
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["view", "--no-open"], console, new FakeProcessRunner(), browser: new RecordingBrowser());
+
+        Assert.NotEqual(0, exitCode);
+        Assert.Contains("Specify the input file", console.ErrorText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task View_with_both_input_forms_fails_clearly()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("routes.dot", DirectedWeightedDot);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["view", inputPath, "--input", inputPath, "--no-open"], console, new FakeProcessRunner(), browser: new RecordingBrowser());
+
+        Assert.NotEqual(0, exitCode);
+        Assert.Contains("either as an argument or with --input, not both", console.ErrorText, StringComparison.Ordinal);
+    }
+
     private sealed class RecordingBrowser : IBrowserLauncher
     {
         public List<string> Opened { get; } = [];

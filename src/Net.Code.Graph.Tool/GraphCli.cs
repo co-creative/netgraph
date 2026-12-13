@@ -49,8 +49,8 @@ internal static partial class GraphCli
 
         app.AddCommand(
                 "view",
-                ([Argument(Description = "Graph file: GraphML, DOT or GML")] string input, string? output = null, bool noOpen = false, string? title = null, string? weightKey = null, string? vertexLabelKey = null) =>
-                    runtime.View(input, output, noOpen, title, weightKey, vertexLabelKey))
+                ([Argument("file", Description = "Graph file: GraphML, DOT or GML; or use --input")] string? file = null, [Option(Description = "Graph file, as for the other commands")] string? input = null, string? output = null, bool noOpen = false, string? title = null, string? weightKey = null, string? vertexLabelKey = null) =>
+                    runtime.View(file, input, output, noOpen, title, weightKey, vertexLabelKey))
             .WithDescription("Open an interactive view of the graph in the browser: layout, routes, components, influence and more.");
 
         app.AddCommand(

@@ -40,9 +40,10 @@ dotnet tool run graph -- --help
 graph view services.dot
 graph view network.graphml --weight-key cost --title "Network"
 graph view big.gml --output report.html --no-open
+graph view --input services.dot
 ```
 
-Writes a self-contained interactive page (layout, routes, components, cycles, influence, weak points, layers, spanning tree, coloring) and opens it in the default browser. Unlike the other commands, the input is a positional argument. See [Visualization](VISUALIZATION.md).
+Writes a self-contained interactive page (layout, routes, components, cycles, influence, weak points, layers, spanning tree, coloring) and opens it in the default browser. The input file can be given as a positional argument, the short form, or with `--input`, as for the other commands. Giving both, or neither, is an error. See [Visualization](VISUALIZATION.md).
 
 ## `inspect`
 

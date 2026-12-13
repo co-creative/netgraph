@@ -7,9 +7,10 @@ internal static partial class GraphCli
 {
     private sealed partial class CommandRuntime
     {
-        public int View(string input, string? output, bool noOpen, string? title, string? weightKey, string? vertexLabelKey) =>
+        public int View(string? file, string? inputOption, string? output, bool noOpen, string? title, string? weightKey, string? vertexLabelKey) =>
             ExecuteCommon(() =>
             {
+                var input = ResolveViewInput(file, inputOption);
                 var graph = LoadGraph(input);
                 var outputPath = Path.GetFullPath(output ?? Path.ChangeExtension(input, ".html"));
                 var weight = ResolveViewWeight(graph, weightKey);
@@ -34,6 +35,14 @@ internal static partial class GraphCli
 
                 return ExitCodes.Success;
             });
+
+        /// <summary>The input file comes either as the positional argument or with <c>--input</c>, exactly once.</summary>
+        private static string ResolveViewInput(string? file, string? inputOption) => (file, inputOption) switch
+        {
+            (null, null) => throw new CliUsageException("Specify the input file, either as an argument or with --input."),
+            (not null, not null) => throw new CliUsageException("Specify the input file either as an argument or with --input, not both."),
+            _ => file ?? inputOption!,
+        };
 
         /// <summary>
         /// An explicit key must be present on every edge. Without one, the view uses <c>weight</c> when every edge
