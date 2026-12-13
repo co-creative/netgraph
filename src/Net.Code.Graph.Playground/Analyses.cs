@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Net.Code.Graph.Formats;
+using Net.Code.Graph.Serialization;
 
 namespace Net.Code.Graph.Playground;
 
@@ -143,7 +143,7 @@ internal static class Analyses
             var path = graph.ShortestPath({Literal(from)}, {Literal(to)}{weight});
             Console.WriteLine(path?.ToString() ?? "No path");
             """);
-        var weightOption = key is null || key == GraphDocument.DefaultWeightKey ? string.Empty : $" --weight-key {Quote(key)}";
+        var weightOption = key is null || key == GraphDocument.WeightAttribute ? string.Empty : $" --weight-key {Quote(key)}";
         return (answer, code, context.Cli("run shortest-path", $"--source {Quote(from)} --target {Quote(to)}{weightOption}"));
     }
 

@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Net.Code.Graph.Graphviz;
+namespace Net.Code.Graph.Serialization.Dot;
 
 /// <summary>
 /// Graphviz DOT serializer for directed and undirected graphs.
@@ -28,6 +28,7 @@ public static class DotSerializer
 
         return WriteGraph(
             graph.Vertices,
+            graph.VertexComparer,
             graph.Edges,
             edge => edge.Source,
             edge => edge.Target,
@@ -57,6 +58,7 @@ public static class DotSerializer
 
         return WriteGraph(
             graph.Vertices,
+            graph.VertexComparer,
             graph.Edges,
             edge => edge.Source,
             edge => edge.Target,
@@ -67,6 +69,7 @@ public static class DotSerializer
 
     private static string WriteGraph<TVertex, TEdge>(
         IEnumerable<TVertex> vertices,
+        IEqualityComparer<TVertex> vertexComparer,
         IEnumerable<TEdge> edges,
         Func<TEdge, TVertex> sourceSelector,
         Func<TEdge, TVertex> targetSelector,
@@ -86,7 +89,7 @@ public static class DotSerializer
         ValidateAttributes(graphAttributes, nameof(options));
 
         var orderedVertices = new List<TVertex>();
-        var vertexIdByVertex = new Dictionary<TVertex, string>(EqualityComparer<TVertex>.Default);
+        var vertexIdByVertex = new Dictionary<TVertex, string>(vertexComparer);
         var usedIds = new HashSet<string>(StringComparer.Ordinal);
 
         void RegisterVertex(TVertex vertex)
@@ -281,10 +284,10 @@ public static class DotSerializer
         return true;
     }
 
-    private static string EscapeQuotedId(string value)
-    {
-        var escaped = value.Replace("\\", "\\\\", StringComparison.Ordinal)
-            .Replace("\"", "\\\"", StringComparison.Ordinal);
-        return $"\"{escaped}\"";
-    }
+    /// <summary>
+    /// Quotes an id as Graphviz reads it: a quote becomes <c>\"</c>, and other backslashes stay, so escape sequences
+    /// such as <c>\n</c> in labels keep their Graphviz meaning.
+    /// </summary>
+    private static string EscapeQuotedId(string value) =>
+        $"\"{value.Replace("\"", "\\\"", StringComparison.Ordinal)}\"";
 }

@@ -44,7 +44,7 @@ The documentation is published at https://jhgbrt.github.io/graph/, with install 
 - [Shortest paths](docs/SHORTEST_PATHS.md), [traversal](docs/TRAVERSAL.md), [implicit search](docs/IMPLICIT_SEARCH.md)
 - [Structure analysis](docs/STRUCTURE_ANALYSIS.md), [minimum spanning trees](docs/MINIMUM_SPANNING_TREES.md), [max flow and min cut](docs/MAX_FLOW_MIN_CUT.md)
 - [Graph theory tutorial](docs/graph-theory/README.md)
-- [Graph CLI](docs/GRAPH_CLI.md), [GraphML](docs/GRAPHML.md), [Graphviz DOT](docs/GRAPHVIZ.md)
+- [Graph CLI](docs/GRAPH_CLI.md), [Reading and writing files](docs/FILES.md)
 
 ## Build and test
 

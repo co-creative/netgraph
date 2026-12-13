@@ -8,9 +8,8 @@ This page describes the graph types of Net.Code.Graph and the rules they follow:
 |---|---|---|
 | `Net.Code.Graph` | `Net.Code.Graph` | Graph types and interfaces, every algorithm as an extension method, implicit search (`Search`). |
 | | `Net.Code.Graph.Algorithms.*` | The result types of the algorithms. |
-| | `Net.Code.Graph.Serialization.GraphMl` | GraphML reading and writing. |
+| | `Net.Code.Graph.Serialization` | Reading and writing GraphML, DOT and GML files (`GraphReader`, `GraphWriter`), with the serializers per format in `.GraphMl`, `.Dot` and `.Gml`. |
 | `Net.Code.Graph.Visualization` | `Net.Code.Graph.Visualization` | The interactive HTML graph view. |
-| `Net.Code.Graph.Graphviz` | `Net.Code.Graph.Graphviz` | Writing Graphviz DOT. |
 
 `using Net.Code.Graph;` is enough to build a graph and run any algorithm. Result types live in `Algorithms.*`, but code rarely names them, because `var` holds them.
 

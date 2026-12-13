@@ -1,4 +1,4 @@
-using Net.Code.Graph.Formats;
+using Net.Code.Graph.Serialization;
 using Net.Code.Graph.Visualization;
 
 namespace Net.Code.Graph.Playground;
@@ -20,23 +20,23 @@ internal static class GraphPlayground
         GraphDocument document;
         try
         {
-            document = GraphDocumentReader.Read(text);
+            document = GraphReader.Read(text);
         }
         catch (Exception exception) when (exception is FormatException or NotSupportedException)
         {
             return PlaygroundGraph.Failed(exception.Message);
         }
 
-        var fileName = GraphDocumentReader.DetectFormat(text) switch
+        var fileName = GraphReader.DetectFormat(text) switch
         {
             GraphFormat.GraphMl => "graph.graphml",
             GraphFormat.Gml => "graph.gml",
             _ => "graph.dot",
         };
-        var weightKey = document.InferWeightKey();
+        var weightKey = document.InferWeightAttribute();
         var options = new GraphViewOptions<string, AttributedEdge>
         {
-            Title = document.GraphData.TryGetValue("label", out var label) ? label : "Graph",
+            Title = document.GraphAttributes.TryGetValue("label", out var label) ? label : "Graph",
             EdgeWeight = weightKey is null ? null : edge => Weight(edge, weightKey),
         };
 

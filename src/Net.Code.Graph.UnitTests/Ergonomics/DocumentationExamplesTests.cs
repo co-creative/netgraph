@@ -1,7 +1,7 @@
 using Net.Code.Graph.Algorithms.Flow;
 using Net.Code.Graph.Algorithms.SpanningTrees;
-using Net.Code.Graph.Graphviz;
 using Net.Code.Graph.Msagl;
+using Net.Code.Graph.Serialization.Dot;
 using Net.Code.Graph.Serialization.GraphMl;
 
 namespace Net.Code.Graph.UnitTests.Ergonomics;

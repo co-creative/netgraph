@@ -17,7 +17,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
-    <ProjectReference Include="..\Net.Code.Graph.Formats\Net.Code.Graph.Formats.csproj" />
     <ProjectReference Include="..\Net.Code.Graph.Visualization\Net.Code.Graph.Visualization.csproj" />
   </ItemGroup>
 

@@ -46,6 +46,7 @@ public static class GraphMlSerializer
 
         return WriteGraph(
             graph.Vertices,
+            graph.VertexComparer,
             graph.Edges,
             edge => edge.Source,
             edge => edge.Target,
@@ -90,6 +91,7 @@ public static class GraphMlSerializer
 
         return WriteGraph(
             graph.Vertices,
+            graph.VertexComparer,
             graph.Edges,
             edge => edge.Source,
             edge => edge.Target,
@@ -278,6 +280,7 @@ public static class GraphMlSerializer
 
     private static string WriteGraph<TVertex, TEdge>(
         IEnumerable<TVertex> vertices,
+        IEqualityComparer<TVertex> vertexComparer,
         IEnumerable<TEdge> edges,
         Func<TEdge, TVertex> sourceSelector,
         Func<TEdge, TVertex> targetSelector,
@@ -294,7 +297,7 @@ public static class GraphMlSerializer
         ValidateDataPayload(graphData, GraphMlDataKeyTarget.Graph, keyById, nameof(options));
 
         var orderedVertices = new List<TVertex>();
-        var vertexIdByVertex = new Dictionary<TVertex, string>(EqualityComparer<TVertex>.Default);
+        var vertexIdByVertex = new Dictionary<TVertex, string>(vertexComparer);
         var usedIds = new HashSet<string>(StringComparer.Ordinal);
 
         void RegisterVertex(TVertex vertex)

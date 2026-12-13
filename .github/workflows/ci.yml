@@ -41,7 +41,7 @@ jobs:
 
       - name: Library Pack
         run: |
-          for project in Net.Code.Graph Net.Code.Graph.Graphviz Net.Code.Graph.Visualization; do
+          for project in Net.Code.Graph Net.Code.Graph.Visualization; do
             dotnet pack "src/$project/$project.csproj" --configuration Release --no-build
           done
 

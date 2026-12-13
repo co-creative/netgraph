@@ -66,7 +66,7 @@ record Road(string Source, string Target, double Km) : IEdge<string>;
 | `MaximumFlow(capacity, source, sink, out predecessors, edgeFactory, ...)` | `EdmondsKarpMaxFlow(source, sink, capacity)`, with the minimum cut |
 | `OddVertices()` | on an undirected graph, `Degrees()` filtered on odd values, or `HasEulerianPath()`; on a directed graph, `InDegrees()` and `OutDegrees()` |
 | `SerializeToGraphML`, `DeserializeFromGraphML` | `GraphMlSerializer` |
-| `ToGraphviz()` | `DotSerializer.WriteDirected` and `WriteUndirected` in the `Net.Code.Graph.Graphviz` package |
+| `ToGraphviz()` | `DotSerializer.WriteDirected` and `WriteUndirected` in `Net.Code.Graph.Serialization.Dot` |
 
 The [algorithm catalog](ALGORITHMS.md) lists everything Net.Code.Graph offers, including families QuikGraph does not have: closeness and betweenness centrality, eccentricity, radius and diameter, and connectivity resilience.
 

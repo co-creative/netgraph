@@ -2,6 +2,10 @@
 
 ## 1.0.0
 
+The library reads and writes GraphML, DOT and GML. `GraphReader.Read` detects the format and returns a `GraphDocument` with the graph and every attribute of the file; `GraphWriter.Write` writes a document in any of the three formats, and `GmlSerializer` writes your own graph types as GML. The DOT reader now follows the full Graphviz grammar: subgraphs, also as edge ends, default node and edge attributes, `strict` graphs, HTML strings and string concatenation. In GraphML, attributes are named by the `attr.name` of their key. `graph convert --to` accepts `graphml` and `gml` as well as `dot`, and keeps attributes ([Reading and writing files](FILES.md)).
+
+`DotSerializer` and `DotWriteOptions` move from the `Net.Code.Graph.Graphviz` package to the namespace `Net.Code.Graph.Serialization.Dot` in the main package, and `Net.Code.Graph.Graphviz` is no longer published: remove the package reference and change the `using` ([decision record](../dev/decisions/0008-conventions-for-1.0.md)). The DOT and GraphML writers now tell vertices apart with the graph's vertex comparer, and the DOT writer keeps backslashes, so that escape sequences such as `\n` in labels keep their Graphviz meaning.
+
 Views let an algorithm run on another reading of a graph without building a new one: `Reversed()` turns every edge of a directed graph around, `AsUndirected()` reads a directed graph as undirected, and `Subgraph(...)` keeps the vertices and edges that match predicates, or a given set of vertices and the edges between them. Views copy nothing, follow later changes to the graph, and can be combined ([How graphs work](GRAPH_MODEL.md#views)).
 
 All-pairs shortest paths return the same `GraphPath` as the single-source algorithms: `PathBetween` and `TryGetPath` on the result of `FloydWarshall` and `Johnson` give the vertices, the edges and the cost of the path, so parallel edges are told apart. The result type gains the edge type as a parameter, `AllPairsShortestPathResult<TVertex, TEdge, TCost>`; code that wrote the type out needs the extra argument, and code that used `var` compiles unchanged.

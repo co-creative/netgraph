@@ -4,8 +4,7 @@ A graph library for .NET 11. You describe a graph in a few lines and ask it ques
 
 | Package | What it adds |
 |---|---|
-| `Net.Code.Graph` | Graphs, algorithms and implicit search |
-| `Net.Code.Graph.Graphviz` | Graphviz DOT output |
+| `Net.Code.Graph` | Graphs, algorithms, implicit search, and GraphML, DOT and GML files |
 | `Net.Code.Graph.Visualization` | Interactive, self-contained HTML views of a graph |
 | `Net.Code.Graph.Tool` | The `graph` command-line tool |
 

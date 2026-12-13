@@ -15,7 +15,7 @@ graph view route-map.dot
 | `graph view` | Writes an interactive page for the graph and opens it in the browser. |
 | `graph inspect` | Reports whether the graph is directed and how many vertices, edges and data keys it has. |
 | `graph render` | Draws the graph as DOT, or as a Scalable Vector Graphics (SVG) or Portable Network Graphics (PNG) image. |
-| `graph convert` | Converts the graph to DOT. |
+| `graph convert` | Converts the graph to GraphML, DOT or GML, keeping its attributes. |
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 
 Every command takes the input file with `--input`; `graph view` also accepts it as its first argument. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
@@ -47,15 +47,16 @@ The page is self-contained and works offline. [Interactive graph view](VISUALIZA
 graph inspect --input route-map.dot --json
 graph render --input route-map.dot --format svg --output route-map.svg
 graph convert --input network.graphml --output network.dot
+graph convert --input network.dot --to gml
 ```
 
 | Option | Commands | Meaning |
 |---|---|---|
 | `--format` | render | `dot` (default), `svg` or `png`. SVG and PNG need [Graphviz](https://graphviz.org/) installed, with `dot` on the `PATH`. |
-| `--to` | convert | `dot`, the only target format. |
-| `--output` | render, convert | The file to write. Default: the input name with the new extension, next to the input. A DOT input gets `name.out.dot`, so the input is never overwritten. |
-| `--graph-name` | render, convert | The name of the graph in the DOT output. Default: `G`. |
-| `--vertex-label-key`, `--edge-label-key` | render, convert | The attributes to use as vertex and edge labels. |
+| `--to` | convert | `dot` (default), `graphml` or `gml`. Every attribute of the input is kept. |
+| `--output` | render, convert | The file to write. Default: the input name with the new extension, next to the input. An input in the same format gets `name.out.dot` (or `.out.graphml`, `.out.gml`), so the input is never overwritten. |
+| `--graph-name` | render, convert | The name of the graph in DOT output. Default: `G`. |
+| `--vertex-label-key`, `--edge-label-key` | render, convert | The attributes to use as vertex and edge labels in DOT output. |
 
 ## run
 

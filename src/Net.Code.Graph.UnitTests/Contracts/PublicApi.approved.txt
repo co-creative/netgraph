@@ -316,6 +316,51 @@ M:Property:System.Collections.Generic.IReadOnlyList<TNode> Path
 M:Property:System.Int32 SettledCount
 M:Property:TNode Start
 M:Property:TNode Target
+T:Net.Code.Graph.Serialization.AttributedEdge
+M:Constructor:Net.Code.Graph.Serialization.AttributedEdge(System.String source, System.String target, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> attributes)
+M:Method:System.String ToString()
+M:Method:System.Boolean TryGetNumber(System.String name, out System.Double value)
+M:Property:System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> Attributes
+M:Property:System.String Source
+M:Property:System.String Target
+T:Net.Code.Graph.Serialization.Dot.DotSerializer
+M:Method:System.String WriteDirected<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.String> vertexIdSelector, Net.Code.Graph.Serialization.Dot.DotWriteOptions<TVertex, TEdge> options)
+M:Method:System.String WriteUndirected<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.String> vertexIdSelector, Net.Code.Graph.Serialization.Dot.DotWriteOptions<TVertex, TEdge> options)
+T:Net.Code.Graph.Serialization.Dot.DotWriteOptions<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Serialization.Dot.DotWriteOptions<TVertex, TEdge>()
+M:Property:System.Func<TEdge, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> EdgeAttributesSelector
+M:Property:System.Func<TEdge, System.String> EdgeLabelSelector
+M:Property:System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> GraphAttributes
+M:Property:System.String GraphName
+M:Property:System.Func<TVertex, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> VertexAttributesSelector
+M:Property:System.Func<TVertex, System.String> VertexLabelSelector
+T:Net.Code.Graph.Serialization.Gml.GmlSerializer
+M:Method:System.String WriteDirected<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.String> vertexIdSelector, Net.Code.Graph.Serialization.Gml.GmlWriteOptions<TVertex, TEdge> options)
+M:Method:System.String WriteUndirected<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.String> vertexIdSelector, Net.Code.Graph.Serialization.Gml.GmlWriteOptions<TVertex, TEdge> options)
+T:Net.Code.Graph.Serialization.Gml.GmlWriteOptions<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Serialization.Gml.GmlWriteOptions<TVertex, TEdge>()
+M:Property:System.Func<TEdge, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> EdgeAttributesSelector
+M:Property:System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> GraphAttributes
+M:Property:System.Func<TVertex, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> VertexAttributesSelector
+T:Net.Code.Graph.Serialization.GraphDocument
+M:Field:System.String WeightAttribute
+M:Method:System.String InferWeightAttribute()
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey> DataKeys
+M:Property:Net.Code.Graph.DirectedAdjacencyGraph<System.String, Net.Code.Graph.Serialization.AttributedEdge> DirectedGraph
+M:Property:System.Int32 EdgeCount
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Serialization.AttributedEdge> Edges
+M:Property:Net.Code.Graph.Serialization.GraphFormat Format
+M:Property:System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> GraphAttributes
+M:Property:System.Boolean IsDirected
+M:Property:Net.Code.Graph.UndirectedGraph<System.String, Net.Code.Graph.Serialization.AttributedEdge> UndirectedGraph
+M:Property:System.Collections.Generic.IReadOnlyDictionary<System.String, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> VertexAttributes
+M:Property:System.Int32 VertexCount
+M:Property:System.Collections.Generic.IReadOnlyList<System.String> Vertices
+T:Net.Code.Graph.Serialization.GraphFormat
+M:Field:Net.Code.Graph.Serialization.GraphFormat Dot
+M:Field:Net.Code.Graph.Serialization.GraphFormat Gml
+M:Field:Net.Code.Graph.Serialization.GraphFormat GraphMl
+M:Field:System.Int32 value__
 T:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey
 M:Constructor:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey(System.String id, Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget target, System.String attributeName, System.String attributeType)
 M:Property:System.String AttributeName
@@ -348,6 +393,13 @@ M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Serialization
 M:Property:System.Func<TEdge, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> EdgeDataSelector
 M:Property:System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> GraphData
 M:Property:System.Func<TVertex, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> VertexDataSelector
+T:Net.Code.Graph.Serialization.GraphReader
+M:Method:Net.Code.Graph.Serialization.GraphFormat DetectFormat(System.String text, System.String fileName)
+M:Method:Net.Code.Graph.Serialization.GraphDocument Read(System.String text, Net.Code.Graph.Serialization.GraphFormat format)
+M:Method:Net.Code.Graph.Serialization.GraphDocument Read(System.String text, System.String fileName)
+M:Method:Net.Code.Graph.Serialization.GraphDocument ReadFile(System.String path)
+T:Net.Code.Graph.Serialization.GraphWriter
+M:Method:System.String Write(Net.Code.Graph.Serialization.GraphDocument document, Net.Code.Graph.Serialization.GraphFormat format)
 T:Net.Code.Graph.ShortestPathAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, TEdge, TCost> AStar<TCost>(TVertex source, TVertex goal, System.Func<TEdge, TCost> weight, System.Func<TVertex, TCost> heuristic)
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.BellmanFordResult<TVertex, TEdge, TCost> BellmanFord<TCost>(TVertex source, System.Func<TEdge, TCost> weight)

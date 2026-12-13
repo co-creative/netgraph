@@ -1,4 +1,4 @@
-using Net.Code.Graph.Graphviz;
+using Net.Code.Graph.Serialization.Dot;
 
 namespace Net.Code.Graph.UnitTests.Serialization;
 

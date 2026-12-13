@@ -3,8 +3,8 @@ using System.Text.Json;
 using Cocona;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
-using Net.Code.Graph.Formats;
-using Net.Code.Graph.Graphviz;
+using Net.Code.Graph.Serialization;
+using Net.Code.Graph.Serialization.Dot;
 using Net.Code.Graph.Serialization.GraphMl;
 using Net.Code.Graph.Tool.Infrastructure;
 
@@ -58,7 +58,7 @@ internal static partial class GraphCli
                 "convert",
                 (string input, string to = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null) =>
                     runtime.Convert(input, to, output, graphName, vertexLabelKey, edgeLabelKey))
-            .WithDescription("Convert graph input to DOT.");
+            .WithDescription("Convert a graph between GraphML, DOT and GML, keeping its attributes.");
 
         app.AddSubCommand(
             "run",
@@ -204,7 +204,7 @@ internal static partial class GraphCli
 
     private static double ReadWeight(AttributedEdge edge, string weightKey)
     {
-        if (!edge.Data.TryGetValue(weightKey, out var rawWeight))
+        if (!edge.Attributes.TryGetValue(weightKey, out var rawWeight))
         {
             throw new GraphDataException(
                 $"Edge '{edge.Source}' -> '{edge.Target}' is missing required weight key '{weightKey}'.");
@@ -282,10 +282,10 @@ internal static partial class GraphCli
 
         foreach (var edge in graph.Edges)
         {
-            directed.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Data));
+            directed.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Attributes));
             if (!string.Equals(edge.Source, edge.Target, StringComparison.Ordinal))
             {
-                directed.AddEdge(new AttributedEdge(edge.Target, edge.Source, edge.Data));
+                directed.AddEdge(new AttributedEdge(edge.Target, edge.Source, edge.Attributes));
             }
         }
 
@@ -307,7 +307,7 @@ internal static partial class GraphCli
 
         foreach (var edge in graph.Edges)
         {
-            undirected.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Data));
+            undirected.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Attributes));
         }
 
         return undirected;
@@ -397,16 +397,23 @@ internal static partial class GraphCli
         }
     }
 
+    /// <summary>
+    /// Writes DOT: for <c>convert</c> with every attribute of the file, for <c>render</c> with labels only, because
+    /// Graphviz reads attributes such as <c>weight</c> as layout instructions.
+    /// </summary>
     private static string WriteDot(
         GraphDocument graph,
         string graphName,
         string? vertexLabelKey,
-        string? edgeLabelKey)
+        string? edgeLabelKey,
+        bool keepAttributes = false)
     {
         var options = new DotWriteOptions<string, AttributedEdge>
         {
             GraphName = graphName,
-            VertexLabelSelector = CreateVertexLabelSelector(graph.VertexDataById, vertexLabelKey),
+            VertexAttributesSelector = keepAttributes ? vertex => graph.VertexAttributes[vertex] : null,
+            EdgeAttributesSelector = keepAttributes ? edge => edge.Attributes : null,
+            VertexLabelSelector = CreateVertexLabelSelector(graph.VertexAttributes, vertexLabelKey),
             EdgeLabelSelector = CreateEdgeLabelSelector(edgeLabelKey)
         };
 
@@ -438,7 +445,7 @@ internal static partial class GraphCli
             return null;
         }
 
-        return edge => edge.Data.TryGetValue(edgeLabelKey, out var value) ? value : null;
+        return edge => edge.Attributes.TryGetValue(edgeLabelKey, out var value) ? value : null;
     }
 
     private static GraphDocument LoadGraph(string inputPath)
@@ -454,7 +461,7 @@ internal static partial class GraphCli
             throw new CliUsageException($"Input file was not found: {fullPath}");
         }
 
-        return GraphDocumentReader.Read(File.ReadAllText(fullPath), fullPath);
+        return GraphReader.Read(File.ReadAllText(fullPath), fullPath);
     }
 
     private static Dictionary<string, string> ToOrderedDictionary(
@@ -536,7 +543,7 @@ internal static partial class GraphCli
                                 attributeType = key.AttributeType
                             })
                             .ToArray(),
-                        graphData = ToOrderedDictionary(graph.GraphData)
+                        graphData = ToOrderedDictionary(graph.GraphAttributes)
                     };
 
                     _console.WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
@@ -547,7 +554,7 @@ internal static partial class GraphCli
                 _console.WriteLine($"vertices: {graph.VertexCount}");
                 _console.WriteLine($"edges: {graph.EdgeCount}");
                 _console.WriteLine($"dataKeys: {graph.DataKeys.Count}");
-                _console.WriteLine($"graphData: {graph.GraphData.Count}");
+                _console.WriteLine($"graphData: {graph.GraphAttributes.Count}");
 
                 return ExitCodes.Success;
             });
@@ -597,16 +604,21 @@ internal static partial class GraphCli
             string? edgeLabelKey) =>
             ExecuteCommon(() =>
             {
-                if (!to.Equals("dot", StringComparison.OrdinalIgnoreCase))
+                var (format, extension) = to.ToLowerInvariant() switch
                 {
-                    throw new CliUsageException("Only conversion to DOT is supported in this version.");
-                }
+                    "dot" or "gv" => (GraphFormat.Dot, "dot"),
+                    "graphml" => (GraphFormat.GraphMl, "graphml"),
+                    "gml" => (GraphFormat.Gml, "gml"),
+                    _ => throw new CliUsageException($"Unknown format '{to}' for '--to'. Use dot, graphml or gml."),
+                };
 
                 var graph = LoadGraph(input);
-                var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
-                var outputPath = output ?? DefaultOutputPath(input, "dot");
+                var text = format == GraphFormat.Dot
+                    ? WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey, keepAttributes: true)
+                    : GraphWriter.Write(graph, format);
+                var outputPath = output ?? DefaultOutputPath(input, extension);
 
-                WriteTextFile(outputPath, dot);
+                WriteTextFile(outputPath, text);
                 _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
                 return ExitCodes.Success;
             });
@@ -641,7 +653,7 @@ internal static partial class GraphCli
                 {
                     var result = ComputeShortestPath(
                         directedGraph,
-                        graph.VertexDataById,
+                        graph.VertexAttributes,
                         source,
                         target,
                         algorithm.ToLowerInvariant(),
@@ -741,7 +753,7 @@ internal static partial class GraphCli
                 if (reverse)
                 {
                     directedGraph = Graph.CreateDirected<string, AttributedEdge>(
-                        directedGraph.Edges.Select(edge => new AttributedEdge(edge.Target, edge.Source, edge.Data)),
+                        directedGraph.Edges.Select(edge => new AttributedEdge(edge.Target, edge.Source, edge.Attributes)),
                         StringComparer.Ordinal);
                     foreach (var vertex in graph.Vertices)
                     {

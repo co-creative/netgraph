@@ -25,7 +25,6 @@ public sealed partial class DocumentationSnippetTests
         Assembly[] library =
         [
             typeof(Graph).Assembly,
-            typeof(Net.Code.Graph.Graphviz.DotSerializer).Assembly,
             typeof(Net.Code.Graph.Msagl.MsaglBridge).Assembly,
             typeof(Net.Code.Graph.Visualization.GraphView).Assembly,
         ];

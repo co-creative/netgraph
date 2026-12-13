@@ -5,7 +5,7 @@
 
     <PackageId>Net.Code.Graph</PackageId>
     <Authors>Net.Code.Graph Contributors</Authors>
-    <Description>Graph library for .NET 11: typed graphs, traversal, shortest paths, structure, spanning trees, flow, matching, ranking and GraphML.</Description>
+    <Description>Graph library for .NET 11: typed graphs and views, traversal, shortest paths, structure, spanning trees, flow, matching, ranking, communities, isomorphism, generators, and GraphML, DOT and GML files.</Description>
     <PackageTags>graph;algorithms;dotnet</PackageTags>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>

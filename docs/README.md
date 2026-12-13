@@ -37,6 +37,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 | [Matching and coloring](MATCHING_AND_COLORING.md) | Greedy and Hopcroft-Karp matching, greedy coloring. |
 | [Measurements](MEASUREMENTS.md) | Degrees, eccentricity, radius, diameter, edge and vertex connectivity. |
 | [Ranking](RANKING.md) | PageRank, closeness and betweenness centrality. |
+| [Reading and writing files](FILES.md) | Reading, writing and converting GraphML, DOT and GML. |
 | [GraphML](GRAPHML.md) | Reading and writing GraphML files. |
 | [Graphviz DOT](GRAPHVIZ.md) | Writing graphs as Graphviz DOT. |
 | [Coming from QuikGraph](COMING_FROM_QUIKGRAPH.md) | The QuikGraph API mapped to this one, and what behaves differently. |

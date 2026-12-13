@@ -1,5 +1,5 @@
 
-namespace Net.Code.Graph.Graphviz;
+namespace Net.Code.Graph.Serialization.Dot;
 
 /// <summary>
 /// Options for Graphviz DOT output.

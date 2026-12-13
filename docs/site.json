@@ -63,6 +63,7 @@
         { "path": "MATCHING_AND_COLORING.md", "title": "Matching and coloring" },
         { "path": "MEASUREMENTS.md", "title": "Measurements" },
         { "path": "RANKING.md", "title": "Ranking" },
+        { "path": "FILES.md", "title": "Reading and writing files" },
         { "path": "GRAPHML.md", "title": "GraphML" },
         { "path": "GRAPHVIZ.md", "title": "Graphviz DOT" },
         { "path": "COMING_FROM_QUIKGRAPH.md", "title": "Coming from QuikGraph" }

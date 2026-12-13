@@ -562,6 +562,40 @@ public sealed partial class GraphCliTests
         Assert.True(File.Exists(temp.GetPath("graph.out.dot")));
     }
 
+    [Theory]
+    [InlineData("gml", "graph.gml")]
+    [InlineData("graphml", "graph.graphml")]
+    [InlineData("dot", "graph.dot")]
+    public async Task Convert_writes_every_format_and_keeps_attributes(string to, string expectedFile)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.dot", "digraph G { A [color=red]; A -> B [weight=2.5]; }");
+        var console = new RecordingConsole();
+        var outputPath = Path.ChangeExtension(inputPath, null) + "-copy" + Path.GetExtension(expectedFile);
+
+        var exitCode = await GraphCli.RunAsync(["convert", "--input", inputPath, "--to", to, "--output", outputPath], console, new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        var copy = Net.Code.Graph.Serialization.GraphReader.ReadFile(outputPath);
+        Assert.True(copy.IsDirected);
+        Assert.Equal(["A", "B"], copy.Vertices);
+        Assert.Equal("2.5", copy.Edges[0].Attributes["weight"]);
+        Assert.Equal("red", copy.VertexAttributes["A"]["color"]);
+    }
+
+    [Fact]
+    public async Task Convert_rejects_an_unknown_format()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.dot", "digraph G { A -> B; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["convert", "--input", inputPath, "--to", "png"], console, new FakeProcessRunner());
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Unknown format 'png'", console.ErrorText, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Convert_without_output_never_overwrites_a_dot_input()
     {
