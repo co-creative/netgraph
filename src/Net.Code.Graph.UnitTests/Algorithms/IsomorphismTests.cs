@@ -195,6 +195,44 @@ public sealed class IsomorphismTests
         Assert.Equal(petersen.Vertices, first.Select(pair => pair.Key));
     }
 
+    [Fact]
+    public void Graphs_with_many_small_components_are_matched_component_by_component()
+    {
+        // Isolated vertices, disjoint edges and disjoint triangles: many component roots share a color.
+        var edges = Enumerable.Range(0, 500).Select(i => new Edge<int>(10_000 + (2 * i), 10_000 + (2 * i) + 1))
+            .Concat(Enumerable.Range(0, 300).SelectMany(i => new Edge<int>[]
+            {
+                new(20_000 + (3 * i), 20_000 + (3 * i) + 1),
+                new(20_000 + (3 * i) + 1, 20_000 + (3 * i) + 2),
+                new(20_000 + (3 * i) + 2, 20_000 + (3 * i)),
+            }))
+            .ToArray();
+        var random = new Random(3);
+        var vertices = Enumerable.Range(0, 2000).Concat(edges.SelectMany(e => new[] { e.Source, e.Target })).Distinct().ToArray();
+        var permutation = vertices.Zip(vertices.OrderBy(_ => random.Next()), (from, to) => (from, to)).ToDictionary(p => p.from, p => p.to + 100_000);
+
+        var graph = Graph.CreateUndirected<int>();
+        var copy = Graph.CreateUndirected<int>();
+        foreach (var vertex in vertices)
+        {
+            graph.AddVertex(vertex);
+        }
+
+        foreach (var vertex in vertices.OrderBy(_ => random.Next()))
+        {
+            copy.AddVertex(permutation[vertex]);
+        }
+
+        graph.AddEdges(edges);
+        copy.AddEdges(edges.Select(e => new Edge<int>(permutation[e.Target], permutation[e.Source])).OrderBy(_ => random.Next()));
+
+        var result = graph.FindIsomorphism(copy);
+
+        Assert.True(result.IsIsomorphic);
+        AssertValidIsomorphism(graph.Edges, copy.Edges, result.Mapping, directed: false);
+        Assert.False(graph.IsIsomorphicTo(Graph.CreateUndirected<int>(copy.Edges.Skip(1))));
+    }
+
     [Theory]
     [MemberData(nameof(Seeds))]
     public void Random_graph_is_isomorphic_to_a_random_relabelling_of_itself(int seed)

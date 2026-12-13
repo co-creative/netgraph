@@ -6,12 +6,12 @@ namespace Net.Code.Graph.Core;
 /// <remarks>
 /// The search maps the vertices of a <em>pattern</em> graph onto the vertices of a <em>target</em> graph, one pair at
 /// a time, and backtracks when a pair cannot be extended. Pattern vertices are taken in a fixed breadth-first order
-/// that starts each component at its highest-degree vertex, so that every later vertex has an already mapped
-/// neighbour and its candidates are only the matching neighbours of that neighbour's image. A candidate pair passes
+/// that starts each component at a vertex of its rarest color (isomorphism only), then of highest degree, so that every later vertex has an already mapped
+/// neighbor and its candidates are only the matching neighbors of that neighbor's image. A candidate pair passes
 /// the VF2 feasibility rules: edge multiplicities to every mapped vertex (self-loops included) must agree, and the
-/// number of neighbours in the in- and out-terminal sets and outside them must agree (isomorphism) or not exceed the
-/// target's (induced subgraph isomorphism). For isomorphism, colour refinement first gives each vertex an invariant
-/// colour, and a pair is only tried when both vertices have the same colour.
+/// number of neighbors in the in- and out-terminal sets and outside them must agree (isomorphism) or not exceed the
+/// target's (induced subgraph isomorphism). For isomorphism, color refinement first gives each vertex an invariant
+/// color, and a pair is only tried when both vertices have the same color.
 /// </remarks>
 internal static class IsomorphismCore
 {
@@ -89,11 +89,11 @@ internal static class IsomorphismCore
     }
 
     /// <summary>
-    /// Colour refinement (one-dimensional Weisfeiler-Leman) over both graphs at once, so that colours are comparable:
-    /// a vertex starts with its degree, and each round splits a colour by the multiset of neighbour colours, per edge
-    /// direction and with parallel edges counted. Isomorphic graphs keep equal colour histograms in every round and an
-    /// isomorphism maps every vertex to a vertex of the same colour. Returns <see langword="null"/> when the histograms
-    /// differ. The number of rounds is capped: a partly refined colouring is still a valid invariant.
+    /// Color refinement (one-dimensional Weisfeiler-Leman) over both graphs at once, so that colors are comparable:
+    /// a vertex starts with its degree, and each round splits a color by the multiset of neighbor colors, per edge
+    /// direction and with parallel edges counted. Isomorphic graphs keep equal color histograms in every round and an
+    /// isomorphism maps every vertex to a vertex of the same color. Returns <see langword="null"/> when the histograms
+    /// differ. The number of rounds is capped: a partly refined coloring is still a valid invariant.
     /// </summary>
     private static (int[] First, int[] Second)? RefineColors<TVertex, TFirstEdge, TSecondEdge>(
         Topology<TVertex, TFirstEdge> first,
@@ -255,7 +255,9 @@ internal static class IsomorphismCore
         private readonly int[] _order;
         private readonly int[] _parent;
         private readonly bool[] _parentIsPredecessor;
-        private readonly List<int>?[] _candidates;
+        private readonly IReadOnlyList<int>?[] _candidates;
+        private readonly List<int>?[] _ownedCandidates;
+        private readonly int[] _allTargets;
         private readonly int[] _next;
         private readonly int[] _candidateStamp;
         private int _candidateStampValue;
@@ -337,7 +339,9 @@ internal static class IsomorphismCore
             _order = new int[patternCount];
             _parent = new int[patternCount];
             _parentIsPredecessor = new bool[patternCount];
-            _candidates = new List<int>?[patternCount];
+            _candidates = new IReadOnlyList<int>?[patternCount];
+            _ownedCandidates = new List<int>?[patternCount];
+            _allTargets = _targetsByColor is null ? [.. Enumerable.Range(0, targetCount)] : [];
             _next = new int[patternCount];
             _candidateStamp = new int[targetCount];
             _bundleStamp = new int[patternCount];
@@ -433,8 +437,8 @@ internal static class IsomorphismCore
         }
 
         /// <summary>
-        /// Breadth-first order over both edge directions, each component rooted at its highest-degree vertex
-        /// (lowest id on ties); records the parent through which each non-root vertex was reached.
+        /// Breadth-first order over both edge directions, each component rooted at a vertex of the rarest color,
+        /// then highest degree, then lowest id; records the parent through which each non-root vertex was reached.
         /// </summary>
         private void BuildOrder()
         {
@@ -444,7 +448,7 @@ internal static class IsomorphismCore
                 return;
             }
 
-            // Rarest colour first (all vertices share one class without colours), then highest degree, then lowest id.
+            // Rarest color first (all vertices share one class without colors), then highest degree, then lowest id.
             var degree = new int[count];
             var classSize = new int[count];
             var roots = new int[count];
@@ -502,43 +506,27 @@ internal static class IsomorphismCore
         }
 
         /// <summary>
-        /// Candidates for the pattern vertex at <paramref name="depth"/>: the unmapped neighbours (in the same
-        /// direction) of its parent's image, or every unmapped target vertex for a component root; in id order.
+        /// Candidates for the pattern vertex at <paramref name="depth"/>: the unmapped neighbors (in the same
+        /// direction) of its parent's image, or for a component root every target vertex of its color (every
+        /// target vertex without colors); in id order. Root candidates share one list per color instead of a
+        /// copy per depth, and the search skips the ones already mapped.
         /// </summary>
         private void PrepareCandidates(int depth)
         {
-            var list = _candidates[depth] ??= [];
-            list.Clear();
             _next[depth] = 0;
-
             var vertex = _order[depth];
             var parent = _parent[vertex];
             if (parent < 0)
             {
-                if (_targetsByColor is not null)
-                {
-                    foreach (var t in _targetsByColor.GetValueOrDefault(_patternColors![vertex]) ?? [])
-                    {
-                        if (_targetCore[t] < 0)
-                        {
-                            list.Add(t);
-                        }
-                    }
-
-                    return;
-                }
-
-                for (var t = 0; t < _targetCore.Length; t++)
-                {
-                    if (_targetCore[t] < 0)
-                    {
-                        list.Add(t);
-                    }
-                }
-
+                _candidates[depth] = _targetsByColor is null
+                    ? _allTargets
+                    : _targetsByColor.GetValueOrDefault(_patternColors![vertex]) ?? (IReadOnlyList<int>)[];
                 return;
             }
 
+            var list = _ownedCandidates[depth] ??= [];
+            list.Clear();
+            _candidates[depth] = list;
             var image = _patternCore[parent];
             var adjacency = _parentIsPredecessor[vertex] ? _targetOut : _targetIn;
             var stamp = ++_candidateStampValue;
@@ -591,7 +579,7 @@ internal static class IsomorphismCore
             _induced ? patternCount <= targetCount : patternCount == targetCount;
 
         /// <summary>
-        /// VF2 rules for one edge direction: equal multiplicity to every mapped neighbour, no extra target edges to
+        /// VF2 rules for one edge direction: equal multiplicity to every mapped neighbor, no extra target edges to
         /// mapped vertices, and the look-ahead counts over the in-terminal, out-terminal and remaining vertices.
         /// </summary>
         private bool CheckNeighbors(int p, int t, Adjacency patternAdjacency, Adjacency targetAdjacency, bool outward)
@@ -878,7 +866,7 @@ internal static class IsomorphismCore
             _directed || from <= to ? ((long)from * vertexCount) + to : ((long)to * vertexCount) + from;
     }
 
-    /// <summary>The adjacency arrays colour refinement reads; <see cref="InOffsets"/> is <see langword="null"/> for an undirected graph.</summary>
+    /// <summary>The adjacency arrays color refinement reads; <see cref="InOffsets"/> is <see langword="null"/> for an undirected graph.</summary>
     private sealed record RefinementSide(int[] OutOffsets, int[] OutNeighbors, int[]? InOffsets, int[]? InNeighbors)
     {
         public static RefinementSide Of<TVertex, TEdge>(Topology<TVertex, TEdge> topology)
@@ -895,7 +883,7 @@ internal static class IsomorphismCore
         }
     }
 
-    /// <summary>Compares colour signatures element by element.</summary>
+    /// <summary>Compares color signatures element by element.</summary>
     private sealed class SequenceComparer : IEqualityComparer<int[]>
     {
         public static readonly SequenceComparer Instance = new();
@@ -910,7 +898,7 @@ internal static class IsomorphismCore
         }
     }
 
-    /// <summary>CSR adjacency arrays: neighbours of <c>v</c> are <c>Neighbors[Offsets[v]..Offsets[v + 1]]</c>.</summary>
+    /// <summary>CSR adjacency arrays: neighbors of <c>v</c> are <c>Neighbors[Offsets[v]..Offsets[v + 1]]</c>.</summary>
     private sealed record Adjacency(int[] Offsets, int[] Neighbors, int[] EdgeIds)
     {
         public int Degree(int vertex) => Offsets[vertex + 1] - Offsets[vertex];

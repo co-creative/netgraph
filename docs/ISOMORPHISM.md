@@ -37,7 +37,7 @@ When the graphs are not isomorphic, `IsIsomorphic` is `false` and `Mapping` is e
 
 The mapping must carry every edge onto an edge, and the number of edges must match pair by pair. Between two vertices joined by two parallel edges, the images must be joined by two parallel edges too, and a vertex with a self-loop must map to a vertex with the same number of self-loops. In a directed graph, an edge from `u` to `v` must map to an edge from the image of `u` to the image of `v`, so a chain `a → b → c` is not isomorphic to `a → b ← c`, although the two are the same when read as undirected.
 
-Before searching, the methods compare cheap invariants: the number of vertices, the number of edges and the sorted list of degrees (out-degree and in-degree for a directed graph). Many pairs of graphs that differ fail one of these checks at once. Then colour refinement gives every vertex a colour: it starts from the degree and, round by round, splits vertices of one colour by the colours of their neighbours. Both graphs must end with the same number of vertices of each colour, and the search maps a vertex only to a vertex of its own colour, which on most graphs leaves one candidate per vertex. Graphs that pass all of this can still differ: a cycle of six vertices and two separate triangles have the same counts, degrees and colours, and only the search tells them apart.
+Before searching, the methods compare cheap invariants: the number of vertices, the number of edges and the sorted list of degrees (out-degree and in-degree for a directed graph). Many pairs of graphs that differ fail one of these checks at once. Then color refinement gives every vertex a color: it starts from the degree and, round by round, splits vertices of one color by the colors of their neighbors. Both graphs must end with the same number of vertices of each color, and the search maps a vertex only to a vertex of its own color, which on most graphs leaves one candidate per vertex. Graphs that pass all of this can still differ: a cycle of six vertices and two separate triangles have the same counts, degrees and colors, and only the search tells them apart.
 
 ## Finding a pattern
 
@@ -74,7 +74,7 @@ The pattern asks for a carbon bonded once to an oxygen that is bonded to a hydro
 
 ## Order and determinism
 
-The search takes the vertices of the first graph, or the pattern, in a fixed order: breadth-first from the vertex with the highest degree in each component. It tries candidates in the insertion order of the second graph's vertices. The first mapping that `FindIsomorphism` returns, and the order of the mappings from `FindSubgraphIsomorphisms`, are therefore the same on every run. The keys of each mapping are in the insertion order of the first graph's, or the pattern's, vertices, and are compared with that graph's vertex comparer.
+The search takes the vertices of the first graph, or the pattern, in a fixed order: breadth-first through each component, starting from the vertex whose color is rarest and, among those, whose degree is highest. Subgraph search has no colors and starts from the vertex with the highest degree. It tries candidates in the insertion order of the second graph's vertices. The first mapping that `FindIsomorphism` returns, and the order of the mappings from `FindSubgraphIsomorphisms`, are therefore the same on every run. The keys of each mapping are in the insertion order of the first graph's, or the pattern's, vertices, and are compared with that graph's vertex comparer.
 
 ## Cancellation
 
@@ -104,9 +104,9 @@ graph run isomorphism first.dot second.dot --json
 
 | Method | Time | Extra memory |
 |---|---|---|
-| Invariant checks and colour refinement | `O((V + E) log V)` per round, at most 16 rounds | `O(V + E)` |
+| Invariant checks and color refinement | `O((V + E) log V)` per round, at most 16 rounds | `O(V + E)` |
 | `IsIsomorphicTo`, `FindIsomorphism` | exponential in the worst case; on typical graphs the pruning rules keep the search far below that | `O(V + E)` |
-| `FindSubgraphIsomorphisms` | exponential in the size of the pattern in the worst case; no colour refinement, because a pattern vertex may match a host vertex of higher degree | `O(V + E)` for the two graphs, plus one candidate list per pattern vertex |
+| `FindSubgraphIsomorphisms` | exponential in the size of the pattern in the worst case; no color refinement, because a pattern vertex may match a host vertex of higher degree | `O(V + E)` for the two graphs, plus one candidate list per pattern vertex |
 
 `edgeMatch` adds a small bipartite matching for each group of parallel edges. The search does not recurse, so its stack use does not grow with the size of the graphs.
 
