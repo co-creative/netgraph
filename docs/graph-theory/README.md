@@ -20,7 +20,7 @@ Later chapters also use these same files for advanced analysis so you can compar
 
 ## Prerequisites
 
-Install the .NET SDK (the repository targets `net10.0`), then build and test from the repo root:
+Install the .NET SDK (the repository targets `net11.0`), then build and test from the repo root:
 
 ```bash
 dotnet build

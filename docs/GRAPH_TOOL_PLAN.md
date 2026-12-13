@@ -111,7 +111,7 @@ Phase status: the baseline plan in this document has been implemented, and the c
 ## Technical Design
 1. Project structure
    - New project: `src/Net.Code.Graph.Tool`.
-   - Framework: `net10.0`.
+   - Framework: `net11.0`.
    - Package type: executable + `PackAsTool=true` for `dotnet tool` support.
 2. Dependencies
    - Reference `Net.Code.Graph`.

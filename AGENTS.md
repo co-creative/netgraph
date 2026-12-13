@@ -7,15 +7,15 @@ Primary reference: `D:\dev\jhgbrt\QuikGraph\SUMMARY.md` (2026-02-10).
 Treat QuikGraph as a behavioral reference and test oracle, not as a code template.
 
 ## Current Repository State
-- Solution: `Net.Code.Graph.sln.slnx`
-- Library project: `src/Net.Code.Graph` (`net10.0`, nullable enabled)
-- Unit tests: `src/Net.Code.Graph.UnitTests` (`xUnit`, `net10.0`)
+- Solution: `Net.Code.Graph.slnx`
+- Library project: `src/Net.Code.Graph` (`net11.0`, nullable enabled; target framework and language settings live in `Directory.Build.props`)
+- Unit tests: `src/Net.Code.Graph.UnitTests` (`xUnit`, `net11.0`)
 - Docs folder exists: `docs/`
 
 ## Product Direction
 - New package identity and API surface.
 - Focus on usability first, with expert extensibility second.
-- Modern .NET only (`net10.0` baseline).
+- Modern .NET only (`net11.0` baseline, latest C# language version).
 - Correct naming and terminology (e.g., Breadth, Condensed, Predicate).
 
 ## Non-Goals (for MVP)
@@ -123,3 +123,11 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Unit tests for success + failure + edge cases.
 - Performance considerations assessed for algorithmic complexity.
 - Docs updated with at least one runnable example.
+
+## User Workflow Overrides (2026-12-13)
+- Target framework is `net11.0` for all projects, set once in `Directory.Build.props`.
+- Top priority: make `Net.Code.Graph` the best .NET graph library on two axes at once: measured performance and API ergonomics. Follow `docs/PERFORMANCE_BRIEF.md` (benchmarks first, then id-based cores, then implicit search) and record the outcome in `docs/IMPLEMENTATION_CHECKLIST.json` as phase `P18`.
+- Public API breaks are acceptable while the package is `0.x-alpha`; record every behavioural divergence in `docs/decisions/`.
+- No speed claim in README or package metadata without a BenchmarkDotNet result in `docs/` that backs it.
+- Replaced algorithm implementations stay available as test oracles (randomized differential tests) until the new core has proven parity.
+- Never push or publish packages to nuget.org without explicit user approval.

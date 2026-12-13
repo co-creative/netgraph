@@ -4,7 +4,7 @@
 This document defines the architecture for a modern .NET graph library
 
 Current baseline:
-- Runtime: `net10.0`
+- Runtime: `net11.0`
 - Core library: `src/Net.Code.Graph`
 - Optional packages: `src/Net.Code.Graph.Graphviz`, `src/Net.Code.Graph.Msagl`
 - CLI tool: `src/Net.Code.Graph.Tool`
