@@ -70,6 +70,13 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`MaximumClique()`](CLIQUES.md) | undirected | – | a largest clique | exponential worst case |
 | [`ApproximateMinimumVertexCover()`](CLIQUES.md) | undirected | – | a vertex cover at most twice the smallest | `O(V + E)` |
 
+## Tours and partitions
+
+| Method | Graph | Weight | Returns | Time |
+|---|---|---|---|---|
+| [`ApproximateTravelingSalesmanTour(weight)`](TOURS_AND_PARTITIONS.md#traveling-salesman-tours) | undirected, connected | `double` ≥ 0 | a short closed tour through every vertex | `O(V · (V + E) log V)`, then `O(V²)` per 2-opt round |
+| [`KernighanLinBisection(seed)`](TOURS_AND_PARTITIONS.md#kernighanlin-bisection) | undirected | none, or `double` ≥ 0 | two halves with a small cut | `O(V³)` per pass |
+
 ## Isomorphism
 
 | Method | Graph | Weight | Returns | Time |
@@ -103,7 +110,7 @@ The static class [`GraphGenerators`](GENERATORS.md) builds graphs instead of ana
 
 ## The grouped entry point
 
-`graph.Algorithms()` groups the same methods by family, which helps when you are browsing with IntelliSense, under shorter names: `graph.Algorithms().ShortestPath().Dijkstra(...)`, `graph.Algorithms().Flow().EdmondsKarp(...)`, `Matching().HopcroftKarp(...)`, `SpanningTrees().Kruskal(...)`, `Communities().Leiden(...)` and so on. It adds no algorithms of its own. On undirected graphs it has no `Traversal()` or `ShortestPath()` group; call the extension methods directly.
+`graph.Algorithms()` groups the same methods by family, which helps when you are browsing with IntelliSense, under shorter names: `graph.Algorithms().ShortestPath().Dijkstra(...)`, `graph.Algorithms().Flow().EdmondsKarp(...)`, `Matching().HopcroftKarp(...)`, `SpanningTrees().Kruskal(...)`, `Communities().Leiden(...)`, `Cliques().Maximal()` on undirected graphs and so on. It adds no algorithms of its own. On undirected graphs it has no `Traversal()` or `ShortestPath()` group; call the extension methods directly.
 
 ## See also
 

@@ -52,6 +52,11 @@ M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Centers
 M:Property:System.Double Diameter
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Double> Eccentricities
 M:Property:System.Double Radius
+T:Net.Code.Graph.Algorithms.Partitioning.BisectionResult<TVertex>
+M:Method:System.Boolean IsInFirst(TVertex vertex)
+M:Property:System.Double CutWeight
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> First
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Second
 T:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge>
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:TVertex End
@@ -136,6 +141,11 @@ M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Order
 T:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge>
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Bridges
+T:Net.Code.Graph.Algorithms.Tours.TourResult<TVertex, TEdge>
+M:Property:System.Double Cost
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Order
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex>
 M:Constructor:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex>(System.Collections.Generic.IReadOnlyList<TVertex> visitOrder)
 M:Method:System.Collections.Generic.IEnumerator<TVertex> GetEnumerator()
@@ -360,6 +370,9 @@ M:Constructor:Net.Code.Graph.NeighborWriter<TNode, TItem>(System.Object object, 
 M:Method:System.IAsyncResult BeginInvoke(TNode node, System.Span<TItem> destination, System.AsyncCallback callback, System.Object object)
 M:Method:System.Int32 EndInvoke(System.IAsyncResult result)
 M:Method:System.Int32 Invoke(TNode node, System.Span<TItem> destination)
+T:Net.Code.Graph.PartitioningExtensions
+M:Method:Net.Code.Graph.Algorithms.Partitioning.BisectionResult<TVertex> KernighanLinBisection<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Partitioning.BisectionResult<TVertex> KernighanLinBisection<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Nullable<System.Int32> seed, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.RandomWalkExtensions
 M:Method:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge> RandomWalk<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex start, System.Int32 steps, System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed)
 M:Method:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge> RandomWalk<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex start, System.Int32 steps, System.Nullable<System.Int32> seed)
@@ -557,6 +570,9 @@ T:Net.Code.Graph.StructureAnalysisExtensions
 M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> StronglyConnectedComponents<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Structure.TopologicalSortResult<TVertex> TopologicalSort<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> WeaklyConnectedComponents<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
+T:Net.Code.Graph.TourExtensions
+M:Method:Net.Code.Graph.Algorithms.Tours.TourResult<TVertex, TEdge> ApproximateTravelingSalesmanTour<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Tours.TourResult<TVertex, TEdge> ApproximateTravelingSalesmanTour<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex start, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.TransitiveExtensions
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Edge<TVertex>> TransitiveClosure<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, TEdge> TransitiveClosure<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, TVertex, TEdge> edgeFactory, System.Threading.CancellationToken cancellationToken)

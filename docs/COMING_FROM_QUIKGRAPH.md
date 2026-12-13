@@ -63,6 +63,17 @@ record Road(string Source, string Target, double Km) : IEdge<string>;
 | `IsDirectedAcyclicGraph()` | `TopologicalSort().HasCycle` is `false` |
 | `StronglyConnectedComponents(dictionary)`, `WeaklyConnectedComponents(dictionary)` | `StronglyConnectedComponents()`, `WeaklyConnectedComponents()`: a result instead of a filled dictionary |
 | `ConnectedComponents(dictionary)` on an undirected graph | `ConnectedComponents()` |
+| `IncrementalConnectedComponents()`, which follows the graph's edge events | `IncrementalConnectedComponents()`: a union-find structure with `AddEdge`, `AreConnected` and `ComponentCount`; edges go to the structure, which does not watch the graph |
+| `CondensateStronglyConnected<TVertex, TEdge, TGraph>()` | `Condensation()`: the components and an acyclic graph of component indices whose edges keep the original edges |
+| `ComputeTransitiveClosure(edgeFactory)`, `ComputeTransitiveReduction()` | `TransitiveClosure()` or `TransitiveClosure(edgeFactory)`, `TransitiveReduction()`, which throws on a cycle ([decision](../dev/decisions/0010-condensation-and-transitive-graphs.md)) |
+| `OfflineLeastCommonAncestor(root, pairs)` | `LowestCommonAncestors(root, pairs)`, on directed and undirected trees |
+| `EulerianTrailAlgorithm`, `IsEulerianGraphAlgorithm` | `EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`, on directed and undirected graphs |
+| `HungarianAlgorithm(costs)` | `Assignment.Hungarian(costs)`, generic over the cost type |
+| `MaximumCliqueAlgorithmBase` | `MaximalCliques()`, `MaximumClique()` |
+| `MinimumVertexCoverApproximationAlgorithm` | `ApproximateMinimumVertexCover()`, which picks edges in insertion order instead of at random |
+| `RandomWalkAlgorithm` with an edge chain | `RandomWalk(start, steps, seed)`, or `RandomWalk(start, steps, weight, seed)` for weight-proportional steps |
+| `TSP<TVertex, TEdge, TGraph>`, a branch-and-bound search | `ApproximateTravelingSalesmanTour(weight)`: a nearest-neighbor tour improved by 2-opt, fast but not always the shortest |
+| `KernighanLinAlgorithm(graph, iterations)` | `KernighanLinBisection(seed)`, which runs passes until one gains nothing |
 | `MinimumSpanningTreeKruskal(weight)`, `MinimumSpanningTreePrim(weight)` | `KruskalMinimumSpanningForest(weight)`, `PrimMinimumSpanningForest(weight)`, with `TotalWeight` |
 | `MaximumFlow(capacity, source, sink, out predecessors, edgeFactory, ...)` | `EdmondsKarpMaxFlow(source, sink, capacity)`, with the minimum cut |
 | `OddVertices()` | on an undirected graph, `Degrees()` filtered on odd values, or `HasEulerianPath()`; on a directed graph, `InDegrees()` and `OutDegrees()` |
@@ -85,7 +96,7 @@ Ties are resolved the same way on every run: in vertex and edge insertion order.
 
 ## Not available yet
 
-These QuikGraph features have no counterpart: condensation of strongly connected components into a graph, transitive closure and reduction, incremental connected components, the Hungarian assignment algorithm, Eulerian trails on directed graphs (Net.Code.Graph has them for undirected graphs only), cliques, vertex cover, Kernighan-Lin partitioning, the travelling salesman heuristics, offline lowest common ancestor, random walks, flow augmentors and balancing, and the Data, MSAGL and Petri packages. [What's next](ROADMAP.md) lists what is planned.
+These QuikGraph features have no counterpart: condensation of weakly connected components and the edge-merge condensation (`CondensateWeaklyConnected`, `CondensateEdges`), covering a graph that has no Eulerian trail with several trails, the Markov edge chains of `RandomWalkAlgorithm` other than uniform and weighted steps, random spanning trees by cycle popping, flow augmentors and balancing, and the Data, MSAGL and Petri packages. [What's next](ROADMAP.md) lists what is planned.
 
 ## See also
 

@@ -132,13 +132,14 @@ digraph RouteMap {
 <h2>Algorithms</h2>
 <p class="lead">Every algorithm is an extension method that <code>using Net.Code.Graph;</code> brings into scope. Shortest paths and spanning trees work in the weight type you choose, such as <code>int</code>, <code>double</code> or <code>decimal</code>; flow and distance measurements use <code>double</code>. Results are immutable objects, so they can be kept, compared and asserted in tests. The <a href="ALGORITHMS.html">algorithm catalog</a> lists every method on one page.</p>
 <div class="cards">
-<a class="card" href="TRAVERSAL.html"><h3>Traversal</h3><p>Breadth-first and depth-first search from a start vertex, in a deterministic order.</p></a>
+<a class="card" href="TRAVERSAL.html"><h3>Traversal</h3><p>Breadth-first and depth-first search from a start vertex, in a deterministic order, and seeded random walks.</p></a>
 <a class="card" href="SHORTEST_PATHS.html"><h3>Shortest paths</h3><p>Dijkstra from one or both ends, A*, Bellman-Ford with negative cycles, DAG paths, Floyd-Warshall, Johnson and the k shortest paths.</p></a>
 <a class="card" href="IMPLICIT_SEARCH.html"><h3>Implicit search</h3><p>Search graphs you never build: puzzles, grids and state spaces, generated on demand.</p></a>
-<a class="card" href="STRUCTURE_ANALYSIS.html"><h3>Structure</h3><p>Topological order, weak and strong components, cut vertices, bridges and Eulerian paths.</p></a>
+<a class="card" href="STRUCTURE_ANALYSIS.html"><h3>Structure</h3><p>Topological order, components, condensation, transitive closure and reduction, lowest common ancestors, cut vertices, bridges and Eulerian paths.</p></a>
 <a class="card" href="MINIMUM_SPANNING_TREES.html"><h3>Spanning trees</h3><p>Kruskal and Prim minimum spanning forests, with any weight type.</p></a>
 <a class="card" href="MAX_FLOW_MIN_CUT.html"><h3>Flow</h3><p>Edmonds-Karp maximum flow, with the minimum cut that limits it.</p></a>
 <a class="card" href="MATCHING_AND_COLORING.html"><h3>Matching and coloring</h3><p>Greedy and Hopcroft-Karp matching, greedy vertex coloring.</p></a>
+<a class="card" href="TOURS_AND_PARTITIONS.html"><h3>Hard problems</h3><p>Maximal and maximum cliques, vertex covers, traveling salesman tours, Kernighan–Lin bisection and the Hungarian assignment.</p></a>
 <a class="card" href="ISOMORPHISM.html"><h3>Isomorphism</h3><p>Whether two graphs are the same up to renaming, and every place a pattern occurs (VF2).</p></a>
 <a class="card" href="MEASUREMENTS.html"><h3>Measurements</h3><p>Degrees, eccentricity, radius, diameter and centers, edge and vertex connectivity.</p></a>
 <a class="card" href="RANKING.html"><h3>Ranking</h3><p>PageRank, closeness and betweenness centrality.</p></a>

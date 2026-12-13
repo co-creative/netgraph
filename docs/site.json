@@ -64,6 +64,7 @@
         { "path": "MATCHING_AND_COLORING.md", "title": "Matching and coloring" },
         { "path": "ASSIGNMENT.md", "title": "Assignment" },
         { "path": "CLIQUES.md", "title": "Cliques and vertex covers" },
+        { "path": "TOURS_AND_PARTITIONS.md", "title": "Tours and partitions" },
         { "path": "ISOMORPHISM.md", "title": "Isomorphism" },
         { "path": "MEASUREMENTS.md", "title": "Measurements" },
         { "path": "RANKING.md", "title": "Ranking" },

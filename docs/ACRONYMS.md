@@ -12,6 +12,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Betweenness centrality](RANKING.md) | How many shortest paths between other vertices pass through a vertex. |
 | [Bidirectional search](SHORTEST_PATHS.md#searching-from-both-ends) | A shortest-path search that grows from the source and from the target at once and stops when the two meet. |
 | [Bipartite graph](graph-theory/types-of-graphs.md) | A graph whose vertices split into two sides, with every edge running between the sides. |
+| [Bisection](TOURS_AND_PARTITIONS.md#kernighanlin-bisection) | A split of the vertices into two halves of equal size; its cut is the edges between them. |
 | [Breadth-first search (BFS)](graph-theory/traversal-and-reachability.md) | A traversal that visits vertices in order of their distance in edges from the start. |
 | [Bridge](graph-theory/weak-points-and-matchings.md) | An edge whose removal disconnects the graph. |
 | [Center](graph-theory/measurements-and-connectivity.md) | A vertex whose eccentricity equals the radius: the best place for a hub. |
@@ -52,6 +53,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Trail](graph-theory/walks-paths-and-cycles.md) | A walk that never repeats an edge. |
 | [Transitive closure](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | The graph with an edge from every vertex to every vertex it reaches. |
 | [Transitive reduction](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | The fewest edges of a directed acyclic graph that keep every vertex reaching the same vertices. |
+| [Traveling salesman problem (TSP)](TOURS_AND_PARTITIONS.md#traveling-salesman-tours) | Finding the shortest closed tour that visits every vertex. |
 | [Tree](graph-theory/types-of-graphs.md) | A connected undirected graph without cycles. |
 | [Undirected graph](graph-theory/vertices-and-edges.md) | A graph whose edges have no direction. |
 | [Vertex (node)](graph-theory/vertices-and-edges.md) | One thing in a graph: a service, a person, a city, a task. |
@@ -76,5 +78,6 @@ This page explains the terms of graph theory used on this site, each with a link
 | LCA | Lowest common ancestor. |
 | MSAGL | Microsoft Automatic Graph Layout. |
 | SSSP | Single-source shortest paths: the shortest paths from one vertex to all others. |
+| TSP | Traveling salesman problem: the shortest closed tour through every vertex. |
 | VF2 | The second version of the Vento-Foggia graph matching algorithm, by Cordella, Foggia, Sansone and Vento, used for isomorphism and subgraph search. |
 | XML | Extensible Markup Language. |

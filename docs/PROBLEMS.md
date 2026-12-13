@@ -27,6 +27,8 @@ Most practical graph work comes down to a small number of recurring problems. Fi
 | The most important pages, accounts or junctions | Ranking and centrality. PageRank, closeness and betweenness centrality. | [Course](graph-theory/beyond-the-basics.md) · [Library](RANKING.md) · [Playground](https://jhgbrt.github.io/graph/playground/?sample=social-network&ask=rank) |
 | A table of travel times between every pair of places | All-pairs shortest paths. Floyd-Warshall or Johnson. | [Course](graph-theory/beyond-the-basics.md) · [Library](SHORTEST_PATHS.md) |
 | A route that uses every street exactly once | An Eulerian trail or circuit. Hierholzer's algorithm. | [Course](graph-theory/beyond-the-basics.md) · [Library](STRUCTURE_ANALYSIS.md) |
+| A short delivery route through every customer and back | The traveling salesman problem: a nearest-neighbor tour improved by 2-opt moves. | [Library](TOURS_AND_PARTITIONS.md#traveling-salesman-tours) |
+| Splitting services or tasks over two machines with little traffic between them | Graph bisection with the Kernighan–Lin heuristic. | [Library](TOURS_AND_PARTITIONS.md#kernighanlin-bisection) |
 | Tight-knit groups in which everyone knows everyone | Cliques. Bron–Kerbosch lists the maximal cliques and finds a maximum one. | [Library](CLIQUES.md) |
 | The fewest checkpoints that watch every road or link | A minimum vertex cover; the library gives one at most twice the smallest. | [Library](CLIQUES.md#vertex-covers) |
 | Whether two networks, circuits or molecules have the same shape | Graph isomorphism: a renaming of the vertices that turns one graph into the other. VF2, after cheap checks of counts and degrees. | [Course](graph-theory/beyond-the-basics.md) · [Library](ISOMORPHISM.md) |

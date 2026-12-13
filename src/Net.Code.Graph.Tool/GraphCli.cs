@@ -147,6 +147,7 @@ internal static partial class GraphCli
                 AddReachabilityCommands(run, runtime);
                 AddCliqueCommands(run, runtime, cancellationToken);
                 AddTreeCommands(run, runtime);
+                AddHeuristicCommands(run, runtime, cancellationToken);
             })
             .WithDescription("Run algorithm scenarios.");
 
