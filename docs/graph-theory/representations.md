@@ -1,6 +1,6 @@
 # Representations
 
-As the network grows to millions of links, which representation keeps the nightly planning job within its memory limit and its processing window? The same graph can be stored in very different ways, and the choice decides both how much memory it takes and which questions are fast to answer.
+A graph in memory is either a list of neighbors for every vertex or a table with a cell for every pair of vertices. The choice decides how much memory the graph takes and which questions are fast to answer, and for a graph with millions of edges it decides whether the graph fits in memory at all.
 
 ## Adjacency lists and matrices
 

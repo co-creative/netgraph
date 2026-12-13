@@ -1,6 +1,6 @@
 # Measurements and connectivity
 
-Where should a response hub be placed in a rail network so that every city can be reached quickly, and which regions become isolated if a link fails? Measuring the graph gives a hub location that anyone can recompute.
+Which city of the rail network below is the best place for a response hub, if the longest trip from the hub to any other city must be as short as possible? The answer is a measurement of the graph, its center. Other measurements say how well the network holds together, for example how many links can fail before a city is cut off.
 
 ## Distance, eccentricity and connectivity
 
@@ -10,7 +10,7 @@ The eccentricity of a vertex is its distance to the vertex farthest from it: the
 
 Connectivity asks whether, and how well, the graph holds together. An undirected graph is connected when there is a path between every two vertices; otherwise it falls apart into connected components. Directed graphs have two notions. Weakly connected components ignore the arrows, while strongly connected components (from [Walks, paths and cycles](walks-paths-and-cycles.md)) require a path in both directions. For resilience, the edge connectivity of a graph is the smallest number of edges whose removal disconnects it, and the vertex connectivity is the smallest number of vertices. A network with edge connectivity 1 has a single link whose failure splits it.
 
-Click a city in the network below to see how far the others are: the wave reaches each one at its true travel time. The Influence view, key `4`, sizes cities by how central they are to the flow through the network.
+Click a city in the network below to see how far the others are: they are highlighted in order of travel time. The Influence view, key `4`, sizes cities by how central they are to the flow through the network.
 
 ```dot live from=Frankfurt height=460
 graph CityRoutes {

@@ -1,6 +1,6 @@
 # Practice lab
 
-Before a release, is the routing and dependency data in the source files sound enough for a go or no-go decision? A missing edge or a reversed arrow does not crash anything; it quietly produces a wrong route or a wrong build order. The cheapest place to catch it is before the data reaches production, with a few checks you can repeat on every change.
+The graphs in this course are small enough to check by eye; real graphs are not. A missing edge or a reversed arrow does not crash anything, it produces a wrong route or a wrong build order. This chapter practices a short routine that catches such mistakes, first in the playground and then with the `graph` tool, where it can run on every change.
 
 ## Look, change, ask again
 

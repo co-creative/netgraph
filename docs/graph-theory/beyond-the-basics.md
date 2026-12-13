@@ -1,6 +1,6 @@
 # Beyond the basics
 
-With routes, dependencies and weak points under control, what comes next: a cheaper network, more throughput, a ranking, or a full table of distances for planning? Each section below takes one of these questions and the algorithm family that answers it.
+The previous chapters covered the questions that most graph work starts with. This chapter is a short tour of the algorithm families that come next: connecting every vertex for the least cost, the most that can flow through a network, the most important vertices, all distances at once, and walking every edge exactly once. Each section gives one example, and links to the reference page with the details.
 
 ## Spanning trees: connect everything for the least cost
 

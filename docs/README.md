@@ -4,11 +4,11 @@ This page lists every page of the documentation, grouped by what you want to do.
 
 ## Get started
 
-The [overview](index.md) shows what the library does on one page. [Install](INSTALL.md) adds the packages to a project and the `graph` tool to your machine, and the [quickstart](QUICKSTART.md) builds a graph and runs the common algorithms in a few minutes, with every example a complete program. The [release notes](RELEASE_NOTES.md) say what each version contains.
+The [overview](index.md) shows what the library does on one page. [Install](INSTALL.md) adds the packages to a project and the `graph` tool to your machine, and the [quickstart](QUICKSTART.md) builds a graph and runs the common algorithms, with every example a complete program. The [release notes](RELEASE_NOTES.md) say what each version contains.
 
 ## Learn graph theory
 
-The [graph theory course](graph-theory/README.md) explains each concept from a concrete business question, models it with Net.Code.Graph and answers the question in C# and on the command line. Every chapter has live graphs to click and links that open its examples in the playground.
+The [graph theory course](graph-theory/README.md) explains each concept on a small graph and works through an example in C# and on the command line. Every chapter has live graphs to click and links that open its examples in the playground. [Typical graph problems](PROBLEMS.md) starts from the other end: find your problem, and it points to the chapter, the library page and the playground question that answer it.
 
 1. [Vertices and edges](graph-theory/vertices-and-edges.md)
 2. [Modeling a graph](graph-theory/modeling-a-graph.md)

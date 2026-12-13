@@ -1,6 +1,6 @@
 # Weak points and matchings
 
-Which station or link failure would split the network in two, and how many suppliers can be paired with customers at once without promising any supplier twice? A single point of failure needs redundancy before anything else, and an assignment that pairs too few suppliers loses orders.
+This chapter covers two ideas on undirected graphs. A single point of failure is a vertex or an edge whose loss splits a network in two. A matching pairs vertices along edges so that no vertex is used twice, such as suppliers with customers. Each idea comes with a small example: the single points of failure of a network, and the largest number of suppliers that can each get a customer at the same time.
 
 ## Cut vertices, bridges and matchings
 
@@ -20,7 +20,7 @@ graph CutVertexBridge {
 }
 ```
 
-A matching is a set of edges of which no two share a vertex: each supplier is paired with at most one customer and each customer with at most one supplier. A maximal matching cannot be extended by adding another edge; a maximum matching has the largest possible number of edges. Every maximum matching is maximal, but not the other way round, and the gap between the two is the number of orders lost. A greedy algorithm, which takes any edge that still fits, finds a maximal matching quickly. The Hopcroft–Karp algorithm finds a maximum matching in a bipartite graph in `O(|E| √|V|)` time.
+A matching is a set of edges of which no two share a vertex: each supplier is paired with at most one customer and each customer with at most one supplier. A maximal matching cannot be extended by adding another edge; a maximum matching has the largest possible number of edges. Every maximum matching is maximal, but not the other way round, and the gap between the two is the number of orders lost. A greedy algorithm, which takes any edge that still fits, finds a maximal matching quickly. The Hopcroft–Karp algorithm finds a maximum matching in a bipartite graph; the textbook version runs in `O(|E| √|V|)` time.
 
 In the graph below, suppliers `U1` to `U3` can each serve some of the customers `V1` to `V3`.
 

@@ -1,6 +1,6 @@
 # Shortest paths
 
-What is the lowest-cost route from warehouse `A` to customer zone `F`, and how does the decision change when a discount or a penalty makes one leg cheaper, or even negative? Route cost drives fuel, delivery promises and pricing, so the answer must be the cheapest route.
+What is the cheapest route from warehouse `A` to customer zone `F` in the network below? Dijkstra's algorithm answers it when no cost is negative. When one leg earns a rebate, so that its cost is negative, the answer can change, and it takes a different algorithm to find it.
 
 ## Dijkstra, A* and Bellman-Ford
 
@@ -109,7 +109,7 @@ Console.WriteLine(withRebate.PathTo("F")); // A -> B -> C -> E -> F (cost 2)
 record Route(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
-The cheapest route now goes through `C`, at a total cost of 2. The commands above run the same algorithms on [route-map.dot](dot/route-map.dot), whose vertices carry the A* estimate as an attribute `h`. [Shortest paths](../SHORTEST_PATHS.md) in the library reference covers every option, including shortest paths in acyclic graphs and between all pairs of vertices.
+Without the rebate the cheapest route costs 6. With it, the cheapest route goes through `C`, at a total cost of 2. The commands above run the same algorithms on [route-map.dot](dot/route-map.dot), whose vertices carry the A* estimate as an attribute `h`. [Shortest paths](../SHORTEST_PATHS.md) in the library reference covers every option, including shortest paths in acyclic graphs and between all pairs of vertices.
 
 ## Try it
 

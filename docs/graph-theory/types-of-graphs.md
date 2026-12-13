@@ -1,6 +1,6 @@
 # Types of graphs
 
-Is this workload a delivery sequence, a network of mutual relationships, or a two-sided assignment of people to shifts? The answer decides which algorithms apply. Run a build-order algorithm on a graph with a cycle, or a matching algorithm on a graph that is not two-sided, and you get an output that looks plausible and is wrong.
+Graphs come in kinds: directed or undirected, weighted or not, with or without cycles, one-sided or two-sided. Each algorithm relies on some of these properties. Run it on a graph without them and it returns an answer that looks plausible and is wrong, such as a build order for a graph with a cycle, or a matching for a graph that is not two-sided.
 
 ## Types as promises about structure
 

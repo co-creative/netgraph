@@ -60,9 +60,9 @@ graph CityRoutes {
 <section>
 <div class="wrap">
 <h2>Pick your way in</h2>
-<p class="lead">This site has two parts: a graph theory course and the library documentation. Each chapter of the course pairs a graph you can click with the C# and the <code>graph</code> command that answer its question.</p>
+<p class="lead">This site has two parts: a graph theory course and the library documentation. Each chapter of the course pairs a graph you can click with the C# and the <code>graph</code> command that answer its question. Starting from a problem instead? <a href="PROBLEMS.html">Typical graph problems</a> points to the page that answers it.</p>
 <div class="cards">
-<a class="card" href="graph-theory/"><span class="eyebrow">New to graphs</span><h3>Learn graph theory</h3><p>Eleven short chapters. Each one starts from a question a business would ask and ends with the answer, in code and in a live graph.</p><span class="more">Start the course →</span></a>
+<a class="card" href="graph-theory/"><span class="eyebrow">New to graphs</span><h3>Learn graph theory</h3><p>Eleven short chapters, each with live graphs to click and a worked example in C# and on the command line.</p><span class="more">Start the course →</span></a>
 <a class="card" href="QUICKSTART.html"><span class="eyebrow">Know your graphs</span><h3>Use the library</h3><p>Build a graph, run traversals, shortest paths, components, spanning trees and flows, and read and write GraphML.</p><span class="more">Read the quickstart →</span></a>
 <a class="card" href="GRAPH_CLI.html"><span class="eyebrow">From a terminal</span><h3>The graph tool</h3><p>Inspect, convert and analyze GraphML, DOT and GML files, and open any of them as an interactive page with one command.</p><span class="more">See the commands →</span></a>
 <a class="card" href="playground/"><span class="eyebrow">Nothing to install</span><h3>The playground</h3><p>The library running in your browser through WebAssembly. Type a graph and ask a question; the page shows the answer, the C# and the <code>graph</code> command that produce it.</p><span class="more">Open the playground →</span></a>

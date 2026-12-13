@@ -1,6 +1,6 @@
 # Traversal and reachability
 
-If checkout fails in production, which services and user journeys break first, and which break later through chains of dependencies? Knowing the blast radius in advance tells you where to add redundancy and which alerts should page someone.
+When the `Domain` service in the graph below fails, which of the other services stop working, and in what order? A traversal answers it: it visits every vertex that can be reached from a start vertex. The two classic traversals visit the same vertices in a different order, and the order separates the services that fail at once from those that fail later.
 
 ## Layers and chains
 
@@ -79,4 +79,4 @@ graph run traversal --input dependency-dag.dot --start Domain --reverse
 
 ## Try it
 
-Open the dependency graph in the [playground with breadth-first order](https://jhgbrt.github.io/graph/playground/?sample=dependency-dag&ask=bfs&from=WebApp) and add the edge `Auth -> Persistence;`. Breadth-first order stays the same, because `Persistence` was already visited last, but click `WebApp` in the view: the wave now reaches `Persistence` one step earlier, in the same layer as `Domain`. Depth-first order does not change either, because it reaches `Persistence` through `Api` before it looks at `Auth`; choose `Auth` as the start to see the new edge used.
+Open the dependency graph in the [playground with breadth-first order](https://jhgbrt.github.io/graph/playground/?sample=dependency-dag&ask=bfs&from=WebApp) and add the edge `Auth -> Persistence;`. Breadth-first order stays the same, because `Persistence` was already visited last, but click `WebApp` in the view: `Persistence` is now highlighted one step earlier, in the same layer as `Domain`. Depth-first order does not change either, because it reaches `Persistence` through `Api` before it looks at `Auth`; choose `Auth` as the start to see the new edge used.

@@ -1,6 +1,6 @@
 # Modeling a graph
 
-Why does the route report change after a data import, when the airports and flights look exactly the same as before? Most often the graph did not change at all: the identity of its vertices did. `BRU` from one system and `bru` from another became two airports, and every route through one of them silently lost half its flights.
+Modeling a graph is mostly deciding when two values are the same vertex. Get it wrong and nothing fails: one system writes `BRU` and another `bru`, the graph keeps them as two airports, and every route through Brussels loses half its flights. This chapter shows how to choose vertex and edge types, how to give the graph a comparer, and how to check that identity held.
 
 ## When two vertices are the same
 

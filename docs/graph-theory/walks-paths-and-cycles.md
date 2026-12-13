@@ -1,6 +1,6 @@
 # Walks, paths and cycles
 
-Why is the release pipeline stuck in a loop, and is there still a valid sequence of steps that reaches production? A pipeline whose steps wait on each other in a circle never finishes, and the scheduler rarely says which steps form the circle. Fixing it starts with finding the loop and the steps outside it.
+The release pipeline in this chapter never finishes, because some of its steps wait for each other in a circle. Which dependency can be removed so that every step runs and the pipeline still reaches its last step? Answering that takes the exact meaning of walks, paths and cycles.
 
 ## Walks, trails, paths and cycles
 
@@ -63,7 +63,7 @@ graph run components --input walks-and-cycles.dot --kind strong
 graph run shortest-path --input walks-and-cycles.dot --source A --target E
 ```
 
-The loop is `A`, `B` and `C`, and removing any one of its three edges makes the pipeline schedulable again. Which edge to remove matters. Remove `C -> A` and the route from `A` to `E` survives: the steps run in the order `A`, `B`, `C`, `D`, `E`. Remove `A -> B` or `B -> C` instead and the loop is gone too, but `A` no longer leads to `E`. The commands answer the same questions from [walks-and-cycles.dot](dot/walks-and-cycles.dot).
+The loop is `A`, `B` and `C`, and removing any one of its three edges makes the pipeline schedulable again. Which edge to remove matters, and that answers the question of this chapter. Remove `C -> A` and the route from `A` to `E` survives: the steps run in the order `A`, `B`, `C`, `D`, `E`. Remove `A -> B` or `B -> C` instead and the loop is gone too, but `A` no longer leads to `E`. The commands answer the same questions from [walks-and-cycles.dot](dot/walks-and-cycles.dot).
 
 ## Try it
 

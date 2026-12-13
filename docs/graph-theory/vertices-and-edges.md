@@ -1,6 +1,6 @@
 # Vertices and edges
 
-Which services must be running before the web shop can work? A graph records what depends on what: the services are its vertices, and each "needs" relation is an edge.
+A graph describes things and the connections between them: services and the calls between them, people and their friendships, cities and the roads that join them. The things are the vertices of the graph, and the connections are its edges. With these two words and a few more, defined below, you can already ask a useful question of a small system: which services must run for a web shop to work.
 
 ## Vertices, edges and direction
 

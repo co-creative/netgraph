@@ -2,7 +2,7 @@
   // The documentation website: built by src/Net.Code.Graph.Site from this folder, published by .github/workflows/pages.yml.
   // Every Markdown page must be listed in a section or match an "unlisted" pattern; the build fails otherwise.
   "title": "Net.Code.Graph",
-  "description": "A fast, friendly graph library for modern .NET, with a command-line tool and an in-browser playground.",
+  "description": "A graph library for .NET 11, with a command-line tool, a graph theory course and a playground in the browser.",
   "repository": "https://github.com/jhgbrt/graph",
   "branch": "master",
   "siteUrl": "https://jhgbrt.github.io/graph/",
@@ -33,6 +33,7 @@
       "title": "Learn graph theory",
       "pages": [
         { "path": "graph-theory/README.md", "title": "Introduction" },
+        { "path": "PROBLEMS.md", "title": "Typical graph problems" },
         { "path": "graph-theory/vertices-and-edges.md", "title": "1. Vertices and edges" },
         { "path": "graph-theory/modeling-a-graph.md", "title": "2. Modeling a graph" },
         { "path": "graph-theory/types-of-graphs.md", "title": "3. Types of graphs" },

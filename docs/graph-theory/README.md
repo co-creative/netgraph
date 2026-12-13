@@ -1,10 +1,10 @@
 # Graph theory
 
-Which supplier failure stops the most production lines? What is the cheapest delivery route this afternoon? Which build order never waits on a step that has not run? Questions like these share one structure, things and the connections between them, and graph theory is the mathematics of that structure.
+Graph theory is the mathematics of things and the connections between them. Delivery routes, service dependencies, build orders, friendships and supply chains all have that structure, so the same few algorithms answer questions about all of them. [Typical graph problems](../PROBLEMS.md) lists those questions and where each is answered.
 
 ## How the course works
 
-Every chapter opens with a business question. It explains the concept, shows it on a live graph you can click, models the question with Net.Code.Graph, and answers it in C# and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://jhgbrt.github.io/graph/playground/): one change to the graph, and a question about what the change does to the answer.
+Each chapter explains one concept and shows it on a live graph you can click. Most chapters work through one concrete question on a small graph, and answer it in C# with Net.Code.Graph and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://jhgbrt.github.io/graph/playground/): one change to the graph, and a question about what the change does to the answer.
 
 Every code example is a complete program, and the documentation's build compiles and runs each one and checks that it prints what its comments say. Copy any of them into a file, add the `Net.Code.Graph` package, and run it. You need no install at all to follow along: the live graphs and the playground run in the browser.
 
