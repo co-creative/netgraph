@@ -20,6 +20,8 @@ Community detection finds groups of vertices that are more connected to each oth
 
 `GraphGenerators` builds standard graphs (path, cycle, complete, star, grid, complete bipartite, balanced tree) and random ones (Erdős–Rényi, random DAG, Barabási–Albert, Watts–Strogatz); a seed makes a random graph reproducible ([Graph generators](GENERATORS.md)). `graph generate` writes them as DOT.
 
+The new package `Net.Code.Graph.Msagl` lays a graph out with Microsoft Automatic Graph Layout (MSAGL) and reads the layout back into library types: `graph.ComputeLayout()` gives each vertex's position and size and each edge's route, with layered, multidimensional scaling or force-directed layout, and `ToSvg()` draws it. `graph render --layout msagl --format svg` writes an SVG image without Graphviz installed ([MSAGL layout](MSAGL.md)). The earlier adapter interfaces, which were never published, are gone.
+
 Adding edges with value-type vertices or edges no longer boxes them for the argument checks. Building a graph of 400,000 edges allocates 0.76 times as much memory as QuikGraph, where it allocated 1.47 times as much ([Performance](PERFORMANCE.md)).
 
 ## 0.1.0-alpha.2
