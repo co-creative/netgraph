@@ -268,9 +268,9 @@ M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> Cent
 M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
 M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
 T:Net.Code.Graph.ResilienceExtensions
-M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> ConnectivityResilience<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
-M:Method:System.Int32 EdgeConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
-M:Method:System.Int32 VertexConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> ConnectivityResilience<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Int32 EdgeConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Int32 VertexConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.ReversedEdge<TVertex, TEdge>
 M:Constructor:Net.Code.Graph.ReversedEdge<TVertex, TEdge>(TEdge Original)
 M:Method:System.Void Deconstruct(out TEdge Original)
@@ -496,9 +496,9 @@ T:Net.Code.Graph.UndirectedRankingAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics()
 M:Method:Net.Code.Graph.Algorithms.Ranking.PageRankResult<TVertex> PageRank(Net.Code.Graph.Algorithms.Ranking.PageRankOptions<TVertex> options)
 T:Net.Code.Graph.UndirectedResilienceAlgorithmsFacade<TVertex, TEdge>
-M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> Connectivity()
-M:Method:System.Int32 EdgeConnectivity()
-M:Method:System.Int32 VertexConnectivity()
+M:Method:Net.Code.Graph.Algorithms.Resilience.ConnectivityResilienceResult<TVertex> Connectivity(System.Threading.CancellationToken cancellationToken)
+M:Method:System.Int32 EdgeConnectivity(System.Threading.CancellationToken cancellationToken)
+M:Method:System.Int32 VertexConnectivity(System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> Kruskal<TCost>(System.Func<TEdge, TCost> weight)
 M:Method:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> Prim<TCost>(System.Func<TEdge, TCost> weight)

@@ -57,7 +57,7 @@ The edge connectivity of an undirected graph is the smallest number of edges who
 | `Degree`, `InDegree`, `OutDegree` and their dictionaries | `O(V + E)`: each call counts over all edges, so for many vertices use the dictionary once |
 | `Eccentricity` | One Dijkstra run: `O((V + E) log V)` |
 | `Radius`, `Diameter`, `DistanceMetrics` | One Dijkstra run per vertex: `O(V · (V + E) log V)` |
-| `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | One maximum flow per pair of vertices: `O(V³ · E²)` in the worst case |
+| `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | One maximum flow per vertex for the edge connectivity, and one per non-adjacent pair among the first κ + 1 vertices for the vertex connectivity (Even's algorithm), each stopping at the minimum degree δ: `O(δ² · V · (V + E))` |
 
 The connectivity methods are meant for graphs of up to a few hundred vertices. For a quick check of a large graph, look for [bridges and cut vertices](STRUCTURE_ANALYSIS.md) first: when there are any, the connectivity is at most 1.
 

@@ -65,7 +65,7 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `Degree`, `InDegree`, `OutDegree` and their dictionaries | O(V + E) per call | O(V) |
 | `Eccentricity` | O((V + E) log V) | O(V) |
 | `Radius`, `Diameter`, `DistanceMetrics` | O(V · (V + E) log V) | O(V) |
-| `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | O(V³ · E²) worst case: one maximum flow per pair of vertices | O(V + E) |
+| `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | O(δ² · V · (V + E)), δ the minimum degree: unit-capacity flows that stop at δ, one per vertex for edges and one per non-adjacent pair among the first κ + 1 vertices for vertices | O(V + E) |
 | `PageRank` | O((V + E) · k) for k iterations | O(V + E) |
 | `CentralityMetrics` | O(V · (V + E)) | O(V + E) |
 
