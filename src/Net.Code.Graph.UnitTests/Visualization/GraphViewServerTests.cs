@@ -156,6 +156,25 @@ public sealed class GraphViewServerTests
     }
 
     [Fact]
+    public void Handler_answers_500_with_the_reason_when_a_tree_cannot_be_computed()
+    {
+        var handler = new GraphViewRequestHandler("<!DOCTYPE html>", Token, new FailingRouteSource(), Host);
+
+        var response = handler.Handle(new("GET", $"/{Token}/tree?from=1", Host));
+
+        Assert.Equal(500, response.StatusCode);
+        Assert.StartsWith("text/plain", response.ContentType, StringComparison.Ordinal);
+        Assert.Contains("The route could not be computed: search failed", Encoding.UTF8.GetString(response.Body), StringComparison.Ordinal);
+    }
+
+    private sealed class FailingRouteSource : IRouteSource
+    {
+        public int VertexCount => 3;
+
+        public Routes TreeFrom(int source) => throw new InvalidOperationException("search failed");
+    }
+
+    [Fact]
     public void Request_heads_are_parsed_strictly()
     {
         Assert.Equal(new GraphViewRequest("GET", "/x/tree?from=1", "127.0.0.1:80"), GraphViewRequest.Parse("GET /x/tree?from=1 HTTP/1.1\r\nhost: 127.0.0.1:80\r\nAccept: */*"));

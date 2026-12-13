@@ -124,7 +124,17 @@ internal sealed class GraphViewRequestHandler
             return GraphViewResponse.Text(400, $"Give the source vertex as from=<index>, an index from 0 to {_routes.VertexCount - 1}.");
         }
 
-        var tree = _routes.TreeFrom(source);
+        Routes tree;
+        try
+        {
+            tree = _routes.TreeFrom(source);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or OverflowException)
+        {
+            // An answer with a reason, which the page shows, rather than a dropped connection that reads as "server stopped".
+            return GraphViewResponse.Text(500, $"The route could not be computed: {exception.Message}");
+        }
+
         return new(200, "application/json; charset=utf-8", JsonSerializer.SerializeToUtf8Bytes(tree, ViewModelJson.Options));
     }
 }

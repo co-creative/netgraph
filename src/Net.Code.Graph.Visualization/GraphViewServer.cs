@@ -157,7 +157,7 @@ public sealed class GraphViewServer : IAsyncDisposable
                 }
 
                 var request = GraphViewRequest.Parse(head);
-                var response = request is null ? GraphViewResponse.Text(400, "Malformed request.") : Handle(request);
+                var response = request is null ? GraphViewResponse.Text(400, "Malformed request.") : _handler.Handle(request);
                 using var writing = CancellationTokenSource.CreateLinkedTokenSource(stopping);
                 writing.CancelAfter(NetworkTimeout);
                 await WriteAsync(stream, response, includeBody: request?.Method != "HEAD", writing.Token).ConfigureAwait(false);
@@ -166,19 +166,6 @@ public sealed class GraphViewServer : IAsyncDisposable
             {
                 // The browser went away, the request was too slow, or the server is stopping: nothing to answer.
             }
-        }
-    }
-
-    private GraphViewResponse Handle(GraphViewRequest request)
-    {
-        try
-        {
-            return _handler.Handle(request);
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or OverflowException)
-        {
-            // The page shows the reason instead of reporting that the server has stopped.
-            return GraphViewResponse.Text(500, $"The route could not be computed: {exception.Message}");
         }
     }
 
