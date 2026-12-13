@@ -38,6 +38,8 @@ On a 100,000-vertex graph with 400,000 edges, breadth-first search runs 13 times
 
 ## Documentation
 
+The documentation is published at https://jhgbrt.github.io/graph/, with install instructions for the library and the `graph` tool.
+
 - [Quickstart](docs/QUICKSTART.md)
 - [Documentation index](docs/README.md)
 - [Shortest paths](docs/SHORTEST_PATHS.md), [traversal](docs/TRAVERSAL.md), [implicit search](docs/IMPLICIT_SEARCH.md)

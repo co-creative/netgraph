@@ -1,0 +1,19 @@
+# GitHub Pages site for Net.Code.Graph, published from the /docs folder of master.
+# The Markdown in this folder renders as-is; index.md is the landing page and README.md the documentation index.
+title: Net.Code.Graph
+description: A fast, friendly graph library for modern .NET, with a command-line tool to inspect, convert, analyse and view graphs.
+theme: jekyll-theme-cayman
+show_downloads: false
+
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+  - jekyll-default-layout
+
+relative_links:
+  enabled: true
+  collections: false
+
+exclude:
+  - benchmarks/**/*.log

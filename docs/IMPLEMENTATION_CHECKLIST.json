@@ -575,6 +575,11 @@
           "id": "P15.4",
           "title": "Run dry-run release and validate release checklist completeness",
           "status": "not_started"
+        },
+        {
+          "id": "P15.5",
+          "title": "Publish a GitHub Pages site from docs/ (landing page, graph theory introduction, library docs, CLI install scripts)",
+          "status": "in_progress"
         }
       ]
     },

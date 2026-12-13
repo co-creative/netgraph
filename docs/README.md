@@ -1,6 +1,6 @@
 # Documentation Index
 
-This index organizes the documentation by goal so you can find the right starting point quickly.
+This index organizes the documentation by goal so you can find the right starting point quickly. The same pages are published as a website at https://jhgbrt.github.io/graph/, whose [landing page](index.md) also covers installation.
 
 ## Start by Goal
 
