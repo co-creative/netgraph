@@ -817,6 +817,48 @@
           "status": "not_started"
         }
       ]
+    },
+    {
+      "id": "P21",
+      "name": "Core Model and Breadth",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P21.1",
+          "title": "Incoming edges on directed graphs (lazily built transposed topology)",
+          "status": "not_started"
+        },
+        {
+          "id": "P21.2",
+          "title": "Zero-copy views: subgraph by predicate, reversed, undirected projection (masks in the core)",
+          "status": "not_started"
+        },
+        {
+          "id": "P21.3",
+          "title": "CancellationToken overloads; parallel all-pairs, betweenness, closeness and PageRank above a measured threshold",
+          "status": "not_started"
+        },
+        {
+          "id": "P21.4",
+          "title": "Graph generators with deterministic seeds (path, cycle, complete, grid, G(n,p), Barabasi-Albert, Watts-Strogatz)",
+          "status": "not_started"
+        },
+        {
+          "id": "P21.5",
+          "title": "DOT and GML readers/writers in the library, shared with the graph tool",
+          "status": "not_started"
+        },
+        {
+          "id": "P21.6",
+          "title": "Community detection (Louvain, Leiden), Yen k-shortest paths, bidirectional Dijkstra, VF2 isomorphism",
+          "status": "not_started"
+        },
+        {
+          "id": "P21.7",
+          "title": "Cross-library benchmark against rustworkx, igraph and NetworKit on SNAP and GAP graphs",
+          "status": "not_started"
+        }
+      ]
     }
   ],
   "crossCutting": [

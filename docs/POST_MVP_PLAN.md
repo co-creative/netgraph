@@ -189,6 +189,22 @@ One command turns any supported graph file into an interactive, animated view th
 ### Exit Criteria
 The view opens without network access, has no console errors on the sample graphs, escapes user-provided labels, and is covered by tests.
 
+## Phase 21: Core Model and Breadth
+### Goals
+Close the gaps that a survey of graph libraries in other languages (`LIBRARY_LANDSCAPE.md`) shows against the integer-core libraries (igraph, rustworkx, NetworKit) and the breadth-first libraries (NetworkX), without giving up the typed API or the measured performance.
+
+### Deliverables
+1. Incoming edges on directed graphs, served from a lazily built transposed topology.
+2. Zero-copy views (subgraph by vertex or edge predicate, reversed, undirected projection) passed to the core as masks.
+3. `CancellationToken` overloads for long-running algorithms, and parallel all-pairs shortest paths, betweenness, closeness and PageRank above a measured size threshold.
+4. Graph generators (path, cycle, complete, grid, random G(n, p), Barabási-Albert, Watts-Strogatz) with deterministic seeds.
+5. DOT and GML readers and writers in the library, shared with the `graph` tool.
+6. Community detection (Louvain, then Leiden), k shortest paths (Yen) and bidirectional Dijkstra, then subgraph isomorphism (VF2).
+7. A cross-library benchmark against rustworkx, igraph and NetworKit on SNAP and GAP Benchmark Suite graphs.
+
+### Exit Criteria
+Each deliverable ships with differential or property tests and documentation, and every speed claim is backed by a recorded benchmark.
+
 ## Dependency Notes
 1. Phase 11 should start immediately after Phase 10.
 2. Phase 12 should begin as soon as parity baselines for core algorithms are stable.
@@ -198,6 +214,7 @@ The view opens without network access, has no console errors on the sample graph
 6. Phase 16 can begin in parallel with late Phase 15 documentation/adoption work.
 7. Phase 17 should prioritize concepts currently demonstrated in docs via CLI-only implementations.
 8. Phase 18 should follow Phase 17 and prioritize algorithms with clear educational and production demand overlap.
+9. Phase 21 starts after vertex and edge removal (Phase 19, deliverable 6), because views and incoming edges build on the same storage changes.
 
 ## Phase Gate Checklist (applies to every post-MVP phase)
 1. Tests added first where feasible; rationale documented when not feasible.

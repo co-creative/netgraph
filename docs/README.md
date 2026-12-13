@@ -20,6 +20,7 @@ Use algorithm behavior contracts:
 - [Implicit Search](IMPLICIT_SEARCH.md)
 - [Visualization](VISUALIZATION.md)
 - [Performance](PERFORMANCE.md)
+- [Graph libraries in other languages](LIBRARY_LANDSCAPE.md)
 - [Structure Analysis](STRUCTURE_ANALYSIS.md)
 - [Minimum Spanning Trees](MINIMUM_SPANNING_TREES.md)
 - [Maximum Flow / Minimum Cut](MAX_FLOW_MIN_CUT.md)
