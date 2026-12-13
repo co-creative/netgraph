@@ -145,3 +145,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - User-facing pages never mention phase or checklist IDs (`P13`, `P19.10`), "MVP", or internal process; planned work is described in plain language in `docs/ROADMAP.md`. A user page may link to a decision record (the site builder turns links that leave `docs/` into GitHub links), but must state the fact itself.
 - Every ```csharp block in `docs/` is a complete program that compiles with `using Net.Code.Graph;` (plus a package namespace such as `Net.Code.Graph.Visualization` where needed); `DocumentationSnippetTests` compiles each one and checks `// expected output` comments. Mark deliberate excerpts ```csharp fragment.
 - ```dot live blocks render as interactive graph views with an "Open in playground" link; options: `view=`, `from=`, `to=`, `ask=`, `height=`, `bare`.
+
+## User Workflow Overrides (2026-12-13, 1.0.0)
+- Complete the open roadmap (`docs/ROADMAP.md`, open items in `dev/IMPLEMENTATION_CHECKLIST.json`), update documentation, samples, site and playground, then publish version 1.0.0. The user approved publishing 1.0.0 to nuget.org once every release gate passes (green CI and Pages on the release commit, local pack/install dry run); any other version still needs explicit approval.
+- From 1.0.0 on, public API breaks need a major version. The conventions fixed for 1.0 (formats in the main package, cancellation tokens, deterministic parallelism, views, seeds) are in `dev/decisions/0008-conventions-for-1.0.md`.
