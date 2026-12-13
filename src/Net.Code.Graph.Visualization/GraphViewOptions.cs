@@ -14,9 +14,11 @@ public sealed class GraphViewOptions<TVertex, TEdge>
     public const int DefaultRouteVertexLimit = 400;
 
     /// <summary>
-    /// The number of vertices plus edges from which <see cref="GraphViewRenderer.Automatic"/> draws with WebGL.
+    /// The number of vertices plus edges from which <see cref="GraphViewRenderer.Automatic"/> draws with WebGL. The value
+    /// comes from measurements: below it, the 2D canvas draws nearly as smoothly and the page starts faster; above it,
+    /// the canvas slows down quickly.
     /// </summary>
-    public const int WebGLThreshold = 5_000;
+    public const int WebGLThreshold = 2_500;
 
     /// <summary>Gets the page title. Defaults to "Graph".</summary>
     public string Title { get; init; } = "Graph";

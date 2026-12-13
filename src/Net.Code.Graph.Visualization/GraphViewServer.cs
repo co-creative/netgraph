@@ -23,7 +23,7 @@ namespace Net.Code.Graph.Visualization;
 public sealed class GraphViewServer : IAsyncDisposable
 {
     private const int MaxRequestHeadBytes = 16 * 1024;
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan NetworkTimeout = TimeSpan.FromSeconds(30);
 
     private readonly TcpListener _listener;
     private readonly GraphViewRequestHandler _handler;
@@ -138,26 +138,47 @@ public sealed class GraphViewServer : IAsyncDisposable
     private async Task ServeAsync(TcpClient client, CancellationToken stopping)
     {
         using (client)
-        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(stopping))
         {
-            timeout.CancelAfter(RequestTimeout);
             try
             {
                 var stream = client.GetStream();
-                var head = await ReadHeadAsync(stream, timeout.Token).ConfigureAwait(false);
+                string? head;
+                // The timeouts bound the network only: a slow client cannot hold a connection, while a large graph may
+                // take as long as its shortest-path search needs.
+                using (var reading = CancellationTokenSource.CreateLinkedTokenSource(stopping))
+                {
+                    reading.CancelAfter(NetworkTimeout);
+                    head = await ReadHeadAsync(stream, reading.Token).ConfigureAwait(false);
+                }
+
                 if (head is null)
                 {
                     return;
                 }
 
                 var request = GraphViewRequest.Parse(head);
-                var response = request is null ? GraphViewResponse.Text(400, "Malformed request.") : _handler.Handle(request);
-                await WriteAsync(stream, response, includeBody: request?.Method != "HEAD", timeout.Token).ConfigureAwait(false);
+                var response = request is null ? GraphViewResponse.Text(400, "Malformed request.") : Handle(request);
+                using var writing = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+                writing.CancelAfter(NetworkTimeout);
+                await WriteAsync(stream, response, includeBody: request?.Method != "HEAD", writing.Token).ConfigureAwait(false);
             }
             catch (Exception exception) when (exception is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
             {
                 // The browser went away, the request was too slow, or the server is stopping: nothing to answer.
             }
+        }
+    }
+
+    private GraphViewResponse Handle(GraphViewRequest request)
+    {
+        try
+        {
+            return _handler.Handle(request);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or OverflowException)
+        {
+            // The page shows the reason instead of reporting that the server has stopped.
+            return GraphViewResponse.Text(500, $"The route could not be computed: {exception.Message}");
         }
     }
 
@@ -216,6 +237,7 @@ public sealed class GraphViewServer : IAsyncDisposable
         400 => "Bad Request",
         404 => "Not Found",
         405 => "Method Not Allowed",
+        500 => "Internal Server Error",
         _ => "Error",
     };
 }

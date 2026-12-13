@@ -42,7 +42,7 @@ Drag a vertex to move it, drag the background to pan and use the wheel to zoom. 
 | `--weight-key <key>` | The edge attribute that holds the weight. Without it, the view uses `weight` when every edge has a numeric `weight`, and counts steps otherwise. |
 | `--vertex-label-key <key>` | The vertex attribute to show as its label (GraphML data keys). |
 | `--live` | Serve the page from this machine and compute routes on demand instead of writing a file; see [Live mode](#live-mode). |
-| `--renderer <name>` | `auto` (the default), `canvas` or `webgl`. `auto` draws with WebGL from 5,000 vertices plus edges on. |
+| `--renderer <name>` | `auto` (the default), `canvas` or `webgl`. `auto` draws with WebGL from 2,500 vertices plus edges on. |
 
 ## Live mode
 
@@ -100,18 +100,19 @@ The server copies the graph when it starts, so later changes to the graph are no
 
 Every analysis runs in C# with Net.Code.Graph when the page is generated, and the results are embedded in the page as data; the browser only lays out, draws and animates. Vertex labels and titles are escaped, so any text in the input is safe to embed.
 
-A written page needs a shortest-path tree for every possible starting vertex, which takes space proportional to the square of the vertex count. It therefore precomputes routes only for graphs of up to 400 vertices (`GraphViewOptions.RouteVertexLimit`); above that, clicking a vertex inspects it and every other view still works. [Live mode](#live-mode) has no such limit: on the 100,000-vertex test graph below, one click costs the server about a third of a second. Negative weights are supported on directed graphs through Bellman-Ford. A written page turns routes off when the graph has a negative cycle; a live page refuses routes only from vertices that can reach one. In both cases the inspector says why.
+A written page needs a shortest-path tree for every possible starting vertex, which takes space proportional to the square of the vertex count. It therefore precomputes routes only for graphs of up to 400 vertices (`GraphViewOptions.RouteVertexLimit`); above that, clicking a vertex inspects it and every other view still works. [Live mode](#live-mode) has no such limit: on the 100,000-vertex test graph below, one click costs the server about a third of a second. On a directed graph with a negative weight each click runs Bellman-Ford, whose cost grows with vertices times edges, so large graphs of that kind answer much more slowly. Negative weights are supported on directed graphs through Bellman-Ford. A written page turns routes off when the graph has a negative cycle; a live page refuses routes only from vertices that can reach one. In both cases the inspector says why.
 
-From 5,000 vertices plus edges on (`GraphViewOptions.WebGLThreshold`), the page draws edges and vertices with the graphics card through WebGL 2, and labels, arrows and highlights with the 2D canvas above them; a browser without WebGL 2 falls back to the 2D canvas for everything. From 3,000 vertices on, the force layout runs in a background worker, so the page can be panned, zoomed and clicked while the layout is still settling. `--renderer canvas` or `--renderer webgl` overrides the choice.
+From 2,500 vertices plus edges on (`GraphViewOptions.WebGLThreshold`), the page draws edges and vertices with the graphics card through WebGL 2, and labels, arrows and highlights with the 2D canvas above them; a browser without WebGL 2 falls back to the 2D canvas for everything. From 3,000 vertices on, the force layout runs in a background worker, so the page can be panned, zoomed and clicked while the layout is still settling. `--renderer canvas` or `--renderer webgl` overrides the choice.
 
-The table gives frames per second in Microsoft Edge in a 1600 × 900 window on a laptop with integrated Intel Arc 140V graphics, for random connected graphs with about 1.5 edges per vertex, measured while the layout settles and while dragging the view. The 2D canvas numbers for 20,000 and 100,000 vertices were taken before the WebGL renderer and the layout worker were added.
+The table gives frames per second in Microsoft Edge in a 1600 × 900 window on a laptop with integrated Intel Arc 140V graphics, for random connected graphs with about 1.5 edges per vertex, measured while the layout settles and while dragging the view. "Before" is the page as it was before the WebGL renderer and the layout worker; "canvas" and "WebGL" are the current page forced to each renderer. Below 2,500 vertices plus edges, the 2D canvas kept 50 frames per second or more while settling (500 and 1,000 vertices) and starts a little faster, which is why `auto` switches there.
 
-| Vertices | Edges | 2D canvas, settling | 2D canvas, panning | WebGL, settling | WebGL, panning | Layout settles after |
-|---:|---:|---:|---:|---:|---:|---|
-| 2,000 | 3,000 | 20 | 60 | 60 | 60 | 5 seconds |
-| 20,000 | 30,000 | 0.6 | 3.6 | 60 | 60 | 21 seconds |
-| 100,000 | 150,000 | 0.1 | 0.9 | about 40 | 60 | about 2 minutes |
+| Vertices | Edges | Before, settling / panning | Canvas, settling / panning | WebGL, settling / panning | Layout settles after |
+|---:|---:|---|---|---|---|
+| 2,000 | 3,000 | 21 / 51 | 20 / 60 | 60 / 60 | 5 seconds |
+| 20,000 | 30,000 | 0.6 / 3.6 | 1.4 / 5 | 60 / 60 | 15 to 21 seconds |
+| 100,000 | 150,000 | 0.1 / 0.9 | not measured | about 40 / 60 | about 2 minutes |
 
+At 100,000 vertices the frame rate stays high, but the layout worker delivers new positions only about twice a second while it settles, so the drawing moves in steps until it comes to rest.
 Generating the 100,000-vertex page takes about two seconds and produces a 6.6 MB file. Graphs with self-loops have no proper coloring, so the Coloring view is turned off for them.
 ## Linking to a view and scripting it
 

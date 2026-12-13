@@ -483,7 +483,7 @@ void main() {
       URL.revokeObjectURL(url);
       layoutWorker.onmessage = ({ data: message }) => {
         if (!layoutWorker) return;
-        x.set(message.x); y.set(message.y); alpha = message.alpha;
+        x.set(message.x); y.set(message.y); alpha = message.alpha; timings.layouts++;
         if (pointer && pointer.node >= 0 && pointer.moved) { x[pointer.node] = pointer.wx; y[pointer.node] = pointer.wy; }
         if (!reduceMotion || now() - lastDraw > 1000 || alpha < 0.004) dirty = true;
       };
@@ -516,7 +516,7 @@ void main() {
       return;
     }
     if (alpha < 0.004 || layoutWorker) return;
-    engine.tick(alpha);
+    engine.tick(alpha); timings.layouts++;
     alpha *= 0.985;
   }
   function heatLayout(value) { alpha = Math.max(alpha, value); tellLayout({ type: "heat", alpha: value }); }
@@ -641,7 +641,8 @@ void main() {
     if (trees.has(source)) return;
     trees.set(source, { loading: true });
     fetch(`tree?from=${source}`, { cache: "no-store" })
-      .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+      // An error answer carries its reason as text; only a failed connection means the server has gone.
+      .then(response => (response.ok ? response.json() : response.text().then(text => ({ available: false, reason: text || `The server answered ${response.status}.` }))))
       .then(answer => {
         liveError = null;
         trees.set(source, answer.available
@@ -1077,7 +1078,7 @@ void main() {
   }
 
   let lastFit = 0;
-  const timings = { tick: 0, draw: 0, gap: 0, last: 0 };
+  const timings = { tick: 0, draw: 0, gap: 0, last: 0, layouts: 0 }; // layouts: layout steps applied so far
   let lastDraw = 0;
   // Layout takes at most two steps and about 10 ms per frame: small graphs visibly unfold,
   // big graphs settle in a worker instead of freezing the page.
