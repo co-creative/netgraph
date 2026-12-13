@@ -23,10 +23,6 @@ Hard problems, such as a Hamiltonian cycle or the smallest number of colors, nee
 
 Shortest paths, traversal, components, topological order and spanning trees run on the id-indexed core described in [Performance](PERFORMANCE.md). Flow, matching, coloring, ranking, measurements, resilience and the structure analysis of undirected graphs still use the earlier implementation; they give the same answers, and will move to the core one family at a time. Building a graph with value-type vertices and edges will also allocate less. A benchmark against rustworkx, igraph and NetworKit, on standard graphs from the SNAP and GAP collections, will put the numbers in a wider context.
 
-## Graph generators
-
-Generators will build standard graphs from a seed, so that tests and benchmarks are repeatable: paths, cycles, complete graphs and grids, and random graphs after the Erdős–Rényi, Barabási–Albert and Watts–Strogatz models.
-
 ## Files and tools
 
 A bridge to Microsoft Automatic Graph Layout (MSAGL) exists in the source, and will be published as a package once it can hand a graph to MSAGL and read the layout back.

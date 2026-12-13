@@ -20,11 +20,11 @@ Two smaller ideas are worth noting. Guava's `common.graph` package in Java separ
 
 Net.Code.Graph combines a typed, generic public API, as in QuikGraph and JGraphT, with a dense integer core and a cached compressed sparse row topology, as in igraph and rustworkx. Costs are generic numbers, as in petgraph and the BGL, results are objects rather than visitor callbacks, and the `Search` module provides implicit search over neighbor functions. rustworkx is the closest relative. On the benchmarks in [Performance](PERFORMANCE.md) it is 1.8 to 13 times as fast as QuikGraph.
 
-Compared with the libraries above, it has no zero-copy views, no cancellation or parallelism, no community detection, k shortest paths or isomorphism, and no graph generators, and it reads DOT and GML only in the `graph` tool. [What's next](ROADMAP.md) lists these as planned.
+Compared with the libraries above, it has no zero-copy views, no cancellation or parallelism, no community detection, k shortest paths or isomorphism, and it reads DOT and GML only in the `graph` tool. [What's next](ROADMAP.md) lists these as planned.
 
 ## What to take and what to leave
 
-Net.Code.Graph takes stable vertex identity on removal from petgraph and rustworkx, and access to incoming edges from the BGL and NetworkX. The planned features borrow masked views from NetworkX and the BGL, parallelism from NetworKit and rustworkx, generators and broad file-format support from NetworkX, and WebGL rendering with a worker-based layout from sigma.js and graphology. Direction-optimizing BFS and a single-instruction, multiple-data (SIMD) sparse product for PageRank bring the main GraphBLAS gains without adopting its programming model.
+Net.Code.Graph takes stable vertex identity on removal from petgraph and rustworkx, access to incoming edges from the BGL and NetworkX, and seeded graph generators from NetworkX. The planned features borrow masked views from NetworkX and the BGL, parallelism from NetworKit and rustworkx, broad file-format support from NetworkX, and WebGL rendering with a worker-based layout from sigma.js and graphology. Direction-optimizing BFS and a single-instruction, multiple-data (SIMD) sparse product for PageRank bring the main GraphBLAS gains without adopting its programming model.
 
 Three things are deliberately left out. Untyped attribute dictionaries in the style of NetworkX would give up the typed edges and weight functions that make the API safe. Exposing integer ids publicly, as igraph does, would leak the storage layout into user code. Visitor callbacks in the style of the BGL are not offered: results are objects, and implicit search covers the cases where code must act during a search.
 

@@ -60,6 +60,9 @@ internal static partial class GraphCli
                     runtime.Convert(input, to, output, graphName, vertexLabelKey, edgeLabelKey))
             .WithDescription("Convert a graph between GraphML, DOT and GML, keeping its attributes.");
 
+        app.AddSubCommand("generate", generate => AddGenerateCommands(generate, runtime))
+            .WithDescription("Generate a standard or random graph as DOT.");
+
         app.AddSubCommand(
             "run",
             run =>

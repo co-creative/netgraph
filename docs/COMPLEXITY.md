@@ -71,6 +71,20 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 
 None of these algorithms recurse, so their stack use does not grow with the depth of the graph. The [algorithm catalog](ALGORITHMS.md) gives the same costs next to each method's graph kind and weight type.
 
+## Generators
+
+Every generator takes time proportional to the graph it builds, and sizes the graph for its vertices and edges up front. `n` is the number of vertices and `e` the number of edges; for `BarabasiAlbert`, `m` is the number of edges each new vertex brings, and for `WattsStrogatz`, `k` is the number of ring neighbors.
+
+| Generator | Time | Extra memory |
+|---|---:|---:|
+| `Path`, `DirectedPath`, `Cycle`, `DirectedCycle`, `Star`, `BalancedTree` | O(n) | O(1) |
+| `Complete` | O(n²) | O(1) |
+| `Grid(rows, columns)` | O(rows · columns) | O(1) |
+| `CompleteBipartite(left, right)` | O(left · right) | O(1) |
+| `ErdosRenyi`, `RandomDirected`, `RandomDag` | O(n + e) | O(1) |
+| `BarabasiAlbert(n, m)` | O(n · m) on average | O(n · m) |
+| `WattsStrogatz(n, k, β)` | O(n · k) on average | O(n · k) |
+
 ## Notes
 
 Complexity assumes a well-behaved hash distribution from the vertex comparer. Memory for a graph is O(V + E). An undirected graph stores two adjacency slots per non-self edge. The cached snapshot adds O(V + E) on top of the graph.
