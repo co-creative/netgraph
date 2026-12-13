@@ -55,6 +55,28 @@ internal struct MinHeap<TPriority>
         entries[index] = entry;
     }
 
+    /// <summary>Removes every entry and restarts the tie-break sequence.</summary>
+    public void Clear()
+    {
+        _count = 0;
+        _sequence = 0;
+    }
+
+    /// <summary>Reads the smallest entry without removing it.</summary>
+    public readonly bool TryPeek(out int item, out TPriority priority)
+    {
+        if (_count == 0)
+        {
+            item = default;
+            priority = default!;
+            return false;
+        }
+
+        item = _entries[0].Item;
+        priority = _entries[0].Priority;
+        return true;
+    }
+
     public bool TryPop(out int item, out TPriority priority)
     {
         if (_count == 0)

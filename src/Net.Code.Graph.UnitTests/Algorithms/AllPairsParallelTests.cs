@@ -29,8 +29,8 @@ public sealed class AllPairsParallelTests
 
         (string Floyd, string Johnson) Run(int threshold)
         {
-            var saved = Parallelism.AllPairsVertexThreshold;
-            Parallelism.AllPairsVertexThreshold = threshold;
+            var saved = (Parallelism.FloydWarshallVertexThreshold, Parallelism.JohnsonVertexThreshold);
+            Parallelism.FloydWarshallVertexThreshold = Parallelism.JohnsonVertexThreshold = threshold;
             try
             {
                 var floyd = graph.FloydWarshall(e => (double)e.Weight + 0.1);
@@ -48,7 +48,7 @@ public sealed class AllPairsParallelTests
             }
             finally
             {
-                Parallelism.AllPairsVertexThreshold = saved;
+                (Parallelism.FloydWarshallVertexThreshold, Parallelism.JohnsonVertexThreshold) = saved;
             }
         }
 
@@ -79,8 +79,8 @@ public sealed class AllPairsParallelTests
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 3)]);
         using var source = new CancellationTokenSource();
         source.Cancel();
-        var saved = Parallelism.AllPairsVertexThreshold;
-        Parallelism.AllPairsVertexThreshold = threshold;
+        var saved = (Parallelism.FloydWarshallVertexThreshold, Parallelism.JohnsonVertexThreshold);
+        Parallelism.FloydWarshallVertexThreshold = Parallelism.JohnsonVertexThreshold = threshold;
         try
         {
             Assert.ThrowsAny<OperationCanceledException>(() => graph.FloydWarshall(_ => 1, source.Token));
@@ -88,7 +88,7 @@ public sealed class AllPairsParallelTests
         }
         finally
         {
-            Parallelism.AllPairsVertexThreshold = saved;
+            (Parallelism.FloydWarshallVertexThreshold, Parallelism.JohnsonVertexThreshold) = saved;
         }
     }
 }

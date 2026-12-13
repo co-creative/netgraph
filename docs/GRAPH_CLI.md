@@ -89,6 +89,7 @@ With `--seed`, a random family writes the same graph on every run and every mach
 
 ```bash
 graph run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h
+graph run k-shortest-paths --input route-map.dot --source A --target F --k 3
 graph run traversal --input dependency-dag.dot --start Domain --reverse
 graph run components --input walks-and-cycles.dot --kind strong --json
 graph run pagerank --input social-network.dot --damping 0.9
@@ -96,7 +97,8 @@ graph run pagerank --input social-network.dot --damping 0.9
 
 | Command | Options | Answer |
 |---|---|---|
-| `shortest-path` | `--source`, `--target`; `--algorithm` `dijkstra` (default), `bellman-ford` or `astar`; `--weight-key` (default `weight`); `--heuristic-key`, the vertex attribute with the A* estimate | The cheapest path and its cost. |
+| `shortest-path` | `--source`, `--target`; `--algorithm` `dijkstra` (default), `bidirectional`, `bellman-ford` or `astar`; `--weight-key` (default `weight`); `--heuristic-key`, the vertex attribute with the A* estimate | The cheapest path and its cost. |
+| `k-shortest-paths` | `--source`, `--target`; `--k` (default 3), the number of paths; `--weight-key` (default `weight`) | Up to `k` loopless paths, cheapest first, each with its cost (Yen's algorithm). An undirected input is searched as undirected. |
 | `traversal` | `--start`; `--strategy` `bfs` (default) or `dfs`; `--reverse` to follow edges backwards | The vertices in visit order. |
 | `topological-sort` | | An order in which every edge points forward, or the vertices on and behind a cycle. |
 | `components` | `--kind` `weak` (default) or `strong` | The connected components. |

@@ -9,6 +9,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [A* (A-star)](graph-theory/shortest-paths.md) | A shortest-path algorithm that uses an estimate of the remaining cost to search towards the goal. |
 | [Adjacent](graph-theory/vertices-and-edges.md) | Two vertices joined by an edge. |
 | [Betweenness centrality](RANKING.md) | How many shortest paths between other vertices pass through a vertex. |
+| [Bidirectional search](SHORTEST_PATHS.md#searching-from-both-ends) | A shortest-path search that grows from the source and from the target at once and stops when the two meet. |
 | [Bipartite graph](graph-theory/types-of-graphs.md) | A graph whose vertices split into two sides, with every edge running between the sides. |
 | [Breadth-first search (BFS)](graph-theory/traversal-and-reachability.md) | A traversal that visits vertices in order of their distance in edges from the start. |
 | [Bridge](graph-theory/weak-points-and-matchings.md) | An edge whose removal disconnects the graph. |
@@ -29,6 +30,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Edge connectivity](graph-theory/measurements-and-connectivity.md) | The smallest number of edges whose removal disconnects the graph. |
 | [Eulerian path and circuit](STRUCTURE_ANALYSIS.md) | A walk that uses every edge exactly once; a circuit ends where it started. |
 | [Heuristic](graph-theory/shortest-paths.md) | An estimate of the remaining cost to the goal, used by A*. |
+| [k shortest paths](SHORTEST_PATHS.md#alternative-routes-k-shortest-paths) | The cheapest path between two vertices, the second cheapest, and so on; Yen's algorithm finds the loopless ones. |
 | [Matching](graph-theory/weak-points-and-matchings.md) | A set of edges in which no vertex appears twice. A maximum matching has the most edges possible. |
 | [Maximum flow and minimum cut](graph-theory/beyond-the-basics.md) | The most that can flow from a source to a sink, and the cheapest set of edges that separates them; the two are equal. |
 | [Minimum spanning tree (MST)](graph-theory/beyond-the-basics.md) | The edges that connect every vertex of an undirected graph at the lowest total weight. |

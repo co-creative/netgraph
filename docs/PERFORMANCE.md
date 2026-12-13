@@ -41,6 +41,10 @@ All figures come from the machine described under Setup; rerun the suite on your
 
 The simplest form, at 16.6 ms, is 3.5 times as fast as QuikGraph's Dijkstra on the grid graph it has already built (58.2 ms).
 
+## Parallel all-pairs shortest paths
+
+Floyd-Warshall and Johnson split their work over threads on larger graphs, and give the same result as a sequential run, bit for bit. [`AllPairsBenchmarks.md`](benchmarks/2026-12-13/AllPairsBenchmarks.md) measures both on sparse random directed graphs with four edges per vertex, run sequentially and in parallel on 8 cores. Johnson, which runs one Dijkstra search per source vertex, is about as fast in parallel at 32 vertices (26 µs against 30 µs) and 4.4 times as fast at 256 vertices (2.3 ms against 9.9 ms), so it runs in parallel from 32 vertices on. Floyd-Warshall can only split each of its |V| rounds, and the cost of starting a round in parallel outweighs the gain below about 100 vertices: at 64 vertices the parallel run takes 567 µs against 311 µs, at 128 vertices 2.1 ms against 2.6 ms, and at 256 vertices 8.0 ms against 18.1 ms. It runs in parallel from 128 vertices on.
+
 ## Earlier reports
 
 The reports in [`benchmarks/baseline/`](benchmarks/baseline/) were measured on the same machine with the earlier implementation, in which every graph was a dictionary of edge lists. They are kept for comparison.

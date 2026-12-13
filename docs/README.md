@@ -30,7 +30,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 |---|---|
 | [Generators](GENERATORS.md) | Paths, cycles, grids, trees and other standard graphs, and seeded random graphs. |
 | [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search. |
-| [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall and Johnson. |
+| [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, bidirectional Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall, Johnson, and the k shortest paths (Yen). |
 | [Implicit search](IMPLICIT_SEARCH.md) | Searching a graph given as a neighbor function, without building it. |
 | [Structure](STRUCTURE_ANALYSIS.md) | Topological order, components, cut vertices, bridges and Eulerian paths. |
 | [Minimum spanning trees](MINIMUM_SPANNING_TREES.md) | Kruskal and Prim. |

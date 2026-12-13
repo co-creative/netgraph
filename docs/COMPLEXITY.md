@@ -47,6 +47,8 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `BreadthFirst`, `DepthFirst` | O(V + E) | O(V) |
 | `ShortestPath(s, t)`, `ShortestPaths(s)` (unweighted) | O(V + E) | O(V) |
 | `Dijkstra`, `ShortestPath(s, t, weight)`, `AStar` | O((V + E) log V) | O(V + E) heap entries at most |
+| `BidirectionalShortestPath` | O((V + E) log V) | O(V + E), twice: one search per side |
+| `KShortestPaths` (Yen) | O(k · V · (V + E) log V) | O(V + E) for the searches, plus the k paths and the candidate paths |
 | `BellmanFord` | O(V · E) | O(V) |
 | `DagShortestPaths` | O(V + E) | O(V) |
 | `FloydWarshall` | O(V³) | O(V²) |

@@ -18,6 +18,8 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`ShortestPath(source, target)`](SHORTEST_PATHS.md) | both | – (edges count 1) | path or `null` | `O(V + E)` |
 | [`ShortestPath(source, target, weight)`](SHORTEST_PATHS.md) | both | any number, ≥ 0 | path or `null` | `O((V + E) log V)` |
 | [`ShortestPaths(source)`, `ShortestPaths(source, weight)`](SHORTEST_PATHS.md) | both | none, or any number ≥ 0 | paths to every vertex | `O(V + E)`, or `O((V + E) log V)` |
+| [`BidirectionalShortestPath(source, target, weight)`](SHORTEST_PATHS.md#searching-from-both-ends) | both | any number, ≥ 0 | path or `null` | `O((V + E) log V)` |
+| [`KShortestPaths(source, target, k)`, `KShortestPaths(source, target, k, weight)`](SHORTEST_PATHS.md#alternative-routes-k-shortest-paths) | both | none, or any number ≥ 0 | up to `k` loopless paths, cheapest first | `O(k · V · (V + E) log V)` |
 | [`Dijkstra(source, weight)`](SHORTEST_PATHS.md) | both | any number, ≥ 0 | paths to every vertex | `O((V + E) log V)` |
 | [`AStar(source, goal, weight, heuristic)`](SHORTEST_PATHS.md) | both | any number, ≥ 0 | paths to settled vertices | `O((V + E) log V)` |
 | [`BellmanFord(source, weight)`](SHORTEST_PATHS.md) | directed | any number | paths and negative cycles | `O(V · E)` |

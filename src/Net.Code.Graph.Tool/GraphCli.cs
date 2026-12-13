@@ -74,6 +74,12 @@ internal static partial class GraphCli
                     .WithDescription("Run shortest-path scenario on graph input.");
 
                 run.AddCommand(
+                        "k-shortest-paths",
+                        (string input, string source, string target, int k = 3, string weightKey = "weight", bool json = false) =>
+                            runtime.RunKShortestPaths(input, source, target, k, weightKey, json, cancellationToken))
+                    .WithDescription("List the k cheapest loopless paths between two vertices (Yen).");
+
+                run.AddCommand(
                         "traversal",
                         (string input, string start, string strategy = "bfs", bool reverse = false, bool json = false) =>
                             runtime.RunTraversal(input, start, strategy, reverse, json))
@@ -202,7 +208,21 @@ internal static partial class GraphCli
             };
         }
 
-        throw new CliUsageException("Algorithm must be one of: dijkstra, bellman-ford, astar.");
+        if (algorithm.Equals("bidirectional", StringComparison.Ordinal))
+        {
+            var path = graph.BidirectionalShortestPath(source, target, edge => ReadWeight(edge, weightKey));
+            return new ShortestPathCommandResult
+            {
+                Algorithm = "bidirectional",
+                Source = source,
+                Target = target,
+                Reachable = path is not null,
+                Distance = path?.Cost,
+                Path = CreatePath(path)
+            };
+        }
+
+        throw new CliUsageException("Algorithm must be one of: dijkstra, bidirectional, bellman-ford, astar.");
     }
 
     private static double ReadWeight(AttributedEdge edge, string weightKey)
@@ -710,6 +730,108 @@ internal static partial class GraphCli
                     return ExitCodes.AlgorithmError;
                 }
                 catch (InvalidOperationException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+            }
+            catch (CliUsageException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.UsageError;
+            }
+            catch (FormatException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (NotSupportedException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.GraphParseError;
+            }
+            catch (IOException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                _console.WriteErrorLine(exception.Message);
+                return ExitCodes.IoError;
+            }
+        }
+
+        public int RunKShortestPaths(
+            string input,
+            string source,
+            string target,
+            int k,
+            string weightKey,
+            bool json,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (k <= 0)
+                {
+                    throw new CliUsageException("--k must be a positive number.");
+                }
+
+                var graph = LoadGraph(input);
+                if (!graph.Vertices.Contains(source, StringComparer.Ordinal))
+                {
+                    _console.WriteErrorLine($"Source vertex '{source}' was not found.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                if (!graph.Vertices.Contains(target, StringComparer.Ordinal))
+                {
+                    _console.WriteErrorLine($"Target vertex '{target}' was not found.");
+                    return ExitCodes.AlgorithmError;
+                }
+
+                try
+                {
+                    var paths = graph.IsDirected
+                        ? graph.DirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken)
+                        : graph.UndirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken);
+                    var result = new KShortestPathsCommandResult
+                    {
+                        Source = source,
+                        Target = target,
+                        K = k,
+                        Paths = paths
+                            .Select(path => new KShortestPathsCommandResult.Entry { Distance = path.Cost, Path = path.Vertices.ToArray() })
+                            .ToArray()
+                    };
+
+                    if (json)
+                    {
+                        _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    }
+                    else
+                    {
+                        _console.WriteLine("algorithm: yen");
+                        _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                        _console.WriteLine($"source: {result.Source}");
+                        _console.WriteLine($"target: {result.Target}");
+                        _console.WriteLine($"paths: {result.Paths.Count}");
+                        for (var i = 0; i < result.Paths.Count; i++)
+                        {
+                            var entry = result.Paths[i];
+                            _console.WriteLine($"{i + 1}. {entry.Distance.ToString("R", CultureInfo.InvariantCulture)}: {string.Join(" -> ", entry.Path)}");
+                        }
+                    }
+
+                    return ExitCodes.Success;
+                }
+                catch (GraphDataException exception)
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return ExitCodes.AlgorithmError;
+                }
+                catch (ArgumentException exception)
                 {
                     _console.WriteErrorLine(exception.Message);
                     return ExitCodes.AlgorithmError;
@@ -1426,6 +1548,24 @@ internal static partial class GraphCli
         public bool HasNegativeCycle { get; init; }
 
         public IReadOnlyList<string> NegativeCycleVertices { get; init; } = Array.Empty<string>();
+    }
+
+    private sealed class KShortestPathsCommandResult
+    {
+        public required string Source { get; init; }
+
+        public required string Target { get; init; }
+
+        public required int K { get; init; }
+
+        public required IReadOnlyList<Entry> Paths { get; init; }
+
+        public sealed class Entry
+        {
+            public required double Distance { get; init; }
+
+            public required IReadOnlyList<string> Path { get; init; }
+        }
     }
 
     private sealed class TraversalCommandResult

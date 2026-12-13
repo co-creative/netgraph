@@ -4,7 +4,7 @@ using Net.Code.Graph.Core;
 namespace Net.Code.Graph.Benchmarks;
 
 /// <summary>
-/// All-pairs shortest paths, sequential against parallel, to choose <see cref="Parallelism.AllPairsVertexThreshold"/>.
+/// All-pairs shortest paths, sequential against parallel, to choose the all-pairs thresholds in <see cref="Parallelism"/>.
 /// </summary>
 public class AllPairsBenchmarks
 {
@@ -20,7 +20,7 @@ public class AllPairsBenchmarks
     public void Setup()
     {
         _graph = Graph.CreateDirected<int, WeightedEdge>(Fixtures.SparseRandom(Vertices, 4));
-        Parallelism.AllPairsVertexThreshold = Parallel ? 0 : int.MaxValue;
+        Parallelism.FloydWarshallVertexThreshold = Parallelism.JohnsonVertexThreshold = Parallel ? 0 : int.MaxValue;
     }
 
     [Benchmark]
