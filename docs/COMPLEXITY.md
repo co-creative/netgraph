@@ -67,8 +67,8 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `Eccentricity` | O((V + E) log V) | O(V) |
 | `Radius`, `Diameter`, `DistanceMetrics` | O(V · (V + E) log V), searches run in parallel from 32 vertices | O(V + E) per thread |
 | `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | O(δ² · V · (V + E)), δ the minimum degree: unit-capacity flows that stop at δ, one per vertex for edges and one per non-adjacent pair among the first κ + 1 vertices for vertices | O(V + E) |
-| `PageRank` | O((V + E) · k) for k iterations | O(V + E) |
-| `CentralityMetrics` | O(V · (V + E)) | O(V + E) |
+| `PageRank` | O((V + E) · k) for k iterations, each split over the processors from V + E = 40,000 | O(V + E) |
+| `CentralityMetrics` | O(V · (V + E)), searches run in parallel from 64 vertices | O(V + E) per thread |
 
 None of these algorithms recurse, so their stack use does not grow with the depth of the graph. The [algorithm catalog](ALGORITHMS.md) gives the same costs next to each method's graph kind and weight type.
 

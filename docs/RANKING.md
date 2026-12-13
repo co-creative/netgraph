@@ -38,12 +38,18 @@ Closeness says how near a vertex is to the others. For a vertex that reaches `r`
 
 Betweenness says how many shortest routes pass through a vertex. For every pair of other vertices, the vertex gets the share of their shortest paths that run through it. The values are not normalized: in a path `A – B – C`, `B` has betweenness 1. On an undirected graph each pair counts once.
 
+## Cancellation and parallel work
+
+Both methods take an optional `CancellationToken` as their last argument. PageRank checks it before every iteration and the centralities before every batch of searches; a canceled call throws `OperationCanceledException`.
+
+On a machine with more than one processor, the centralities run their searches in parallel from 64 vertices, and PageRank splits every iteration over the processors from 40,000 vertices and edges together. The sizes come from the measurements in [Performance](PERFORMANCE.md#parallel-algorithms). Every sum is formed from the same terms in the same order as on one processor, so the scores are the same to the last bit, whatever the number of processors.
+
 ## Complexity
 
 | Method | Time | Memory |
 |---|---|---|
 | `PageRank` | `O((V + E) · k)` for `k` iterations | `O(V + E)` |
-| `CentralityMetrics` | `O(V · (V + E))`, Brandes' algorithm | `O(V + E)` |
+| `CentralityMetrics` | `O(V · (V + E))`, Brandes' algorithm | `O(V + E)` per thread, plus one row of `V` values per source in a parallel batch |
 
 ## See also
 

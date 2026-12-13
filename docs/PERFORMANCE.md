@@ -41,6 +41,20 @@ All figures come from the machine described under Setup; rerun the suite on your
 
 The simplest form, at 16.6 ms, is 3.5 times as fast as QuikGraph's Dijkstra on the grid graph it has already built (58.2 ms).
 
+## Parallel algorithms
+
+Betweenness and closeness centrality, PageRank, and the distance measurements (`DistanceMetrics`, `Radius`, `Diameter`) split their work over the processors once a graph reaches a measured size, on a machine with more than one processor. The results do not depend on it: every floating-point sum receives the same terms in the same order as on one processor, so the values are equal to the last bit whatever the number of processors. Centrality runs its per-source searches in batches, each into its own row, and then adds the rows to the totals in source order; PageRank gathers each vertex's incoming shares in ascending source order, the order in which a sequential pass adds them.
+
+The thresholds come from the reports in [`benchmarks/2026-12-13/families/parallel/`](benchmarks/2026-12-13/families/parallel/), which run the sequential and the parallel path on the same sparse random graphs, with four edges per vertex, on the machine described under Setup (8 cores):
+
+| Algorithm | Threshold | Below it | At or above it |
+|---|---|---:|---:|
+| `DistanceMetrics`, `Radius`, `Diameter` | 32 vertices | 16 vertices: parallel 0.90× of sequential | 32 vertices: 0.32×; 512 vertices: 0.16× |
+| `CentralityMetrics` | 64 vertices | 32 vertices: parallel 2.27× of sequential | 64 vertices: 0.60×; 512 vertices: 0.24× |
+| `PageRank` | 40,000 vertices plus edges | 20,000: parallel 1.40× of sequential | 40,000: 0.85×; 320,000: 0.54× |
+
+At 16 vertices the parallel distance measurements saved about one microsecond in eleven, so the threshold sits at 32 vertices, the first size where the saving is large.
+
 ## Earlier reports
 
 The reports in [`benchmarks/baseline/`](benchmarks/baseline/) were measured on the same machine with the earlier implementation, in which every graph was a dictionary of edge lists. They are kept for comparison.

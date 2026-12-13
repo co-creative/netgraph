@@ -54,6 +54,25 @@ internal sealed record GraphShape(int Seed, int VertexCount, (int Source, int Ta
     }
 
     /// <summary>
+    /// A larger random multigraph with exactly <paramref name="vertexCount"/> vertices and about
+    /// <paramref name="averageDegree"/> edges per vertex, including parallel edges, self-loops and isolated vertices.
+    /// </summary>
+    public static GraphShape Sized(int seed, int vertexCount, int averageDegree, int maxWeight = 50)
+    {
+        var random = new Random(seed);
+        var edges = new (int, int, int)[vertexCount * averageDegree];
+        for (var i = 0; i < edges.Length; i++)
+        {
+            // A tenth of the vertices get no edge of their own; a few edges are self-loops.
+            var source = random.Next(vertexCount - (vertexCount / 10));
+            var target = random.Next(20) == 0 ? source : random.Next(vertexCount - (vertexCount / 10));
+            edges[i] = (source, target, random.Next(0, maxWeight + 1));
+        }
+
+        return new GraphShape(seed, vertexCount, edges, [vertexCount - 1]);
+    }
+
+    /// <summary>
     /// A connected multigraph: a random spanning tree plus extra edges, some of them parallel edges and self-loops.
     /// </summary>
     public static GraphShape Connected(int seed, int maxVertices = 14)

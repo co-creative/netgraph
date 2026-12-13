@@ -33,7 +33,7 @@ public sealed class MeasurementDifferentialTests
     [InlineData(3)]
     public void Parallel_searches_on_larger_graphs_equal_the_oracle(int seed)
     {
-        var shape = GraphShape.Create(seed, maxVertices: 400, maxWeight: 50);
+        var shape = GraphShape.Sized(seed, vertexCount: 300, averageDegree: 3);
         var weight = (WEdge<int> e) => e.Weight / 7d;
 
         var directed = shape.ToDirected(VertexKinds.Int);
