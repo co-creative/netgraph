@@ -53,6 +53,7 @@
       "title": "Use the library",
       "pages": [
         { "path": "GRAPH_MODEL.md", "title": "How graphs work" },
+        { "path": "GENERATORS.md", "title": "Generators" },
         { "path": "ALGORITHMS.md", "title": "Algorithm catalog" },
         { "path": "TRAVERSAL.md", "title": "Traversal" },
         { "path": "SHORTEST_PATHS.md", "title": "Shortest paths" },

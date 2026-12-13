@@ -28,6 +28,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 
 | Page | Covers |
 |---|---|
+| [Generators](GENERATORS.md) | Paths, cycles, grids, trees and other standard graphs, and seeded random graphs. |
 | [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search. |
 | [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall and Johnson. |
 | [Implicit search](IMPLICIT_SEARCH.md) | Searching a graph given as a neighbor function, without building it. |
@@ -43,7 +44,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 
 ## Use the command line
 
-[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, and running algorithms on them. [Interactive graph view](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route.
+[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, running algorithms on them, and generating standard and random graphs. [Interactive graph view](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route.
 
 ## Reference
 

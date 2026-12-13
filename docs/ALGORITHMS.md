@@ -64,6 +64,10 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`PageRank(options)`](RANKING.md) | both | – | score per vertex | `O((V + E) · k)` for `k` iterations |
 | [`CentralityMetrics()`](RANKING.md) | both | – | closeness and betweenness | `O(V · (V + E))` |
 
+## Generators
+
+The static class [`GraphGenerators`](GENERATORS.md) builds graphs instead of analyzing them: paths, cycles, complete graphs, stars, grids, complete bipartite graphs, balanced trees, and seeded random graphs after the Erdős–Rényi, Barabási–Albert and Watts–Strogatz models. Each takes time proportional to the graph it builds.
+
 ## The grouped entry point
 
 `graph.Algorithms()` groups the same methods by family, which helps when you are browsing with IntelliSense, under shorter names: `graph.Algorithms().ShortestPath().Dijkstra(...)`, `graph.Algorithms().Flow().EdmondsKarp(...)`, `Matching().HopcroftKarp(...)`, `SpanningTrees().Kruskal(...)` and so on. It adds no algorithms of its own. On undirected graphs it has no `Traversal()` or `ShortestPath()` group; call the extension methods directly.
