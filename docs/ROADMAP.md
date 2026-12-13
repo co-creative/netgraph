@@ -14,10 +14,6 @@ Hard problems, such as a Hamiltonian cycle or the smallest number of colors, nee
 
 Shortest paths, traversal, components, topological order and spanning trees run on the id-indexed core described in [Performance](PERFORMANCE.md). Flow, matching, coloring, ranking, measurements, resilience and the structure analysis of undirected graphs still use the earlier implementation; they give the same answers, and will move to the core one family at a time. A benchmark against rustworkx, igraph and NetworKit, on standard graphs from the SNAP and GAP collections, will put the numbers in a wider context.
 
-## Files and tools
-
-A bridge to Microsoft Automatic Graph Layout (MSAGL) exists in the source, and will be published as a package once it can hand a graph to MSAGL and read the layout back.
-
 ## The graph view
 
 The [interactive graph view](VISUALIZATION.md) draws with the browser's 2D canvas, which stays smooth up to a few thousand edges. For larger graphs, a renderer that uses the graphics card is planned, together with a live mode in which `graph view` keeps running and answers route questions with the library, instead of the page computing them.

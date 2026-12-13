@@ -25,8 +25,7 @@ The other packages are optional and build on the core package:
 |---|---|
 | [Net.Code.Graph](https://www.nuget.org/packages/Net.Code.Graph) | Graph types, algorithms, implicit search, and reading and writing GraphML, DOT and GML. |
 | [Net.Code.Graph.Visualization](https://www.nuget.org/packages/Net.Code.Graph.Visualization) | The interactive HTML graph view, for applications that show their own graphs. |
-
-A bridge to Microsoft Automatic Graph Layout (MSAGL) is planned; see [What's next](ROADMAP.md).
+| [Net.Code.Graph.Msagl](https://www.nuget.org/packages/Net.Code.Graph.Msagl) | Layouts computed by Microsoft Automatic Graph Layout (MSAGL), read back as vertex positions and edge routes, and a Scalable Vector Graphics (SVG) writer. See [Layout with MSAGL](MSAGL.md). |
 
 ## The graph tool
 

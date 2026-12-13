@@ -64,7 +64,9 @@ This page explains the terms of graph theory used on this site, each with a link
 | GML | Graph Modelling Language, a text format for graphs. |
 | GraphML | An XML format for graphs. |
 | JSON | JavaScript Object Notation. |
-| MSAGL | Microsoft Automatic Graph Layout. |
+| MDS | Multidimensional scaling: placing points so that their distances follow given distances. |
+| MSAGL | Microsoft Automatic Graph Layout, a graph layout library; see [Layout with MSAGL](MSAGL.md). |
 | SSSP | Single-source shortest paths: the shortest paths from one vertex to all others. |
+| SVG | Scalable Vector Graphics, an XML format for drawings. |
 | VF2 | The second version of the Vento-Foggia graph matching algorithm, by Cordella, Foggia, Sansone and Vento, used for isomorphism and subgraph search. |
 | XML | Extensible Markup Language. |

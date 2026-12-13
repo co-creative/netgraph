@@ -140,6 +140,49 @@ public sealed partial class GraphCliTests
     }
 
     [Fact]
+    public async Task Render_svg_with_msagl_layout_needs_no_graphviz()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.graphml", DirectedWeightedGraphMl);
+        var outputPath = temp.GetPath("graph.svg");
+        var console = new RecordingConsole();
+        var processRunner = new FakeProcessRunner
+        {
+            OnRunAsync = (_, _, _) => throw new FileNotFoundException("dot")
+        };
+
+        var exitCode = await GraphCli.RunAsync(
+            ["render", "--input", inputPath, "--format", "svg", "--layout", "msagl", "--output", outputPath],
+            console,
+            processRunner);
+
+        Assert.Equal(0, exitCode);
+        Assert.Empty(processRunner.Invocations);
+        var svg = System.Xml.Linq.XDocument.Load(outputPath);
+        Assert.Equal("svg", svg.Root!.Name.LocalName);
+        Assert.NotEmpty(svg.Descendants(svg.Root.Name.Namespace + "rect"));
+    }
+
+    [Theory]
+    [InlineData("msagl", "png")]
+    [InlineData("msagl", "dot")]
+    [InlineData("circo", "svg")]
+    public async Task Render_rejects_an_unsupported_layout_and_format(string layout, string format)
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("graph.graphml", DirectedWeightedGraphMl);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["render", "--input", inputPath, "--format", format, "--layout", layout],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("layout", console.ErrorText, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Convert_graphml_to_dot_writes_output_file()
     {
         using var temp = new TempDirectory();

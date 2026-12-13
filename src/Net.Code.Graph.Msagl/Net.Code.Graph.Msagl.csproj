@@ -4,11 +4,9 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>Net.Code.Graph.Msagl</PackageId>
-    <!-- Not published yet: the bridge has no MSAGL adapter of its own (ADR 0002). -->
-    <IsPackable>false</IsPackable>
     <Authors>Net.Code.Graph Contributors</Authors>
-    <Description>MSAGL bridge boundary package for Net.Code.Graph.</Description>
-    <PackageTags>graph;msagl;dotnet</PackageTags>
+    <Description>Lays out Net.Code.Graph graphs with Microsoft Automatic Graph Layout (MSAGL): layered, MDS and force-directed layouts read back as vertex positions and edge routes, with an SVG writer.</Description>
+    <PackageTags>graph;layout;msagl;svg;dotnet</PackageTags>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>
     <PackageProjectUrl>https://github.com/jhgbrt/graph</PackageProjectUrl>
@@ -19,8 +17,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\\Net.Code.Graph\\Net.Code.Graph.csproj" />
-    <None Include="..\\PACKAGE_README.md" Pack="true" PackagePath="\README.md" />
+    <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
+    <PackageReference Include="Msagl" Version="1.2.1" />
+    <None Include="..\PACKAGE_README.md" Pack="true" PackagePath="\README.md" />
   </ItemGroup>
 
 </Project>

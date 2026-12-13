@@ -68,6 +68,7 @@ record Road(string Source, string Target, double Km) : IEdge<string>;
 | `OddVertices()` | on an undirected graph, `Degrees()` filtered on odd values, or `HasEulerianPath()`; on a directed graph, `InDegrees()` and `OutDegrees()` |
 | `SerializeToGraphML`, `DeserializeFromGraphML` | `GraphMlSerializer` |
 | `ToGraphviz()` | `DotSerializer.WriteDirected` and `WriteUndirected` in `Net.Code.Graph.Serialization.Dot` |
+| `ToMsaglGraph()` and `CreateMsaglPopulator()` (QuikGraph.MSAGL), which build the drawing graph of the viewers of Microsoft Automatic Graph Layout (MSAGL) | `ComputeLayout()` in the `Net.Code.Graph.Msagl` package, which returns the computed layout, and `ToGeometryGraph()` for MSAGL's layout graph. There is no export to MSAGL's drawing graph. See [Layout with MSAGL](MSAGL.md). |
 
 The [algorithm catalog](ALGORITHMS.md) lists everything Net.Code.Graph offers, including families QuikGraph does not have: closeness and betweenness centrality, eccentricity, radius and diameter, and connectivity resilience.
 
@@ -85,7 +86,7 @@ Ties are resolved the same way on every run: in vertex and edge insertion order.
 
 ## Not available yet
 
-These QuikGraph features have no counterpart: condensation of strongly connected components into a graph, transitive closure and reduction, incremental connected components, the Hungarian assignment algorithm, Eulerian trails on directed graphs (Net.Code.Graph has them for undirected graphs only), cliques, vertex cover, Kernighan-Lin partitioning, the travelling salesman heuristics, offline lowest common ancestor, random walks, flow augmentors and balancing, and the Data, MSAGL and Petri packages. [What's next](ROADMAP.md) lists what is planned.
+These QuikGraph features have no counterpart: condensation of strongly connected components into a graph, transitive closure and reduction, incremental connected components, the Hungarian assignment algorithm, Eulerian trails on directed graphs (Net.Code.Graph has them for undirected graphs only), cliques, vertex cover, Kernighan-Lin partitioning, the travelling salesman heuristics, offline lowest common ancestor, random walks, flow augmentors and balancing, and the Data and Petri packages. [What's next](ROADMAP.md) lists what is planned.
 
 ## See also
 

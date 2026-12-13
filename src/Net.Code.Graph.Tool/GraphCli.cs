@@ -3,6 +3,7 @@ using System.Text.Json;
 using Cocona;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
+using Net.Code.Graph.Msagl;
 using Net.Code.Graph.Serialization;
 using Net.Code.Graph.Serialization.Dot;
 using Net.Code.Graph.Serialization.GraphMl;
@@ -44,9 +45,9 @@ internal static partial class GraphCli
 
         app.AddCommand(
                 "render",
-                (string input, string format = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null) =>
-                    runtime.RenderAsync(input, format, output, graphName, vertexLabelKey, edgeLabelKey, cancellationToken))
-            .WithDescription("Render graph input to DOT, SVG, or PNG.");
+                (string input, string format = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null, string layout = "graphviz") =>
+                    runtime.RenderAsync(input, format, output, graphName, vertexLabelKey, edgeLabelKey, layout, cancellationToken))
+            .WithDescription("Render graph input to DOT, SVG, or PNG; with --layout msagl, to SVG without Graphviz.");
 
         app.AddCommand(
                 "view",
@@ -613,12 +614,23 @@ internal static partial class GraphCli
             string graphName,
             string? vertexLabelKey,
             string? edgeLabelKey,
+            string layout,
             CancellationToken cancellationToken) =>
             ExecuteCommonAsync(async () =>
             {
                 if (!IsSupportedRenderFormat(format))
                 {
                     throw new CliUsageException("Render format must be one of: dot, svg, png.");
+                }
+
+                if (layout.Equals("msagl", StringComparison.OrdinalIgnoreCase))
+                {
+                    return RenderWithMsagl(input, format, output, vertexLabelKey, cancellationToken);
+                }
+
+                if (!layout.Equals("graphviz", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new CliUsageException($"Unknown layout '{layout}' for '--layout'. Use graphviz or msagl.");
                 }
 
                 var graph = LoadGraph(input);
@@ -641,6 +653,25 @@ internal static partial class GraphCli
                         cancellationToken)
                     .ConfigureAwait(false);
             });
+
+        private int RenderWithMsagl(string input, string format, string? output, string? vertexLabelKey, CancellationToken cancellationToken)
+        {
+            if (!format.Equals("svg", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new CliUsageException("The msagl layout writes SVG only; add '--format svg'.");
+            }
+
+            var graph = LoadGraph(input);
+            var label = CreateVertexLabelSelector(graph.VertexAttributes, vertexLabelKey);
+            var options = new MsaglLayoutOptions<string> { VertexLabel = label is null ? null : vertex => label(vertex) ?? vertex };
+            var svg = graph.IsDirected
+                ? graph.DirectedGraph!.ComputeLayout(options, cancellationToken).ToSvg()
+                : graph.UndirectedGraph!.ComputeLayout(options, cancellationToken).ToSvg();
+            var outputPath = output ?? DefaultOutputPath(input, format);
+            WriteTextFile(outputPath, svg);
+            _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
+            return ExitCodes.Success;
+        }
 
         public int Convert(
             string input,
