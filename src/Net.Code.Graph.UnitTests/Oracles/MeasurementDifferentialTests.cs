@@ -67,6 +67,8 @@ public sealed class MeasurementDifferentialTests
         var canceled = new CancellationToken(canceled: true);
 
         Assert.ThrowsAny<OperationCanceledException>(() => graph.DistanceMetrics(_ => 1d, canceled));
+        Assert.ThrowsAny<OperationCanceledException>(() => graph.Radius(_ => 1d, canceled));
+        Assert.ThrowsAny<OperationCanceledException>(() => graph.Diameter(_ => 1d, canceled));
         Assert.ThrowsAny<OperationCanceledException>(() => Run(Topology<int, Edge<int>>.Of(graph), _ => 1d, parallel: true, canceled));
     }
 

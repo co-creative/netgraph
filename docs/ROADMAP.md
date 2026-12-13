@@ -4,7 +4,7 @@ This page lists planned work. It has no dates, and the order can change; the [re
 
 ## Graph model
 
-All-pairs shortest paths will accept a `CancellationToken` and run in parallel above a measured size, as flow, matching, resilience, measurements, centrality and PageRank already do.
+All-pairs shortest paths will accept a `CancellationToken`, as maximum flow, Hopcroft-Karp matching, connectivity, distance measurements, centrality and PageRank already do, and will run in parallel above a measured size, as the distance measurements, centrality and PageRank already do.
 
 ## Algorithms
 

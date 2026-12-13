@@ -60,7 +60,7 @@ Flow, matching, coloring, Eulerian traversal, measurements, ranking and resilien
 | `CentralityMetrics`, undirected, same edges | 511.5 ms | 68.7 ms | 7.4× | 460.36 MB | 2.47 MB |
 | `ConnectivityResilience`, undirected, 40 vertices, 160 edges | 144.5 ms | 0.76 ms | 190× | 287.16 MB | 0.06 MB |
 
-The `DistanceMetrics`, `PageRank` and `CentralityMetrics` rows include the parallel work described in the next section, on 8 cores; on one core the gain is smaller. Most of the `ConnectivityResilience` gain comes from computing fewer flows (Even's algorithm for vertex connectivity, one source for edge connectivity, each flow stopped once it reaches the best value so far), not from the data layout. The results are the same as before; randomized differential tests compare every family with the earlier implementation.
+The `DistanceMetrics`, `PageRank` and `CentralityMetrics` rows include the parallel work described in the next section, on 8 cores; the sequential rows of the threshold reports show the single-thread times at smaller sizes. The `ConnectivityResilience` row also includes an algorithmic change: vertex connectivity follows Even's algorithm and checks fewer vertex pairs, edge connectivity computes flows from one vertex only, and each flow stops once it reaches the best value found so far. The results are the same as before; randomized differential tests compare every family with the earlier implementation.
 
 ## Parallel algorithms
 

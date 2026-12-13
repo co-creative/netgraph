@@ -40,7 +40,11 @@ public sealed class ResilienceDifferentialTests
     {
         var graph = Graph.CreateUndirected<int>([(0, 1), (1, 2), (2, 0)]);
 
-        Assert.ThrowsAny<OperationCanceledException>(() => graph.ConnectivityResilience(new CancellationToken(canceled: true)));
+        var canceled = new CancellationToken(canceled: true);
+
+        Assert.ThrowsAny<OperationCanceledException>(() => graph.ConnectivityResilience(canceled));
+        Assert.ThrowsAny<OperationCanceledException>(() => graph.EdgeConnectivity(canceled));
+        Assert.ThrowsAny<OperationCanceledException>(() => graph.VertexConnectivity(canceled));
     }
 
     private static void AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
