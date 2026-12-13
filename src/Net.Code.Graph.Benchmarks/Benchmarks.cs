@@ -59,9 +59,9 @@ public class BuildBenchmarks
     {
         foreach (var edge in edges)
         {
-            ArgumentNullException.ThrowIfNull(edge);
-            ArgumentNullException.ThrowIfNull(edge.Source, nameof(edge));
-            ArgumentNullException.ThrowIfNull(edge.Target, nameof(edge));
+            Net.Code.Graph.Core.Guard.NotNull(edge);
+            Net.Code.Graph.Core.Guard.NotNull(edge.Source, nameof(edge));
+            Net.Code.Graph.Core.Guard.NotNull(edge.Target, nameof(edge));
         }
     }
 }

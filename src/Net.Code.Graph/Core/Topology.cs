@@ -155,7 +155,7 @@ internal sealed class Topology<TVertex, TEdge>
     /// <summary>Returns the id of a vertex that must exist, or throws <see cref="ArgumentException"/>.</summary>
     public int GetRequiredId(TVertex vertex, string parameterName, string role = "vertex")
     {
-        ArgumentNullException.ThrowIfNull(vertex, parameterName);
+        Guard.NotNull(vertex, parameterName);
         if (!TryGetId(vertex, out var id))
         {
             throw new ArgumentException($"The {role} must exist in the graph.", parameterName);

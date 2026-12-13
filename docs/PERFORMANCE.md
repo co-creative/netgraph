@@ -16,7 +16,7 @@ The "warm" rows run the algorithm on a graph that was already built. For `Net.Co
 
 | Scenario (100,000 vertices unless stated) | QuikGraph | Net.Code.Graph | Speed-up | Memory vs QuikGraph |
 |---|---:|---:|---:|---:|
-| Build graph from 400,000 edges | 31.0 ms | 16.8 ms | 1.8× | 1.47× |
+| Build graph from 400,000 edges | 32.5 ms | 11.5 ms | 2.8× | 0.76× |
 | Breadth-first search (BFS), warm | 19.9 ms | 1.51 ms | 13× | 0.08× |
 | Depth-first search (DFS), warm | 22.8 ms | 2.12 ms | 11× | 0.11× |
 | Dijkstra, single source, warm | 177 ms | 21.7 ms | 8.1× | 0.09× |
@@ -24,8 +24,8 @@ The "warm" rows run the algorithm on a graph that was already built. For `Net.Co
 | Topological sort of a DAG, warm | 15.4 ms | 2.06 ms | 7.5× | 0.11× |
 | Grid 300 × 300 Dijkstra, warm | 58.2 ms | 10.1 ms | 5.8× | 0.04× |
 | Grid 300 × 300 A*, warm | 71.9 ms | 9.6 ms | 7.5× | 0.04× |
-| Build + Dijkstra, cold | 224 ms | 38.6 ms | 5.8× | 0.70× |
-| Build + BFS, cold | 65.0 ms | 18.1 ms | 3.6× | 1.16× |
+| Build + Dijkstra, cold | 415 ms | 69.6 ms | 6.0× | 0.42× |
+| Build + BFS, cold | 107 ms | 21.1 ms | 5.1× | 0.66× |
 | Kruskal minimum spanning forest | 115 ms | 39.8 ms | 2.9× | 0.20× |
 | Prim minimum spanning forest | 241 ms | 62.5 ms | 3.9× | 0.28× |
 
@@ -55,15 +55,7 @@ The implementation uses the techniques below, recorded in a [decision record](..
 
 ## Known gaps
 
-Building a graph allocates 37.75 MB against QuikGraph's 25.61 MB. A breakdown run, in [`BuildBenchmarks-breakdown.md`](benchmarks/2026-12-13/BuildBenchmarks-breakdown.md), splits that figure into three parts. Use that report for memory only: the machine was busy during the run, so its timings are not comparable with the table above.
-
-| Part | Allocated | Cause |
-|---|---:|---|
-| Storage | 13.9 MB | Room for 100,000 vertices and 400,000 edges. |
-| Growth | 5.5 MB | The vertex dictionary and arrays grow by doubling, because `Graph.CreateDirected` knows the edge count in advance but not the vertex count. |
-| Argument checks | 18.3 MB | 48 bytes per edge: `AddEdge` checks `edge`, `edge.Source` and `edge.Target` with `ArgumentNullException.ThrowIfNull(object)`, which boxes value types. |
-
-Removing the boxing and sizing the vertex storage from the input are open items; no saving is claimed until a benchmark shows it.
+Building a graph used to allocate more than QuikGraph: 37.75 MB against 25.61 MB. A breakdown run, in [`BuildBenchmarks-breakdown.md`](benchmarks/2026-12-13/BuildBenchmarks-breakdown.md), traced 18.3 MB of that to the argument checks in `AddEdge`, which boxed every value-type edge and vertex. The checks now box nothing, and the build allocates 20.4 MB against QuikGraph's 26.9 MB. The rest is storage (13.9 MB for 100,000 vertices and 400,000 edges) and growth: `Graph.CreateDirected` knows the edge count in advance but not the vertex count, so the vertex storage grows by doubling. The build and cold-start reports were measured again after this change, on a machine that was busier than during the other runs, so their absolute times are higher than the others; compare them through the ratios.
 
 Flow, matching, coloring, ranking, resilience, measurements and undirected structure analysis still use the previous dictionary-based implementations and are not benchmarked yet. They will move to the core one family at a time; see [What's next](ROADMAP.md).
 

@@ -10,6 +10,16 @@ Views let an algorithm run on another reading of a graph without building a new 
 
 All-pairs shortest paths return the same `GraphPath` as the single-source algorithms: `PathBetween` and `TryGetPath` on the result of `FloydWarshall` and `Johnson` give the vertices, the edges and the cost of the path, so parallel edges are told apart. The result type gains the edge type as a parameter, `AllPairsShortestPathResult<TVertex, TEdge, TCost>`; code that wrote the type out needs the extra argument, and code that used `var` compiles unchanged.
 
+`FloydWarshall` and `Johnson` take a `CancellationToken` and split their work over threads on larger graphs: Johnson from 32 vertices, Floyd-Warshall from 128, sizes chosen from a benchmark in [Performance](PERFORMANCE.md#parallel-all-pairs-shortest-paths). The result is the same as a sequential run, bit for bit.
+
+Two new shortest-path methods: `BidirectionalShortestPath` searches from both ends at once, and `KShortestPaths` lists the k cheapest loopless paths between two vertices with Yen's algorithm, on directed and undirected graphs ([Shortest paths](SHORTEST_PATHS.md#alternative-routes-k-shortest-paths)). `graph run k-shortest-paths` prints them, and `graph run shortest-path --algorithm bidirectional` uses the new search.
+
+`IsIsomorphicTo`, `FindIsomorphism` and `FindSubgraphIsomorphisms` test whether two graphs are the same up to renaming their vertices, and find every place where a pattern occurs as an induced subgraph, with the VF2 algorithm and optional vertex and edge predicates ([Isomorphism](ISOMORPHISM.md)). `graph run isomorphism` compares two files.
+
+`GraphGenerators` builds standard graphs (path, cycle, complete, star, grid, complete bipartite, balanced tree) and random ones (Erdős–Rényi, random DAG, Barabási–Albert, Watts–Strogatz); a seed makes a random graph reproducible ([Graph generators](GENERATORS.md)). `graph generate` writes them as DOT.
+
+Adding edges with value-type vertices or edges no longer boxes them for the argument checks. Building a graph of 400,000 edges allocates 0.76 times as much memory as QuikGraph, where it allocated 1.47 times as much ([Performance](PERFORMANCE.md)).
+
 ## 0.1.0-alpha.2
 
 The edge and graph interfaces and the concrete graphs (`IEdge<TVertex>`, the read-only and mutable directed and undirected graph interfaces, `Edge<TVertex>`, `DirectedAdjacencyGraph` and `UndirectedGraph`) move from `Net.Code.Graph.Abstractions` and `Net.Code.Graph.Structures` to the root `Net.Code.Graph` namespace, so `using Net.Code.Graph;` alone is enough to build a graph and run any algorithm. Code written against 0.1.0-alpha.1 compiles again after deleting `using Net.Code.Graph.Abstractions;` and `using Net.Code.Graph.Structures;`; assemblies compiled against it must be rebuilt ([decision record](../dev/decisions/0006-graph-types-in-the-root-namespace.md)).
