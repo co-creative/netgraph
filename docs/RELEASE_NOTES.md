@@ -1,5 +1,9 @@
 # Release Notes
 
+## Unreleased
+
+The edge and graph interfaces and the concrete graphs (`IEdge<TVertex>`, the read-only and mutable directed and undirected graph interfaces, `Edge<TVertex>`, `DirectedAdjacencyGraph` and `UndirectedGraph`) move from `Net.Code.Graph.Abstractions` and `Net.Code.Graph.Structures` to the root `Net.Code.Graph` namespace, so `using Net.Code.Graph;` alone is enough to build a graph and run any algorithm. Code written against 0.1.0-alpha.1 compiles again after deleting `using Net.Code.Graph.Abstractions;` and `using Net.Code.Graph.Structures;`; assemblies compiled against it must be rebuilt ([ADR 0006](decisions/0006-graph-types-in-the-root-namespace.md)).
+
 ## 0.1.0-alpha.1
 
 This is the first alpha of the rewritten library. It shares only its package name with `Net.Code.Graph` 0.0.1-preview.1 from January 2024, and code written against that preview will not compile against it. While the version starts with 0, the API can still change between releases; every behavioural change is recorded in the [decision records](decisions/).

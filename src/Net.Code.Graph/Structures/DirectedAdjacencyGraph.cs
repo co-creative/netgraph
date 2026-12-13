@@ -1,8 +1,7 @@
 using System.Collections;
-using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Core;
 
-namespace Net.Code.Graph.Structures;
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Mutable directed graph. Parallel edges and self-loops are allowed; edges keep their insertion order.

@@ -1,7 +1,5 @@
 using System.Xml;
 using System.Xml.Linq;
-using Net.Code.Graph.Abstractions;
-using Net.Code.Graph.Structures;
 
 namespace Net.Code.Graph.Serialization.GraphMl;
 

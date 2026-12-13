@@ -300,5 +300,5 @@ public sealed class ImplicitSearchTests
         Assert.Throws<OverflowException>(() => Search.Dijkstra(0, n => new[] { (n + 1, int.MaxValue) }, n => n == 3));
     }
 
-    private readonly record struct WeightedEdge(P Source, P Target, int Cost) : Net.Code.Graph.Abstractions.IEdge<P>;
+    private readonly record struct WeightedEdge(P Source, P Target, int Cost) : IEdge<P>;
 }

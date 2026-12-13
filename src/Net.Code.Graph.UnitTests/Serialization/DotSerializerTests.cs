@@ -1,6 +1,4 @@
-using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Graphviz;
-using Net.Code.Graph.Structures;
 
 namespace Net.Code.Graph.UnitTests.Serialization;
 

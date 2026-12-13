@@ -1,12 +1,10 @@
-using NcgAbstractions = Net.Code.Graph.Abstractions;
-
 namespace Net.Code.Graph.Benchmarks;
 
 /// <summary>
 /// Weighted edge shared by both libraries, so neither side pays for a weight lookup the other avoids.
 /// </summary>
 public readonly record struct WeightedEdge(int Source, int Target, double Weight) :
-    NcgAbstractions.IEdge<int>,
+    Net.Code.Graph.IEdge<int>,
     QuikGraph.IEdge<int>;
 
 /// <summary>

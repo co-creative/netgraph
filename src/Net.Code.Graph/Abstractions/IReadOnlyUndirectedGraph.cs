@@ -1,4 +1,4 @@
-namespace Net.Code.Graph.Abstractions;
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Represents a read-only undirected graph.

@@ -1,6 +1,4 @@
 using System.Text.Json;
-using Net.Code.Graph.Abstractions;
-using Net.Code.Graph.Structures;
 using Net.Code.Graph.Visualization;
 
 namespace Net.Code.Graph.UnitTests.Visualization;

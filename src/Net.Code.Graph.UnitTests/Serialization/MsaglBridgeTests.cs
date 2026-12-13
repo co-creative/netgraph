@@ -1,7 +1,5 @@
 using System.Globalization;
-using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Msagl;
-using Net.Code.Graph.Structures;
 
 namespace Net.Code.Graph.UnitTests.Serialization;
 

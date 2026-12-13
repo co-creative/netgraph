@@ -57,16 +57,14 @@ Dependency direction is one-way:
 - `Facade` depends on all consumer-facing layers, but layers do not depend on `Facade`.
 
 ## Namespace Plan
-Start in one project with internal folder/namespace boundaries:
+Start in one project. The layers above are folders; the namespaces are:
 
-- `Net.Code.Graph.Abstractions`
-- `Net.Code.Graph.Structures`
+- `Net.Code.Graph` (the edge and graph interfaces, the concrete graphs, facade entry points, every algorithm extension class, and the `Search` module for implicit graphs)
 - `Net.Code.Graph.Algorithms.*` (result types per algorithm family)
 - `Net.Code.Graph.Serialization`
-- `Net.Code.Graph` (facade entry points, every algorithm extension class, and the `Search` module for implicit graphs)
 - `Net.Code.Graph.Core` (internal: id-indexed storage, the adjacency snapshot and the algorithm kernels)
 
-The algorithm extension classes sit in the root namespace on purpose, so one `using Net.Code.Graph;` reaches every algorithm (see ADR 0003). If a package split is needed later, keep these namespaces stable and map each to a project.
+Everything a program names to build a graph and run an algorithm sits in the root namespace on purpose, so one `using Net.Code.Graph;` is enough (see ADR 0003 for the algorithms and [ADR 0006](decisions/0006-graph-types-in-the-root-namespace.md) for the graph types). Result types stay in `Algorithms.*`; callers usually reach them through `var`. If a package split is needed later, keep these namespaces stable and map each to a project.
 
 ## Core Engine
 Each graph stores its vertices in insertion order and maps them to dense integer ids through one dictionary built with the graph's vertex comparer. Edges are stored in flat arrays with per-vertex linked adjacency chains, so adding an edge never allocates. On the first algorithm call the graph builds an immutable compressed-sparse-row `Topology` (offsets, neighbour ids, edge ids) and caches it until the next mutation. Algorithm kernels in `Core` run on that topology with integer ids and arrays only; the public extension methods translate vertices to ids at the boundary and wrap the kernel output in result objects. Graph implementations from outside the library still work: `Topology.Of` builds a snapshot from the public interfaces.

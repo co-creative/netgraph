@@ -1,4 +1,3 @@
-using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.Matching;
 
 namespace Net.Code.Graph.UnitTests.Algorithms;

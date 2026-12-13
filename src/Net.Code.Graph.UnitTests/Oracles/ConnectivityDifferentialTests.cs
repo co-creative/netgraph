@@ -28,7 +28,7 @@ public sealed class ConnectivityDifferentialTests
     public void Deep_paths_do_not_overflow_the_stack()
     {
         const int length = 200_000;
-        var path = Graph.CreateUndirected<int>([.. Enumerable.Range(0, length - 1).Select(i => new Net.Code.Graph.Structures.Edge<int>(i, i + 1))]);
+        var path = Graph.CreateUndirected<int>([.. Enumerable.Range(0, length - 1).Select(i => new Edge<int>(i, i + 1))]);
 
         var result = path.AnalyzeConnectivity();
 

@@ -11,7 +11,6 @@ A graph library for modern .NET. You describe a graph in a few lines and ask it 
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
 
 var roads = Graph.CreateDirected<string, Road>(
 [

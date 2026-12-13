@@ -88,10 +88,6 @@ internal static class GraphPlayground
 
         var code = new StringBuilder();
         code.AppendLine("using Net.Code.Graph;");
-        if (weighted)
-        {
-            code.AppendLine("using Net.Code.Graph.Abstractions;");
-        }
 
         code.AppendLine();
         code.AppendLine(CultureInfo.InvariantCulture, $"var graph = Graph.{create}<{(weighted ? "string, Link" : "string")}>(");

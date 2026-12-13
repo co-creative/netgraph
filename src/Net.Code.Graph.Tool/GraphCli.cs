@@ -1,13 +1,11 @@
 using System.Globalization;
 using System.Text.Json;
 using Cocona;
-using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Formats;
 using Net.Code.Graph.Graphviz;
 using Net.Code.Graph.Serialization.GraphMl;
-using Net.Code.Graph.Structures;
 using Net.Code.Graph.Tool.Infrastructure;
 
 namespace Net.Code.Graph.Tool;

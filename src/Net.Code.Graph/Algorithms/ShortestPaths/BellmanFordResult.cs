@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Net.Code.Graph.Abstractions;
 
 namespace Net.Code.Graph.Algorithms.ShortestPaths;
 

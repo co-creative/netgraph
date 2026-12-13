@@ -3,7 +3,6 @@ using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Algorithms.SpanningTrees;
 using Net.Code.Graph.Algorithms.Structure;
 using Net.Code.Graph.Algorithms.Traversal;
-using Net.Code.Graph.Structures;
 using QuikGraph;
 using QuikGraph.Algorithms;
 using QuikGraph.Algorithms.Search;
@@ -56,7 +55,7 @@ public class BuildBenchmarks
 
     private static void RunAddEdgeChecks<TVertex, TEdge>(IEnumerable<TEdge> edges)
         where TVertex : notnull
-        where TEdge : Abstractions.IEdge<TVertex>
+        where TEdge : IEdge<TVertex>
     {
         foreach (var edge in edges)
         {
@@ -312,7 +311,7 @@ public class StructureBenchmarks
 [MemoryDiagnoser]
 public class SpanningTreeBenchmarks
 {
-    private Structures.UndirectedGraph<int, WeightedEdge> _ncg = null!;
+    private UndirectedGraph<int, WeightedEdge> _ncg = null!;
     private QuikGraph.UndirectedGraph<int, WeightedEdge> _quik = null!;
 
     [Params(100_000)]

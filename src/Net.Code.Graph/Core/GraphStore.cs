@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Net.Code.Graph.Abstractions;
 
 namespace Net.Code.Graph.Core;
 

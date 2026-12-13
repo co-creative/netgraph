@@ -1,4 +1,3 @@
-using Net.Code.Graph.Abstractions;
 
 namespace Net.Code.Graph.UnitTests.Contracts;
 

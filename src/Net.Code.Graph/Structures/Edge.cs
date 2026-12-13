@@ -1,7 +1,6 @@
 using System.Globalization;
-using Net.Code.Graph.Abstractions;
 
-namespace Net.Code.Graph.Structures;
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Default edge: a source and a target vertex, used by both directed and undirected graphs.

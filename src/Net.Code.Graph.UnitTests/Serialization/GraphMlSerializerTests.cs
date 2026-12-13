@@ -1,8 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Serialization.GraphMl;
-using Net.Code.Graph.Structures;
 
 namespace Net.Code.Graph.UnitTests.Serialization;
 

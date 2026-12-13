@@ -1,5 +1,4 @@
 using System.Globalization;
-using Net.Code.Graph.Abstractions;
 
 namespace Net.Code.Graph.Formats;
 

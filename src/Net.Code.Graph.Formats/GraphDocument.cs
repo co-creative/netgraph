@@ -1,5 +1,4 @@
 using Net.Code.Graph.Serialization.GraphMl;
-using Net.Code.Graph.Structures;
 
 namespace Net.Code.Graph.Formats;
 

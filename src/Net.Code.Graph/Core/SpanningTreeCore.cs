@@ -1,5 +1,4 @@
 using System.Numerics;
-using Net.Code.Graph.Abstractions;
 
 namespace Net.Code.Graph.Core;
 

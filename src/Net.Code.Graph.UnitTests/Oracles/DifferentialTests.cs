@@ -1,7 +1,6 @@
 using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Algorithms.Structure;
 using Net.Code.Graph.Algorithms.Traversal;
-using Net.Code.Graph.Structures;
 
 namespace Net.Code.Graph.UnitTests.Oracles;
 

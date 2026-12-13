@@ -1,4 +1,3 @@
-using Net.Code.Graph.Structures;
 
 namespace Net.Code.Graph.UnitTests.Structures;
 

@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using Net.Code.Graph.Abstractions;
 
 namespace Net.Code.Graph.Core;
 

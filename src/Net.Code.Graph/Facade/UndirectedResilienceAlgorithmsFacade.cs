@@ -1,4 +1,3 @@
-using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.Resilience;
 
 namespace Net.Code.Graph;

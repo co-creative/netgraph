@@ -1,6 +1,4 @@
 using System.Buffers.Binary;
-using Net.Code.Graph.Abstractions;
-using Net.Code.Graph.Structures;
 
 namespace Net.Code.Graph.Visualization;
 
