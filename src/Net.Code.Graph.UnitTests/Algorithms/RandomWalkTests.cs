@@ -111,4 +111,15 @@ public sealed class RandomWalkTests
         Assert.Equal(4, graph.Algorithms().Traversal().RandomWalk(new Node("a"), 4, seed: 1).StepCount);
         Assert.Equal(4, graph.Algorithms().Traversal().RandomWalk(new Node("a"), 4, _ => 1d, seed: 1).StepCount);
     }
+
+    [Fact]
+    public void Uniform_steps_count_parallel_edges()
+    {
+        var graph = Graph.CreateDirected<string>([("hub", "a"), ("hub", "b"), ("hub", "b"), ("a", "hub"), ("b", "hub")]);
+
+        var walk = graph.RandomWalk("hub", 60_000, seed: 7);
+
+        var counts = walk.Vertices.CountBy(vertex => vertex).ToDictionary();
+        Assert.InRange((double)counts["b"] / counts["a"], 1.9, 2.1);
+    }
 }

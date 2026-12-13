@@ -1,7 +1,7 @@
 namespace Net.Code.Graph.Algorithms.Structure;
 
 /// <summary>
-/// Result of Eulerian path/circuit analysis on an undirected graph.
+/// Result of Eulerian path/circuit analysis on a directed or undirected graph.
 /// </summary>
 /// <typeparam name="TVertex">The vertex type.</typeparam>
 /// <typeparam name="TEdge">The edge type.</typeparam>

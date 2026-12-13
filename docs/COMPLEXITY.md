@@ -76,7 +76,7 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `MaximumClique` | exponential in the worst case, pruned by the largest clique so far | O(V + E), plus O(V) per level of the search |
 | `ApproximateMinimumVertexCover` | O(V + E) | O(V) |
 | `ApproximateTravelingSalesmanTour` | O(V · (V + E) log V) for the distances, then O(V²) per round of 2-opt moves | O(V²) |
-| `KernighanLinBisection` | O(V³) per pass, usually few passes | O(V + E) |
+| `KernighanLinBisection` | O(V² log V) per pass on typical graphs, O(V³) in the worst case; usually few passes | O(V + E) |
 | `Degree`, `InDegree`, `OutDegree` | O(1), or O(degree) for `Degree` | O(1); `InDegree` builds the in-adjacency once |
 | `Degrees`, `InDegrees`, `OutDegrees` | O(V + E) | O(V) |
 | `Eccentricity` | O((V + E) log V) | O(V) |

@@ -139,7 +139,8 @@ digraph RouteMap {
 <a class="card" href="MINIMUM_SPANNING_TREES.html"><h3>Spanning trees</h3><p>Kruskal and Prim minimum spanning forests, with any weight type.</p></a>
 <a class="card" href="MAX_FLOW_MIN_CUT.html"><h3>Flow</h3><p>Edmonds-Karp maximum flow, with the minimum cut that limits it.</p></a>
 <a class="card" href="MATCHING_AND_COLORING.html"><h3>Matching and coloring</h3><p>Greedy and Hopcroft-Karp matching, greedy vertex coloring.</p></a>
-<a class="card" href="TOURS_AND_PARTITIONS.html"><h3>Hard problems</h3><p>Maximal and maximum cliques, vertex covers, traveling salesman tours, Kernighan–Lin bisection and the Hungarian assignment.</p></a>
+<a class="card" href="CLIQUES.html"><h3>Cliques and covers</h3><p>Maximal and maximum cliques (Bron–Kerbosch), and a vertex cover at most twice the smallest.</p></a>
+<a class="card" href="TOURS_AND_PARTITIONS.html"><h3>Tours and partitions</h3><p>Traveling salesman tours by nearest neighbor and 2-opt, and Kernighan–Lin bisection.</p></a>
 <a class="card" href="ISOMORPHISM.html"><h3>Isomorphism</h3><p>Whether two graphs are the same up to renaming, and every place a pattern occurs (VF2).</p></a>
 <a class="card" href="MEASUREMENTS.html"><h3>Measurements</h3><p>Degrees, eccentricity, radius, diameter and centers, edge and vertex connectivity.</p></a>
 <a class="card" href="RANKING.html"><h3>Ranking</h3><p>PageRank, closeness and betweenness centrality.</p></a>

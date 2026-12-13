@@ -97,7 +97,7 @@ Ties are resolved the same way on every run: in vertex and edge insertion order.
 
 ## Not available yet
 
-These QuikGraph features have no counterpart: condensation of weakly connected components and the edge-merge condensation (`CondensateWeaklyConnected`, `CondensateEdges`), covering a graph that has no Eulerian trail with several trails, the Markov edge chains of `RandomWalkAlgorithm` other than uniform and weighted steps, random spanning trees by cycle popping, flow augmentors and balancing, and the Data and Petri packages. [What's next](ROADMAP.md) lists what is planned.
+These QuikGraph features have no counterpart: an exact traveling salesman search (Net.Code.Graph has a heuristic tour), condensation of weakly connected components and the edge-merge condensation (`CondensateWeaklyConnected`, `CondensateEdges`), covering a graph that has no Eulerian trail with several trails, the Markov edge chains of `RandomWalkAlgorithm` other than uniform and weighted steps, random spanning trees by cycle popping, flow augmentors and balancing, and the Data and Petri packages. [What's next](ROADMAP.md) lists what is planned.
 
 ## See also
 

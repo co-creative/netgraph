@@ -82,4 +82,17 @@ public sealed partial class GraphCliTests
         Assert.Contains("walk: a -> c", console.OutputText, StringComparison.Ordinal);
         Assert.Contains("steps: 1", console.OutputText, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Run_random_walk_rejects_an_unknown_start_and_negative_steps()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("pair.dot", "graph { a -- b; }");
+
+        var unknown = await GraphCli.RunAsync(["run", "random-walk", "--input", inputPath, "--start", "x"], new RecordingConsole(), new FakeProcessRunner());
+        var negative = await GraphCli.RunAsync(["run", "random-walk", "--input", inputPath, "--start", "a", "--steps", "-1"], new RecordingConsole(), new FakeProcessRunner());
+
+        Assert.Equal(4, unknown);
+        Assert.Equal(1, negative);
+    }
 }

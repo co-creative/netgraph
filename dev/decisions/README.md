@@ -14,6 +14,7 @@ Use one file per decision with a sortable name (`NNNN-short-title.md`). Recorded
 - [0009: k shortest paths with Yen](0009-k-shortest-paths-with-yen.md)
 - [0010: Condensation and transitive graphs](0010-condensation-and-transitive-graphs.md)
 - [0011: MSAGL layout package](0011-msagl-layout-package.md)
+- [0012: Algorithms that close the remaining QuikGraph gaps](0012-quikgraph-gap-algorithms.md)
 
 Suggested template:
 

@@ -49,8 +49,9 @@ public static class PartitioningExtensions
     /// seeds and keeping the smallest cut often helps. Self-loops never cross the cut and are ignored.
     /// </para>
     /// <para>
-    /// Each pass takes O(V³) time in this simple form, so the method suits graphs of up to a few thousand vertices; the
-    /// number of passes is usually small.
+    /// A step of a pass scans the free vertices of each half in order of their gain and stops as soon as no pair can
+    /// beat the best one found, so a pass usually takes O(V² log V) time, and O(V³) in the worst case. The number of
+    /// passes is usually small.
     /// </para>
     /// </remarks>
     /// <typeparam name="TVertex">The vertex type.</typeparam>

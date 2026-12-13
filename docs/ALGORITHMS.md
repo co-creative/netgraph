@@ -75,7 +75,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | Method | Graph | Weight | Returns | Time |
 |---|---|---|---|---|
 | [`ApproximateTravelingSalesmanTour(weight)`](TOURS_AND_PARTITIONS.md#traveling-salesman-tours) | undirected, connected | `double` ≥ 0 | a short closed tour through every vertex | `O(V · (V + E) log V)`, then `O(V²)` per 2-opt round |
-| [`KernighanLinBisection(seed)`](TOURS_AND_PARTITIONS.md#kernighanlin-bisection) | undirected | none, or `double` ≥ 0 | two halves with a small cut | `O(V³)` per pass |
+| [`KernighanLinBisection(seed)`](TOURS_AND_PARTITIONS.md#kernighanlin-bisection) | undirected | none, or `double` ≥ 0 | two halves with a small cut | `O(V² log V)` per pass, `O(V³)` worst case |
 
 ## Isomorphism
 

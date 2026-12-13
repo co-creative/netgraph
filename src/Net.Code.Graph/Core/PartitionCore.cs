@@ -51,8 +51,12 @@ internal static class PartitionCore
 
         var gain = new double[n];
         var locked = new bool[n];
+        var firstFree = new List<int>(n);
+        var secondFree = new List<int>(n);
+        Comparison<int> byGain = (x, y) => gain[x] != gain[y] ? gain[y].CompareTo(gain[x]) : x.CompareTo(y);
         var swaps = new List<(int First, int Second, double Gain)>();
         var steps = n / 2;
+        var cut = Cut(between, inFirst);
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -72,20 +76,34 @@ internal static class PartitionCore
             for (var step = 0; step < steps; step++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                // Free vertices of each half by gain, highest first (ties by id). Since a swap gains
+                // D(a) + D(b) - 2·c(a, b) and c is never negative, the scan stops once D(a) + D(b) cannot beat the best.
+                firstFree.Clear();
+                secondFree.Clear();
+                for (var v = 0; v < n; v++)
+                {
+                    if (!locked[v])
+                    {
+                        (inFirst[v] ? firstFree : secondFree).Add(v);
+                    }
+                }
+
+                firstFree.Sort(byGain);
+                secondFree.Sort(byGain);
                 int bestA = -1, bestB = -1;
                 var best = double.NegativeInfinity;
-                for (var a = 0; a < n; a++)
+                foreach (var a in firstFree)
                 {
-                    if (locked[a] || !inFirst[a])
+                    if (bestA >= 0 && gain[a] + gain[secondFree[0]] <= best)
                     {
-                        continue;
+                        break;
                     }
 
-                    for (var b = 0; b < n; b++)
+                    foreach (var b in secondFree)
                     {
-                        if (locked[b] || inFirst[b])
+                        if (bestA >= 0 && gain[a] + gain[b] <= best)
                         {
-                            continue;
+                            break;
                         }
 
                         var g = gain[a] + gain[b] - (2d * between.GetValueOrDefault(a < b ? (a, b) : (b, a)));
@@ -118,7 +136,7 @@ internal static class PartitionCore
             for (var k = 0; k < swaps.Count; k++)
             {
                 total += swaps[k].Gain;
-                if (total > bestTotal + 1e-12)
+                if (total > bestTotal)
                 {
                     (bestTotal, bestPrefix) = (total, k + 1);
                 }
@@ -129,11 +147,40 @@ internal static class PartitionCore
                 return inFirst;
             }
 
+            // Apply the swaps, and keep them only if the cut really drops, so that rounding cannot make passes cycle.
             for (var k = 0; k < bestPrefix; k++)
             {
                 inFirst[swaps[k].First] = false;
                 inFirst[swaps[k].Second] = true;
             }
+
+            var newCut = Cut(between, inFirst);
+            if (!(newCut < cut))
+            {
+                for (var k = 0; k < bestPrefix; k++)
+                {
+                    inFirst[swaps[k].First] = true;
+                    inFirst[swaps[k].Second] = false;
+                }
+
+                return inFirst;
+            }
+
+            cut = newCut;
         }
+    }
+
+    private static double Cut(Dictionary<(int, int), double> between, bool[] inFirst)
+    {
+        var cut = 0d;
+        foreach (var ((u, v), w) in between)
+        {
+            if (inFirst[u] != inFirst[v])
+            {
+                cut += w;
+            }
+        }
+
+        return cut;
     }
 }
