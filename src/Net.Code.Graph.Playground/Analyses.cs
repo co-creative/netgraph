@@ -43,6 +43,7 @@ internal static class Analyses
     public static IReadOnlyList<Analysis> All { get; } =
     [
         new("path", "Shortest path", AnalysisInput.FromTo, "structure"),
+        new("routes", "Alternative routes", AnalysisInput.FromTo, "structure"),
         new("bfs", "Breadth-first order", AnalysisInput.From, "structure"),
         new("dfs", "Depth-first order", AnalysisInput.From, "structure"),
         new("order", "Topological order", AnalysisInput.None, "layers", DirectedOnly: true),
@@ -107,6 +108,7 @@ internal static class Analyses
             var (answer, csharp, cli) = analysis.Key switch
             {
                 "path" => ShortestPath(context, from!, to!),
+                "routes" => AlternativeRoutes(context, from!, to!),
                 "bfs" => Traversal(context, from!, breadthFirst: true),
                 "dfs" => Traversal(context, from!, breadthFirst: false),
                 "order" => TopologicalOrder(context),
@@ -147,6 +149,34 @@ internal static class Analyses
             """);
         var weightOption = key is null || key == GraphDocument.WeightAttribute ? string.Empty : $" --weight-key {Quote(key)}";
         return (answer, code, context.Cli("run shortest-path", $"--source {Quote(from)} --target {Quote(to)}{weightOption}"));
+    }
+
+    private const int RouteCount = 3;
+
+    private static (string, string, string) AlternativeRoutes(Context context, string from, string to)
+    {
+        var document = context.Document;
+        var key = context.WeightKey;
+        IReadOnlyList<object> paths = (document.IsDirected, key) switch
+        {
+            (true, null) => [.. document.DirectedGraph!.KShortestPaths(from, to, RouteCount)],
+            (true, _) => [.. document.DirectedGraph!.KShortestPaths(from, to, RouteCount, context.Weight)],
+            (false, null) => [.. document.UndirectedGraph!.KShortestPaths(from, to, RouteCount)],
+            (false, _) => [.. document.UndirectedGraph!.KShortestPaths(from, to, RouteCount, context.Weight)],
+        };
+        var answer = paths.Count == 0
+            ? $"There is no path from {from} to {to}{(document.IsDirected ? " along the edge directions" : string.Empty)}."
+            : string.Join(Environment.NewLine, paths.Select((path, index) => $"{(index + 1).ToString(CultureInfo.InvariantCulture)}. {path}"));
+        var weight = key is null ? string.Empty : ", link => link.Weight";
+        var code = context.Code(CodeShape.AsRead, $$"""
+            var routes = graph.KShortestPaths({{Literal(from)}}, {{Literal(to)}}, {{RouteCount.ToString(CultureInfo.InvariantCulture)}}{{weight}});
+            foreach (var route in routes)
+            {
+                Console.WriteLine(route);
+            }
+            """);
+        var weightOption = key is null || key == GraphDocument.WeightAttribute ? string.Empty : $" --weight-key {Quote(key)}";
+        return (answer, code, context.Cli("run k-shortest-paths", $"--source {Quote(from)} --target {Quote(to)} --k {RouteCount.ToString(CultureInfo.InvariantCulture)}{weightOption}"));
     }
 
     private static (string, string, string) Traversal(Context context, string from, bool breadthFirst)

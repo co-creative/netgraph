@@ -12,7 +12,7 @@ All-pairs shortest paths return the same `GraphPath` as the single-source algori
 
 `FloydWarshall` and `Johnson` take a `CancellationToken` and split their work over threads on larger graphs: Johnson from 32 vertices, Floyd-Warshall from 128, sizes chosen from a benchmark in [Performance](PERFORMANCE.md#parallel-all-pairs-shortest-paths). The result is the same as a sequential run, bit for bit.
 
-Two new shortest-path methods: `BidirectionalShortestPath` searches from both ends at once, and `KShortestPaths` lists the k cheapest loopless paths between two vertices with Yen's algorithm, on directed and undirected graphs ([Shortest paths](SHORTEST_PATHS.md#alternative-routes-k-shortest-paths)). `graph run k-shortest-paths` prints them, and `graph run shortest-path --algorithm bidirectional` uses the new search.
+Two new shortest-path methods: `BidirectionalShortestPath` searches from both ends at once, and `KShortestPaths` lists the k cheapest loopless paths between two vertices with Yen's algorithm, on directed and undirected graphs ([Shortest paths](SHORTEST_PATHS.md#alternative-routes-k-shortest-paths)). `graph run k-shortest-paths` prints them, the playground answers "Alternative routes", and `graph run shortest-path --algorithm bidirectional` uses the new search.
 
 `IsIsomorphicTo`, `FindIsomorphism` and `FindSubgraphIsomorphisms` test whether two graphs are the same up to renaming their vertices, and find every place where a pattern occurs as an induced subgraph, with the VF2 algorithm and optional vertex and edge predicates ([Isomorphism](ISOMORPHISM.md)). `graph run isomorphism` compares two files.
 
