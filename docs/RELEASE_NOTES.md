@@ -1,8 +1,10 @@
 # Release Notes
 
-## Unreleased
+## 0.1.0-alpha.2
 
 The edge and graph interfaces and the concrete graphs (`IEdge<TVertex>`, the read-only and mutable directed and undirected graph interfaces, `Edge<TVertex>`, `DirectedAdjacencyGraph` and `UndirectedGraph`) move from `Net.Code.Graph.Abstractions` and `Net.Code.Graph.Structures` to the root `Net.Code.Graph` namespace, so `using Net.Code.Graph;` alone is enough to build a graph and run any algorithm. Code written against 0.1.0-alpha.1 compiles again after deleting `using Net.Code.Graph.Abstractions;` and `using Net.Code.Graph.Structures;`; assemblies compiled against it must be rebuilt ([ADR 0006](decisions/0006-graph-types-in-the-root-namespace.md)).
+
+The graph view lays out better on narrow windows and phones: long titles no longer run under the search box, the hint no longer overlaps the legend, and the vertex card on phones is compact. Numbers in the view use English formatting to match its labels, whatever the browser's locale.
 
 ## 0.1.0-alpha.1
 
