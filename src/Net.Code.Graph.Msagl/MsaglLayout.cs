@@ -48,9 +48,10 @@ public static class MsaglLayout
     {
         ArgumentNullException.ThrowIfNull(graph);
         options ??= new();
-        var geometry = Build(graph.Vertices, graph.Edges, graph.VertexComparer, options);
+        var sizes = new List<LayoutSize>(graph.VertexCount);
+        var geometry = Build(graph.Vertices, graph.Edges, graph.VertexComparer, options, sizes);
         Run(geometry, options, cancellationToken);
-        return Read<TVertex, TEdge>(geometry, isDirected: true, options.GetLabel, graph.VertexComparer);
+        return Read<TVertex, TEdge>(geometry, isDirected: true, options.GetLabel, graph.VertexComparer, sizes);
     }
 
     /// <summary>
@@ -74,9 +75,10 @@ public static class MsaglLayout
     {
         ArgumentNullException.ThrowIfNull(graph);
         options ??= new();
-        var geometry = Build(graph.Vertices, graph.Edges, graph.VertexComparer, options);
+        var sizes = new List<LayoutSize>(graph.VertexCount);
+        var geometry = Build(graph.Vertices, graph.Edges, graph.VertexComparer, options, sizes);
         Run(geometry, options, cancellationToken);
-        return Read<TVertex, TEdge>(geometry, isDirected: false, options.GetLabel, graph.VertexComparer);
+        return Read<TVertex, TEdge>(geometry, isDirected: false, options.GetLabel, graph.VertexComparer, sizes);
     }
 
     /// <summary>
@@ -98,7 +100,7 @@ public static class MsaglLayout
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
-        return Build(graph.Vertices, graph.Edges, graph.VertexComparer, options ?? new());
+        return Build(graph.Vertices, graph.Edges, graph.VertexComparer, options ?? new(), sizes: null);
     }
 
     /// <summary>
@@ -121,7 +123,7 @@ public static class MsaglLayout
         where TEdge : IEdge<TVertex>
     {
         ArgumentNullException.ThrowIfNull(graph);
-        return Build(graph.Vertices, graph.Edges, graph.VertexComparer, options ?? new());
+        return Build(graph.Vertices, graph.Edges, graph.VertexComparer, options ?? new(), sizes: null);
     }
 
     /// <summary>
@@ -134,7 +136,10 @@ public static class MsaglLayout
     /// <param name="isDirected">Whether edges are drawn with arrowheads.</param>
     /// <param name="vertexLabel">The text of a vertex; <see langword="null"/> for its culture-invariant string form.</param>
     /// <param name="vertexComparer">Compares vertices for <see cref="GraphLayout{TVertex, TEdge}.GetVertex(TVertex)"/>; <see langword="null"/> for the default comparer.</param>
-    /// <returns>The layout, converted to coordinates with y growing down and the top-left corner at (0, 0).</returns>
+    /// <returns>
+    /// The layout, converted to coordinates with y growing down and the top-left corner at (0, 0). Vertex sizes are
+    /// those of the node boundaries.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="geometryGraph"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A node does not carry a <typeparamref name="TVertex"/>, an edge does not carry a <typeparamref name="TEdge"/>, or an edge has no route.</exception>
     public static GraphLayout<TVertex, TEdge> ReadLayout<TVertex, TEdge>(
@@ -147,14 +152,15 @@ public static class MsaglLayout
     {
         ArgumentNullException.ThrowIfNull(geometryGraph);
         var options = new MsaglLayoutOptions<TVertex> { VertexLabel = vertexLabel };
-        return Read<TVertex, TEdge>(geometryGraph, isDirected, options.GetLabel, vertexComparer ?? EqualityComparer<TVertex>.Default);
+        return Read<TVertex, TEdge>(geometryGraph, isDirected, options.GetLabel, vertexComparer ?? EqualityComparer<TVertex>.Default, sizes: null);
     }
 
     private static GeometryGraph Build<TVertex, TEdge>(
         IEnumerable<TVertex> vertices,
         IEnumerable<TEdge> edges,
         IEqualityComparer<TVertex> vertexComparer,
-        MsaglLayoutOptions<TVertex> options)
+        MsaglLayoutOptions<TVertex> options,
+        List<LayoutSize>? sizes)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
@@ -163,6 +169,7 @@ public static class MsaglLayout
         foreach (var vertex in vertices)
         {
             var size = options.GetSize(vertex, options.GetLabel(vertex));
+            sizes?.Add(size);
             var corner = Math.Min(4, Math.Min(size.Width, size.Height) / 4);
             var node = new MsaglNode(CurveFactory.CreateRectangleWithRoundedCorners(size.Width, size.Height, corner, corner, new Point()), vertex);
             nodes.Add(vertex, node);
@@ -218,7 +225,8 @@ public static class MsaglLayout
         GeometryGraph geometryGraph,
         bool isDirected,
         Func<TVertex, string> label,
-        IEqualityComparer<TVertex> vertexComparer)
+        IEqualityComparer<TVertex> vertexComparer,
+        List<LayoutSize>? sizes)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
@@ -236,7 +244,9 @@ public static class MsaglLayout
                 throw new ArgumentException($"Node {i} does not carry a vertex of type {typeof(TVertex).Name} as its user data.", nameof(geometryGraph));
             }
 
-            vertices[i] = new VertexLayout<TVertex>(vertex, label(vertex), Map(node.Center), new LayoutSize(node.Width, node.Height));
+            // The requested size, when known: the size measured from the boundary curve can be off in the last digits.
+            var vertexSize = sizes is null ? new LayoutSize(node.Width, node.Height) : sizes[i];
+            vertices[i] = new VertexLayout<TVertex>(vertex, label(vertex), Map(node.Center), vertexSize);
         }
 
         var edges = new EdgeLayout<TVertex, TEdge>[geometryGraph.Edges.Count];

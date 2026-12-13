@@ -320,6 +320,60 @@ public sealed class MsaglLayoutTests
             Graph.CreateUndirected<int, Edge<int>>([new(1, 2)]).ComputeLayout(cancellationToken: cancellation.Token));
     }
 
+    [Theory]
+    [InlineData(MsaglLayoutAlgorithm.Layered)]
+    [InlineData(MsaglLayoutAlgorithm.MultidimensionalScaling)]
+    [InlineData(MsaglLayoutAlgorithm.ForceDirected)]
+    public void Cancelling_during_the_layout_stops_it(MsaglLayoutAlgorithm algorithm)
+    {
+        var random = new Random(1);
+        var graph = Graph.CreateDirected<int, Edge<int>>();
+        for (var i = 0; i < 6000; i++)
+        {
+            int source = random.Next(3000), target = random.Next(3000);
+            if (source != target)
+            {
+                graph.AddEdge(new Edge<int>(source, target));
+            }
+        }
+
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+
+        var exception = Assert.ThrowsAny<OperationCanceledException>(() =>
+            graph.ComputeLayout(new MsaglLayoutOptions<int> { Algorithm = algorithm }, cancellation.Token));
+        Assert.Equal(cancellation.Token, exception.CancellationToken);
+        Assert.NotNull(exception.InnerException); // MSAGL stopped, rather than the check before it started.
+    }
+
+    [Theory]
+    [InlineData(LayoutDirection.TopToBottom)]
+    [InlineData(LayoutDirection.LeftToRight)]
+    [InlineData(LayoutDirection.BottomToTop)]
+    [InlineData(LayoutDirection.RightToLeft)]
+    public void Wide_boxes_keep_their_size_and_do_not_overlap_in_every_direction(LayoutDirection direction)
+    {
+        var size = new LayoutSize(90, 20);
+
+        var layout = RandomGraph().ComputeLayout(new MsaglLayoutOptions<int> { Direction = direction, VertexSize = _ => size });
+
+        Assert.All(layout.Vertices, vertex => Assert.Equal(size, vertex.Size));
+        for (var a = 0; a < layout.Vertices.Count; a++)
+        {
+            for (var b = a + 1; b < layout.Vertices.Count; b++)
+            {
+                var dx = Math.Abs(layout.Vertices[a].Center.X - layout.Vertices[b].Center.X);
+                var dy = Math.Abs(layout.Vertices[a].Center.Y - layout.Vertices[b].Center.Y);
+                Assert.False(dx < size.Width - 0.01 && dy < size.Height - 0.01, $"Vertices {a} and {b} overlap.");
+            }
+        }
+
+        foreach (var edge in layout.Edges)
+        {
+            AssertOnBoundary(layout.GetVertex(edge.Edge.Source), edge.Start);
+            AssertOnBoundary(layout.GetVertex(edge.Edge.Target), edge.End);
+        }
+    }
+
     [Fact]
     public void Arguments_are_validated()
     {

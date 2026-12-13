@@ -1,12 +1,12 @@
 # Layout with MSAGL
 
-The `Net.Code.Graph.Msagl` package lays out a graph with Microsoft Automatic Graph Layout (MSAGL), the layout engine behind Microsoft's own graph viewers, and gives the result back as plain Net.Code.Graph values: where each vertex sits, how each edge runs, and how large the drawing is. Use it when an application draws a graph itself, in a desktop or web user interface, in a report or in a generated image, and needs the coordinates. The package can also write the layout as a Scalable Vector Graphics (SVG) file, so a picture of a graph needs no external tool.
+The `Net.Code.Graph.Msagl` package lays out a graph with Microsoft Automatic Graph Layout (MSAGL), Microsoft's open-source graph layout library, and gives the result back as plain Net.Code.Graph values: where each vertex sits, how each edge runs, and how large the drawing is. Use it when an application draws a graph itself, in a desktop or web user interface, in a report or in a generated image, and needs the coordinates. The package can also write the layout as a Scalable Vector Graphics (SVG) file, so a picture of a graph needs no external tool.
 
 ```bash
 dotnet add package Net.Code.Graph.Msagl --prerelease
 ```
 
-The package depends on Net.Code.Graph and on the [AutomaticGraphLayout](https://www.nuget.org/packages/AutomaticGraphLayout) package, which Microsoft publishes under the MIT license from the [automatic-graph-layout](https://github.com/microsoft/automatic-graph-layout) repository.
+The package depends on Net.Code.Graph and on [Msagl](https://www.nuget.org/packages/Msagl), the core MSAGL package that the [automatic-graph-layout](https://github.com/microsoft/automatic-graph-layout) repository links to, licensed under MIT. That package asks for license acceptance, so Visual Studio may show its MIT license when you add `Net.Code.Graph.Msagl`.
 
 ## A first layout
 

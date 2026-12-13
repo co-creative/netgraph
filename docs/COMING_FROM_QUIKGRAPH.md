@@ -68,7 +68,7 @@ record Road(string Source, string Target, double Km) : IEdge<string>;
 | `OddVertices()` | on an undirected graph, `Degrees()` filtered on odd values, or `HasEulerianPath()`; on a directed graph, `InDegrees()` and `OutDegrees()` |
 | `SerializeToGraphML`, `DeserializeFromGraphML` | `GraphMlSerializer` |
 | `ToGraphviz()` | `DotSerializer.WriteDirected` and `WriteUndirected` in `Net.Code.Graph.Serialization.Dot` |
-| `ToMsaglGraph()` and `CreateMsaglPopulator()` (QuikGraph.MSAGL), which build the drawing graph of MSAGL's viewers | `ComputeLayout()` in the `Net.Code.Graph.Msagl` package, which returns the computed layout, and `ToGeometryGraph()` for MSAGL's layout graph. There is no export to MSAGL's drawing graph. See [Layout with MSAGL](MSAGL.md). |
+| `ToMsaglGraph()` and `CreateMsaglPopulator()` (QuikGraph.MSAGL), which build the drawing graph of the viewers of Microsoft Automatic Graph Layout (MSAGL) | `ComputeLayout()` in the `Net.Code.Graph.Msagl` package, which returns the computed layout, and `ToGeometryGraph()` for MSAGL's layout graph. There is no export to MSAGL's drawing graph. See [Layout with MSAGL](MSAGL.md). |
 
 The [algorithm catalog](ALGORITHMS.md) lists everything Net.Code.Graph offers, including families QuikGraph does not have: closeness and betweenness centrality, eccentricity, radius and diameter, and connectivity resilience.
 

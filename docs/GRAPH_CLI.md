@@ -55,7 +55,7 @@ graph convert --input network.dot --to gml
 | Option | Commands | Meaning |
 |---|---|---|
 | `--format` | render | `dot` (default), `svg` or `png`. SVG and PNG need [Graphviz](https://graphviz.org/) installed, with `dot` on the `PATH`, unless `--layout msagl` is given. |
-| `--layout` | render | `graphviz` (default) or `msagl`. With `msagl`, the tool lays the graph out itself with [Microsoft Automatic Graph Layout](MSAGL.md) and writes SVG, so Graphviz is not needed; it takes `--format svg` only and draws vertex labels but no edge labels. |
+| `--layout` | render | `graphviz` (default) or `msagl`. With `msagl`, the tool lays the graph out itself with [Microsoft Automatic Graph Layout (MSAGL)](MSAGL.md) and writes SVG, so Graphviz is not needed; it takes `--format svg` only and draws vertex labels but no edge labels. |
 | `--to` | convert | `dot` (default), `graphml` or `gml`. Every attribute of the input is kept. |
 | `--output` | render, convert | The file to write. Default: the input name with the new extension, next to the input. An input in the same format gets `name.out.dot` (or `.out.graphml`, `.out.gml`), so the input is never overwritten. |
 | `--graph-name` | render, convert | The name of the graph in DOT output. Default: `G`. |
