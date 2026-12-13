@@ -38,5 +38,11 @@ jobs:
       - name: Tool Pack
         run: dotnet pack src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj --configuration Release --no-build
 
+      - name: Library Pack
+        run: |
+          for project in Net.Code.Graph Net.Code.Graph.Graphviz Net.Code.Graph.Msagl Net.Code.Graph.Visualization; do
+            dotnet pack "src/$project/$project.csproj" --configuration Release --no-build
+          done
+
       - name: Format
         run: dotnet format Net.Code.Graph.slnx --verify-no-changes --no-restore

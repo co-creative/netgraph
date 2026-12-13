@@ -25,7 +25,7 @@
     <ProjectReference Include="..\Net.Code.Graph.Formats\Net.Code.Graph.Formats.csproj" />
     <ProjectReference Include="..\Net.Code.Graph.Graphviz\Net.Code.Graph.Graphviz.csproj" />
     <ProjectReference Include="..\Net.Code.Graph.Visualization\Net.Code.Graph.Visualization.csproj" />
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\PACKAGE_README.md" Pack="true" PackagePath="\README.md" />
   </ItemGroup>
 
   <ItemGroup>
