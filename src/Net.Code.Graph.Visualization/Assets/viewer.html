@@ -87,6 +87,12 @@
     .masthead h1 { font-size: 22px; }
     .search { top: auto; bottom: 84px; left: 16px; right: 16px; width: auto; }
     .lenses { top: auto; bottom: 16px; left: 16px; right: 16px; transform: none; flex-direction: row; overflow-x: auto; }
+    /* The strip scrolls sideways without a scrollbar; a fade marks the side with more views. */
+    .lenses { scrollbar-width: none; }
+    .lenses::-webkit-scrollbar { display: none; }
+    .lenses.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+    .lenses.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+    .lenses.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
     .lenses button { white-space: nowrap; flex: none; }
     .lenses button kbd { display: none; }
     .legend, .tools, .hint { display: none; }
@@ -915,6 +921,20 @@ const num = value => numberFormat.format(value);
     if (overlaps(legendBox) || overlaps(toolsBox)) hint.classList.add("stacked");
   }
   new ResizeObserver(placeHint).observe(legendBox);
+
+  // On narrow screens the views form a sideways strip: show which side has more, and let a mouse wheel scroll it.
+  const lensStrip = document.getElementById("lenses");
+  function markLensOverflow() {
+    const max = lensStrip.scrollWidth - lensStrip.clientWidth;
+    lensStrip.classList.toggle("more-left", max > 1 && lensStrip.scrollLeft > 1);
+    lensStrip.classList.toggle("more-right", max > 1 && lensStrip.scrollLeft < max - 1);
+  }
+  lensStrip.addEventListener("scroll", markLensOverflow, { passive: true });
+  lensStrip.addEventListener("wheel", ev => {
+    if (lensStrip.scrollWidth <= lensStrip.clientWidth || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+    lensStrip.scrollLeft += ev.deltaY; ev.preventDefault(); ev.stopPropagation();
+  }, { passive: false });
+  new ResizeObserver(markLensOverflow).observe(lensStrip);
   addEventListener("resize", placeHint);
 
   for (const type of ["pointermove", "pointerdown", "pointerup", "wheel", "keydown", "resize"]) addEventListener(type, () => { dirty = true; }, { capture: true, passive: true });
