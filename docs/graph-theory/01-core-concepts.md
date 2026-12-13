@@ -1,6 +1,6 @@
 # Vertices and Edges
 
-If the `Payments` service goes down, which customer-facing systems stop working, and which carry on? Before any algorithm can answer that, someone has to write down what depends on what. A graph is that written-down form: the services are its vertices, and each "needs" relation is an edge.
+Which services must be running before the web shop can work? Before any algorithm can answer that, someone has to write down what depends on what. A graph is that written-down form: the services are its vertices, and each "needs" relation is an edge.
 
 ## The idea
 
@@ -33,7 +33,7 @@ digraph DependencyDag {
 }
 ```
 
-Three more words appear on every page of this course. Two vertices joined by an edge are adjacent, and the edge is incident to both. The degree of a vertex is the number of edges that touch it; in a directed graph it splits into the in-degree (edges arriving) and the out-degree (edges leaving). A path is a sequence of vertices in which each one is joined to the next by an edge, and a cycle is a path that returns to where it started.
+Three more words appear on every page of this course. Two vertices joined by an edge are adjacent, and the edge is incident to both. The degree of a vertex is the number of edges that touch it; in a directed graph it splits into the in-degree (edges arriving) and the out-degree (edges leaving). A path is a route through the graph: a sequence of vertices in which each one is joined to the next by an edge, and no vertex appears twice. A cycle is a route that comes back to where it started without using any vertex or edge twice on the way. [Walks, paths and cycles](08-walks-paths-and-cycles.md) makes these definitions exact.
 
 These definitions decide which questions make sense. A build order only exists when the dependency graph has no cycle. Two people are in the same friend group when a path joins them, whichever way the edges were written, but a service is affected by an outage only when a path of dependencies leads to the failed service in the right direction. Getting the direction right is the first modeling decision you make, and the most consequential one.
 
@@ -71,7 +71,7 @@ The vertices come from the edges, so you rarely add them yourself; `AddVertex` a
 
 ## Answer the question
 
-Which services does `WebApp` depend on, directly or through others? That is every vertex reachable from `WebApp` along the arrows, which a breadth-first traversal lists:
+The web shop is `WebApp`. The services it needs, directly or through others, are every vertex reachable from `WebApp` along the arrows, which a breadth-first traversal lists:
 
 ```csharp
 using Net.Code.Graph;
@@ -89,6 +89,8 @@ var reached = dependencies.BreadthFirst("WebApp");
 Console.WriteLine(string.Join(", ", reached)); // WebApp, Api, Auth, Domain, Persistence
 Console.WriteLine(dependencies.OutDegree("WebApp")); // 2
 ```
+
+All four other services must run. `WebApp` calls two of them directly, its out-degree; it reaches `Domain` and `Persistence` through those two.
 
 The `graph` tool answers the same questions from a file. Download [social-network.dot](dot/social-network.dot) and [dependency-dag.dot](dot/dependency-dag.dot), then ask it to describe each graph:
 

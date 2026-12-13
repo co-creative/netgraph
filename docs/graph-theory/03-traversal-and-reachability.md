@@ -71,12 +71,11 @@ Console.WriteLine(string.Join(" -> ", impact)); // Domain -> Api -> Auth -> WebA
 ```
 
 ```bash tab="Command line"
-graph run traversal --input dependency-dag.dot --start WebApp --strategy bfs
-graph run traversal --input dependency-dag.dot --start WebApp --strategy dfs --json
-graph run topological-sort --input dependency-dag.dot
+graph run traversal --input dependency-dag.dot --start Domain --reverse
+# visitOrder: Domain -> Api -> Auth -> WebApp
 ```
 
-`Api` and `Auth` break immediately, `WebApp` one step later; `Persistence` keeps running, because nothing it needs has failed. The commands run the same traversals on [dependency-dag.dot](dot/dependency-dag.dot), and `topological-sort` lists the services in an order in which each comes before everything it needs, which is the subject of [chapter 8](08-walks-paths-and-cycles.md).
+`Api` and `Auth` break immediately, `WebApp` one step later; `Persistence` keeps running, because nothing it needs has failed. On the command line, `--reverse` follows every edge backwards, so it gives the same answer from [dependency-dag.dot](dot/dependency-dag.dot) without writing a second file.
 
 ## Try it
 

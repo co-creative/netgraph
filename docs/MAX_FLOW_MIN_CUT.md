@@ -1,10 +1,6 @@
 # Maximum Flow and Minimum Cut
 
-`EdmondsKarpMaxFlow` finds the maximum flow from a source to a sink in a directed graph whose edges have capacities, and the minimum cut that limits it. It uses the Edmonds-Karp algorithm and runs in `O(|V| · |E|²)` time. Capacities are `double` values.
-
-## API
-
-Call `graph.EdmondsKarpMaxFlow(source, sink, edge => edge.Capacity)`, or the same algorithm through the facade as `graph.Algorithms().Flow().EdmondsKarp(source, sink, edge => edge.Capacity)`:
+`EdmondsKarpMaxFlow` finds the most that can flow from a source to a sink in a directed graph whose edges have capacities, such as pipes, links or lanes, and the minimum cut: the cheapest set of edges whose removal separates the sink from the source. The two are equal, so the cut shows which edges limit the flow.
 
 ```csharp
 using Net.Code.Graph;
@@ -22,21 +18,28 @@ Console.WriteLine(string.Join(", ", result.SourcePartition.Order())); // A, B, S
 record Pipe(string Source, string Target, double Capacity) : IEdge<string>;
 ```
 
-## Preconditions
+The flow is 14: at most 4 can leave `A` directly for `T`, and at most 10 can enter `T` from `B`. Those two edges, `A -> T` and `B -> T`, are the minimum cut.
 
-`source` and `sink` must exist in the graph (otherwise `ArgumentException` on `source`/`sink`), and they must be different vertices (`ArgumentException` on `sink`). Capacities must be finite and non-negative (`ArgumentOutOfRangeException` on `capacitySelector`).
+## Methods
 
-## Result Contract
+| Method | Returns |
+|---|---|
+| `EdmondsKarpMaxFlow(source, sink, capacity)` | `MaxFlowResult<TVertex, TEdge>` |
 
-`MaxFlowResult<TVertex, TEdge>` exposes:
+The result holds `MaxFlow`, the value of the flow; `EdgeFlows`, the flow on every edge of the graph; `MinCutEdges`, the edges that cross from the source side to the sink side; and `SourcePartition` and `SinkPartition`, the vertices on each side of the cut. The same algorithm is available as `graph.Algorithms().Flow().EdmondsKarp(...)`.
 
-`MaxFlow` (computed maximum-flow value), `EdgeFlows` (per-edge flow values for original edges), `MinCutEdges` (edges crossing from source partition to sink partition), and partition views via `SourcePartition` and `SinkPartition`.
+## Behaviour
 
-## Determinism Notes
+Capacities are `double` values and must be finite and non-negative; otherwise the method throws `ArgumentOutOfRangeException` on `capacitySelector`. The source and the sink must be in the graph (`ArgumentException` on `source` or `sink`) and must be different vertices (`ArgumentException` on `sink`).
 
-Augmenting paths are discovered with breadth-first search (BFS) over outgoing residual arcs. Edge exploration follows graph edge enumeration order, which maps to edge insertion order in `DirectedAdjacencyGraph`.
+The algorithm repeatedly finds the shortest augmenting path with a breadth-first search over the remaining capacity, exploring edges in insertion order, so the same graph always gives the same flow. Undirected networks are modelled with an edge in each direction. To give a vertex a capacity, split it into an incoming and an outgoing vertex joined by one edge with that capacity.
 
-## See Also
+## Complexity
 
-- [Shortest Paths](SHORTEST_PATHS.md)
-- [Complexity Notes](COMPLEXITY.md)
+`O(V · E²)` time and `O(V + E)` memory.
+
+## See also
+
+- [Matching and coloring](MATCHING_AND_COLORING.md), for assignments without capacities
+- [Measurements](MEASUREMENTS.md), whose connectivity methods are built on maximum flow
+- [Graph theory: advanced concepts](graph-theory/11-advanced-concepts-and-algorithm-roadmap.md)

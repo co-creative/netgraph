@@ -299,6 +299,25 @@ public sealed partial class GraphCliTests
     }
 
     [Fact]
+    public async Task Run_traversal_reverse_follows_edges_backwards()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("needs.dot", "digraph { WebApp -> Api; WebApp -> Auth; Api -> Domain; Auth -> Domain; Domain -> Persistence; }");
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "traversal", "--input", inputPath, "--start", "Domain", "--reverse", "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.True(document.RootElement.GetProperty("reverse").GetBoolean());
+        var order = document.RootElement.GetProperty("visitOrder").EnumerateArray().Select(value => value.GetString()!).ToArray();
+        Assert.Equal(["Domain", "Api", "Auth", "WebApp"], order);
+    }
+
+    [Fact]
     public async Task Run_topological_sort_outputs_order_for_dag()
     {
         using var temp = new TempDirectory();

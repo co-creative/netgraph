@@ -1,0 +1,55 @@
+# Matching and Coloring
+
+A matching pairs vertices along edges so that no vertex is used twice: people with shifts, jobs with machines. A coloring gives every vertex a color so that no edge joins two vertices of the same color: exams in time slots, frequencies for neighbouring transmitters. Both work on undirected graphs.
+
+```csharp
+using Net.Code.Graph;
+
+var shifts = Graph.CreateUndirected<string>(
+    [("Ann", "Mon"), ("Ann", "Tue"), ("Bo", "Mon"), ("Cy", "Tue"), ("Cy", "Wed")]);
+
+var best = shifts.HopcroftKarpMaximumBipartiteMatching(vertex => vertex is "Ann" or "Bo" or "Cy");
+Console.WriteLine(string.Join(", ", best.Edges.Select(edge => $"{edge.Source}-{edge.Target}"))); // Ann-Tue, Bo-Mon, Cy-Wed
+
+var quick = shifts.GreedyMaximalMatching();
+Console.WriteLine(string.Join(", ", quick.Edges.Select(edge => $"{edge.Source}-{edge.Target}"))); // Ann-Mon, Cy-Tue
+
+var exams = Graph.CreateUndirected<string>([("Math", "Physics"), ("Physics", "Chemistry"), ("Chemistry", "Math"), ("Chemistry", "Biology")]);
+var slots = exams.GreedyColoring();
+Console.WriteLine($"{slots.ColorCount} slots; Biology in slot {slots.GetColor("Biology")}"); // 3 slots; Biology in slot 0
+```
+
+## Methods
+
+| Method | Returns |
+|---|---|
+| `GreedyMaximalMatching()` | `MatchingResult<TVertex, TEdge>`: a maximal matching, found greedily. |
+| `HopcroftKarpMaximumBipartiteMatching(isLeftPartition)` | `MatchingResult<TVertex, TEdge>`: a maximum matching of a bipartite graph. |
+| `GreedyColoring()` | `GraphColoringResult<TVertex>`: a color for every vertex. |
+
+`MatchingResult` holds the matched `Edges`, as they are stored in the graph, the `MatchedVertices`, and the `Size`, which is the number of matched edges. `GraphColoringResult` holds `Colors`, a dictionary from vertex to color, `GetColor(vertex)` and `ColorCount`. Colors are numbers from 0.
+
+## Matching
+
+A maximal matching cannot be extended by adding an edge; a maximum matching has the most edges possible. They are not the same. In the example, the greedy matching pairs Ann with Monday and Cy with Tuesday, and then Bo has nothing left, although a better assignment covers all three people.
+
+`GreedyMaximalMatching` takes the edges in insertion order and keeps every edge whose two ends are still free. It skips self-loops. Its matching has at least half as many edges as a maximum matching.
+
+`HopcroftKarpMaximumBipartiteMatching` finds a maximum matching when the graph is bipartite. `isLeftPartition` returns `true` for the vertices on one side. Every edge must join the two sides; otherwise the method throws `ArgumentException` on `isLeftPartition`. When `GreedyColoring` uses two colors, the graph is bipartite and the colors are its two sides.
+
+## Coloring
+
+`GreedyColoring` visits the vertices in the order they were added and gives each the smallest color that none of its colored neighbours has. It never needs more colors than the highest degree plus one, but it does not always find the fewest, which is a hard problem for large graphs. The result depends on the order: a bipartite graph can get three or more colors when the vertices were added in an unlucky order, so more than two colors does not prove that a graph is not bipartite. A self-loop makes coloring impossible, so the method throws `InvalidOperationException` when it finds one.
+
+## Complexity
+
+| Method | Time |
+|---|---|
+| `GreedyMaximalMatching` | `O(V + E)` |
+| `HopcroftKarpMaximumBipartiteMatching` | `O(E · √V)` |
+| `GreedyColoring` | `O(V + E)` |
+
+## See also
+
+- [Maximum flow](MAX_FLOW_MIN_CUT.md), which solves assignment problems with capacities
+- Graph theory: [types of graphs](graph-theory/06-types-of-graphs.md) and [cut vertices, bridges and matchings](graph-theory/10-cut-vertices-bridges-and-matchings.md)

@@ -65,8 +65,9 @@ var rail = Graph.CreateUndirected<string, Link>(
     new("Geneva", "Milan", 4), new("Marseille", "Milan", 6.5),
 ]);
 
-var busiest = rail.Degrees().MaxBy(pair => pair.Value);
-Console.WriteLine($"{busiest.Key} has {busiest.Value} connections"); // Brussels has 4 connections
+var degrees = rail.Degrees();
+var most = degrees.Values.Max();
+Console.WriteLine($"{most} connections: {string.Join(", ", degrees.Where(pair => pair.Value == most).Select(pair => pair.Key))}"); // 4 connections: Brussels, Paris, Frankfurt, Zurich
 
 record Link(string Source, string Target, double Hours) : IEdge<string>;
 ```

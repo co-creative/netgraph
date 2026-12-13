@@ -1,10 +1,6 @@
 # Minimum Spanning Trees
 
-`KruskalMinimumSpanningForest` and `PrimMinimumSpanningForest` find a minimum spanning tree (MST) of an undirected graph: the edges that connect every vertex at the lowest total weight. On a graph that is not connected they return a minimum spanning forest, one tree per component.
-
-## API
-
-Call `graph.KruskalMinimumSpanningForest(e => e.Weight)` or `graph.PrimMinimumSpanningForest(e => e.Weight)`. Both return `MinimumSpanningForestResult<TVertex, TEdge, TCost>`, where the weight type `TCost` is inferred from the selector, as for shortest paths: an `int` weight gives an `int` total. The facade exposes the same methods as `graph.Algorithms().SpanningTrees().Kruskal(...)` and `.Prim(...)`. Vertex identity is the graph's own `VertexComparer`.
+`KruskalMinimumSpanningForest` and `PrimMinimumSpanningForest` find a minimum spanning tree (MST) of an undirected graph: the edges that connect every vertex at the lowest total weight, such as the cheapest cables that still reach every building. On a graph that is not connected they return a minimum spanning forest, one tree per component.
 
 ```csharp
 using Net.Code.Graph;
@@ -23,22 +19,26 @@ Console.WriteLine(plan.TotalWeight); // 6
 record Cable(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
-Kruskal runs in O(E log E) and Prim in O(E log E) with a heap; both evaluate each weight exactly once.
+## Methods
 
-## Result Contract
+| Method | Returns |
+|---|---|
+| `KruskalMinimumSpanningForest(weight)` | `MinimumSpanningForestResult<TVertex, TEdge, TCost>` |
+| `PrimMinimumSpanningForest(weight)` | `MinimumSpanningForestResult<TVertex, TEdge, TCost>` |
 
-`Edges` contains selected forest edges in deterministic selection order, `TotalWeight` is the sum of selected edge weights, `ComponentCount` is the connected component count of the input graph, `VertexCount` is the number of vertices considered by the algorithm, and `IsSpanningTree` is `true` when the input graph is connected (`ComponentCount <= 1`).
+The result holds `Edges`, the chosen edges in the order the algorithm chose them; `TotalWeight`, their sum; `VertexCount`; `ComponentCount`, the number of connected components of the graph, isolated vertices included; and `IsSpanningTree`, which is `true` when the graph is connected, so that the forest is a single tree. The same methods are available as `graph.Algorithms().SpanningTrees().Kruskal(...)` and `.Prim(...)`.
 
-## Weight and Determinism Rules
+## Behaviour
 
-Edge weights must be finite: `NaN` and infinities throw `ArgumentOutOfRangeException` on `weight`. Negative weights are supported. The total is summed with checked arithmetic, so an integer overflow throws `OverflowException`. Equal weights are resolved by edge insertion order, so Kruskal and Prim choose the same edges whenever the minimum spanning forest is unique, and the same input always gives the same output.
+The weight type comes from the selector, as for shortest paths: an `int` weight gives an `int` total, and any type that implements `INumber<T>` works. Weights must be finite; `NaN` and infinities throw `ArgumentOutOfRangeException` on `weight`. Negative weights are allowed. The total is summed with checked arithmetic, so an overflow throws `OverflowException` instead of returning a wrong total. Each weight is read once.
 
-## Disconnected Graph Semantics
+Equal weights are resolved by edge insertion order. Kruskal and Prim therefore choose the same edges whenever the minimum spanning forest is unique, and the same input always gives the same output. Prim grows one tree per component, starting from the first vertex of each component in insertion order.
 
-Disconnected graphs produce a minimum spanning forest. In that case `IsSpanningTree` is `false`, and `ComponentCount` reflects all components, including isolated vertices.
+## Complexity
 
-## See Also
+Both run in `O(E log E)` time and `O(V + E)` memory. Kruskal sorts the edges and joins trees with a union-find structure; Prim grows each tree with a heap.
 
-- [Structure Analysis](STRUCTURE_ANALYSIS.md)
-- [Complexity Notes](COMPLEXITY.md)
-- [Graph Theory: Types of Graphs](graph-theory/06-types-of-graphs.md)
+## See also
+
+- [Structure](STRUCTURE_ANALYSIS.md)
+- [Graph theory: advanced concepts](graph-theory/11-advanced-concepts-and-algorithm-roadmap.md)

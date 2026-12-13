@@ -10,7 +10,7 @@ A directed graph has edges with a direction, for one-way relations such as depen
 
 A complete graph has an edge between every pair of vertices; the complete graph on `n` vertices, written `Kₙ`, has `n(n − 1)/2` edges and is as dense as a simple graph can be. A bipartite graph splits its vertices into two sides so that every edge runs between the sides, never within one: people and shifts, suppliers and customers, students and courses. A directed acyclic graph (DAG) is a directed graph without a directed cycle, which is exactly the kind of graph that has a valid order of work, such as a build order. A tree is a connected undirected graph without cycles; it has exactly one path between any two vertices and `|V| − 1` edges.
 
-The three graphs below are colored by the graph view's Coloring and Layers views. The complete graph needs four colors, because every vertex touches every other one. The bipartite graph needs only two, one for each side. The DAG is drawn in layers, each vertex below everything it depends on.
+A coloring gives every vertex a color so that no edge joins two vertices of the same color; the fewer colors it needs, the better. It is a quick test of structure. The three graphs below are drawn by the graph view's Coloring and Layers views. The complete graph needs four colors, because every vertex touches every other one. The bipartite graph needs only two, one for each side. The DAG is drawn in layers, with every arrow pointing down to a later layer.
 
 ```dot live view=coloring height=300
 graph CompleteK4 {

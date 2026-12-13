@@ -155,4 +155,4 @@ Some famous problems are hard in a precise sense: no algorithm is known that sol
 
 ## Try it
 
-Open the [city network with the spanning tree question](https://jhgbrt.github.io/graph/playground/?sample=city-routes&ask=tree) and lower the weight of `Marseille -- Milan` to 1. The tree swaps a route through Lyon or Geneva for the new cheap link. Then try the [PageRank question on the social network](https://jhgbrt.github.io/graph/playground/?sample=social-network&ask=rank) and add a few friends for Erin: watch her climb.
+Open the [city network with the spanning tree question](https://jhgbrt.github.io/graph/playground/?sample=city-routes&ask=tree) and lower the weight of `Marseille -- Milan` to 1. The tree drops `Zurich -- Milan` and takes the new cheap link instead: Milan now joins the tree through Marseille, and the total falls from 43.6 to 41.3 hours. Then try the [PageRank question on the social network](https://jhgbrt.github.io/graph/playground/?sample=social-network&ask=rank) and add a few friends for Erin: watch her climb.

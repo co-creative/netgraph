@@ -242,12 +242,14 @@ record Road(string Source, string Target, int Km) : IEdge<string>;
 
 ## Use the graph tool
 
-The `graph` tool runs the same algorithms on GraphML, DOT and GML files:
+The `graph` tool runs the same algorithms on GraphML, DOT and GML files. Download [route-map.dot](graph-theory/dot/route-map.dot), a small graph of weighted routes, and try:
 
 ```bash
-graph inspect --input network.graphml --json
-graph run shortest-path --input network.graphml --source A --target C --algorithm dijkstra --json
-graph view network.graphml
+graph inspect --input route-map.dot
+graph run shortest-path --input route-map.dot --source A --target F
+graph view route-map.dot
 ```
+
+The second command prints the cheapest route, `A -> B -> D -> E -> F`, with a cost of 6; the third opens the graph as an interactive page.
 
 See [The graph tool](GRAPH_CLI.md) for every command.

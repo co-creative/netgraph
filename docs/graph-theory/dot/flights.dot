@@ -1,0 +1,9 @@
+digraph Flights {
+  graph [label="Flights and their distance in kilometres"];
+
+  BRU -> AMS [weight=157];
+  BRU -> CDG [weight=264];
+  AMS -> CPH [weight=620];
+  CDG -> CPH [weight=1027];
+  AMS -> CDG [weight=398];
+}

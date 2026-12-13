@@ -1,25 +1,60 @@
-# Structure Analysis Behavior
+# Structure
 
-This document defines current behavior for structural analysis algorithms on directed graphs.
+These methods describe how a graph is put together. On a directed graph they find a topological order and the weakly and strongly connected components. On an undirected graph they find the cut vertices and bridges whose loss splits the graph, and Eulerian paths, which use every edge exactly once.
 
-## Supported Algorithms
+```csharp
+using Net.Code.Graph;
 
-The structure-analysis surface supports topological sort, weakly connected components, and strongly connected components.
+var tasks = Graph.CreateDirected<string>(
+    [("Compile", "Test"), ("Compile", "Package"), ("Test", "Deploy"), ("Package", "Deploy"), ("Lint", "Test")]);
+Console.WriteLine(string.Join(", ", tasks.TopologicalSort().Order)); // Compile, Lint, Package, Test, Deploy
 
-## Topological Sort Contract
+var network = Graph.CreateUndirected<string>(
+    [("A", "B"), ("B", "C"), ("C", "A"), ("C", "D"), ("D", "E"), ("E", "F"), ("F", "D")]);
+Console.WriteLine(string.Join(", ", network.ArticulationPoints())); // C, D
+Console.WriteLine(string.Join(", ", network.Bridges().Select(edge => $"{edge.Source}-{edge.Target}"))); // C-D
+Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); // C, B, A, C, D, E, F, D
+```
 
-`TopologicalSort()` returns `TopologicalSortResult<TVertex>`. For DAGs, `HasCycle` is `false` and `Order` contains every vertex exactly once. For cyclic graphs, `HasCycle` is `true`, `Order` contains only the acyclic prefix resolved by Kahn processing, and `CycleVertices` contains vertices that still had unresolved incoming dependencies.
+## Methods
 
-## Connected Components Contract
+| Method | Graph | Returns |
+|---|---|---|
+| `TopologicalSort()` | directed | `TopologicalSortResult<TVertex>`: `Order`, `HasCycle`, `CycleVertices`. |
+| `WeaklyConnectedComponents()` | directed | `ConnectedComponentsResult<TVertex>`: groups of vertices joined when edge directions are ignored. |
+| `StronglyConnectedComponents()` | directed | `ConnectedComponentsResult<TVertex>`: groups in which every vertex reaches every other along the arrows. |
+| `ArticulationPoints()` | undirected | `IReadOnlyList<TVertex>`: the cut vertices. |
+| `Bridges()` | undirected | `IReadOnlyList<TEdge>`: the edges whose removal disconnects their endpoints. |
+| `AnalyzeConnectivity()` | undirected | `UndirectedConnectivityResult<TVertex, TEdge>`: `ArticulationPoints` and `Bridges` from one search. |
+| `EulerianTraversal()` | undirected | `EulerianTraversalResult<TVertex, TEdge>`: `HasEulerianPath`, `HasEulerianCircuit`, `VertexPath`, `EdgePath`. |
+| `HasEulerianPath()`, `HasEulerianCircuit()` | undirected | `bool`. |
 
-Weak components treat each directed edge as bidirectional, while strong components use strong reachability (Kosaraju). Both methods return `ConnectedComponentsResult<TVertex>` with `Components`, `ComponentCount`, `TryGetComponentIndex(vertex, out index)`, and `GetComponentIndex(vertex)`.
+`ConnectedComponentsResult` lists `Components` and their `ComponentCount`, and finds the component of a vertex with `GetComponentIndex(vertex)` or `TryGetComponentIndex(vertex, out index)`.
 
-## Deterministic Ordering
+Undirected graphs have no components method of their own yet; it is listed in [What's next](ROADMAP.md). Until then, `ConnectivityResilience().IsConnected` from [Measurements](MEASUREMENTS.md) says whether an undirected graph is connected, and a traversal from each vertex not yet visited lists the components.
 
-Component discovery starts from graph vertex enumeration order; in `DirectedAdjacencyGraph`, this corresponds to insertion order. Neighbor traversal order also follows edge insertion order.
+## Topological order
 
-## See Also
+`TopologicalSort` uses Kahn's algorithm. It starts with the vertices that have no incoming edge, in the order they were added, and places a vertex as soon as everything that points to it has been placed. On a directed acyclic graph (DAG), `HasCycle` is `false` and `Order` holds every vertex once, with every edge pointing forward.
+
+A graph with a cycle has no topological order. Then `HasCycle` is `true`, `Order` holds the vertices that could be placed, and `CycleVertices` holds the rest: the vertices on a cycle and every vertex that waits for one. The method does not throw. In the graph `E -> A -> B`, `B <-> C`, `C -> D`, `Order` is `E, A` and `CycleVertices` is `B, C, D`. To find only the vertices that form the cycles, take the strongly connected components with more than one vertex.
+
+## Components
+
+Weak components treat every edge as two-way; strong components use Kosaraju's algorithm. A vertex with no edges is a component of its own. A strongly connected component with more than one vertex always contains a cycle, and every directed cycle lies inside one component. Both methods visit vertices in the order they were added and edges in insertion order, so the result is the same on every run.
+
+## Cut vertices, bridges and Eulerian paths
+
+Cut vertices and bridges come from Tarjan's low-link search, in one pass without recursion. Parallel edges are handled: two edges between the same vertices are never bridges, because each one backs up the other.
+
+An Eulerian path uses every edge exactly once; an Eulerian circuit is one that ends where it started. A graph has a circuit when every vertex has an even degree and all vertices with edges are connected, and a path when they are connected and at most two vertices have an odd degree. Isolated vertices are ignored. `EulerianTraversal` builds the path with Hierholzer's algorithm, starting at the first odd-degree vertex when there are two. When no path exists, both flags are `false` and the paths are empty. A graph without edges trivially has a circuit of length 0.
+
+## Complexity
+
+Every method on this page runs in `O(|V| + |E|)` time and memory.
+
+## See also
 
 - [Traversal](TRAVERSAL.md)
-- [Minimum Spanning Trees](MINIMUM_SPANNING_TREES.md)
-- [Graph Theory: Cut Vertices, Bridges, and Matching](graph-theory/10-cut-vertices-bridges-and-matchings.md)
+- [Measurements](MEASUREMENTS.md) for connectivity numbers
+- Graph theory: [walks, paths and cycles](graph-theory/08-walks-paths-and-cycles.md) and [cut vertices, bridges and matchings](graph-theory/10-cut-vertices-bridges-and-matchings.md)

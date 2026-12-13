@@ -69,9 +69,9 @@ internal static partial class GraphCli
 
                 run.AddCommand(
                         "traversal",
-                        (string input, string start, string strategy = "bfs", bool json = false) =>
-                            runtime.RunTraversal(input, start, strategy, json))
-                    .WithDescription("Run BFS or DFS traversal from a start vertex.");
+                        (string input, string start, string strategy = "bfs", bool reverse = false, bool json = false) =>
+                            runtime.RunTraversal(input, start, strategy, reverse, json))
+                    .WithDescription("Run BFS or DFS traversal from a start vertex; --reverse follows edges backwards.");
 
                 run.AddCommand(
                         "topological-sort",
@@ -834,12 +834,23 @@ internal static partial class GraphCli
             string input,
             string start,
             string strategy,
+            bool reverse,
             bool json)
         {
             try
             {
                 var graph = LoadGraph(input);
                 var directedGraph = AsDirectedGraph(graph);
+                if (reverse)
+                {
+                    directedGraph = Graph.CreateDirected<string, AttributedEdge>(
+                        directedGraph.Edges.Select(edge => new AttributedEdge(edge.Target, edge.Source, edge.Data)),
+                        StringComparer.Ordinal);
+                    foreach (var vertex in graph.Vertices)
+                    {
+                        directedGraph.AddVertex(vertex);
+                    }
+                }
 
                 if (!directedGraph.ContainsVertex(start))
                 {
@@ -861,6 +872,7 @@ internal static partial class GraphCli
                     {
                         Strategy = normalizedStrategy,
                         Start = start,
+                        Reverse = reverse,
                         VisitOrder = visitOrder
                     };
 
@@ -873,6 +885,7 @@ internal static partial class GraphCli
                         _console.WriteLine($"strategy: {result.Strategy}");
                         _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
                         _console.WriteLine($"start: {result.Start}");
+                        _console.WriteLine($"reverse: {result.Reverse.ToString().ToLowerInvariant()}");
                         _console.WriteLine($"visited: {result.VisitOrder.Count}");
                         _console.WriteLine($"visitOrder: {string.Join(" -> ", result.VisitOrder)}");
                     }
@@ -1490,6 +1503,8 @@ internal static partial class GraphCli
         public required string Strategy { get; init; }
 
         public required string Start { get; init; }
+
+        public required bool Reverse { get; init; }
 
         public required IReadOnlyList<string> VisitOrder { get; init; }
     }

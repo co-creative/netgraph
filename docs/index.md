@@ -130,15 +130,17 @@ digraph RouteMap {
 <section>
 <div class="wrap">
 <h2>What is in the box</h2>
-<p class="lead">Every algorithm is an extension method that <code>using Net.Code.Graph;</code> brings into scope. Weights can be any numeric type, and results are plain objects you can inspect, print and test.</p>
+<p class="lead">Every algorithm is an extension method that <code>using Net.Code.Graph;</code> brings into scope. Shortest paths and spanning trees work in the weight type you choose, such as <code>int</code>, <code>double</code> or <code>decimal</code>; flow and distance measurements use <code>double</code>. Results are plain objects you can inspect, print and test. The <a href="ALGORITHMS.html">algorithm catalogue</a> lists every method on one page.</p>
 <div class="cards">
-<a class="card" href="TRAVERSAL.html"><h3>Traversal</h3><p>Breadth-first and depth-first search, from one vertex or many.</p></a>
+<a class="card" href="TRAVERSAL.html"><h3>Traversal</h3><p>Breadth-first and depth-first search from a start vertex, in a deterministic order.</p></a>
 <a class="card" href="SHORTEST_PATHS.html"><h3>Shortest paths</h3><p>Dijkstra, A*, Bellman-Ford with negative cycles, DAG paths, Floyd-Warshall and Johnson.</p></a>
 <a class="card" href="IMPLICIT_SEARCH.html"><h3>Implicit search</h3><p>Search graphs you never build: puzzles, grids and state spaces, generated on demand.</p></a>
 <a class="card" href="STRUCTURE_ANALYSIS.html"><h3>Structure</h3><p>Topological order, weak and strong components, cut vertices, bridges and Eulerian paths.</p></a>
 <a class="card" href="MINIMUM_SPANNING_TREES.html"><h3>Spanning trees</h3><p>Kruskal and Prim minimum spanning forests, with any weight type.</p></a>
-<a class="card" href="MAX_FLOW_MIN_CUT.html"><h3>Flow and matching</h3><p>Edmonds-Karp maximum flow and minimum cut, greedy and Hopcroft-Karp matching.</p></a>
-<a class="card" href="graph-theory/09-graph-measurements-and-connectivity.html"><h3>Measurements and ranking</h3><p>Degrees, eccentricity, radius and diameter, connectivity, PageRank and centrality.</p></a>
+<a class="card" href="MAX_FLOW_MIN_CUT.html"><h3>Flow</h3><p>Edmonds-Karp maximum flow, with the minimum cut that limits it.</p></a>
+<a class="card" href="MATCHING_AND_COLORING.html"><h3>Matching and coloring</h3><p>Greedy and Hopcroft-Karp matching, greedy vertex coloring.</p></a>
+<a class="card" href="MEASUREMENTS.html"><h3>Measurements</h3><p>Degrees, eccentricity, radius, diameter and centers, edge and vertex connectivity.</p></a>
+<a class="card" href="RANKING.html"><h3>Ranking</h3><p>PageRank, closeness and betweenness centrality.</p></a>
 <a class="card" href="GRAPHML.html"><h3>Files and views</h3><p>GraphML in the library; DOT and GML in the graph tool; an interactive HTML view for any graph.</p></a>
 </div>
 </div>

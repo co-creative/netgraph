@@ -6,7 +6,7 @@ Why is the release pipeline stuck in a loop, and is there still a valid sequence
 
 A walk is a sequence of vertices in which each one is joined to the next by an edge. A walk may repeat vertices and edges as often as it likes. A trail is a walk that never repeats an edge, and a path is a walk that never repeats a vertex, so every path is a trail and every trail is a walk, but not the other way round. The length of each is the number of edges it uses, not the number of vertices.
 
-A cycle is a walk of at least one edge that starts and ends at the same vertex without repeating any other vertex on the way. In a directed graph the cycle must follow the arrows. A graph without directed cycles is a directed acyclic graph (DAG), and only a DAG has a topological order: an order of its vertices in which every edge points forward. The reason is simple: on a cycle, every vertex would have to come before the vertex it points to, all the way round, which is impossible. Topological sorting therefore doubles as a cycle detector, and it can say which vertices it could not place: the vertices on a cycle, and every vertex that waits for one of them.
+A cycle is a walk that ends where it started and repeats no edge and no other vertex on the way. In a directed graph it must follow the arrows, so the two edges `A -> B` and `B -> A` already form a cycle. In an undirected graph a cycle cannot go out and back along the same edge, so without self-loops or parallel edges it needs at least three vertices. A graph without directed cycles is a directed acyclic graph (DAG), and only a DAG has a topological order: an order of its vertices in which every edge points forward. The reason is simple: on a cycle, every vertex would have to come before the vertex it points to, all the way round, which is impossible. Topological sorting therefore doubles as a cycle detector, and it can say which vertices it could not place: the vertices on a cycle, and every vertex that waits for one of them.
 
 To find all the cycles at once, look at strongly connected components: groups of vertices in which every vertex can reach every other vertex along the arrows. A component with more than one vertex always contains a cycle, and every directed cycle lies inside one component. In the graph below, the Cycles view colors the one component that loops, `A`, `B` and `C`; `D` and `E` are not on any cycle.
 
@@ -63,7 +63,7 @@ graph run components --input walks-and-cycles.dot --kind strong
 graph run shortest-path --input walks-and-cycles.dot --source A --target E
 ```
 
-The loop is `A`, `B` and `C`; breaking any one of its three edges makes the pipeline schedulable again. `E` can still be reached from `A`, so a valid sequence to production exists as soon as the loop is broken. The commands answer the same questions from [walks-and-cycles.dot](dot/walks-and-cycles.dot).
+The loop is `A`, `B` and `C`, and removing any one of its three edges makes the pipeline schedulable again. Which edge to remove matters. Remove `C -> A` and the route from `A` to `E` survives: the steps run in the order `A`, `B`, `C`, `D`, `E`. Remove `A -> B` or `B -> C` instead and the loop is gone too, but `A` no longer leads to `E`. The commands answer the same questions from [walks-and-cycles.dot](dot/walks-and-cycles.dot).
 
 ## Try it
 

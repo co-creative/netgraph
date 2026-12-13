@@ -69,13 +69,23 @@ Without the comparer, the graph would have six vertices, and `BRU` would have on
 
 ## Answer the question
 
-When a report changes after an import, check the shape of the graph before you suspect the algorithm. The vertex and edge counts tell you whether identity held: more vertices than real-world things means equality is splitting them. Count them in code, as above, or from the exported file:
+When a report changes after an import, check the shape of the graph before you suspect the algorithm. The vertex and edge counts tell you whether identity held: more vertices than real-world things means equality is splitting them. Count them in code, as above, or from the exported file, here [flights.dot](dot/flights.dot):
 
 ```bash
 graph inspect --input flights.dot
+# vertices: 4
+# edges: 5
 ```
 
-Then run one small query whose answer you know, such as the shortest route between two airports, and compare it with what you expect. If identity and the known answer both hold, the model is a good baseline for everything that follows.
+Then run one small query whose answer you know, such as the shortest route between two airports, and compare it with what you expect:
+
+```bash
+graph run shortest-path --input flights.dot --source BRU --target CPH
+# distance: 777
+# path: BRU -> AMS -> CPH
+```
+
+If identity and the known answer both hold, the model is a good baseline for everything that follows.
 
 ## Try it
 

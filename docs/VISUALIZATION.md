@@ -3,10 +3,10 @@
 `graph view` turns a graph file into an interactive page and opens it in your browser. Use it to see how a graph is shaped, check what an algorithm returns on your own data, or share a picture of a dependency problem with your team.
 
 ```bash
-graph view services.dot
+graph view city-routes.dot
 ```
 
-The command reads GraphML, DOT or GML, writes `services.html` next to the input and opens it. The page is one self-contained file: it needs no network access, no installation and no server, so you can attach it to a ticket or open it on another machine.
+The command reads GraphML, DOT or GML, writes `city-routes.html` next to the input and opens it. [city-routes.dot](graph-theory/dot/city-routes.dot), the rail network of the course, is a good file to start with. The page is one self-contained file: it needs no network access, no installation and no server, so you can attach it to a ticket or open it on another machine.
 
 ![A route between two services, drawn over the shortest-path tree of the selected vertex](images/graph-view-route.png)
 
@@ -79,7 +79,7 @@ The page draws with the browser's 2D canvas, and its speed depends mostly on the
 
 ## Linking to a view and scripting it
 
-A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views below, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree` and `coloring`.
+A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views listed above, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree` and `coloring`.
 
 A page that embeds the view, for example in an `iframe`, can drive it through `window.graphView`. Every call checks its input and returns whether it changed anything, so a call that does not apply is harmless:
 
