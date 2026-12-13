@@ -4,7 +4,6 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>Net.Code.Graph.Visualization</PackageId>
-    <Version>0.1.0-alpha</Version>
     <Authors>Net.Code.Graph Contributors</Authors>
     <Description>Interactive, self-contained HTML views of Net.Code.Graph graphs, with algorithm results computed by the library.</Description>
     <PackageTags>graph;visualization;html;dotnet</PackageTags>

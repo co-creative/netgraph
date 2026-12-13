@@ -4,7 +4,8 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>Net.Code.Graph.Msagl</PackageId>
-    <Version>0.1.0-alpha</Version>
+    <!-- Not published yet: the bridge has no MSAGL adapter of its own (ADR 0002). -->
+    <IsPackable>false</IsPackable>
     <Authors>Net.Code.Graph Contributors</Authors>
     <Description>MSAGL bridge boundary package for Net.Code.Graph.</Description>
     <PackageTags>graph;msagl;dotnet</PackageTags>

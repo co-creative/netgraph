@@ -1,0 +1,13 @@
+# Release Notes
+
+## 0.1.0-alpha.1
+
+This is the first alpha of the rewritten library. It shares only its package name with `Net.Code.Graph` 0.0.1-preview.1 from January 2024, and code written against that preview will not compile against it. While the version starts with 0, the API can still change between releases; every behavioural change is recorded in the [decision records](decisions/).
+
+Four packages are published: `Net.Code.Graph` (graphs, algorithms and implicit search), `Net.Code.Graph.Visualization` (interactive HTML views), `Net.Code.Graph.Graphviz` (Graphviz DOT output) and `Net.Code.Graph.Tool`, the `graph` command-line tool, installed with `dotnet tool install --global Net.Code.Graph.Tool --prerelease`. All target .NET 11.
+
+The library builds graphs from collection expressions of tuples or typed edges, with value or reference types as vertices, and offers algorithms as extension methods in the `Net.Code.Graph` namespace: traversal, shortest paths with any numeric cost (Dijkstra, A*, Bellman-Ford, Johnson, all pairs), components, topological order, spanning trees, flow, matching, coloring, ranking and resilience analysis. Graphs can be changed after they are built, including removing vertices and edges, and directed graphs list incoming edges. Implicit search runs breadth-first search, Dijkstra and A* over a neighbour function, without building a graph. Algorithms run on an id-indexed core; [Performance](PERFORMANCE.md) compares it with QuikGraph 2.5.0, with the BenchmarkDotNet reports, the method and the known gaps.
+
+`graph view <file>` turns a GraphML, DOT or GML file into a single offline HTML page with an animated layout, routes, and views for components, cycles, influence, weak points, layers, spanning trees and coloring ([Visualization](VISUALIZATION.md)). The same page is available from code through `GraphView`.
+
+Known gaps in this release are tracked in the [post-MVP plan](POST_MVP_PLAN.md): zero-copy graph views, cancellation and parallel algorithms, graph generators, public DOT and GML readers, a GPU renderer for very large graphs in the viewer, and the MSAGL bridge package, which is held back until it ships an adapter.

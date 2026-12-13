@@ -1,10 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>Net.Code.Graph</PackageId>
-    <Version>0.1.0-alpha</Version>
     <Authors>Net.Code.Graph Contributors</Authors>
     <Description>Modern .NET graph library focused on usability, deterministic behavior, and algorithm breadth.</Description>
     <PackageTags>graph;algorithms;dotnet</PackageTags>

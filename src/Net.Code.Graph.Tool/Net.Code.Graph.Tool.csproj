@@ -7,7 +7,6 @@
     <ToolCommandName>graph</ToolCommandName>
 
     <PackageId>Net.Code.Graph.Tool</PackageId>
-    <Version>0.1.0-alpha</Version>
     <Authors>Net.Code.Graph Contributors</Authors>
     <Description>CLI tooling for Net.Code.Graph: view graphs interactively in the browser, inspect, render, convert, and run algorithms on GraphML, DOT and GML files.</Description>
     <PackageTags>graph;graphml;graphviz;dotnet-tool</PackageTags>

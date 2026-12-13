@@ -6,7 +6,6 @@ A graph library for modern .NET. You describe a graph in a few lines and ask it 
 |---|---|
 | `Net.Code.Graph` | Graphs, algorithms and implicit search |
 | `Net.Code.Graph.Graphviz` | Graphviz DOT output |
-| `Net.Code.Graph.Msagl` | A bridge to MSAGL layout graphs |
 | `Net.Code.Graph.Visualization` | Interactive, self-contained HTML views of a graph |
 | `Net.Code.Graph.Tool` | The `graph` command-line tool |
 
