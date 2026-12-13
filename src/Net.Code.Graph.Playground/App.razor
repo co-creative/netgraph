@@ -1,0 +1,169 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IDisposable
+
+<PageTitle>Net.Code.Graph playground</PageTitle>
+
+<header>
+    <a class="brand" href="../">Net.Code.Graph</a>
+    <span class="tag">playground</span>
+    <nav>
+        <a href="../QUICKSTART.html">Quickstart</a>
+        <a href="../graph-theory/README.html">Graph theory</a>
+        <a href="https://github.com/jhgbrt/graph">GitHub</a>
+    </nav>
+</header>
+
+<main>
+    <section class="editor">
+        <p class="intro">Edit a graph in DOT, GML or GraphML. Net.Code.Graph runs here in your browser: it reads the text, computes the analyses and draws the result.</p>
+
+        <label class="row">
+            Sample
+            <select value="@_sample" @onchange="ChooseSample">
+                @foreach (var name in Samples.Names)
+                {
+                    <option value="@name">@name</option>
+                }
+            </select>
+        </label>
+
+        <textarea spellcheck="false" aria-label="Graph text" @bind="_text" @bind:event="oninput" @bind:after="TextChanged"></textarea>
+
+        @if (_graph.Error is { } error)
+        {
+            <p class="status error" role="alert">@error</p>
+        }
+        else
+        {
+            <p class="status">@Summary</p>
+
+            <h2>Shortest path</h2>
+            <div class="row">
+                <select aria-label="From" value="@_source" @onchange="e => Route(e.Value as string, _target)">
+                    @foreach (var vertex in _graph.Vertices)
+                    {
+                        <option value="@vertex">@vertex</option>
+                    }
+                </select>
+                <span>to</span>
+                <select aria-label="To" value="@_target" @onchange="e => Route(_source, e.Value as string)">
+                    @foreach (var vertex in _graph.Vertices)
+                    {
+                        <option value="@vertex">@vertex</option>
+                    }
+                </select>
+            </div>
+            <p class="result">@_path</p>
+
+            <details>
+                <summary>The same in C#</summary>
+                <button type="button" class="copy" @onclick="CopyCode">@(_copied ? "Copied" : "Copy")</button>
+                <pre><code>@_code</code></pre>
+            </details>
+        }
+    </section>
+
+    <iframe title="Graph view" srcdoc="@_view"></iframe>
+</main>
+
+@code {
+    private string _sample = Samples.Default;
+    private string _text = Samples.Read(Samples.Default);
+    private PlaygroundGraph _graph = PlaygroundGraph.Failed("Loading…");
+    private string _view = string.Empty;
+    private string? _source;
+    private string? _target;
+    private string _path = string.Empty;
+    private string _code = string.Empty;
+    private bool _copied;
+    private CancellationTokenSource? _pending;
+
+    private string Summary
+    {
+        get
+        {
+            var document = _graph.Document!;
+            var kind = document.IsDirected ? "directed" : "undirected";
+            var weights = _graph.WeightKey is { } key ? $", weighted by '{key}'" : ", unweighted";
+            return $"{document.VertexCount} vertices, {document.EdgeCount} {kind} edges{weights}.";
+        }
+    }
+
+    protected override void OnInitialized() => Load();
+
+    private void ChooseSample(ChangeEventArgs e)
+    {
+        _sample = e.Value as string ?? Samples.Default;
+        _text = Samples.Read(_sample);
+        Load();
+    }
+
+    /// <summary>Waits for a pause in typing, so the view does not restart on every key.</summary>
+    private async Task TextChanged()
+    {
+        _pending?.Cancel();
+        _pending?.Dispose();
+        _pending = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(400, _pending.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        Load();
+    }
+
+    private void Load()
+    {
+        _graph = GraphPlayground.Load(_text);
+        if (_graph.Error is not null)
+        {
+            return;
+        }
+
+        _view = _graph.Html;
+        var vertices = _graph.Vertices;
+        Route(
+            _source is not null && vertices.Contains(_source) ? _source : vertices.FirstOrDefault(),
+            _target is not null && vertices.Contains(_target) ? _target : vertices.LastOrDefault());
+    }
+
+    private void Route(string? source, string? target)
+    {
+        _source = source;
+        _target = target;
+        _copied = false;
+        if (source is null || target is null)
+        {
+            _path = "Add a vertex to find paths.";
+            _code = string.Empty;
+            return;
+        }
+
+        _path = GraphPlayground.DescribeShortestPath(_graph, source, target);
+        _code = GraphPlayground.ToCSharp(_graph, source, target);
+    }
+
+    private async Task CopyCode()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", _code);
+            _copied = true;
+        }
+        catch (JSException)
+        {
+            // The browser refused clipboard access; the code stays selectable in the panel.
+        }
+    }
+
+    public void Dispose()
+    {
+        _pending?.Cancel();
+        _pending?.Dispose();
+    }
+}

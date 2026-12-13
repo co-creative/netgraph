@@ -580,6 +580,11 @@
           "id": "P15.5",
           "title": "Publish a GitHub Pages site from docs/ (landing page, graph theory introduction, library docs, CLI install scripts)",
           "status": "in_progress"
+        },
+        {
+          "id": "P15.6",
+          "title": "Blazor WebAssembly playground on the site: edit DOT/GML/GraphML, live graph view, shortest path and generated C#, deployed by .github/workflows/pages.yml",
+          "status": "completed"
         }
       ]
     },

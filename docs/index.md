@@ -64,6 +64,10 @@ record Road(string Source, string Target, int Km) : IEdge<string>;
 
 Every algorithm is an extension method that `using Net.Code.Graph;` brings into scope. Weights can be any numeric type, and their type decides the type of the answer. Results are plain objects: a path is a list of vertices that also carries its edges and its cost. Continue with the [Quickstart](QUICKSTART.md).
 
+## Try it in your browser
+
+The [playground](playground/) runs Net.Code.Graph in your browser through Blazor WebAssembly. Pick one of the graph theory samples or type your own graph in DOT, GML or GraphML, and the page draws it, finds the shortest path between any two vertices and shows the C# that builds the same graph. Nothing is installed and nothing leaves your machine.
+
 ## See your graph
 
 ```bash

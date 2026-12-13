@@ -136,5 +136,6 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Build a super user-friendly graph visualization experience with a strong "wow" factor (interactive, animated, algorithm overlays), reachable from the `graph` tool with one command. Track it as phase `P20`.
 
 ## User Workflow Overrides (2026-12-13, website)
-- Publish documentation as a GitHub Pages site built by Jekyll from `docs/` (not the GitHub wiki). `docs/index.md` is the landing page and must serve both as an introduction to graph theory and as library documentation; `docs/README.md` stays the documentation index.
+- Publish documentation as a GitHub Pages site built by Jekyll from `docs/` (not the GitHub wiki), deployed by `.github/workflows/pages.yml` (Pages source: GitHub Actions).
+- The site's live demo is a Blazor WebAssembly playground (`src/Net.Code.Graph.Playground`, served at `/playground/`); keep its logic in plain, unit-tested classes and keep it reading files through the same internal readers (`src/Net.Code.Graph.Formats`) as the `graph` tool. `docs/index.md` is the landing page and must serve both as an introduction to graph theory and as library documentation; `docs/README.md` stays the documentation index.
 - The landing page carries the CLI install path (`docs/install.ps1`, `docs/install.sh`, wrapping `dotnet tool install --global Net.Code.Graph.Tool --prerelease`) and links to the NuGet packages. Track the site as checklist item `P15.5`.

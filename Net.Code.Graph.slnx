@@ -4,6 +4,7 @@
     <Project Path="src/Net.Code.Graph.Formats/Net.Code.Graph.Formats.csproj" />
     <Project Path="src/Net.Code.Graph.Graphviz/Net.Code.Graph.Graphviz.csproj" />
     <Project Path="src/Net.Code.Graph.Msagl/Net.Code.Graph.Msagl.csproj" />
+    <Project Path="src/Net.Code.Graph.Playground/Net.Code.Graph.Playground.csproj" />
     <Project Path="src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj" />
     <Project Path="src/Net.Code.Graph.UnitTests/Net.Code.Graph.UnitTests.csproj" />
     <Project Path="src/Net.Code.Graph.Visualization/Net.Code.Graph.Visualization.csproj" />

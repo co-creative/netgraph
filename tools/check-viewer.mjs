@@ -1,7 +1,7 @@
 // Loads a `graph view` page in a headless Chromium browser (Edge or Chrome), replays input steps, saves
 // screenshots and reports every console error and uncaught exception. Exit code 1 when any were seen.
 //
-//   node tools/check-viewer.mjs <page.html> <screenshot-prefix> '<steps-json>' [width height [reducedMotion]]
+//   node tools/check-viewer.mjs <page.html or http(s) URL> <screenshot-prefix> '<steps-json>' [width height [reducedMotion]]
 //
 // Steps run in order; each may combine: {"wait": ms}, {"eval": "js"}, {"click": [x, y]}, {"clickVertex": "label"},
 // {"wheel": [x, y, deltaY]}, {"drag": [x1, y1, x2, y2]}, {"keys": "text"}, {"shot": "name"}, {"fps": ms},
@@ -57,7 +57,7 @@ const mouse = (type, x, y, extra = {}) => send("Input.dispatchMouseEvent", { typ
 await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: +width, height: +height, deviceScaleFactor: 1, mobile: +width < 720 });
 if (reduced) await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-await send("Page.navigate", { url: pathToFileURL(html).href });
+await send("Page.navigate", { url: /^https?:/.test(html) ? html : pathToFileURL(html).href });
 
 let shot = 0;
 for (const step of steps) {
