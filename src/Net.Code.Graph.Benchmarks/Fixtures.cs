@@ -81,4 +81,49 @@ public static class Fixtures
 
         return [.. edges];
     }
+
+    /// <summary>
+    /// A random bipartite graph: left vertices <c>0..side-1</c>, right vertices <c>side..2*side-1</c>, and
+    /// <paramref name="degree"/> edges from every left vertex to random right vertices.
+    /// </summary>
+    public static WeightedEdge[] Bipartite(int side, int degree, int seed = 11)
+    {
+        var random = new Random(seed);
+        var edges = new WeightedEdge[side * degree];
+        var i = 0;
+        for (var left = 0; left < side; left++)
+        {
+            for (var k = 0; k < degree; k++)
+            {
+                edges[i++] = new(left, side + random.Next(side), 1);
+            }
+        }
+
+        return edges;
+    }
+
+    /// <summary>
+    /// The union of <paramref name="cycles"/> random Hamiltonian cycles over <paramref name="vertexCount"/> vertices:
+    /// every vertex has an even degree and the graph is connected, so it has an Eulerian circuit.
+    /// </summary>
+    public static WeightedEdge[] EulerianCycles(int vertexCount, int cycles, int seed = 13)
+    {
+        var random = new Random(seed);
+        var edges = new List<WeightedEdge>(vertexCount * cycles);
+        var order = Enumerable.Range(0, vertexCount).ToArray();
+        for (var c = 0; c < cycles; c++)
+        {
+            random.Shuffle(order);
+            for (var i = 0; i < vertexCount; i++)
+            {
+                edges.Add(new(order[i], order[(i + 1) % vertexCount], 1));
+            }
+        }
+
+        return [.. edges];
+    }
+
+    /// <summary><see cref="SparseRandom"/> without self-loops, for algorithms that reject them.</summary>
+    public static WeightedEdge[] SparseRandomWithoutLoops(int vertexCount, int averageDegree, int seed = 42) =>
+        [.. SparseRandom(vertexCount, averageDegree, seed).Where(edge => edge.Source != edge.Target)];
 }
