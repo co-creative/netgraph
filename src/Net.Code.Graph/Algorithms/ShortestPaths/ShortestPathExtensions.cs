@@ -247,7 +247,7 @@ public static class ShortestPathExtensions
     /// <param name="graph">The graph.</param>
     /// <param name="weight">Gets the cost of an edge; must be finite, may be negative.</param>
     /// <returns>All-pairs distances and paths.</returns>
-    public static AllPairsShortestPathResult<TVertex, TCost> FloydWarshall<TVertex, TEdge, TCost>(
+    public static AllPairsShortestPathResult<TVertex, TEdge, TCost> FloydWarshall<TVertex, TEdge, TCost>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
@@ -269,7 +269,7 @@ public static class ShortestPathExtensions
     /// <param name="weight">Gets the cost of an edge; must be finite, may be negative.</param>
     /// <returns>All-pairs distances and paths.</returns>
     /// <exception cref="InvalidOperationException">The graph has a negative cycle.</exception>
-    public static AllPairsShortestPathResult<TVertex, TCost> Johnson<TVertex, TEdge, TCost>(
+    public static AllPairsShortestPathResult<TVertex, TEdge, TCost> Johnson<TVertex, TEdge, TCost>(
         this IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>

@@ -53,7 +53,7 @@ A* reports the vertices it settled before reaching the goal. It is optimal when 
 
 `BellmanFordResult` adds `HasNegativeCycle` and `NegativeCycleVertices`, the endpoints of edges that could still be relaxed after |V| - 1 rounds, in edge order. When a negative cycle is present, a path query whose predecessors run into the cycle returns `null`.
 
-`AllPairsShortestPathResult<TVertex, TCost>` stores dense |V| × |V| matrices and answers `DistanceBetween(source, target)` and `PathBetween(source, target)`. Floyd-Warshall reports negative cycles through `HasNegativeCycle`.
+`AllPairsShortestPathResult<TVertex, TEdge, TCost>` stores dense |V| × |V| matrices and answers `DistanceBetween(source, target)` and `PathBetween(source, target)`. `PathBetween` returns the same `GraphPath` as the single-source algorithms, with the vertices, the edges and the cost, because the result keeps the first edge of a shortest path for every pair. Floyd-Warshall reports negative cycles through `HasNegativeCycle`.
 
 ## Deterministic tie behavior
 

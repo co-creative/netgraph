@@ -302,7 +302,7 @@ internal static class ShortestPathCore
     }
 
     /// <summary>Floyd-Warshall over dense |V| x |V| matrices.</summary>
-    public static AllPairsShortestPathResult<TVertex, TCost> FloydWarshall<TVertex, TEdge, TCost>(
+    public static AllPairsShortestPathResult<TVertex, TEdge, TCost> FloydWarshall<TVertex, TEdge, TCost>(
         Topology<TVertex, TEdge> topology, Func<TEdge, TCost> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
@@ -320,7 +320,7 @@ internal static class ShortestPathCore
             {
                 reachable[cell] = true;
                 distance[cell] = w;
-                next[cell] = topology.Targets[e];
+                next[cell] = e;
             }
         }
 
@@ -375,7 +375,7 @@ internal static class ShortestPathCore
     }
 
     /// <summary>Johnson's algorithm: Bellman-Ford potentials, then Dijkstra from every vertex on reweighted edges.</summary>
-    public static AllPairsShortestPathResult<TVertex, TCost> Johnson<TVertex, TEdge, TCost>(
+    public static AllPairsShortestPathResult<TVertex, TEdge, TCost> Johnson<TVertex, TEdge, TCost>(
         Topology<TVertex, TEdge> topology, Func<TEdge, TCost> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
@@ -437,7 +437,7 @@ internal static class ShortestPathCore
         }
 
         var (distance, reachable, next) = AllocateMatrices<TCost>(n);
-        var firstHop = new int[n];
+        var firstEdge = new int[n];
         for (var s = 0; s < n; s++)
         {
             var tree = Dijkstra<TVertex, TEdge, TCost, ArrayWeights<TCost>>(topology, s, new ArrayWeights<TCost>(reweighted), target: -1, heuristic: null);
@@ -447,17 +447,18 @@ internal static class ShortestPathCore
                 var v = tree.SettleOrder[i];
                 if (v == s)
                 {
-                    firstHop[v] = v;
+                    firstEdge[v] = -1;
                 }
                 else
                 {
-                    var parent = sources[tree.ParentEdge[v]];
-                    firstHop[v] = parent == s ? v : firstHop[parent];
+                    var parentEdge = tree.ParentEdge[v];
+                    var parent = sources[parentEdge];
+                    firstEdge[v] = parent == s ? parentEdge : firstEdge[parent];
                 }
 
                 reachable[row + v] = true;
                 distance[row + v] = checked(tree.Cost[v] - potential[s] + potential[v]);
-                next[row + v] = firstHop[v];
+                next[row + v] = firstEdge[v];
             }
         }
 
@@ -503,6 +504,10 @@ internal static class ShortestPathCore
         }
     }
 
+    /// <summary>
+    /// Allocates the distance, reachability and first-edge matrices: <c>Next[i * n + j]</c> is the id of the first edge
+    /// on a shortest path from <c>i</c> to <c>j</c>, or -1 on the diagonal and for unreachable pairs.
+    /// </summary>
     private static (TCost[] Distance, bool[] Reachable, int[] Next) AllocateMatrices<TCost>(int n)
     {
         var cells = checked(n * n);
@@ -513,7 +518,6 @@ internal static class ShortestPathCore
         for (var v = 0; v < n; v++)
         {
             reachable[(v * n) + v] = true;
-            next[(v * n) + v] = v;
         }
 
         return (distance, reachable, next);

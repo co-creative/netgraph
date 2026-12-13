@@ -45,6 +45,34 @@ public sealed class AllPairsShortestPathAlgorithmsTests
     }
 
     [Fact]
+    public void All_pairs_paths_carry_the_cheaper_of_parallel_edges_and_the_cost()
+    {
+        var a = new VertexId(1);
+        var b = new VertexId(2);
+        var c = new VertexId(3);
+        var expensive = new WeightedStructEdge(a, b, 5);
+        var cheap = new WeightedStructEdge(a, b, 1);
+        var last = new WeightedStructEdge(b, c, 2);
+        var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>([expensive, cheap, last]);
+
+        foreach (var result in new[] { graph.FloydWarshall(e => e.Weight), graph.Johnson(e => e.Weight) })
+        {
+            var path = result.PathBetween(a, c);
+
+            Assert.NotNull(path);
+            Assert.Equal([a, b, c], path.Vertices);
+            Assert.Equal([cheap, last], path.Edges);
+            Assert.Equal(3d, path.Cost);
+
+            var self = result.PathBetween(b, b);
+            Assert.NotNull(self);
+            Assert.Equal([b], self.Vertices);
+            Assert.Empty(self.Edges);
+            Assert.Null(result.PathBetween(c, a));
+        }
+    }
+
+    [Fact]
     public void FloydWarshall_marks_negative_cycle_when_present()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Net.Code.Graph.Core;
 
@@ -8,18 +9,23 @@ namespace Net.Code.Graph.Algorithms.ShortestPaths;
 /// Shortest distances and paths between every ordered pair of vertices.
 /// </summary>
 /// <remarks>
-/// Stored as dense |V| x |V| matrices indexed by vertex id, so lookups cost one hash per vertex argument.
-/// Pairs without a path have no distance.
+/// Stored as dense |V| x |V| matrices indexed by vertex id, so lookups cost one hash per vertex argument. For every
+/// pair the result keeps the first edge of a shortest path, so a path is rebuilt edge by edge, and parallel edges are
+/// told apart. Pairs without a path have no distance.
 /// </remarks>
 /// <typeparam name="TVertex">The vertex type.</typeparam>
+/// <typeparam name="TEdge">The edge type.</typeparam>
 /// <typeparam name="TCost">The cost type.</typeparam>
-public sealed class AllPairsShortestPathResult<TVertex, TCost>
+public sealed class AllPairsShortestPathResult<TVertex, TEdge, TCost>
     where TVertex : notnull
+    where TEdge : IEdge<TVertex>
     where TCost : struct, INumber<TCost>
 {
     private readonly Func<TVertex, int> _indexOf;
     private readonly IEqualityComparer<TVertex> _comparer;
     private readonly TVertex[] _vertices;
+    private readonly TEdge[] _edges;
+    private readonly int[] _targets;
     private readonly IReadOnlyList<TVertex> _vertexView;
     private readonly int _n;
     private readonly TCost[] _distance;
@@ -31,6 +37,8 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
         Func<TVertex, int> indexOf,
         IEqualityComparer<TVertex> comparer,
         TVertex[] vertices,
+        TEdge[] edges,
+        int[] targets,
         TCost[] distance,
         bool[] reachable,
         int[] next,
@@ -39,6 +47,8 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
         _indexOf = indexOf;
         _comparer = comparer;
         _vertices = vertices;
+        _edges = edges;
+        _targets = targets;
         _vertexView = ReadOnlyResults.List(vertices);
         _n = vertices.Length;
         _distance = distance;
@@ -80,46 +90,54 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
         return false;
     }
 
-    /// <summary>Gets the vertices of a shortest path from <paramref name="source"/> to <paramref name="target"/>.</summary>
+    /// <summary>Gets a shortest path from <paramref name="source"/> to <paramref name="target"/>.</summary>
     /// <param name="source">The source vertex.</param>
     /// <param name="target">The target vertex.</param>
-    /// <returns>The vertices from source to target, or <see langword="null"/> when there is no path.</returns>
-    public IReadOnlyList<TVertex>? PathBetween(TVertex source, TVertex target)
+    /// <returns>
+    /// The path with its vertices, edges and cost, or <see langword="null"/> when there is no path, or when a negative
+    /// cycle makes the shortest path undefined.
+    /// </returns>
+    public GraphPath<TVertex, TEdge, TCost>? PathBetween(TVertex source, TVertex target) =>
+        TryGetPath(source, target, out var path) ? path : null;
+
+    /// <summary>Gets a shortest path from <paramref name="source"/> to <paramref name="target"/>.</summary>
+    /// <param name="source">The source vertex.</param>
+    /// <param name="target">The target vertex.</param>
+    /// <param name="path">The path with its vertices, edges and cost, when there is one.</param>
+    /// <returns><see langword="true"/> when there is a path.</returns>
+    public bool TryGetPath(TVertex source, TVertex target, [NotNullWhen(true)] out GraphPath<TVertex, TEdge, TCost>? path)
     {
-        if (!TryGetCell(source, target, out _))
+        path = null;
+        if (!TryGetCell(source, target, out var cell))
         {
-            return null;
+            return false;
         }
 
         var s = _indexOf(source);
         var t = _indexOf(target);
-        var steps = new List<TVertex> { _vertices[s] };
+        var vertices = new List<TVertex> { _vertices[s] };
+        var edges = new List<TEdge>();
         var current = s;
-        for (var hop = 0; hop <= _n && current != t; hop++)
+        for (var hop = 0; hop < _n && current != t; hop++)
         {
-            var next = _next[(current * _n) + t];
-            if (next < 0)
+            var edge = _next[(current * _n) + t];
+            if (edge < 0)
             {
-                return null;
+                return false;
             }
 
-            steps.Add(_vertices[next]);
-            current = next;
+            edges.Add(_edges[edge]);
+            current = _targets[edge];
+            vertices.Add(_vertices[current]);
         }
 
-        return current == t ? steps.AsReadOnly() : null;
-    }
+        if (current != t)
+        {
+            return false;
+        }
 
-    /// <summary>Gets the vertices of a shortest path from <paramref name="source"/> to <paramref name="target"/>.</summary>
-    /// <param name="source">The source vertex.</param>
-    /// <param name="target">The target vertex.</param>
-    /// <param name="path">The vertices from source to target, when there is a path.</param>
-    /// <returns><see langword="true"/> when there is a path.</returns>
-    public bool TryGetPath(TVertex source, TVertex target, out IReadOnlyList<TVertex> path)
-    {
-        var found = PathBetween(source, target);
-        path = found ?? [];
-        return found is not null;
+        path = new GraphPath<TVertex, TEdge, TCost>([.. vertices], [.. edges], _distance[cell]);
+        return true;
     }
 
     private bool TryGetCell(TVertex source, TVertex target, out int cell)
@@ -143,7 +161,7 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
         return outer;
     }
 
-    private sealed class Row(AllPairsShortestPathResult<TVertex, TCost> owner, int source) : IReadOnlyDictionary<TVertex, TCost>
+    private sealed class Row(AllPairsShortestPathResult<TVertex, TEdge, TCost> owner, int source) : IReadOnlyDictionary<TVertex, TCost>
     {
         public TCost this[TVertex key] =>
             TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"No path to '{key}'.");
@@ -186,20 +204,23 @@ public sealed class AllPairsShortestPathResult<TVertex, TCost>
     }
 }
 
-/// <summary>Factory helpers for <see cref="AllPairsShortestPathResult{TVertex, TCost}"/>.</summary>
+/// <summary>Factory helpers for <see cref="AllPairsShortestPathResult{TVertex, TEdge, TCost}"/>.</summary>
 internal static class AllPairsResult
 {
-    public static AllPairsShortestPathResult<TVertex, TCost> Create<TVertex, TEdge, TCost>(
+    public static AllPairsShortestPathResult<TVertex, TEdge, TCost> Create<TVertex, TEdge, TCost>(
         Topology<TVertex, TEdge> topology, TCost[] distance, bool[] reachable, int[] next, bool hasNegativeCycle)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost>
     {
         var vertices = topology.Vertices.AsSpan(0, topology.VertexCount).ToArray();
-        return new AllPairsShortestPathResult<TVertex, TCost>(
+        var edges = topology.Edges.AsSpan(0, topology.EdgeCount).ToArray();
+        return new AllPairsShortestPathResult<TVertex, TEdge, TCost>(
             vertex => topology.TryGetId(vertex, out var id) ? id : -1,
             topology.Comparer,
             vertices,
+            edges,
+            topology.Targets,
             distance,
             reachable,
             next,
