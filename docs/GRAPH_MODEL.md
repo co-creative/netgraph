@@ -16,7 +16,7 @@ This page describes the graph types of Net.Code.Graph and the rules they follow:
 
 ## Graph types
 
-There are two graph types: `DirectedAdjacencyGraph<TVertex, TEdge>` for directed graphs and `UndirectedGraph<TVertex, TEdge>` for undirected ones. Both allow self-loops and parallel edges. The `Graph` class creates them: `Graph.CreateDirected` and `Graph.CreateUndirected` take a collection of edges, `Graph.FromEdges` takes the edges as arguments, and every overload has a variant with an `IEqualityComparer<TVertex>`. Edges given as tuples become `Edge<TVertex>` values; edges of your own type keep that type.
+There are two graph types: `DirectedAdjacencyGraph<TVertex, TEdge>` for directed graphs and `UndirectedGraph<TVertex, TEdge>` for undirected ones. Both allow self-loops and parallel edges. The `Graph` class creates them: `Graph.CreateDirected` and `Graph.CreateUndirected` take a collection of edges and optionally an `IEqualityComparer<TVertex>`, and `Graph.FromEdges` builds a directed graph from edges listed as arguments. Edges given as tuples become `Edge<TVertex>` values; edges of your own type keep that type.
 
 ```csharp
 using Net.Code.Graph;
@@ -54,13 +54,13 @@ The type the selector returns decides the type of the answer. Shortest paths and
 
 ## Changing a graph
 
-Adding a vertex or an edge takes amortized constant time. Removing a vertex removes its edges too. Removal marks the vertex or edge as removed in place, and the next algorithm call compacts the graph once, in `O(|V| + |E|)`; removing many items and then running an algorithm costs one compaction, not one per item.
+Adding a vertex or an edge takes amortized constant time. Removing a vertex removes its edges too. Removal marks the vertex or edge as removed in place, and the next read, such as listing vertices or edges or running an algorithm, compacts the graph once, in `O(|V| + |E|)`; removing many items and then reading costs one compaction, not one per item.
 
 The first algorithm call after a change builds a compact, read-only snapshot of the adjacency, in `O(|V| + |E|)`, and later calls reuse it until the graph changes again. Results never depend on the graph after they are returned: a path, an order or a set of components obtained before a change stays valid, and keeps describing the graph as it was.
 
 ## Your own graph type
 
-Every algorithm works on any implementation of `IReadOnlyDirectedGraph<TVertex, TEdge>` or `IReadOnlyUndirectedGraph<TVertex, TEdge>`. The library reads it through `Vertices` and `OutEdges` (or `AdjacentEdges`) and builds the same snapshot as for its own graphs, but it cannot know when your graph changes, so it builds the snapshot again for every algorithm call. For repeated queries on a large graph, copy it once into a `DirectedAdjacencyGraph` or `UndirectedGraph`. If your directed graph can list incoming edges directly, implement `InEdges`: the default implementation scans every edge.
+Every algorithm works on any implementation of `IReadOnlyDirectedGraph<TVertex, TEdge>` or `IReadOnlyUndirectedGraph<TVertex, TEdge>`. The library reads it through `Vertices`, `OutEdges` (directed) or `Edges` (undirected), and `VertexComparer`, so that member must be correct, and builds the same snapshot as for its own graphs, but it cannot know when your graph changes, so it builds the snapshot again for every algorithm call. For repeated queries on a large graph, copy it once into a `DirectedAdjacencyGraph` or `UndirectedGraph`. If your directed graph can list incoming edges directly, implement `InEdges`: the default implementation scans every edge.
 
 When the graph is too large to build, or is defined by a rule, such as the moves of a puzzle or the cells of a grid, use [implicit search](IMPLICIT_SEARCH.md), which takes a function that lists the neighbours of a node.
 
