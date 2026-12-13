@@ -1,6 +1,8 @@
 using Net.Code.Graph.Abstractions;
 
-namespace Net.Code.Graph.Algorithms.Ranking;
+using Net.Code.Graph.Algorithms.Ranking;
+
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Ranking and centrality algorithms.

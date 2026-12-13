@@ -1,6 +1,8 @@
 using Net.Code.Graph.Abstractions;
 
-namespace Net.Code.Graph.Algorithms.Structure;
+using Net.Code.Graph.Algorithms.Structure;
+
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Structure-analysis algorithms for undirected graphs.

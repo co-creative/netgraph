@@ -6,7 +6,7 @@ What is the lowest-cost route from warehouse `A` to customer zone `F`, and how d
 
 Shortest-path algorithms minimize total path cost, where cost is the sum of edge weights on a route. Single-source shortest path computes distances from one source to all reachable vertices, and point-to-point routing is then extracted from that result.
 
-Dijkstra is optimal for non-negative weights and runs in `O((|V| + |E|) log |V|)` with a binary heap. Bellman-Ford handles negative weights and detects negative cycles with `O(|V| * |E|)` complexity. A-star (A*) uses `f(n) = g(n) + h(n)` and remains optimal when the heuristic `h` is admissible; when `h = 0`, it degenerates to Dijkstra.
+Dijkstra is optimal for non-negative weights and runs in `O((|V| + |E|) log |V|)` with a heap. Bellman-Ford handles negative weights and detects negative cycles with `O(|V| * |E|)` complexity. A-star (A*) uses `f(n) = g(n) + h(n)` and remains optimal when the heuristic `h` is admissible; when `h = 0`, it degenerates to Dijkstra.
 
 ## Model It with `Net.Code.Graph`
 
@@ -34,12 +34,19 @@ This mirrors [`route-map.dot`](dot/route-map.dot), where `weight` attributes rep
 
 ## Solve the Question
 
-Use Dijkstra for the baseline route:
+Ask for the cheapest route directly. The search stops as soon as `F` is settled:
 
 ```csharp
-var dijkstra = graph.Algorithms().ShortestPath().Dijkstra("A", edge => edge.Weight);
-var hasPath = dijkstra.TryGetPath("F", out var path);
-var distance = dijkstra.GetDistance("F");
+var route = graph.ShortestPath("A", "F", edge => edge.Weight);
+// route: A -> B -> D -> E -> F (cost 6); route.Edges lists the four legs
+```
+
+When you need distances to every zone, run Dijkstra once and query the result:
+
+```csharp
+var fromWarehouse = graph.Dijkstra("A", edge => edge.Weight);
+var costToE = fromWarehouse.DistanceTo("E");   // 5
+var pathToD = fromWarehouse.PathTo("D");       // A -> B -> D (cost 4)
 ```
 
 Use CLI to compare Dijkstra, A*, and Bellman-Ford quickly:

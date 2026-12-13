@@ -126,8 +126,11 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 
 ## User Workflow Overrides (2026-12-13)
 - Target framework is `net11.0` for all projects, set once in `Directory.Build.props`.
-- Top priority: make `Net.Code.Graph` the best .NET graph library on two axes at once: measured performance and API ergonomics. Follow `docs/PERFORMANCE_BRIEF.md` (benchmarks first, then id-based cores, then implicit search) and record the outcome in `docs/IMPLEMENTATION_CHECKLIST.json` as phase `P18`.
+- Top priority: make `Net.Code.Graph` the best .NET graph library on two axes at once: measured performance and API ergonomics. Follow `docs/PERFORMANCE_BRIEF.md` (benchmarks first, then id-based cores, then implicit search) and record the outcome in `docs/IMPLEMENTATION_CHECKLIST.json` as phase `P19` (`P18` was already used for advanced theory algorithms).
 - Public API breaks are acceptable while the package is `0.x-alpha`; record every behavioural divergence in `docs/decisions/`.
 - No speed claim in README or package metadata without a BenchmarkDotNet result in `docs/` that backs it.
 - Replaced algorithm implementations stay available as test oracles (randomized differential tests) until the new core has proven parity.
 - Never push or publish packages to nuget.org without explicit user approval.
+- Code quality bar: clean, canonical .NET library C# (framework design guidelines naming, `Try*` patterns, argument validation with `ArgumentNullException.ThrowIfNull`/`ArgumentOutOfRangeException.Throw*`, no dead code, XML docs on every public member).
+- Algorithm extension methods live in the root `Net.Code.Graph` namespace so `using Net.Code.Graph;` is enough for the common path; result types stay in their `Algorithms.*` namespaces.
+- Build a super user-friendly graph visualization experience with a strong "wow" factor (interactive, animated, algorithm overlays), reachable from the `graph` tool with one command. Track it as phase `P20`.

@@ -18,16 +18,16 @@ dotnet test
 ```csharp
 using Net.Code.Graph;
 
-var graph = Graph.CreateDirected<int>(
-[
-    new(1, 2),
-    new(1, 3),
-    new(2, 4)
-]);
+var graph = Graph.CreateDirected<int>([(1, 2), (1, 3), (2, 4)]);
 
-var bfs = graph.Algorithms().Traversal().BreadthFirst(1);
-// bfs.VisitOrder == [1, 2, 3, 4]
+var bfs = graph.BreadthFirst(1);
+// bfs == [1, 2, 3, 4]
+
+var hops = graph.ShortestPath(1, 4);
+// hops == [1, 2, 4]
 ```
+
+Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery.
 
 ## 2. Run shortest path (Dijkstra)
 
@@ -44,10 +44,33 @@ var graph = Graph.CreateDirected<int, WeightedEdge>(
     new(1, 3, 10)
 ]);
 
-var result = graph.Algorithms().ShortestPath().Dijkstra(1, edge => edge.Weight);
-var reachable = result.TryGetPath(3, out var path);
-// path == [1, 2, 3]
+var path = graph.ShortestPath(1, 3, edge => edge.Weight);
+// path == [1, 2, 3], path.Cost == 3, path.Edges holds the two edges
+
+var fromOne = graph.Dijkstra(1, edge => edge.Weight);
+// fromOne.DistanceTo(3) == 3; null for vertices that cannot be reached
 ```
+
+The cost type follows the weight selector: an `int` weight gives `int` distances, a `decimal` weight gives `decimal` distances. See [Shortest Paths](SHORTEST_PATHS.md).
+
+## 2b. Search a graph you never build
+
+```csharp
+using Net.Code.Graph;
+
+// Fewest knight moves from a1 to h8 on a chessboard.
+(int, int)[] jumps = [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)];
+
+var result = Search.BreadthFirst(
+    (0, 0),
+    square => jumps
+        .Select(j => (square.Item1 + j.Item1, square.Item2 + j.Item2))
+        .Where(s => s.Item1 is >= 0 and < 8 && s.Item2 is >= 0 and < 8),
+    square => square == (7, 7));
+// result.Cost == 6
+```
+
+See [Implicit Search](IMPLICIT_SEARCH.md).
 
 ## 3. Analyze graph structure
 

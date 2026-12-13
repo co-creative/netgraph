@@ -1,0 +1,104 @@
+# Implicit Search
+
+`Search` finds paths in a graph that is never built. You give it a start node and a function that returns a node's neighbours. It explores only what it needs. Use it for puzzles, grids, game states, configuration spaces and any problem where the graph is too large or too dynamic to store, or where you would only throw it away after one query.
+
+The module offers breadth-first search (BFS) for unweighted steps, Dijkstra for non-negative step costs, and A-star (A*) when a lower bound on the remaining cost is available. All three are in the `Net.Code.Graph` namespace.
+
+## A first search
+
+A node can be any type with value equality: an `int`, a tuple, a `record struct` or a class with a comparer. This maze search uses `(X, Y)` tuples. It returns the shortest route from `S` to `E` in steps:
+
+```csharp
+using Net.Code.Graph;
+
+string[] maze =
+[
+    "S.#.....",
+    ".##.###.",
+    "....#...",
+    ".##...#E",
+];
+
+IEnumerable<(int X, int Y)> Moves((int X, int Y) p)
+{
+    foreach (var (dx, dy) in new[] { (1, 0), (0, 1), (-1, 0), (0, -1) })
+    {
+        var (x, y) = (p.X + dx, p.Y + dy);
+        if (y >= 0 && y < maze.Length && x >= 0 && x < maze[y].Length && maze[y][x] != '#')
+        {
+            yield return (x, y);
+        }
+    }
+}
+
+var result = Search.BreadthFirst((0, 0), Moves, p => p == (7, 3));
+
+if (result.Found)
+{
+    Console.WriteLine(result.Cost);       // 12 steps
+    Console.WriteLine(result.Path.Count); // 13 cells, start and exit included
+}
+```
+
+The target is a predicate, so "any exit", "any state where the puzzle is solved" or "the first node with property X" work the same way as one fixed node. Without a predicate the search explores everything reachable, and the result answers `CostTo(node)`, `PathTo(node)` and `Reached(node)` for every node it found.
+
+## Weighted steps and A*
+
+`Search.Dijkstra` takes neighbours as `(Node, Cost)` pairs. The cost type comes from those pairs, as with the graph algorithms: `int`, `long`, `double`, `decimal` and any other `INumber<T>` value type work. `Search.AStar` adds a heuristic that must never overestimate the remaining cost. With a consistent heuristic the first path to reach the target is optimal.
+
+```csharp
+var route = Search.AStar(
+    start,
+    node => RoadsFrom(node),               // IEnumerable<(City Node, int Cost)>
+    isTarget: node => node == goal,
+    heuristic: node => StraightLineKm(node, goal));
+```
+
+Every step cost must be finite and non-negative; anything else throws `ArgumentOutOfRangeException`. Path costs are summed with checked arithmetic, so an overflow throws instead of giving a wrong answer.
+
+## Faster neighbour functions
+
+An `IEnumerable` neighbour function allocates an enumerator for every node it expands. For hot searches, write the neighbours into a span instead. The search lends you a buffer of `maxDegree` slots, and you return how many you filled:
+
+```csharp
+const int Side = 300;
+
+int Neighbors(int cell, Span<(int Node, double Cost)> destination)
+{
+    int x = cell % Side, y = cell / Side, count = 0;
+    if (x + 1 < Side) destination[count++] = (cell + 1, CostAt(x + 1, y));
+    if (y + 1 < Side) destination[count++] = (cell + Side, CostAt(x, y + 1));
+    if (x > 0) destination[count++] = (cell - 1, CostAt(x - 1, y));
+    if (y > 0) destination[count++] = (cell - Side, CostAt(x, y - 1));
+    return count;
+}
+
+var result = Search.Dijkstra<int, double>(0, Neighbors, maxDegree: 4, isTarget: cell => cell == Side * Side - 1);
+```
+
+Returning more than `maxDegree` items throws `InvalidOperationException`; the buffer is never silently truncated.
+
+## Dense keys: skip hashing entirely
+
+By default the search tracks nodes in a hash table that uses `SearchOptions.Comparer`, or the default comparer. When every node maps to a small integer, such as a cell index or an enumeration of states, set `DenseIndex` and `DenseSize`. The search then stores its state in flat arrays indexed by that integer and never hashes:
+
+```csharp
+var options = new SearchOptions<int> { DenseIndex = cell => cell, DenseSize = Side * Side };
+var result = Search.Dijkstra<int, double>(0, Neighbors, maxDegree: 4, isTarget: cell => cell == Side * Side - 1, options: options);
+```
+
+An index outside `[0, DenseSize)` throws `ArgumentOutOfRangeException`. Dense mode allocates `DenseSize` slots up front, so use it only when the key space is not much larger than the part you expect to explore.
+
+## Pack your state
+
+Search speed depends mostly on how cheap the node type is to hash and compare. A class with several fields and a custom `Equals` costs much more than one integer. When a state fits in 64 bits, pack it into a `long` or a small `readonly record struct` of integers. For example, a sliding puzzle with 16 tiles of 4 bits each fits in one `ulong`. Pass a comparer through `SearchOptions.Comparer` only when the node type's own equality is not the identity you want.
+
+## Choosing between `Search` and a graph
+
+Build a `DirectedAdjacencyGraph` or `UndirectedGraph` when you query the same graph many times, need several algorithms on it, or need edge objects in the result. The graph caches its adjacency snapshot, so repeated queries pay nothing to rebuild it. Use `Search` when the graph is generated by rules, is too large to store, or is used for one query.
+
+## See Also
+
+- [Shortest Paths](SHORTEST_PATHS.md)
+- [Complexity Notes](COMPLEXITY.md)
+- [Performance](PERFORMANCE.md)

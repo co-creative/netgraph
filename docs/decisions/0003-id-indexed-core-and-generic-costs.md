@@ -2,7 +2,7 @@
 
 ## Context
 
-The first implementation stored each graph as a `Dictionary<TVertex, List<TEdge>>`, and every algorithm allocated its own dictionaries and hash sets keyed by `TVertex`. Phase `P18` aims for the best measured performance among .NET graph libraries without giving up the scenario-first API. The baseline benchmarks (`docs/PERFORMANCE.md`) showed three problems. Building a graph was 2.7 times slower than QuikGraph. Prim's algorithm was 1.3 times slower than QuikGraph. `StronglyConnectedComponents` crashed with a stack overflow on a 100,000-vertex cycle because it recursed once per vertex.
+The first implementation stored each graph as a `Dictionary<TVertex, List<TEdge>>`, and every algorithm allocated its own dictionaries and hash sets keyed by `TVertex`. Phase `P19` aims for the best measured performance among .NET graph libraries without giving up the scenario-first API. The baseline benchmarks (`docs/PERFORMANCE.md`) showed three problems. Building a graph was 2.7 times slower than QuikGraph. Prim's algorithm was 1.3 times slower than QuikGraph. `StronglyConnectedComponents` crashed with a stack overflow on a 100,000-vertex cycle because it recursed once per vertex.
 
 A randomized differential test against a frozen copy of the old algorithms exposed a correctness bug. Algorithms built their visited sets with `EqualityComparer<TVertex>.Default` unless the caller passed a comparer again through an options object. A graph created with a custom comparer, for example a case-insensitive one, therefore produced wrong traversal orders and paths. Separately, `UndirectedGraph.AddEdge` detected self-loops with the default comparer instead of the graph's comparer.
 
@@ -25,6 +25,12 @@ A randomized differential test against a frozen copy of the old algorithms expos
 - Exception parameter names follow the real parameter names: `start`, `weight`, `heuristic`.
 - With a negative cycle and integer costs, Floyd-Warshall can overflow. It then stops relaxing and reports `HasNegativeCycle`, because the distances have no meaning at that point.
 - Graphs do not yet support removing vertices or edges; dense ids make that a planned extension with tombstones, not part of this change.
+
+## Addendum: discoverability
+
+The algorithm extension classes (`ShortestPathExtensions`, `TraversalExtensions` and the others) moved from the `Net.Code.Graph.Algorithms.*` namespaces into `Net.Code.Graph`. One `using Net.Code.Graph;` now reaches every algorithm, which is what a reader of the quickstart expects. Result types keep their namespaces; callers mostly hold them in `var` and never name them. Code that called the extension classes by their full name must drop the `Algorithms.*` segment.
+
+`Edge<TVertex>` gained an implicit conversion from a `(source, target)` tuple, so `Graph.CreateDirected<int>([(1, 2), (2, 3)])` builds a graph without `new(...)` per edge. QuikGraph has no equivalent.
 
 ## Consequences
 

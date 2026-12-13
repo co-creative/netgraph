@@ -1,7 +1,8 @@
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Measurements;
 using Net.Code.Graph.Algorithms.ShortestPaths;
 
-namespace Net.Code.Graph.Algorithms.Measurements;
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Degree and distance measurements for directed and undirected graphs.

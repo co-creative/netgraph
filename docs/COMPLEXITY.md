@@ -1,30 +1,54 @@
 # Complexity Reference
 
-This document captures expected time complexity for core in-memory graph structures in the current implementation.
+This page lists the time and memory cost of the in-memory graph structures and of the algorithms built on them.
+
+## Storage model
+
+Both graph types give every vertex a dense integer id, in insertion order, through one dictionary that uses the graph's vertex comparer. Edges get ids in insertion order too. Vertices, edges and the per-vertex adjacency chains all live in flat arrays, so a graph is a handful of arrays plus one dictionary, whatever its size. Adding a vertex or an edge never allocates a per-vertex collection.
+
+Algorithms do not walk the adjacency chains. On first use they ask the graph for a compressed-sparse-row (CSR) snapshot: an offsets array with one entry per vertex, and parallel arrays of neighbour ids and edge ids. The graph builds the snapshot in O(V + E) and caches it until the next mutation. Running several algorithms on an unchanged graph therefore pays for the snapshot once, and each algorithm hashes only its vertex arguments, never the vertices it visits.
 
 ## DirectedAdjacencyGraph
 
 | Operation | Complexity | Notes |
 |---|---:|---|
-| `AddVertex` | amortized O(1) | Dictionary insertion. |
+| `AddVertex` | amortized O(1) | One dictionary insertion and an array append. |
 | `ContainsVertex` | O(1) average | Dictionary lookup. |
-| `AddEdge` | amortized O(1) | Two vertex insert attempts + append to adjacency list and edge list. |
-| `OutEdges(v)` | O(1) to fetch + O(k) to enumerate | `k` is out-degree of `v`. |
-| Enumerate `Vertices` | O(V) | Iterates dictionary keys. |
-| Enumerate `Edges` | O(E) | Iterates edge list. |
+| `AddEdge` | amortized O(1) | Endpoint lookups, then array appends and one chain link. |
+| `AddEdges(edges)` | O(k) | Pre-sizes the arrays when the count is known. |
+| `OutEdges(v)` | O(1) to fetch, O(k) to enumerate | `k` is the out-degree of `v`; insertion order. |
+| Enumerate `Vertices` / `Edges` | O(V) / O(E) | Exposed as `IReadOnlyList<T>` views, no copy. |
+| Adjacency snapshot | O(V + E), once per mutation | Built lazily by the first algorithm call. |
 
 ## UndirectedGraph
 
 | Operation | Complexity | Notes |
 |---|---:|---|
-| `AddVertex` | amortized O(1) | Dictionary insertion. |
+| `AddVertex` | amortized O(1) | One dictionary insertion and an array append. |
 | `ContainsVertex` | O(1) average | Dictionary lookup. |
-| `AddEdge` | amortized O(1) | Two vertex insert attempts + append in adjacency lists and edge list. |
-| `AdjacentEdges(v)` | O(1) to fetch + O(k) to enumerate | `k` is incident-edge count of `v`. |
-| Enumerate `Vertices` | O(V) | Iterates dictionary keys. |
-| Enumerate `Edges` | O(E) | Iterates edge list. |
+| `AddEdge` | amortized O(1) | Links the edge at both endpoints; a self-loop is linked once. |
+| `AdjacentEdges(v)` | O(1) to fetch, O(k) to enumerate | `k` is the number of incident edges. |
+| Enumerate `Vertices` / `Edges` | O(V) / O(E) | `IReadOnlyList<T>` views, no copy. |
+| Adjacency snapshot | O(V + E), once per mutation | Every non-self edge appears at both endpoints. |
+
+## Algorithms on the snapshot
+
+| Algorithm | Time | Extra memory |
+|---|---:|---:|
+| `BreadthFirst`, `DepthFirst` | O(V + E) | O(V) |
+| `ShortestPath(s, t)`, `ShortestPaths(s)` (unweighted) | O(V + E) | O(V) |
+| `Dijkstra`, `ShortestPath(s, t, weight)`, `AStar` | O((V + E) log V) | O(V + E) heap entries at most |
+| `BellmanFord` | O(V · E) | O(V) |
+| `DagShortestPaths` | O(V + E) | O(V) |
+| `FloydWarshall` | O(V³) | O(V²) |
+| `Johnson` | O(V · E log V) | O(V²) for the result |
+| `TopologicalSort` | O(V + E) | O(V) |
+| `StronglyConnectedComponents` | O(V + E) | O(V + E), reverse adjacency cached |
+| `WeaklyConnectedComponents` | O(V + E) | O(V + E), two-way adjacency cached |
+| `Search.*` (implicit graphs) | O((N + M) log N) for N nodes and M steps explored | O(N), or O(DenseSize) in dense mode |
+
+None of these algorithms recurse, so their stack use does not grow with the depth of the graph.
 
 ## Notes
 
-- Complexity assumes well-behaved hash distribution from the configured vertex comparer.
-- Memory usage is O(V + E) for directed graphs and O(V + E) for undirected graphs, with undirected adjacency storing each non-self edge in two vertex buckets.
+Complexity assumes a well-behaved hash distribution from the vertex comparer. Memory for a graph is O(V + E). An undirected graph stores two adjacency slots per non-self edge. The cached snapshot adds O(V + E) on top of the graph.

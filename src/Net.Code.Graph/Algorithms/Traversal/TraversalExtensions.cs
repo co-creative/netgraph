@@ -1,7 +1,8 @@
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Traversal;
 using Net.Code.Graph.Core;
 
-namespace Net.Code.Graph.Algorithms.Traversal;
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Breadth-first and depth-first traversal for directed and undirected graphs.

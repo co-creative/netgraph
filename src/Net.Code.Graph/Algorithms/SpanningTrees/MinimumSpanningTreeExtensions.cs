@@ -1,6 +1,8 @@
 using Net.Code.Graph.Abstractions;
 
-namespace Net.Code.Graph.Algorithms.SpanningTrees;
+using Net.Code.Graph.Algorithms.SpanningTrees;
+
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Minimum spanning tree algorithms for undirected graphs.

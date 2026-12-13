@@ -313,4 +313,98 @@ public sealed class DocumentationExamplesTests
 
         Assert.Equal(3, matching.Size);
     }
+
+    private readonly record struct RouteEdge(string Source, string Target, double Weight) : IEdge<string>;
+
+    private static DirectedAdjacencyGraph<string, RouteEdge> RouteMap() => Graph.CreateDirected<string, RouteEdge>(
+    [
+        new("A", "B", 2),
+        new("A", "C", 6),
+        new("B", "C", 2),
+        new("B", "D", 2),
+        new("C", "D", 2),
+        new("C", "E", 4),
+        new("D", "E", 1),
+        new("D", "F", 7),
+        new("E", "F", 1)
+    ]);
+
+    [Fact]
+    public void Shortest_paths_doc_route_example_matches()
+    {
+        var graph = RouteMap();
+
+        var route = graph.ShortestPath("A", "F", edge => edge.Weight);
+
+        Assert.NotNull(route);
+        Assert.Equal("A -> B -> D -> E -> F (cost 6)", route.ToString());
+        Assert.Equal(6d, route.Cost);
+        Assert.Equal(4, route.Edges.Count);
+
+        var fromWarehouse = graph.Dijkstra("A", edge => edge.Weight);
+        Assert.Equal(5d, fromWarehouse.DistanceTo("E"));
+        Assert.Equal("A -> B -> D (cost 4)", fromWarehouse.PathTo("D")!.ToString());
+    }
+
+    [Fact]
+    public void Tuple_edges_build_graphs_without_ceremony()
+    {
+        var directed = Graph.CreateDirected<int>([(1, 2), (2, 3), (1, 3)]);
+        var undirected = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
+
+        Assert.Equal(3, directed.EdgeCount);
+        Assert.Equal([1, 3], directed.ShortestPath(1, 3)!);
+        Assert.Equal(["a", "b", "c"], undirected.ShortestPath("a", "c")!);
+    }
+
+    [Fact]
+    public void Implicit_search_doc_example_matches()
+    {
+        string[] maze =
+        [
+            "S.#.....",
+            ".##.###.",
+            "....#...",
+            ".##...#E",
+        ];
+
+        var start = (X: 0, Y: 0);
+        var exit = (X: 7, Y: 3);
+
+        IEnumerable<(int X, int Y)> Moves((int X, int Y) p)
+        {
+            foreach (var (dx, dy) in new[] { (1, 0), (0, 1), (-1, 0), (0, -1) })
+            {
+                var (x, y) = (p.X + dx, p.Y + dy);
+                if (y >= 0 && y < maze.Length && x >= 0 && x < maze[y].Length && maze[y][x] != '#')
+                {
+                    yield return (x, y);
+                }
+            }
+        }
+
+        var result = Search.BreadthFirst(start, Moves, p => p == exit);
+
+        Assert.True(result.Found);
+        Assert.Equal(12, result.Cost);
+        Assert.Equal(13, result.Path.Count);
+        Assert.Equal((5, 3), result.Path[8]);
+    }
+
+    [Fact]
+    public void Quickstart_examples_match()
+    {
+        var graph = Graph.CreateDirected<int>([(1, 2), (1, 3), (2, 4)]);
+        Assert.Equal([1, 2, 3, 4], graph.BreadthFirst(1));
+        Assert.Equal([1, 2, 4], graph.ShortestPath(1, 4)!);
+
+        (int, int)[] jumps = [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)];
+        var result = Search.BreadthFirst(
+            (0, 0),
+            square => jumps
+                .Select(j => (square.Item1 + j.Item1, square.Item2 + j.Item2))
+                .Where(s => s.Item1 is >= 0 and < 8 && s.Item2 is >= 0 and < 8),
+            square => square == (7, 7));
+        Assert.Equal(6, result.Cost);
+    }
 }

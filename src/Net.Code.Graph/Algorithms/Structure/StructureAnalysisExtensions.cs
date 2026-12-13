@@ -1,7 +1,8 @@
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.Structure;
 using Net.Code.Graph.Core;
 
-namespace Net.Code.Graph.Algorithms.Structure;
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Structure analysis algorithms for directed graphs. All run in O(V + E) without recursion.

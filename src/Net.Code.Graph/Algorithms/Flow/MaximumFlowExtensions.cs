@@ -1,6 +1,8 @@
 using Net.Code.Graph.Abstractions;
 
-namespace Net.Code.Graph.Algorithms.Flow;
+using Net.Code.Graph.Algorithms.Flow;
+
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Maximum flow algorithms for directed graphs.

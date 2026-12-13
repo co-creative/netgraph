@@ -1,8 +1,9 @@
 using System.Numerics;
 using Net.Code.Graph.Abstractions;
+using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Core;
 
-namespace Net.Code.Graph.Algorithms.ShortestPaths;
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Shortest-path algorithms for directed and undirected graphs.

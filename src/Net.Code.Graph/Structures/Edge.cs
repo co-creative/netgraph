@@ -3,7 +3,21 @@ using Net.Code.Graph.Abstractions;
 namespace Net.Code.Graph.Structures;
 
 /// <summary>
-/// Default edge implementation for directed graphs.
+/// Default edge: a source and a target vertex, used by both directed and undirected graphs.
 /// </summary>
+/// <remarks>
+/// A tuple converts to an edge implicitly, so graphs can be written as <c>Graph.CreateDirected&lt;int&gt;([(1, 2), (2, 3)])</c>.
+/// </remarks>
 /// <typeparam name="TVertex">The vertex type.</typeparam>
-public readonly record struct Edge<TVertex>(TVertex Source, TVertex Target) : IEdge<TVertex>;
+/// <param name="Source">The source vertex.</param>
+/// <param name="Target">The target vertex.</param>
+public readonly record struct Edge<TVertex>(TVertex Source, TVertex Target) : IEdge<TVertex>
+{
+    /// <summary>Converts a (source, target) tuple to an edge.</summary>
+    /// <param name="edge">The tuple.</param>
+    public static implicit operator Edge<TVertex>((TVertex Source, TVertex Target) edge) => new(edge.Source, edge.Target);
+
+    /// <summary>Returns <c>Source -> Target</c>.</summary>
+    /// <returns>The edge as text.</returns>
+    public override string ToString() => $"{Source} -> {Target}";
+}

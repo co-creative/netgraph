@@ -1,7 +1,7 @@
 {
   "version": 1,
   "project": "Net.Code.Graph",
-  "lastUpdated": "2026-02-10",
+  "lastUpdated": "2026-12-13",
   "statusValues": [
     "not_started",
     "in_progress",
@@ -726,6 +726,85 @@
           "id": "P18.9",
           "title": "Document feasibility constraints for Hamiltonian and full isomorphism capabilities",
           "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": "P19",
+      "name": "Performance and Ergonomics Core",
+      "status": "in_progress",
+      "items": [
+        {
+          "id": "P19.1",
+          "title": "Retarget all projects to net11.0 via Directory.Build.props",
+          "status": "completed"
+        },
+        {
+          "id": "P19.2",
+          "title": "Add BenchmarkDotNet project with QuikGraph 2.5.0 comparisons and record a baseline",
+          "status": "completed"
+        },
+        {
+          "id": "P19.3",
+          "title": "Add frozen legacy oracles and randomized differential tests (4 vertex kinds, multigraphs)",
+          "status": "completed"
+        },
+        {
+          "id": "P19.4",
+          "title": "Id-indexed graph storage with cached CSR topology; graph-owned vertex comparer",
+          "status": "completed"
+        },
+        {
+          "id": "P19.5",
+          "title": "Port traversal, shortest paths and directed structure analysis to the core (iterative, generic costs)",
+          "status": "completed"
+        },
+        {
+          "id": "P19.6",
+          "title": "GraphPath, ShortestPath(source, target) with early exit, nullable DistanceTo",
+          "status": "completed"
+        },
+        {
+          "id": "P19.7",
+          "title": "Implicit search module (BFS, Dijkstra, A*; span writers; dense keys)",
+          "status": "completed"
+        },
+        {
+          "id": "P19.8",
+          "title": "Root-namespace extension methods and tuple-to-edge conversion",
+          "status": "completed"
+        },
+        {
+          "id": "P19.9",
+          "title": "Publish measured results in docs/PERFORMANCE.md (warm, cold, implicit)",
+          "status": "in_progress"
+        },
+        {
+          "id": "P19.10",
+          "title": "Port spanning trees, flow, undirected structure, measurements, ranking, coloring, matching and resilience to the core",
+          "status": "not_started"
+        },
+        {
+          "id": "P19.11",
+          "title": "Vertex and edge removal with tombstones",
+          "status": "not_started"
+        }
+      ]
+    },
+    {
+      "id": "P20",
+      "name": "Interactive Visualization",
+      "status": "not_started",
+      "items": [
+        {
+          "id": "P20.1",
+          "title": "One-command interactive viewer from the graph tool (self-contained HTML, no install)",
+          "status": "not_started"
+        },
+        {
+          "id": "P20.2",
+          "title": "Animated algorithm overlays (traversal, shortest path, components, ranking)",
+          "status": "not_started"
         }
       ]
     }

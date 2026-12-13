@@ -1,6 +1,8 @@
 using Net.Code.Graph.Abstractions;
 
-namespace Net.Code.Graph.Algorithms.Coloring;
+using Net.Code.Graph.Algorithms.Coloring;
+
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Coloring algorithms for undirected graphs.

@@ -1,7 +1,9 @@
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.Flow;
 
-namespace Net.Code.Graph.Algorithms.Resilience;
+using Net.Code.Graph.Algorithms.Resilience;
+
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Connectivity resilience metrics for undirected graphs.

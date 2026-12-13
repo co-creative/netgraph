@@ -1,6 +1,8 @@
 using Net.Code.Graph.Abstractions;
 
-namespace Net.Code.Graph.Algorithms.Matching;
+using Net.Code.Graph.Algorithms.Matching;
+
+namespace Net.Code.Graph;
 
 /// <summary>
 /// Matching algorithms for undirected graphs.
