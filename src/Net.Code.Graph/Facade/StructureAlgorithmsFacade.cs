@@ -1,3 +1,4 @@
+using Net.Code.Graph.Algorithms.Condensation;
 using Net.Code.Graph.Algorithms.Isomorphism;
 using Net.Code.Graph.Algorithms.Structure;
 
@@ -39,6 +40,41 @@ public sealed class StructureAlgorithmsFacade<TVertex, TEdge>
     /// <returns>Connected components result.</returns>
     public ConnectedComponentsResult<TVertex> StronglyConnectedComponents() =>
         _graph.StronglyConnectedComponents();
+
+    /// <summary>
+    /// Condenses every strongly connected component into one vertex.
+    /// </summary>
+    /// <returns>The components and the condensed graph.</returns>
+    public CondensationResult<TVertex, TEdge> Condensation() =>
+        _graph.Condensation();
+
+    /// <summary>
+    /// Builds the transitive closure, with an <see cref="Edge{TVertex}"/> for every pair joined by a path.
+    /// </summary>
+    /// <param name="cancellationToken">A token that cancels the computation.</param>
+    /// <returns>A new graph.</returns>
+    public DirectedAdjacencyGraph<TVertex, Edge<TVertex>> TransitiveClosure(CancellationToken cancellationToken = default) =>
+        _graph.TransitiveClosure(cancellationToken);
+
+    /// <summary>
+    /// Builds the transitive closure, keeping the original edges and creating the others with a factory.
+    /// </summary>
+    /// <param name="edgeFactory">Creates the edge for a pair the graph does not join directly.</param>
+    /// <param name="cancellationToken">A token that cancels the computation.</param>
+    /// <returns>A new graph.</returns>
+    public DirectedAdjacencyGraph<TVertex, TEdge> TransitiveClosure(
+        Func<TVertex, TVertex, TEdge> edgeFactory,
+        CancellationToken cancellationToken = default) =>
+        _graph.TransitiveClosure(edgeFactory, cancellationToken);
+
+    /// <summary>
+    /// Builds the transitive reduction of an acyclic graph.
+    /// </summary>
+    /// <param name="cancellationToken">A token that cancels the computation.</param>
+    /// <returns>A new graph with the edges of the reduction.</returns>
+    public DirectedAdjacencyGraph<TVertex, TEdge> TransitiveReduction(CancellationToken cancellationToken = default) =>
+        _graph.TransitiveReduction(cancellationToken);
+
     /// <summary>
     /// Determines whether this graph is isomorphic to another graph.
     /// </summary>

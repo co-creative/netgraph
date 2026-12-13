@@ -143,6 +143,8 @@ internal static partial class GraphCli
                         ([Argument("first", Description = "First graph file: GraphML, DOT or GML")] string first, [Argument("second", Description = "Second graph file, of the same kind (directed or undirected)")] string second, bool json = false) =>
                             runtime.RunIsomorphism(first, second, json))
                     .WithDescription("Test whether two graphs are isomorphic and print a vertex mapping.");
+
+                AddReachabilityCommands(run, runtime);
             })
             .WithDescription("Run algorithm scenarios.");
 

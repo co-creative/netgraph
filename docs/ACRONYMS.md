@@ -17,6 +17,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Closeness centrality](RANKING.md) | How near a vertex is to all others, from the inverse of its average distance. |
 | [Coloring](graph-theory/types-of-graphs.md) | A color for every vertex so that no edge joins two vertices of the same color. |
 | [Complete graph (Kₙ)](graph-theory/types-of-graphs.md) | A graph with an edge between every pair of its `n` vertices. |
+| [Condensation](STRUCTURE_ANALYSIS.md#condensation) | The acyclic graph that has one vertex for every strongly connected component of a directed graph. |
 | [Connected component](graph-theory/measurements-and-connectivity.md) | A largest group of vertices in which every vertex can reach every other. |
 | [Cut vertex (articulation point)](graph-theory/weak-points-and-matchings.md) | A vertex whose removal disconnects the graph. |
 | [Cycle](graph-theory/walks-paths-and-cycles.md) | A walk that ends where it started without repeating an edge or another vertex. |
@@ -44,6 +45,8 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Strongly connected component](graph-theory/walks-paths-and-cycles.md) | A largest group of vertices in a directed graph in which every vertex reaches every other along the arrows. |
 | [Topological order](graph-theory/walks-paths-and-cycles.md) | An order of the vertices of a directed graph in which every edge points forward. |
 | [Trail](graph-theory/walks-paths-and-cycles.md) | A walk that never repeats an edge. |
+| [Transitive closure](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | The graph with an edge from every vertex to every vertex it reaches. |
+| [Transitive reduction](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | The fewest edges of a directed acyclic graph that keep every vertex reaching the same vertices. |
 | [Tree](graph-theory/types-of-graphs.md) | A connected undirected graph without cycles. |
 | [Undirected graph](graph-theory/vertices-and-edges.md) | A graph whose edges have no direction. |
 | [Vertex (node)](graph-theory/vertices-and-edges.md) | One thing in a graph: a service, a person, a city, a task. |

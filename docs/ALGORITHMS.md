@@ -35,6 +35,9 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`TopologicalSort()`](STRUCTURE_ANALYSIS.md) | directed | – | order, or the vertices on and behind cycles | `O(V + E)` |
 | [`WeaklyConnectedComponents()`](STRUCTURE_ANALYSIS.md) | directed | – | components | `O(V + E)` |
 | [`StronglyConnectedComponents()`](STRUCTURE_ANALYSIS.md) | directed | – | components | `O(V + E)` |
+| [`Condensation()`](STRUCTURE_ANALYSIS.md#condensation) | directed | – | components and the acyclic graph between them | `O(V + E)` |
+| [`TransitiveClosure()`, `TransitiveClosure(edgeFactory)`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed | – | a new graph with an edge for every reachable pair | `O(V · E / 64 + V²)` |
+| [`TransitiveReduction()`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed, acyclic | – | a new graph with the fewest edges that keep reachability | `O(V · E / 64 + E log E)` |
 | [`ConnectedComponents()`](STRUCTURE_ANALYSIS.md) | undirected | – | components | `O(V + E)` |
 | [`ArticulationPoints()`, `Bridges()`, `AnalyzeConnectivity()`](STRUCTURE_ANALYSIS.md) | undirected | – | cut vertices, bridges | `O(V + E)` |
 | [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | undirected | – | path through every edge | `O(V + E)` |

@@ -1,6 +1,6 @@
 # Structure
 
-These methods describe how a graph is put together. On a directed graph they find a topological order and the weakly and strongly connected components. On an undirected graph they find the connected components, the cut vertices and bridges whose loss splits the graph, and Eulerian paths, which use every edge exactly once.
+These methods describe how a graph is put together. On a directed graph they find a topological order, the weakly and strongly connected components, the condensation of the strong components into an acyclic graph, the transitive closure and reduction, and Eulerian trails. On an undirected graph they find the connected components, the cut vertices and bridges whose loss splits the graph, and Eulerian paths, which use every edge exactly once.
 
 ```csharp
 using Net.Code.Graph;
@@ -23,6 +23,9 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 | `TopologicalSort()` | directed | `TopologicalSortResult<TVertex>`: `Order`, `HasCycle`, `CycleVertices`. |
 | `WeaklyConnectedComponents()` | directed | `ConnectedComponentsResult<TVertex>`: groups of vertices joined when edge directions are ignored. |
 | `StronglyConnectedComponents()` | directed | `ConnectedComponentsResult<TVertex>`: groups in which every vertex reaches every other along the arrows. |
+| `Condensation()` | directed | `CondensationResult<TVertex, TEdge>`: the strong components and the acyclic graph between them. |
+| `TransitiveClosure()`, `TransitiveClosure(edgeFactory)` | directed | `DirectedAdjacencyGraph`: an edge for every pair of vertices joined by a path. |
+| `TransitiveReduction()` | directed, acyclic | `DirectedAdjacencyGraph`: the fewest of the original edges that keep the same reachability. |
 | `ConnectedComponents()` | undirected | `ConnectedComponentsResult<TVertex>`: groups of vertices joined by a path. |
 | `ArticulationPoints()` | undirected | `IReadOnlyList<TVertex>`: the cut vertices. |
 | `Bridges()` | undirected | `IReadOnlyList<TEdge>`: the edges whose removal disconnects their endpoints. |
@@ -44,6 +47,50 @@ A graph with a cycle has no topological order. Then `HasCycle` is `true`, `Order
 
 Weak components treat every edge as two-way; strong components use Kosaraju's algorithm. A vertex with no edges is a component of its own. A strongly connected component with more than one vertex always contains a cycle, and every directed cycle lies inside one component. A self-loop is a cycle in a component of one vertex. Both methods visit vertices in the order they were added and edges in insertion order, so the result is the same on every run.
 
+## Condensation
+
+The condensation of a directed graph merges every strongly connected component into one vertex. Two components are joined by an edge when some edge of the original graph runs from one to the other, so the condensed graph shows how the cyclic knots of a graph depend on each other. It never has a cycle: a cycle between components would make them one component. `Condensation()` returns the components in the same order and with the same indexes as `StronglyConnectedComponents()`, which is a topological order of the condensed graph, so every condensed edge runs from a lower index to a higher one.
+
+`CondensationResult.Graph` is a directed graph whose vertices are the component indexes `0`, `1`, `2` and so on. Each of its edges is a `CondensedEdge<TEdge>` with `Source` and `Target` component indexes and the original edges it stands for in `Edges`, in insertion order. Edges inside a component, self-loops included, do not appear in the condensed graph. The weak components of a directed graph need no condensation of their own: no edge runs between two of them, so their condensed graph would have no edges.
+
+```csharp
+using Net.Code.Graph;
+
+var calls = Graph.CreateDirected<string>(
+    [("Parse", "Check"), ("Check", "Parse"), ("Check", "Emit"), ("Parse", "Emit"), ("Emit", "Write")]);
+
+var condensation = calls.Condensation();
+Console.WriteLine(condensation.ComponentCount); // 3
+Console.WriteLine(string.Join(", ", condensation.Components[0])); // Parse, Check
+Console.WriteLine(condensation.GetComponentIndex("Write")); // 2
+Console.WriteLine(string.Join(", ", condensation.Graph.Edges)); // 0 -> 1 (2 edges), 1 -> 2 (1 edge)
+```
+
+## Transitive closure and reduction
+
+The transitive closure answers "can `u` reach `v`?" for every pair at once: it has an edge from `u` to `v` whenever a path of at least one edge leads from `u` to `v`. A vertex on a cycle reaches itself, so it gets a self-loop. `TransitiveClosure()` returns a new graph of `Edge<TVertex>` values. `TransitiveClosure(edgeFactory)` keeps the graph's own edge type: where the graph already has an edge from `u` to `v` it reuses that edge object, and for every other pair it calls the factory. Edges come out grouped by source, both in vertex insertion order.
+
+The transitive reduction goes the other way. It keeps the fewest of the original edges that still let every vertex reach the same vertices, by leaving out every edge that a longer path makes redundant, and every parallel edge after the first. It is how a dependency graph with declared shortcuts is brought back to its direct dependencies. On a directed acyclic graph the reduction is unique. A graph with a cycle has several smallest subgraphs with the same reachability, so `TransitiveReduction()` throws `InvalidOperationException` instead of picking one; reduce the condensed graph instead, as the second half of the example shows.
+
+```csharp
+using Net.Code.Graph;
+
+var packages = Graph.CreateDirected<string>(
+    [("App", "Web"), ("Web", "Core"), ("App", "Core"), ("Core", "Json"), ("App", "Json")]);
+
+var direct = packages.TransitiveReduction();
+Console.WriteLine(string.Join(", ", direct.Edges.Select(edge => $"{edge.Source}->{edge.Target}"))); // App->Web, Web->Core, Core->Json
+
+var reach = packages.TransitiveClosure();
+Console.WriteLine(reach.EdgeCount); // 6
+
+var cyclic = Graph.CreateDirected<int>([(1, 2), (2, 1), (2, 3), (1, 3), (3, 4), (1, 4)]);
+var reduced = cyclic.Condensation().Graph.TransitiveReduction();
+Console.WriteLine(string.Join(", ", reduced.Edges.Select(edge => $"{edge.Source}->{edge.Target}"))); // 0->1, 1->2
+```
+
+QuikGraph rejects cyclic graphs for both operations. Net.Code.Graph computes the closure of any directed graph and rejects cycles only for the reduction; [decision 0010](../dev/decisions/0010-condensation-and-transitive-graphs.md) records why.
+
 ## Cut vertices, bridges and Eulerian paths
 
 Cut vertices and bridges come from Tarjan's low-link search, in one pass without recursion. Parallel edges are handled: two edges between the same vertices are never bridges, because each one backs up the other.
@@ -52,7 +99,7 @@ An Eulerian path uses every edge exactly once; an Eulerian circuit is one that e
 
 ## Complexity
 
-Every method on this page runs in `O(|V| + |E|)` time and memory.
+Every method on this page runs in `O(|V| + |E|)` time and memory, except the transitive closure and reduction. They keep one bit for every pair of components or vertices, so they take `O(V · E / 64)` time plus the size of the result, and `O(V² / 8)` bytes of memory; both accept a `CancellationToken`.
 
 ## See also
 
