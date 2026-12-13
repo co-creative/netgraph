@@ -48,6 +48,6 @@ Use an adapter-based optional package (`Net.Code.Graph.Msagl`) rather than coupl
 
 ## See Also
 
-- [Graphviz DOT Interop](GRAPHVIZ.md)
-- [GraphML Support](GRAPHML.md)
+- [Graphviz DOT Interop](../docs/GRAPHVIZ.md)
+- [GraphML Support](../docs/GRAPHML.md)
 - [ADR 0002](decisions/0002-msagl-bridge-package-boundary.md)

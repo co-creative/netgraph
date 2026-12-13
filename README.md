@@ -55,4 +55,4 @@ dotnet build
 dotnet test
 ```
 
-Net.Code.Graph is 0.x alpha software: the API can still change between versions, and every change in behaviour is recorded in [`docs/decisions/`](docs/decisions/).
+Net.Code.Graph is 0.x alpha software: the API can still change between versions, and every change in behaviour is recorded in [`dev/decisions/`](dev/decisions/).

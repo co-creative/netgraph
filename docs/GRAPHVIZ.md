@@ -13,6 +13,9 @@ The primary API consists of `DotSerializer.WriteDirected(...)`, `DotSerializer.W
 ## Example
 
 ```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Graphviz;
+
 var graph = Graph.FromEdges(
     new Edge<int>(1, 2),
     new Edge<int>(2, 3));
@@ -25,6 +28,8 @@ var dot = DotSerializer.WriteDirected(
         GraphName = "Routes",
         EdgeLabelSelector = edge => $"{edge.Source}->{edge.Target}"
     });
+
+Console.WriteLine(dot.StartsWith("digraph")); // True
 ```
 
 ## Output Rules
@@ -39,4 +44,3 @@ Blank or duplicate vertex ids raise `ArgumentException`, and invalid attribute p
 
 - [Graph CLI](GRAPH_CLI.md)
 - [GraphML Support](GRAPHML.md)
-- [MSAGL Bridge Boundary](MSAGL_BRIDGE.md)

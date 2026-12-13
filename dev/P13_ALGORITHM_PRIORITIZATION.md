@@ -8,8 +8,8 @@ Capture the selection rationale for the first `P13` algorithm slices.
    - `tests/QuikGraph.Tests/Algorithms/MaximumFlow/EdmondsKarpMaximumFlowAlgorithmTests.cs`
    - `tests/QuikGraph.Tests/Algorithms/ShortestPath/DagShortestPathAlgorithmTests.cs`
 2. Existing `Net.Code.Graph` roadmap and parity matrix:
-   - `docs/POST_MVP_PLAN.md`
-   - `docs/PARITY_MATRIX.md`
+   - `dev/POST_MVP_PLAN.md`
+   - `dev/PARITY_MATRIX.md`
 3. API ergonomics goals:
    - scenario-first entry points
    - explicit result objects

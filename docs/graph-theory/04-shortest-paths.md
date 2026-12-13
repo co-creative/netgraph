@@ -1,70 +1,116 @@
 # Shortest Paths
 
-What is the lowest-cost route from warehouse `A` to customer zone `F`, and how does that decision change when discounts or penalties introduce negative costs?
+What is the lowest-cost route from warehouse `A` to customer zone `F`, and how does the decision change when a discount or a penalty makes one leg cheaper, or even negative? Route cost drives fuel, delivery promises and pricing, so the answer has to be the cheapest route, not merely a good one.
 
-## Concept
+## The idea
 
-Shortest-path algorithms minimize total path cost, where cost is the sum of edge weights on a route. Single-source shortest path computes distances from one source to all reachable vertices, and point-to-point routing is then extracted from that result.
+In a weighted graph every edge has a cost, and the cost of a path is the sum of the costs of its edges. A shortest path between two vertices is a path with the lowest cost; there can be several with the same cost. In an unweighted graph every edge costs one, and the shortest path is the one with the fewest edges, which breadth-first search from [chapter 3](03-traversal-and-reachability.md) already finds.
 
-Dijkstra is optimal for non-negative weights and runs in `O((|V| + |E|) log |V|)` with a heap. Bellman-Ford handles negative weights and detects negative cycles with `O(|V| * |E|)` complexity. A-star (A*) uses `f(n) = g(n) + h(n)` and remains optimal when the heuristic `h` is admissible; when `h = 0`, it degenerates to Dijkstra.
+Dijkstra's algorithm finds the shortest paths from one source to every vertex when no edge cost is negative. It settles vertices in order of their distance from the source: it always takes the closest unsettled vertex next, and relaxes its edges, which means it lowers a neighbour's best known distance when the route through the settled vertex is cheaper. With a binary heap it runs in `O((|V| + |E|) log |V|)` time. When you only need the route to one target, it can stop as soon as that target is settled.
 
-## Model It with `Net.Code.Graph`
+A* (A-star) is Dijkstra with a sense of direction. Besides the cost so far, `g(n)`, it adds an estimate of the cost still to go, `h(n)`, and expands vertices in order of `f(n) = g(n) + h(n)`. When the estimate never overestimates (it is admissible), A* still returns a shortest path and usually settles far fewer vertices. With `h = 0` it is exactly Dijkstra.
+
+Bellman-Ford handles negative costs, such as a rebate on one leg. It relaxes every edge `|V| - 1` times, in `O(|V| · |E|)` time, and then checks once more: if any distance can still drop, the graph contains a negative cycle, a loop you could go round forever to make the cost as low as you like. Then no shortest path exists, and the algorithm says which vertices are involved.
+
+In the graph below, `A` and `F` are selected: the highlighted route is the cheapest, at a cost of 6. Click any other vertex to see its route from `A`, or click `A` again and then any target.
+
+```dot live from=A to=F height=400
+digraph RouteMap {
+  graph [label="Weighted routes with node heuristic 'h'"];
+
+  A [h=6];
+  B [h=4];
+  C [h=4];
+  D [h=2];
+  E [h=1];
+  F [h=0];
+
+  A -> B [weight=2];
+  A -> C [weight=6];
+  B -> C [weight=2];
+  B -> D [weight=2];
+  C -> D [weight=2];
+  C -> E [weight=4];
+  D -> E [weight=1];
+  D -> F [weight=7];
+  E -> F [weight=1];
+}
+```
+
+## Model it
+
+Put the cost on the edge type, and tell each algorithm how to read it with a selector. The type of the cost decides the type of the answer: `int` costs give `int` distances, `decimal` costs give `decimal` distances.
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
 
-readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
-
-var graph = Graph.CreateDirected<string, WeightedEdge>(
+var routes = Graph.CreateDirected<string, Route>(
 [
-    new("A", "B", 2),
-    new("A", "C", 6),
-    new("B", "C", 2),
-    new("B", "D", 2),
-    new("C", "D", 2),
-    new("C", "E", 4),
-    new("D", "E", 1),
-    new("D", "F", 7),
-    new("E", "F", 1)
+    new("A", "B", 2), new("A", "C", 6), new("B", "C", 2),
+    new("B", "D", 2), new("C", "D", 2), new("C", "E", 4),
+    new("D", "E", 1), new("D", "F", 7), new("E", "F", 1),
 ]);
+
+var cheapest = routes.ShortestPath("A", "F", route => route.Cost);
+Console.WriteLine(cheapest); // A -> B -> D -> E -> F (cost 6)
+Console.WriteLine(cheapest!.Edges.Count); // 4
+
+record Route(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
-This mirrors [`route-map.dot`](dot/route-map.dot), where `weight` attributes represent route cost.
+## Answer the question
 
-## Solve the Question
+When you need the distance to every zone, run Dijkstra once and ask the result. It knows which vertices are unreachable, and builds paths on demand:
 
-Ask for the cheapest route directly. The search stops as soon as `F` is settled:
+```csharp tab="C#"
+using Net.Code.Graph;
+
+var routes = Graph.CreateDirected<string, Route>(
+[
+    new("A", "B", 2), new("A", "C", 6), new("B", "C", 2),
+    new("B", "D", 2), new("C", "D", 2), new("C", "E", 4),
+    new("D", "E", 1), new("D", "F", 7), new("E", "F", 1),
+]);
+
+var fromWarehouse = routes.Dijkstra("A", route => route.Cost);
+Console.WriteLine(fromWarehouse.DistanceTo("E")); // 5
+Console.WriteLine(fromWarehouse.PathTo("D")); // A -> B -> D (cost 4)
+
+// A* with the estimates stored on the vertices of route-map.dot.
+var estimate = new Dictionary<string, int> { ["A"] = 6, ["B"] = 4, ["C"] = 4, ["D"] = 2, ["E"] = 1, ["F"] = 0 };
+var guided = routes.AStar("A", "F", route => route.Cost, vertex => estimate[vertex]);
+Console.WriteLine(guided.PathTo("F")); // A -> B -> D -> E -> F (cost 6)
+
+record Route(string Source, string Target, int Cost) : IEdge<string>;
+```
+
+```bash tab="Command line"
+graph run shortest-path --input route-map.dot --source A --target F
+graph run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h
+graph run shortest-path --input route-map.dot --source A --target F --algorithm bellman-ford --json
+```
+
+Now the rebate: the leg from `C` to `E` pays back 3. Dijkstra refuses negative costs, so ask Bellman-Ford, which also tells you whether the rebate created a loop with no lowest cost:
 
 ```csharp
-var route = graph.ShortestPath("A", "F", edge => edge.Weight);
-// route: A -> B -> D -> E -> F (cost 6); route.Edges lists the four legs
+using Net.Code.Graph;
+
+var routes = Graph.CreateDirected<string, Route>(
+[
+    new("A", "B", 2), new("A", "C", 6), new("B", "C", 2),
+    new("B", "D", 2), new("C", "D", 2), new("C", "E", -3),
+    new("D", "E", 1), new("D", "F", 7), new("E", "F", 1),
+]);
+
+var withRebate = routes.BellmanFord("A", route => route.Cost);
+Console.WriteLine(withRebate.HasNegativeCycle); // False
+Console.WriteLine(withRebate.PathTo("F")); // A -> B -> C -> E -> F (cost 2)
+
+record Route(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
-When you need distances to every zone, run Dijkstra once and query the result:
+The cheapest route now goes through `C`, at a total cost of 2. The commands above run the same algorithms on [route-map.dot](dot/route-map.dot), whose vertices carry the A* estimate as an attribute `h`. [Shortest paths](../SHORTEST_PATHS.md) in the library reference covers every option, including shortest paths in acyclic graphs and between all pairs of vertices.
 
-```csharp
-var fromWarehouse = graph.Dijkstra("A", edge => edge.Weight);
-var costToE = fromWarehouse.DistanceTo("E");   // 5
-var pathToD = fromWarehouse.PathTo("D");       // A -> B -> D (cost 4)
-```
+## Try it
 
-Use CLI to compare Dijkstra, A*, and Bellman-Ford quickly:
-
-```bash
- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm astar --heuristic-key h --json
- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm bellman-ford --json
-```
-
-In this library, Dijkstra and A* reject negative weights, while Bellman-Ford reports negative-cycle metadata.
-
-## Practice
-
-1. Increase `A -> C` weight in `route-map.dot` and re-run Dijkstra.
-2. Add a cheaper alternate edge and compare the returned path.
-3. Run Bellman-Ford and compare output shape with Dijkstra.
-
-Previous: [Traversal and Reachability](03-traversal-and-reachability.md)  
-Next: [CLI Practice Lab](05-cli-practice-lab.md)
-
+In the [playground](https://jhgbrt.github.io/graph/playground/?sample=route-map&from=A&to=F), change the weight of `A -> C` from 6 to 1. The route jumps to `A -> C -> D -> E -> F` with a cost of 5. Then make `C -> E` cost `-3`: the playground explains that Dijkstra needs non-negative weights, while the view still draws routes, because it switches to Bellman-Ford for graphs with negative weights. Add `E -> C [weight=1];` to create a loop with a total cost of −2 and see what happens to the routes.

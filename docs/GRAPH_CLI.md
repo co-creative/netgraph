@@ -1,7 +1,6 @@
 # Graph CLI
 
-`graph` is the first-party .NET tool for `Net.Code.Graph` graph workflows.
-It is implemented with the Cocona command-line interface (CLI) framework.
+`graph` is a command-line tool that reads graph files and inspects, converts, draws and analyses them, and opens them as an interactive page. It reads GraphML, DOT and GML. [Install](INSTALL.md) explains how to install it.
 
 ## Input and Output Support
 
@@ -10,21 +9,6 @@ Render outputs: DOT, SVG, PNG.
 Convert outputs: DOT.
 
 Algorithm scenarios are available through `graph run` for shortest path, traversal, topological sort, components, cut vertices, bridges, maximal matching, coloring, resilience, PageRank, and centrality.
-
-## Run from Source
-
-```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- --help
-```
-
-## Install as a Local Tool
-
-```bash
-dotnet pack src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -c Release
-dotnet new tool-manifest
-dotnet tool install --local --add-source src/Net.Code.Graph.Tool/bin/Release Net.Code.Graph.Tool
-dotnet tool run graph -- --help
-```
 
 ## Top-Level Commands
 

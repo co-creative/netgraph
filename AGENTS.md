@@ -78,7 +78,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - If a behavior cannot be tested immediately, document why in the PR/commit notes and add a clear follow-up test task.
 
 ## Suggested Execution Plan
-1. Write `docs/ARCHITECTURE.md` (modules, namespaces, package boundaries).
+1. Write `dev/ARCHITECTURE.md` (modules, namespaces, package boundaries).
 2. Replace placeholder `Class1` with core abstractions and graph types.
 3. Draft API for graph creation + BFS/DFS/Dijkstra/A*.
 4. Implement first algorithm slice and tests.
@@ -88,7 +88,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 ## Working Conventions for Agents
 - Preserve repository cleanliness and coherent commits.
 - Prefer small vertical slices: test -> API -> implementation -> refactor -> docs.
-- If behavior differs from QuikGraph, document rationale in `docs/decisions/`.
+- If behavior differs from QuikGraph, document rationale in `dev/decisions/`.
 - Do not introduce legacy TFMs or compatibility hacks unless explicitly requested.
 
 ## User Workflow Overrides (2026-02-10)
@@ -98,9 +98,9 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Ensure the implementation supports both value types and reference types for vertices and edges, including `(record) struct` and class-based models.
 - Commit after each completed phase before starting the next phase.
 - When new user instructions change workflow or constraints, update `AGENTS.md` in the same turn.
-- Maintain a JSON progress checklist at `docs/IMPLEMENTATION_CHECKLIST.json` and update task statuses as work advances.
-- Current priority after MVP completion is post-MVP planning and execution using `docs/POST_MVP_PLAN.md` and post-MVP phases in `docs/IMPLEMENTATION_CHECKLIST.json`.
-- Track the `graph` .NET console tool plan in `docs/GRAPH_TOOL_PLAN.md` with implementation phase `P16`.
+- Maintain a JSON progress checklist at `dev/IMPLEMENTATION_CHECKLIST.json` and update task statuses as work advances.
+- Current priority after MVP completion is post-MVP planning and execution using `dev/POST_MVP_PLAN.md` and post-MVP phases in `dev/IMPLEMENTATION_CHECKLIST.json`.
+- Track the `graph` .NET console tool plan in `dev/GRAPH_TOOL_PLAN.md` with implementation phase `P16`.
 - Include algorithm execution scenarios in `P16` (starting with `graph run shortest-path` on input GraphML files).
 - Keep CLI input format support for GraphML, DOT, and GML syntax (including algorithm scenarios).
 - Implement and maintain the `graph` tool command surface using Cocona.
@@ -114,7 +114,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - In those graph-theory tutorial openings, phrase questions in direct business language (for example route cost, outage impact, assignment optimization, resilience risk), avoiding meta phrasing such as "how can a team model..." or "how can we answer reachability questions".
 - For non-theory reference docs (for example CLI, API, architecture, release/process docs), prefer direct task-oriented introductions instead of forcing business-question framing.
 - When documentation introduces a concept and the CLI can reasonably support it, implement that CLI capability immediately in the same phase.
-- When a documented concept is not yet supported as a first-class core library API, add it explicitly to the implementation roadmap (`docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`).
+- When a documented concept is not yet supported as a first-class core library API, add it explicitly to the implementation roadmap (`dev/POST_MVP_PLAN.md` and `dev/IMPLEMENTATION_CHECKLIST.json`) and, in plain language without phase IDs, to the user-facing `docs/ROADMAP.md`.
 - Keep documentation consolidated with `docs/README.md` as the primary index, updating links as docs evolve.
 - Prefer collection-expression graph construction style in docs snippets (for example `Graph.CreateUndirected<T>([ ... ])` and `Graph.CreateDirected<TVertex, TEdge>([ ... ])`) instead of repetitive `AddEdge` setup.
 
@@ -126,8 +126,8 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 
 ## User Workflow Overrides (2026-12-13)
 - Target framework is `net11.0` for all projects, set once in `Directory.Build.props`.
-- Top priority: make `Net.Code.Graph` the best .NET graph library on two axes at once: measured performance and API ergonomics. Follow `docs/PERFORMANCE_BRIEF.md` (benchmarks first, then id-based cores, then implicit search) and record the outcome in `docs/IMPLEMENTATION_CHECKLIST.json` as phase `P19` (`P18` was already used for advanced theory algorithms).
-- Public API breaks are acceptable while the package is `0.x-alpha`; record every behavioural divergence in `docs/decisions/`.
+- Top priority: make `Net.Code.Graph` the best .NET graph library on two axes at once: measured performance and API ergonomics. Follow `dev/PERFORMANCE_BRIEF.md` (benchmarks first, then id-based cores, then implicit search) and record the outcome in `dev/IMPLEMENTATION_CHECKLIST.json` as phase `P19` (`P18` was already used for advanced theory algorithms).
+- Public API breaks are acceptable while the package is `0.x-alpha`; record every behavioural divergence in `dev/decisions/`.
 - No speed claim in README or package metadata without a BenchmarkDotNet result in `docs/` that backs it.
 - Replaced algorithm implementations stay available as test oracles (randomized differential tests) until the new core has proven parity.
 - Never push or publish packages to nuget.org without explicit user approval.
@@ -136,6 +136,12 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Build a super user-friendly graph visualization experience with a strong "wow" factor (interactive, animated, algorithm overlays), reachable from the `graph` tool with one command. Track it as phase `P20`.
 
 ## User Workflow Overrides (2026-12-13, website)
-- Publish documentation as a GitHub Pages site built by Jekyll from `docs/` (not the GitHub wiki), deployed by `.github/workflows/pages.yml` (Pages source: GitHub Actions).
+- Publish documentation as a GitHub Pages site built from `docs/` by the .NET site builder `src/Net.Code.Graph.Site` (not Jekyll, not the GitHub wiki), deployed by `.github/workflows/pages.yml` (Pages source: GitHub Actions). Navigation lives in `docs/site.json`; every page must be listed there or marked unlisted, and the build fails on any broken link or anchor.
 - The site's live demo is a Blazor WebAssembly playground (`src/Net.Code.Graph.Playground`, served at `/playground/`); keep its logic in plain, unit-tested classes and keep it reading files through the same internal readers (`src/Net.Code.Graph.Formats`) as the `graph` tool. `docs/index.md` is the landing page and must serve both as an introduction to graph theory and as library documentation; `docs/README.md` stays the documentation index.
 - The landing page carries the CLI install path (`docs/install.ps1`, `docs/install.sh`, wrapping `dotnet tool install --global Net.Code.Graph.Tool --prerelease`) and links to the NuGet packages. Track the site as checklist item `P15.5`.
+
+## User Workflow Overrides (2026-12-13, documentation)
+- `docs/` holds user-facing documentation only. Planning documents (`IMPLEMENTATION_CHECKLIST.json`, `POST_MVP_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `GRAPH_TOOL_PLAN.md`, `PERFORMANCE_BRIEF.md`, `PARITY_MATRIX.md`, `P13_ALGORITHM_PRIORITIZATION.md`, `RELEASE_CHECKLIST.md`) and architecture decision records (`dev/decisions/`) live in `dev/`, which the site does not publish.
+- User-facing pages never mention phase or checklist IDs (`P13`, `P19.10`), "MVP", or internal process; planned work is described in plain language in `docs/ROADMAP.md`. A user page may link to a decision record (the site builder turns links that leave `docs/` into GitHub links), but must state the fact itself.
+- Every ```csharp block in `docs/` is a complete program that compiles with `using Net.Code.Graph;` (plus a package namespace such as `Net.Code.Graph.Visualization` where needed); `DocumentationSnippetTests` compiles each one and checks `// expected output` comments. Mark deliberate excerpts ```csharp fragment.
+- ```dot live blocks render as interactive graph views with an "Open in playground" link; options: `view=`, `from=`, `to=`, `ask=`, `height=`, `bare`.

@@ -1,38 +1,29 @@
 # Quickstart
 
-This guide covers the most common `Net.Code.Graph` workflows with copy/paste-friendly examples.
+This page takes you from an empty project to the algorithms you will use most: building and changing a graph, traversal, shortest paths, search over graphs you never build, structure, spanning trees, flow and files. Every example is a complete program you can paste into a console app that references `Net.Code.Graph` ([Install](INSTALL.md) shows how).
 
-For concept-first learning, use `docs/graph-theory/README.md`.  
-For command-line usage, use `docs/GRAPH_CLI.md`.  
-For the full docs map, use `docs/README.md`.
+If you would rather click than type, the [playground](https://jhgbrt.github.io/graph/playground/) runs the same library in your browser and writes the C# for every question it answers. If graphs are new to you, start with the [graph theory course](graph-theory/README.md) instead.
 
-## Prerequisites
-
-```bash
-dotnet build
-dotnet test
-```
-
-## 1. Create a graph and run breadth-first traversal
+## Build a graph and walk it
 
 ```csharp
 using Net.Code.Graph;
 
 var graph = Graph.CreateDirected<int>([(1, 2), (1, 3), (2, 4)]);
 
-var bfs = graph.BreadthFirst(1);
-// bfs == [1, 2, 3, 4]
+var order = graph.BreadthFirst(1);
+// order == [1, 2, 3, 4]
 
 var hops = graph.ShortestPath(1, 4);
-// hops == [1, 2, 4]
+// hops == [1, 2, 4], hops.Cost == 2
 
 var into4 = graph.InEdges(4);
 // into4 == [(2, 4)]
 ```
 
-Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery.
+Edges written as `(source, target)` tuples convert to `Edge<T>`. Every algorithm is an extension method in the `Net.Code.Graph` namespace, and the same methods are also grouped under `graph.Algorithms()` for discovery in IntelliSense. Vertices can be any type with value equality: numbers, strings, records or record structs. [Modeling a graph](graph-theory/02-modeling-graphs-in-net-code-graph.md) explains how to choose.
 
-## 1b. Change a graph
+## Change a graph
 
 ```csharp
 using Net.Code.Graph;
@@ -48,19 +39,18 @@ graph.RemoveEdgeWhere(edge => edge.Source == "x"); // returns how many were remo
 
 Removing is cheap: entries are marked and the graph compacts itself once, before the next read. Results computed before a removal keep their answers. Removing several vertices or edges at once with `RemoveVertexWhere` or `RemoveEdgeWhere` costs one pass.
 
-## 2. Run shortest path (Dijkstra)
+## Find the cheapest route
+
+Give the edges a weight by declaring your own edge type, then pass a selector that reads it:
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
-
-readonly record struct WeightedEdge(int Source, int Target, double Weight) : IEdge<int>;
 
 var graph = Graph.CreateDirected<int, WeightedEdge>(
 [
     new(1, 2, 1),
     new(2, 3, 2),
-    new(1, 3, 10)
+    new(1, 3, 10),
 ]);
 
 var path = graph.ShortestPath(1, 3, edge => edge.Weight);
@@ -68,11 +58,15 @@ var path = graph.ShortestPath(1, 3, edge => edge.Weight);
 
 var fromOne = graph.Dijkstra(1, edge => edge.Weight);
 // fromOne.DistanceTo(3) == 3; null for vertices that cannot be reached
+
+readonly record struct WeightedEdge(int Source, int Target, double Weight) : IEdge<int>;
 ```
 
-The cost type follows the weight selector: an `int` weight gives `int` distances, a `decimal` weight gives `decimal` distances. See [Shortest Paths](SHORTEST_PATHS.md).
+The cost type follows the weight selector: an `int` weight gives `int` distances and a `decimal` weight gives `decimal` distances. Negative weights need Bellman-Ford, which also reports negative cycles. [Shortest paths](SHORTEST_PATHS.md) covers every algorithm, and the [shortest paths chapter](graph-theory/04-shortest-paths.md) shows them on a live graph.
 
-## 2b. Search a graph you never build
+## Search a graph you never build
+
+Some graphs are too large to build, or are only defined by a rule: the moves of a puzzle, the cells of a grid. Search them by giving a start, a function that lists the neighbours of a state and a goal:
 
 ```csharp
 using Net.Code.Graph;
@@ -89,93 +83,88 @@ var result = Search.BreadthFirst(
 // result.Cost == 6
 ```
 
-See [Implicit Search](IMPLICIT_SEARCH.md).
+[Implicit search](IMPLICIT_SEARCH.md) adds Dijkstra and A* over generated graphs.
 
-## 3. Analyze graph structure
+## Analyze structure
 
 ```csharp
 using Net.Code.Graph;
 
-var graph = Graph.CreateDirected<int>(
-[
-    new(1, 2),
-    new(2, 3),
-    new(4, 5)
-]);
+var graph = Graph.CreateDirected<int>([(1, 2), (2, 3), (4, 5)]);
 
-var components = graph.Algorithms().Structure().WeaklyConnectedComponents();
+var components = graph.WeaklyConnectedComponents();
 // components.ComponentCount == 2
+
+var order = graph.TopologicalSort();
+// order.HasCycle == false, order.Order == [1, 4, 2, 5, 3] or another valid order
 ```
 
-## 4. Build a minimum spanning forest
+Undirected graphs add cut vertices and bridges, the single points of failure of a network. [Structure analysis](STRUCTURE_ANALYSIS.md) lists every method, and the [weak points chapter](graph-theory/10-cut-vertices-bridges-and-matchings.md) shows them in a live graph.
+
+## Build a minimum spanning forest
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
-
-readonly record struct WeightedUndirectedEdge(int Source, int Target, double Weight) : IEdge<int>;
 
 var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>(
 [
     new(1, 2, 1),
     new(2, 3, 2),
-    new(1, 3, 5)
+    new(1, 3, 5),
 ]);
 
-var kruskal = graph.Algorithms().SpanningTrees().Kruskal(edge => edge.Weight);
-var prim = graph.Algorithms().SpanningTrees().Prim(edge => edge.Weight);
+var kruskal = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
+var prim = graph.PrimMinimumSpanningForest(edge => edge.Weight);
+// kruskal.TotalWeight == 3, kruskal.Edges holds 1 -- 2 and 2 -- 3
+
+readonly record struct WeightedUndirectedEdge(int Source, int Target, double Weight) : IEdge<int>;
 ```
 
-## 5. Compute max-flow / min-cut
+See [Minimum spanning trees](MINIMUM_SPANNING_TREES.md).
+
+## Compute a maximum flow
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
-
-readonly record struct CapacityEdge(int Source, int Target, double Capacity) : IEdge<int>;
 
 var graph = Graph.CreateDirected<int, CapacityEdge>(
 [
     new(1, 2, 3),
     new(1, 3, 2),
     new(2, 4, 3),
-    new(3, 4, 3)
+    new(3, 4, 3),
 ]);
 
-var flow = graph.Algorithms().Flow().EdmondsKarp(1, 4, edge => edge.Capacity);
+var flow = graph.EdmondsKarpMaxFlow(1, 4, edge => edge.Capacity);
 // flow.MaxFlow == 5
+
+readonly record struct CapacityEdge(int Source, int Target, double Capacity) : IEdge<int>;
 ```
 
-## 6. Write/read GraphML
+See [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md).
+
+## Read and write GraphML
 
 ```csharp
 using Net.Code.Graph;
 using Net.Code.Graph.Serialization.GraphMl;
 
-var graph = Graph.CreateDirected<int>(
-[
-    new(1, 2),
-    new(2, 3)
-]);
+var graph = Graph.CreateDirected<int>([(1, 2), (2, 3)]);
 
 var xml = GraphMlSerializer.WriteDirected(graph, value => value.ToString());
 var roundTripped = GraphMlSerializer.ReadDirected(xml, int.Parse);
 ```
 
-## 7. Write/read GraphML with data keys
+GraphML can also carry data on vertices and edges, such as labels and weights:
 
 ```csharp
 using System.Collections.Generic;
 using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Serialization.GraphMl;
-
-readonly record struct Vertex(string Id, string Label);
-readonly record struct LabeledEdge(Vertex Source, Vertex Target, string Kind) : IEdge<Vertex>;
 
 var graph = Graph.CreateDirected<Vertex, LabeledEdge>(
 [
-    new(new Vertex("n1", "Start"), new Vertex("n2", "End"), "road")
+    new(new Vertex("n1", "Start"), new Vertex("n2", "End"), "road"),
 ]);
 
 var xml = GraphMlSerializer.WriteDirected(
@@ -186,32 +175,32 @@ var xml = GraphMlSerializer.WriteDirected(
         DataKeys =
         [
             new GraphMlDataKey("nodeLabel", GraphMlDataKeyTarget.Node, "label"),
-            new GraphMlDataKey("edgeKind", GraphMlDataKeyTarget.Edge, "kind")
+            new GraphMlDataKey("edgeKind", GraphMlDataKeyTarget.Edge, "kind"),
         ],
         VertexDataSelector = vertex => new Dictionary<string, string> { ["nodeLabel"] = vertex.Label },
-        EdgeDataSelector = edge => new Dictionary<string, string> { ["edgeKind"] = edge.Kind }
+        EdgeDataSelector = edge => new Dictionary<string, string> { ["edgeKind"] = edge.Kind },
     });
 
 var read = GraphMlSerializer.ReadDirectedWithData<Vertex, LabeledEdge>(
     xml,
     (id, data) => new Vertex(id, data["nodeLabel"]),
     (source, target, data) => new LabeledEdge(source, target, data["edgeKind"]));
+
+readonly record struct Vertex(string Id, string Label);
+readonly record struct LabeledEdge(Vertex Source, Vertex Target, string Kind) : IEdge<Vertex>;
 ```
 
-## 8. Export Graphviz DOT (optional package)
+See [GraphML](GRAPHML.md) for the supported subset.
 
-Requires `Net.Code.Graph.Graphviz`.
+## Write Graphviz DOT
+
+The optional `Net.Code.Graph.Graphviz` package writes DOT, the input language of Graphviz:
 
 ```csharp
 using Net.Code.Graph;
 using Net.Code.Graph.Graphviz;
-using Net.Code.Graph.Structures;
 
-var graph = Graph.CreateDirected<int>(
-[
-    new(1, 2),
-    new(2, 3)
-]);
+var graph = Graph.CreateDirected<int>([(1, 2), (2, 3)]);
 
 var dot = DotSerializer.WriteDirected(
     graph,
@@ -219,47 +208,46 @@ var dot = DotSerializer.WriteDirected(
     new DotWriteOptions<int, Edge<int>>
     {
         GraphName = "Example",
-        EdgeLabelSelector = edge => $"{edge.Source}->{edge.Target}"
+        EdgeLabelSelector = edge => $"{edge.Source}->{edge.Target}",
     });
 ```
 
-## 9. Use the MSAGL bridge boundary (optional package)
+See [Graphviz DOT](GRAPHVIZ.md).
 
-Requires `Net.Code.Graph.Msagl` and an adapter implementation.
+## Show a graph
+
+The optional `Net.Code.Graph.Visualization` package writes the interactive graph view that the playground and `graph view` use, as one self-contained HTML file:
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Msagl;
-using Net.Code.Graph.Structures;
+using Net.Code.Graph.Visualization;
 
-var graph = Graph.CreateDirected<int>(
+var roads = Graph.CreateDirected<string, Road>(
 [
-    new(1, 2),
-    new(2, 3)
+    new("depot", "north", 4),
+    new("depot", "east", 2),
+    new("east", "north", 1),
 ]);
 
-var adapter = new MyMsaglAdapter();
-var native = MsaglBridge.ExportDirected(graph, value => value.ToString(), adapter);
+GraphView.Save(roads, "roads.html", new GraphViewOptions<string, Road>
+{
+    Title = "Delivery network",
+    EdgeWeight = road => road.Km,
+});
 
-var imported = MsaglBridge.ImportDirected<MyMsaglGraph, int, Edge<int>>(
-    native,
-    adapter,
-    int.Parse,
-    (source, target) => new Edge<int>(source, target));
+record Road(string Source, string Target, int Km) : IEdge<string>;
 ```
 
-## 10. Run the `graph` CLI
+[Interactive graph view](VISUALIZATION.md) describes what the page can do.
 
-Run from source:
+## Use the graph tool
+
+The `graph` tool runs the same algorithms on GraphML, DOT and GML files:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/social-network.dot --json
+graph inspect --input network.graphml --json
+graph run shortest-path --input network.graphml --source A --target C --algorithm dijkstra --json
+graph view network.graphml
 ```
 
-Run as installed tool:
-
-```bash
-graph inspect --input sample.graphml --json
-graph render --input sample.graphml --format svg --output sample.svg
-graph run shortest-path --input weighted.graphml --source A --target C --algorithm dijkstra --json
-```
+See [The graph tool](GRAPH_CLI.md) for every command.

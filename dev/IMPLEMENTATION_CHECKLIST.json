@@ -13,16 +13,16 @@
     "AGENTS.md",
     "docs/README.md",
     "docs/ARCHITECTURE.md",
-    "docs/IMPLEMENTATION_PLAN.md",
-    "docs/POST_MVP_PLAN.md",
-    "docs/PARITY_MATRIX.md",
-    "docs/P13_ALGORITHM_PRIORITIZATION.md",
+    "dev/IMPLEMENTATION_PLAN.md",
+    "dev/POST_MVP_PLAN.md",
+    "dev/PARITY_MATRIX.md",
+    "dev/P13_ALGORITHM_PRIORITIZATION.md",
     "docs/MAX_FLOW_MIN_CUT.md",
     "docs/GRAPHML.md",
     "docs/GRAPHVIZ.md",
     "docs/GRAPH_CLI.md",
     "docs/MSAGL_BRIDGE.md",
-    "docs/GRAPH_TOOL_PLAN.md",
+    "dev/GRAPH_TOOL_PLAN.md",
     "docs/graph-theory/README.md"
   ],
   "phases": [
@@ -48,7 +48,7 @@
         },
         {
           "id": "P0.4",
-          "title": "Add decision log scaffold in docs/decisions",
+          "title": "Add decision log scaffold in dev/decisions",
           "status": "completed"
         },
         {
@@ -909,7 +909,7 @@
     },
     {
       "id": "C5",
-      "title": "Record architecture tradeoffs as ADRs in docs/decisions",
+      "title": "Record architecture tradeoffs as ADRs in dev/decisions",
       "status": "in_progress"
     },
     {

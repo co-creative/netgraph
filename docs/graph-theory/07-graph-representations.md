@@ -1,33 +1,27 @@
 # Graph Representations
 
-As the network grows to millions of links, which representation keeps planning jobs within memory limits and overnight processing windows?
+As the network grows to millions of links, which representation keeps the nightly planning job within its memory limit and its processing window? The same graph can be stored in very different ways, and the choice decides both how much memory it takes and which questions are fast to answer.
 
-## Concept
+## The idea
 
-Representation is a performance decision with algorithm consequences. Adjacency lists store only existing edges and usually require `O(|V| + |E|)` space, which is ideal for sparse graphs. Adjacency matrices allocate `O(|V|^2)` space but allow direct `O(1)` edge lookup by index, which can help dense graphs or edge-existence-heavy workloads.
+Two representations cover almost every need. An adjacency list stores, for every vertex, the list of edges that leave it. It takes space in proportion to `|V| + |E|`, so it only pays for edges that exist, and it lists the neighbours of a vertex in time proportional to their number, its degree. An adjacency matrix is a `|V| × |V|` table with a mark in row `u`, column `v` when the edge `u -> v` exists. It answers "is there an edge from `u` to `v`?" in constant time, but it always takes `|V|²` cells, whether the graph has a hundred edges or a hundred million.
 
-`Net.Code.Graph` uses adjacency-list style structures (`DirectedAdjacencyGraph` and `UndirectedGraph`) because most production graphs are sparse and most core algorithms repeatedly enumerate neighbors.
-
-| Operation | Adjacency List | Adjacency Matrix |
+| Operation | Adjacency list | Adjacency matrix |
 |---|---|---|
-| Space | `O(|V| + |E|)` | `O(|V|^2)` |
-| Enumerate neighbors of `v` | `O(deg(v))` | `O(|V|)` |
-| Check edge `(u, v)` | `O(deg(u))` worst-case | `O(1)` |
+| Memory | `O(|V| + |E|)` | `O(|V|²)` |
+| List the neighbours of `v` | `O(deg(v))` | `O(|V|)` |
+| Check for the edge `(u, v)` | `O(deg(u))` | `O(1)` |
 
-## Model It with `Net.Code.Graph`
+The density of a graph, its number of edges divided by the most it could have, decides between them. Most real graphs are sparse: a road network with a million junctions has a few million roads, not a trillion. Most graph algorithms also spend their time listing neighbours. Both facts favour adjacency lists, and Net.Code.Graph uses them: `DirectedAdjacencyGraph` and `UndirectedGraph` store each vertex's edges in arrays indexed by an internal vertex number, which keeps traversals fast and memory predictable. [How graphs work](../GRAPH_MODEL.md) and [Performance](../PERFORMANCE.md) describe the layout and its measured cost.
+
+## Model it
+
+When a workload needs a matrix, for example to hand the graph to a numerical library, build one from the graph. Use the graph's own `VertexComparer` for anything keyed by vertex, so the matrix treats two vertices as equal exactly when the graph does:
 
 ```csharp
-using System;
-using System.Linq;
 using Net.Code.Graph;
 
-var graph = Graph.CreateDirected<string>(
-[
-    new("A", "B"),
-    new("A", "C"),
-    new("B", "D"),
-    new("C", "D")
-]);
+var graph = Graph.CreateDirected<string>([("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")]);
 
 var adjacency = graph.Vertices.ToDictionary(
     v => v,
@@ -44,28 +38,25 @@ foreach (var edge in graph.Edges)
 {
     matrix[indexByVertex[edge.Source], indexByVertex[edge.Target]] = 1;
 }
+
+var density = (double)graph.EdgeCount / (graph.VertexCount * (graph.VertexCount - 1));
+Console.WriteLine(string.Join(", ", adjacency["A"])); // B, C
+Console.WriteLine(density.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)); // 0.33
 ```
 
-Both dictionaries use `graph.VertexComparer`, so they treat two vertices as equal exactly when the graph does. The `StringComparer.Ordinal` passed to `OrderBy` only fixes the row and column order of the matrix.
+The `StringComparer.Ordinal` passed to `OrderBy` only fixes the order of the matrix rows and columns.
 
-## Solve the Question
+## Answer the question
 
-Use CLI to inspect candidate graphs and estimate sparsity before selecting internal strategy.
+Measure the density of your largest graphs before choosing a representation. Below a few percent, which is nearly every real network, keep adjacency lists. A matrix only pays off for small, dense graphs or workloads dominated by edge lookups. The `graph` tool reports the counts you need:
 
 ```bash
- inspect --input docs/graph-theory/dot/types-complete-k4.dot --json
- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
- convert --input docs/graph-theory/dot/dependency-dag.dot --to dot --output docs/graph-theory/dot/dependency-dag.normalized.dot
+graph inspect --input types-complete-k4.dot
+graph inspect --input dependency-dag.dot
 ```
 
-If density is low, adjacency-list structures are typically the right default. If density is high and direct edge existence dominates, matrix-style views may be justified for specific workloads.
+The complete graph [types-complete-k4.dot](dot/types-complete-k4.dot) has 4 vertices and 6 edges, the most an undirected graph on 4 vertices can have: a density of 1. The dependency graph [dependency-dag.dot](dot/dependency-dag.dot) has 5 vertices and 5 edges out of a possible 20, a density of 0.25.
 
-## Practice
+## Try it
 
-1. Compare `types-complete-k4.dot` with `dependency-dag.dot` using `inspect`.
-2. Estimate matrix fill ratio for both.
-3. Explain which representation you would prioritize and why.
-
-Previous: [Types of Graphs](06-types-of-graphs.md)  
-Next: [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md)
-
+Paste a graph of your own into the [playground](https://jhgbrt.github.io/graph/playground/) and compute its density from the counts in the status line: `edges / (vertices × (vertices − 1))` for a directed graph, twice that for an undirected one. Compare it with the [city routes](https://jhgbrt.github.io/graph/playground/?sample=city-routes): 26 connections between 18 cities, a density of about 0.17, and real rail networks are far sparser still.

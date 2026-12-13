@@ -136,11 +136,11 @@ Current implementation has expanded beyond MVP to include additional families su
 - Document algorithm preconditions (for example DAG requirement for topological sort).
 
 ## Performance Strategy
-- Keep big-O characteristics explicit in docs (`COMPLEXITY.md`).
+- Keep big-O characteristics explicit in docs ([`docs/COMPLEXITY.md`](../docs/COMPLEXITY.md)).
 - Index arrays by vertex id in kernels; hash vertices only at the API boundary.
 - Pass weight selectors and heuristics as generic struct parameters so loops are specialized.
 - No recursion in algorithms.
-- Back every speed claim with a BenchmarkDotNet report in `docs/benchmarks/` (`PERFORMANCE.md`).
+- Back every speed claim with a BenchmarkDotNet report in `docs/benchmarks/` ([`docs/PERFORMANCE.md`](../docs/PERFORMANCE.md)).
 
 ## Testing Architecture
 Test categories in `src/Net.Code.Graph.UnitTests`:
@@ -177,7 +177,7 @@ Benchmarks live in `src/Net.Code.Graph.Benchmarks` and compare against QuikGraph
 6. Harden docs, CI, and API governance.
 
 ## Decision Log Practice
-When architecture decisions have tradeoffs, capture a short ADR in `docs/decisions/` with:
+When architecture decisions have tradeoffs, capture a short ADR in `dev/decisions/` with:
 - Context
 - Decision
 - Consequences

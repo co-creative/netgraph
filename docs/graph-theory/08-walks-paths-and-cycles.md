@@ -1,76 +1,70 @@
-# Walks, Paths, and Cycles
+# Walks, Paths and Cycles
 
-Why is the release pipeline stuck in loops, and is there still a valid sequence of steps to reach production?
+Why is the release pipeline stuck in a loop, and is there still a valid sequence of steps that reaches production? A pipeline whose steps wait on each other in a circle never finishes, and the scheduler rarely says which steps form the circle. Finding the loop, and the steps that are not part of it, is the first step to fixing it.
 
-## Concept
+## The idea
 
-A walk allows repeated vertices and edges, a trail disallows repeated edges, and a path disallows repeated vertices. A directed cycle is a path that starts and ends at the same vertex. These distinctions matter because cycle-sensitive algorithms, such as topological sorting, are only valid when directed cycles are absent.
+A walk is a sequence of vertices in which each one is joined to the next by an edge. A walk may repeat vertices and edges as often as it likes. A trail is a walk that never repeats an edge, and a path is a walk that never repeats a vertex, so every path is a trail and every trail is a walk, but not the other way round. The length of each is the number of edges it uses, not the number of vertices.
 
-Length is measured in edges, not vertices. Every path is a trail and every trail is a walk, but not the reverse. In a directed acyclic graph, topological ordering exists because at least one vertex always has in-degree zero during elimination.
+A cycle is a walk of at least one edge that starts and ends at the same vertex without repeating any other vertex on the way. In a directed graph the cycle must follow the arrows. A graph without directed cycles is a directed acyclic graph (DAG), and only a DAG has a topological order: an order of its vertices in which every edge points forward. The reason is simple: on a cycle, every vertex would have to come before the vertex it points to, all the way round, which is impossible. Topological sorting therefore doubles as a cycle detector, and it can say which vertices it could not place: the vertices on a cycle, and every vertex that waits for one of them.
 
-Use [`dot/walks-and-cycles.dot`](dot/walks-and-cycles.dot) as the working example.
+To find all the cycles at once, look at strongly connected components: groups of vertices in which every vertex can reach every other vertex along the arrows. A component with more than one vertex always contains a cycle, and every directed cycle lies inside one component. In the graph below, the Cycles view colors the one component that loops, `A`, `B` and `C`; `D` and `E` are not on any cycle.
 
-## Model It with `Net.Code.Graph`
+```dot live view=cycles height=340
+digraph WalksAndCycles {
+  graph [label="Walk/path/cycle playground"];
+
+  A -> B [weight=1];
+  B -> C [weight=1];
+  C -> A [weight=1];
+  C -> D [weight=2];
+  D -> E [weight=1];
+}
+```
+
+## Model it
+
+The pipeline steps are vertices and "must run before" is the edge. A cycle in that graph is a set of steps that each wait for another step in the set:
 
 ```csharp
 using Net.Code.Graph;
 
-var graph = Graph.CreateDirected<string>(
-[
-    new("A", "B"),
-    new("B", "C"),
-    new("C", "A"),
-    new("C", "D"),
-    new("D", "E")
-]);
+var pipeline = Graph.CreateDirected<string>([("A", "B"), ("B", "C"), ("C", "A"), ("C", "D"), ("D", "E")]);
+
+var order = pipeline.TopologicalSort();
+Console.WriteLine(order.HasCycle); // True
+Console.WriteLine(string.Join(", ", order.CycleVertices.Order())); // A, B, C, D, E
 ```
 
-## Solve the Question
+The sort could not place any of the five steps: `A`, `B` and `C` wait for each other, and `D` and `E` wait for `C`. To tell the loop apart from the steps that are merely stuck behind it, look at the strongly connected components.
 
-First, test for cycle-sensitive scheduling feasibility:
+## Answer the question
 
-```csharp
-var topo = graph.Algorithms().Structure().TopologicalSort();
-if (topo.HasCycle)
+Find the loop and what lies outside it, then check that the goal is still reachable:
+
+```csharp tab="C#"
+using Net.Code.Graph;
+
+var pipeline = Graph.CreateDirected<string>([("A", "B"), ("B", "C"), ("C", "A"), ("C", "D"), ("D", "E")]);
+
+var loops = pipeline.StronglyConnectedComponents().Components.Where(component => component.Count > 1);
+foreach (var loop in loops)
 {
-    Console.WriteLine("Graph contains at least one directed cycle.");
+    Console.WriteLine(string.Join(" -> ", loop.Order())); // A -> B -> C
 }
+
+var toProduction = pipeline.ShortestPath("A", "E");
+Console.WriteLine(toProduction); // A -> B -> C -> D -> E (cost 4)
 ```
 
-Then test whether a specific route is still reachable:
-
-```csharp
-using Net.Code.Graph.Abstractions;
-
-readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
-
-var weighted = Graph.CreateDirected<string, WeightedEdge>(
-[
-    new("A", "B", 1),
-    new("B", "C", 1),
-    new("C", "A", 1),
-    new("C", "D", 2),
-    new("D", "E", 1)
-]);
-
-var result = weighted.Algorithms().ShortestPath().Dijkstra("A", edge => edge.Weight);
-var reachable = result.TryGetPath("E", out var path);
+```bash tab="Command line"
+graph run topological-sort --input walks-and-cycles.dot
+graph run components --input walks-and-cycles.dot --kind strong
+graph run shortest-path --input walks-and-cycles.dot --source A --target E
 ```
 
-CLI equivalent:
+The loop is `A`, `B` and `C`; breaking any one of its three edges makes the pipeline schedulable again. `E` can still be reached from `A`, so a valid sequence to production exists as soon as the loop is broken. The commands answer the same questions from [walks-and-cycles.dot](dot/walks-and-cycles.dot).
 
-```bash
- inspect --input docs/graph-theory/dot/walks-and-cycles.dot --json
- run shortest-path --input docs/graph-theory/dot/walks-and-cycles.dot --source A --target E --algorithm dijkstra --json
- run topological-sort --input docs/graph-theory/dot/walks-and-cycles.dot --json
-```
+## Try it
 
-## Practice
-
-1. Remove edge `C -> A` in `walks-and-cycles.dot`.
-2. Re-run topological-sort and shortest-path checks.
-3. Explain what changed in cycle feasibility versus reachability.
-
-Previous: [Graph Representations](07-graph-representations.md)  
-Next: [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md)
-
+Open the graph in the [playground with the topological order question](https://jhgbrt.github.io/graph/playground/?sample=walks-and-cycles&ask=order) and delete `C -> A [weight=1];`. The cycle report turns into an order, `A -> B -> C -> D -> E`, and the view's Layers view becomes available. Then switch to the [cycles question](https://jhgbrt.github.io/graph/playground/?sample=walks-and-cycles&ask=cycles) and add `E -> D;`: a second, shorter loop appears.

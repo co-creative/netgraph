@@ -1,55 +1,106 @@
-# Core Concepts
+# Vertices and Edges
 
-If the `Payments` service goes down, which customer-facing systems are impacted immediately and which are not affected at all? What is the fastest route to deliver an order across multiple warehouses and transit hubs? Which supplier-to-customer assignments maximize fulfilled demand without over-allocating any supplier?
+If the `Payments` service goes down, which customer-facing systems stop working, and which carry on? Before any algorithm can answer that, someone has to write down what depends on what. A graph is that written-down form: the services are its vertices, and each "needs" relation is an edge.
 
-Graph theory helps answer these kinds of business questions by modeling entities as vertices and relationships as edges, then applying algorithms that compute impact, route cost, reachability, structure, and optimal pairings.
+## The idea
 
-## Concept
+A graph `G = (V, E)` is a set of vertices `V` and a set of edges `E`. A vertex (also called a node) stands for one thing: a service, a person, a city, a task. An edge connects two vertices and stands for one relation between them. When the relation has a direction, such as "calls", "depends on" or "flows to", the graph is directed and each edge points from a source to a target, written `A -> B`. When the relation is mutual, such as "is friends with" or "is connected by road to", the graph is undirected and each edge is written `A -- B`.
 
-Graph theory models relationships with a graph `G = (V, E)`, where `V` is the set of vertices and `E` is the set of edges. A vertex (or node) represents an entity and an edge represents a relationship between two entities. If direction matters, use a directed edge (`A -> B`); if direction does not matter, use an undirected edge (`A -- B`).
+The two graphs below show the difference. The first is undirected: a friendship goes both ways, so the lines have no arrows. The second is directed: `WebApp` needs `Api`, but `Api` does not need `WebApp`. Click a vertex in either graph to see everything it can reach; in the directed graph, reaching only follows the arrows.
 
-A path is a sequence of connected vertices, and a cycle is a path that returns to its start. These definitions are not just vocabulary. They determine which algorithms are valid, whether solutions can exist, and how to interpret output. For example, topological sorting only applies to directed acyclic graphs, while connected-component analysis depends on directed versus undirected semantics.
+```dot live from=Alice height=340
+graph SocialNetwork {
+  graph [label="Undirected social connections"];
 
-## Model It with `Net.Code.Graph`
+  Alice -- Bob;
+  Alice -- Carol;
+  Bob -- Diana;
+  Carol -- Erin;
+  Diana -- Frank;
+  Erin -- Frank;
+}
+```
+
+```dot live from=WebApp height=340
+digraph DependencyDag {
+  graph [label="Directed acyclic dependency graph"];
+
+  WebApp -> Api;
+  WebApp -> Auth;
+  Api -> Domain;
+  Auth -> Domain;
+  Domain -> Persistence;
+}
+```
+
+Three more words appear on every page of this course. Two vertices joined by an edge are adjacent, and the edge is incident to both. The degree of a vertex is the number of edges that touch it; in a directed graph it splits into the in-degree (edges arriving) and the out-degree (edges leaving). A path is a sequence of vertices in which each one is joined to the next by an edge, and a cycle is a path that returns to where it started.
+
+These definitions decide which questions make sense. A build order only exists when the dependency graph has no cycle. Two people are in the same friend group when a path joins them, whichever way the edges were written, but a service is affected by an outage only when a path of dependencies leads to the failed service in the right direction. Getting the direction right is the first modeling decision you make, and the most consequential one.
+
+## Model it
+
+`Graph.CreateUndirected` and `Graph.CreateDirected` take the edges as a collection expression. With only vertex names, an edge is a `(source, target)` pair:
 
 ```csharp
 using Net.Code.Graph;
 
 var friendships = Graph.CreateUndirected<string>(
 [
-    new("Alice", "Bob"),
-    new("Alice", "Carol"),
-    new("Bob", "Diana"),
-    new("Carol", "Erin")
+    ("Alice", "Bob"),
+    ("Alice", "Carol"),
+    ("Bob", "Diana"),
+    ("Carol", "Erin"),
+    ("Diana", "Frank"),
+    ("Erin", "Frank"),
 ]);
 
 var dependencies = Graph.CreateDirected<string>(
 [
-    new("WebApp", "Api"),
-    new("Api", "Domain"),
-    new("Domain", "Persistence")
+    ("WebApp", "Api"),
+    ("WebApp", "Auth"),
+    ("Api", "Domain"),
+    ("Auth", "Domain"),
+    ("Domain", "Persistence"),
 ]);
+
+Console.WriteLine($"{friendships.VertexCount} people, {friendships.EdgeCount} friendships"); // 6 people, 6 friendships
+Console.WriteLine($"{dependencies.VertexCount} services, {dependencies.EdgeCount} dependencies"); // 5 services, 5 dependencies
 ```
 
-In both models, stable vertex identity and explicit edge meaning are essential. Algorithms rely on equality semantics, so identity should not shift after insertion.
+The vertices come from the edges, so you rarely add them yourself; `AddVertex` adds one that has no edges yet. Vertices are compared with their type's equality, so two strings with the same text are the same vertex. Keep vertex identity stable: if the value used as a vertex changes after it is added, the graph can no longer find it.
 
-## Solve the Question
+## Answer the question
 
-You can validate your mental model first with the command-line interface (CLI), then move to algorithm APIs.
+Which services does `WebApp` depend on, directly or through others? That is every vertex reachable from `WebApp` along the arrows, which a breadth-first traversal lists:
+
+```csharp
+using Net.Code.Graph;
+
+var dependencies = Graph.CreateDirected<string>(
+[
+    ("WebApp", "Api"),
+    ("WebApp", "Auth"),
+    ("Api", "Domain"),
+    ("Auth", "Domain"),
+    ("Domain", "Persistence"),
+]);
+
+var reached = dependencies.BreadthFirst("WebApp");
+Console.WriteLine(string.Join(", ", reached)); // WebApp, Api, Auth, Domain, Persistence
+Console.WriteLine(dependencies.OutDegree("WebApp")); // 2
+```
+
+The `graph` tool answers the same questions from a file. Download [social-network.dot](dot/social-network.dot) and [dependency-dag.dot](dot/dependency-dag.dot), then ask it to describe each graph:
 
 ```bash
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/social-network.dot --json
-dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
+graph inspect --input social-network.dot
+graph inspect --input dependency-dag.dot --json
 ```
 
-If `isDirected` and vertex/edge counts match expectation, your representation is ready for traversal, shortest path, and structure analysis.
+`inspect` reports whether the graph is directed and how many vertices and edges it has. When those numbers match what you meant to write down, the model is ready for the algorithms of the next chapters.
 
-For visual intuition, compare [`social-network.dot`](dot/social-network.dot) and [`dependency-dag.dot`](dot/dependency-dag.dot).
+## Try it
 
-## Practice
+Open the [social network in the playground](https://jhgbrt.github.io/graph/playground/?sample=social-network&ask=components) and add a person with no friends, such as a line `Grace;`. The playground now reports two components: everyone who is connected, and Grace on her own. Then add `Grace -- Frank;` and watch the second component disappear.
 
-1. Add one vertex and one edge to `social-network.dot`.
-2. Run `inspect` again and confirm the counts changed as expected.
-
-Next: [Modeling Graphs in .NET](02-modeling-graphs-in-net-code-graph.md)
-
+In the [dependency graph](https://jhgbrt.github.io/graph/playground/?sample=dependency-dag&ask=bfs&from=Auth), choose `Auth` as the start. Only `Domain` and `Persistence` are reachable: the arrows decide what an outage in each service can affect.

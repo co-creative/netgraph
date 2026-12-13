@@ -4,8 +4,8 @@
 Define the implementation roadmap after MVP completion (`P0`-`P9`) for `Net.Code.Graph`.
 
 This plan extends:
-- `docs/IMPLEMENTATION_PLAN.md` (MVP roadmap)
-- `docs/IMPLEMENTATION_CHECKLIST.json` (execution tracking)
+- `dev/IMPLEMENTATION_PLAN.md` (MVP roadmap)
+- `dev/IMPLEMENTATION_CHECKLIST.json` (execution tracking)
 - `AGENTS.md` (working constraints and phase workflow)
 
 ## Planning Principles
@@ -24,7 +24,7 @@ This plan extends:
 
 ### Deliverables
 1. This document.
-2. Post-MVP phases and items in `docs/IMPLEMENTATION_CHECKLIST.json`.
+2. Post-MVP phases and items in `dev/IMPLEMENTATION_CHECKLIST.json`.
 3. Updated operating instructions in `AGENTS.md`.
 
 ### Exit Criteria
@@ -37,7 +37,7 @@ This plan extends:
 2. Identify and codify intentional behavior differences.
 
 ### Deliverables
-1. Parity matrix document (`docs/PARITY_MATRIX.md`).
+1. Parity matrix document (`dev/PARITY_MATRIX.md`).
 2. Ported contract tests grouped by behavior category.
 3. ADRs for intentional divergences.
 

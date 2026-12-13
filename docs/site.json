@@ -74,7 +74,7 @@
       "searchWeight": 0.8,
       "title": "Reference",
       "pages": [
-        { "path": "ARCHITECTURE.md", "title": "Architecture" },
+        { "path": "GRAPH_MODEL.md", "title": "How graphs work" },
         { "path": "COMPLEXITY.md", "title": "Complexity" },
         { "path": "PERFORMANCE.md", "title": "Performance" },
         { "path": "LIBRARY_LANDSCAPE.md", "title": "Other graph libraries" },
@@ -85,5 +85,5 @@
       ]
     }
   ],
-  "unlisted": [ "benchmarks/*", "MSAGL_BRIDGE.md" ]
+  "unlisted": [ "benchmarks/*" ]
 }

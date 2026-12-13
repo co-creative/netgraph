@@ -35,10 +35,12 @@ var result = Search.BreadthFirst((0, 0), Moves, p => p == (7, 3));
 
 if (result.Found)
 {
-    Console.WriteLine(result.Cost);       // 12 steps
-    Console.WriteLine(result.Path.Count); // 13 cells, start and exit included
+    Console.WriteLine(result.Cost);       // 12
+    Console.WriteLine(result.Path.Count); // 13
 }
 ```
+
+The exit is 12 steps away, and the path lists 13 cells because it includes both the start and the exit.
 
 The target is a predicate, so "any exit", "any state where the puzzle is solved" or "the first node with property X" work the same way as one fixed node. Without a predicate the search explores everything reachable, and the result answers `CostTo(node)`, `PathTo(node)` and `Reached(node)` for every node it found.
 
@@ -46,7 +48,7 @@ The target is a predicate, so "any exit", "any state where the puzzle is solved"
 
 `Search.Dijkstra` takes neighbours as `(Node, Cost)` pairs. The cost type comes from those pairs, as with the graph algorithms: `int`, `long`, `double`, `decimal` and any other `INumber<T>` value type work. `Search.AStar` adds a heuristic that must never overestimate the remaining cost. With a consistent heuristic the first path to reach the target is optimal.
 
-```csharp
+```csharp fragment
 var route = Search.AStar(
     start,
     node => RoadsFrom(node),               // IEnumerable<(City Node, int Cost)>
@@ -57,6 +59,8 @@ var route = Search.AStar(
 C# infers `TCost` from the type that the neighbour function returns. A lambda that returns a collection expression, such as `city => [("Brussels", 56)]`, has no return type of its own, because a collection expression only takes the type its target gives it. The compiler then cannot infer the type arguments and reports error CS0411. Name the type arguments, or give the lambda an explicit return type:
 
 ```csharp
+using Net.Code.Graph;
+
 var roads = new Dictionary<string, (string To, int Km)[]>
 {
     ["Ghent"] = [("Brussels", 56), ("Antwerp", 60)],
@@ -74,6 +78,8 @@ var same = Search.Dijkstra(
     "Ghent",
     IEnumerable<(string, int)> (city) => roads.TryGetValue(city, out var next) ? [.. next] : [],
     isTarget: city => city == "Brussels");
+
+Console.WriteLine($"{route.Cost} and {same.Cost}"); // 56 and 56
 ```
 
 Typing only the lambda parameter, as in `(string city) => [...]`, is not enough, because the return type is still unknown. A local function or method with a declared return type, like `Moves` above, and a lambda that returns an array with a type, such as `new[] { ("Brussels", 56) }`, infer without help. Changing the `Search` signatures would not help: the language gives a collection expression no type of its own, so no overload can infer `TCost` from one.
@@ -85,6 +91,8 @@ Every step cost must be finite and non-negative; anything else throws `ArgumentO
 An `IEnumerable` neighbour function allocates an enumerator for every node it expands. For hot searches, write the neighbours into a span instead. The search lends you a buffer of `maxDegree` slots, and you return how many you filled:
 
 ```csharp
+using Net.Code.Graph;
+
 const int Side = 300;
 
 int Neighbors(int cell, Span<(int Node, double Cost)> destination)
@@ -98,6 +106,10 @@ int Neighbors(int cell, Span<(int Node, double Cost)> destination)
 }
 
 var result = Search.Dijkstra<int, double>(0, Neighbors, maxDegree: 4, isTarget: cell => cell == Side * Side - 1);
+Console.WriteLine(result.Path.Count); // 599
+
+// The terrain: every cell costs between 1 and 3 to enter.
+static double CostAt(int x, int y) => 1 + (x * 7 + y * 13) % 3;
 ```
 
 Returning more than `maxDegree` items throws `InvalidOperationException`; the buffer is never silently truncated.
@@ -106,7 +118,7 @@ Returning more than `maxDegree` items throws `InvalidOperationException`; the bu
 
 By default the search tracks nodes in a hash table that uses `SearchOptions.Comparer`, or the default comparer. When every node maps to a small integer, such as a cell index or an enumeration of states, set `DenseIndex` and `DenseSize`. The search then stores its state in flat arrays indexed by that integer and never hashes:
 
-```csharp
+```csharp fragment
 var options = new SearchOptions<int> { DenseIndex = cell => cell, DenseSize = Side * Side };
 var result = Search.Dijkstra<int, double>(0, Neighbors, maxDegree: 4, isTarget: cell => cell == Side * Side - 1, options: options);
 ```

@@ -1,24 +1,25 @@
 # Maximum Flow and Minimum Cut
 
-This document describes the max-flow/min-cut support added in Phase `P13`.
-
-## Supported Algorithm
-
-The current max-flow/min-cut implementation uses Edmonds-Karp on directed graphs.
+`EdmondsKarpMaxFlow` finds the maximum flow from a source to a sink in a directed graph whose edges have capacities, and the minimum cut that limits it. It uses the Edmonds-Karp algorithm and runs in `O(|V| · |E|²)` time. Capacities are `double` values.
 
 ## API
 
-```csharp
-var result = graph.Algorithms().Flow().EdmondsKarp(
-    source,
-    sink,
-    edge => edge.Capacity);
-```
-
-Or directly via extension:
+Call `graph.EdmondsKarpMaxFlow(source, sink, edge => edge.Capacity)`, or the same algorithm through the facade as `graph.Algorithms().Flow().EdmondsKarp(source, sink, edge => edge.Capacity)`:
 
 ```csharp
-var result = graph.EdmondsKarpMaxFlow(source, sink, edge => edge.Capacity);
+using Net.Code.Graph;
+
+var graph = Graph.CreateDirected<string, Pipe>(
+[
+    new("S", "A", 10), new("S", "B", 5), new("A", "B", 15),
+    new("A", "T", 4), new("B", "T", 10),
+]);
+
+var result = graph.EdmondsKarpMaxFlow("S", "T", edge => edge.Capacity);
+Console.WriteLine(result.MaxFlow); // 14
+Console.WriteLine(string.Join(", ", result.SourcePartition.Order())); // A, B, S
+
+record Pipe(string Source, string Target, double Capacity) : IEdge<string>;
 ```
 
 ## Preconditions

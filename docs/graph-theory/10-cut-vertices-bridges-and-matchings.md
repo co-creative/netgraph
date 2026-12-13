@@ -1,80 +1,80 @@
-# Cut Vertices, Bridges, and Matching
+# Weak Points and Matchings
 
-Which station or link failures would split the network, and which demand-supply pairings maximize assignments without endpoint conflicts?
+Which station or link failure would split the network in two, and how many suppliers can be paired with customers at once without promising any supplier twice? The first question is about risk: single points of failure deserve redundancy before anything else. The second is about capacity: an assignment that leaves pairs on the table costs real orders.
 
-## Concept
+## The idea
 
-A cut vertex (articulation point) is a vertex whose removal increases connected components, and a bridge is an edge with the same property. Both identify single points of failure. They are typically detected with depth-first search discovery and low-link values, where `low(to) > disc(v)` signals a bridge on tree edge `v -> to`.
+A cut vertex, also called an articulation point, is a vertex whose removal leaves the graph with more connected components than before. A bridge is an edge with the same property. Both are single points of failure: every path between the two sides runs through them. Depth-first search finds all of them in one pass, in `O(|V| + |E|)` time, by recording for every vertex the earliest vertex its subtree can reach without going back through its parent; a vertex whose children cannot reach above it holds them on.
 
-A matching is a set of edges with no shared endpoint. A maximal matching cannot be extended by one more compatible edge, while a maximum matching has the largest possible cardinality. This distinction is essential when capacity guarantees matter.
+In the graph below, the Weak points view marks the cut vertices and bridges. This graph is a tree, so every edge is a bridge and every vertex that is not a leaf is a cut vertex: removing `C` alone separates `D` and the `E`–`F` branch from the rest.
 
-Reference graphs: [`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot) and [`dot/matching-bipartite.dot`](dot/matching-bipartite.dot).
+```dot live view=weak height=320
+graph CutVertexBridge {
+  graph [label="Articulation points and bridges playground"];
 
-## Model It with `Net.Code.Graph`
+  A -- B;
+  B -- C;
+  C -- D;
+  C -- E;
+  E -- F;
+}
+```
+
+A matching is a set of edges of which no two share a vertex: each supplier is paired with at most one customer and each customer with at most one supplier. A maximal matching cannot be extended by adding another edge; a maximum matching has the largest possible number of edges. Every maximum matching is maximal, but not the other way round, and the difference is exactly the orders left on the table. A greedy algorithm, which takes any edge that still fits, finds a maximal matching quickly. The Hopcroft–Karp algorithm finds a maximum matching in a bipartite graph in `O(|E| √|V|)` time.
+
+In the graph below, suppliers `U1` to `U3` can each serve some of the customers `V1` to `V3`.
+
+```dot live height=300
+graph MatchingBipartite {
+  graph [label="Bipartite matching playground"];
+
+  U1 -- V1;
+  U1 -- V2;
+  U2 -- V2;
+  U2 -- V3;
+  U3 -- V1;
+}
+```
+
+## Model it
+
+Both questions use undirected graphs: a link fails in both directions, and a pairing is mutual.
 
 ```csharp
 using Net.Code.Graph;
 
-var resilienceGraph = Graph.CreateUndirected<string>(
-[
-    new("A", "B"),
-    new("B", "C"),
-    new("C", "D"),
-    new("C", "E"),
-    new("E", "F")
-]);
+var network = Graph.CreateUndirected<string>([("A", "B"), ("B", "C"), ("C", "D"), ("C", "E"), ("E", "F")]);
 
-var bipartite = Graph.CreateUndirected<string>(
-[
-    new("U1", "V1"),
-    new("U1", "V2"),
-    new("U2", "V2"),
-    new("U2", "V3"),
-    new("U3", "V1"),
-    new("U3", "V3")
-]);
+Console.WriteLine(string.Join(", ", network.ArticulationPoints().Order())); // B, C, E
+Console.WriteLine(network.Bridges().Count); // 5
 ```
 
-## Solve the Question
+## Answer the question
 
-Find fragile points and candidate pairings:
+Find the single points of failure, then compare a greedy assignment with the best possible one:
 
-```csharp
-var structure = resilienceGraph.Algorithms().Structure();
-var cutVertices = structure.ArticulationPoints();
-var bridges = structure.Bridges();
+```csharp tab="C#"
+using Net.Code.Graph;
 
-var matching = bipartite.Algorithms().Matching().GreedyMaximal();
+var network = Graph.CreateUndirected<string>([("A", "B"), ("B", "C"), ("C", "D"), ("C", "E"), ("E", "F")]);
+var weak = network.AnalyzeConnectivity();
+Console.WriteLine($"Cut vertices: {string.Join(", ", weak.ArticulationPoints.Order())}"); // Cut vertices: B, C, E
+
+var supply = Graph.CreateUndirected<string>([("U1", "V1"), ("U1", "V2"), ("U2", "V2"), ("U2", "V3"), ("U3", "V1")]);
+var greedy = supply.GreedyMaximalMatching();
+var best = supply.HopcroftKarpMaximumBipartiteMatching(vertex => vertex.StartsWith('U'));
+Console.WriteLine($"Greedy: {greedy.Size} pairs, best: {best.Size} pairs"); // Greedy: 2 pairs, best: 3 pairs
+Console.WriteLine(string.Join(", ", best.Edges.Select(e => $"{e.Source}-{e.Target}").Order())); // U1-V2, U2-V3, U3-V1
 ```
 
-When partition membership is known, use Hopcroft-Karp to compute a maximum bipartite matching:
-
-```csharp
-using System;
-
-var maximum = bipartite.Algorithms().Matching().HopcroftKarp(
-    vertex => vertex.StartsWith("U", StringComparison.Ordinal));
+```bash tab="Command line"
+graph run cut-vertices --input cut-vertex-bridge.dot
+graph run bridges --input cut-vertex-bridge.dot
+graph run maximal-matching --input matching-bipartite.dot
 ```
 
-In this example, vertices starting with `U` are treated as the left partition and `V` vertices as the right partition.
+The greedy matching takes `U1–V1` first, which leaves `U3` with no free customer; the maximum matching gives `V1` to `U3` instead and serves every supplier. Hopcroft–Karp needs to know which side each vertex is on, here every vertex whose name starts with `U`. The commands run on [cut-vertex-bridge.dot](dot/cut-vertex-bridge.dot) and [matching-bipartite.dot](dot/matching-bipartite.dot); the `graph` tool offers the greedy matching, so use the library when you need the maximum.
 
-Run equivalent CLI checks:
+## Try it
 
-```bash
- run cut-vertices --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
- run bridges --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
- run maximal-matching --input docs/graph-theory/dot/matching-bipartite.dot --json
- render --input docs/graph-theory/dot/matching-bipartite.dot --format svg --output docs/graph-theory/dot/matching-bipartite.svg
-```
-
-The CLI currently exposes greedy maximal matching as the command-line baseline. Use the core API for Hopcroft-Karp maximum matching when exact bipartite cardinality matters.
-
-## Practice
-
-1. Add an extra edge in `matching-bipartite.dot` that enables a larger matching.
-2. Re-run greedy matching and compare cardinality.
-3. Validate visually by rendering to SVG.
-
-Previous: [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md)  
-Next: [Advanced Concepts and Algorithm Roadmap](11-advanced-concepts-and-algorithm-roadmap.md)
-
+Open the [network in the playground](https://jhgbrt.github.io/graph/playground/?sample=cut-vertex-bridge&ask=weak) and add `A -- D;`. The cycle `A–B–C–D` now carries traffic around any single failure on it: `B` stops being a cut vertex, and the bridges on the loop disappear. Then open the [supplier graph](https://jhgbrt.github.io/graph/playground/?sample=matching-bipartite&ask=matching) and move the edge `U1 -- V1;` to the end of the text. The greedy matching now finds all three pairs: greedy results depend on the order of the input, maximum matchings do not.

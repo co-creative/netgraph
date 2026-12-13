@@ -1,53 +1,47 @@
-# Graph Theory Introduction
+# Graph Theory
 
-This subfolder is a practical introduction to graph theory using the `Net.Code.Graph` library and the `graph` CLI.
+Which supplier failure stops the most production lines? What is the cheapest delivery route this afternoon? Which build order never waits on a step that has not run? Questions like these share one structure, things and the connections between them, and graph theory is the mathematics of that structure. This course teaches it one question at a time.
 
-If you encounter unfamiliar shorthand (for example `BFS`, `DFS`, or `DAG`), use the repository-wide [Acronym Glossary](../ACRONYMS.md).
+## How the course works
 
-Use this guide when you want to learn concepts and immediately apply them in code and command-line workflows. The material is organized so each concept starts with a concrete business question, then explains the theory, then maps it to `Net.Code.Graph`, and finally solves the question with runnable code and command examples. Early chapters focus on core graph vocabulary and everyday algorithms. Later chapters expand into structural and advanced topics such as articulation points, matchings, graph measurements, and an implementation roadmap for additional algorithm families.
+Every chapter opens with a business question and follows the same four steps. It explains the idea behind the question in plain language, shows a live graph that you can click to watch the algorithm work, models the question with Net.Code.Graph, and answers it in C# and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://jhgbrt.github.io/graph/playground/): one change to the graph, and a question about what the change does to the answer.
 
-Work through each chapter with the same rhythm: read the question, run the provided code sample, run the CLI command against the DOT sample, then modify one edge or vertex and observe what changed. That loop makes each concept concrete and helps you build intuition that transfers to real production graphs.
+Every code example is a complete program, and the documentation's build compiles and runs each one and checks that it prints what its comments say. Copy any of them into a file, add the `Net.Code.Graph` package, and run it. You need no install at all to follow along: the live graphs and the playground run in the browser.
 
-## Learning Path
+## Chapters
 
-Follow this order for progressive learning: [Core Concepts](01-core-concepts.md), [Modeling Graphs in .NET](02-modeling-graphs-in-net-code-graph.md), [Traversal and Reachability](03-traversal-and-reachability.md), [Shortest Paths](04-shortest-paths.md), [CLI Practice Lab](05-cli-practice-lab.md), [Types of Graphs](06-types-of-graphs.md), [Graph Representations](07-graph-representations.md), [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md), [Graph Measurements and Connectivity](09-graph-measurements-and-connectivity.md), [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md), and [Advanced Concepts and Algorithm Roadmap](11-advanced-concepts-and-algorithm-roadmap.md).
+The first five chapters cover what everyone working with graphs uses daily, and the practice lab puts them together. The rest go deeper into structure and the algorithm families built on it.
 
-## Included DOT Examples
+1. [Vertices and edges](01-core-concepts.md): what a graph is, and how many people a rumour can reach.
+2. [Modeling a graph](02-modeling-graphs-in-net-code-graph.md): choosing vertex and edge types, and what makes two vertices the same.
+3. [Traversal and reachability](03-traversal-and-reachability.md): breadth-first and depth-first search, and the blast radius of an outage.
+4. [Shortest paths](04-shortest-paths.md): Dijkstra, A* and Bellman-Ford, and the cheapest delivery route.
+5. [Practice lab](05-cli-practice-lab.md): a short loop of looking, changing and asking again, in the playground and in a build pipeline.
+6. [Types of graphs](06-types-of-graphs.md): directed, weighted, complete, bipartite and acyclic graphs, and which algorithms rely on which.
+7. [Graph representations](07-graph-representations.md): adjacency lists and matrices, and keeping a large graph within its memory budget.
+8. [Walks, paths and cycles](08-walks-paths-and-cycles.md): why a pipeline gets stuck, and how to find the loop.
+9. [Measurements and connectivity](09-graph-measurements-and-connectivity.md): degree, eccentricity, centers and components, and where to place a hub.
+10. [Weak points and matchings](10-cut-vertices-bridges-and-matchings.md): single points of failure, and pairing suppliers with customers.
+11. [Beyond the basics](11-advanced-concepts-and-algorithm-roadmap.md): spanning trees, flow, ranking, distance tables and what comes next.
 
-This folder includes reusable DOT playgrounds for core graph concepts: [`dot/social-network.dot`](dot/social-network.dot) for undirected social links, [`dot/dependency-dag.dot`](dot/dependency-dag.dot) for DAG dependency flow, [`dot/route-map.dot`](dot/route-map.dot) for weighted shortest-path experiments, [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot) and [`dot/types-bipartite.dot`](dot/types-bipartite.dot) for graph-type exploration, [`dot/walks-and-cycles.dot`](dot/walks-and-cycles.dot) for cycle/path reasoning, and [`dot/cut-vertex-bridge.dot`](dot/cut-vertex-bridge.dot) with [`dot/matching-bipartite.dot`](dot/matching-bipartite.dot) for structure/matching exercises.
+## Sample graphs
 
-Later chapters also use these same files for advanced analysis so you can compare algorithm outputs on familiar graphs instead of constantly switching datasets.
+The chapters share a small set of graphs, so that you can compare the answers of different algorithms on a graph you already know. Each is a DOT file to download for the `graph` tool, and each opens in the playground.
 
-## Prerequisites
+| Graph | What it models | Open |
+|---|---|---|
+| [city-routes.dot](dot/city-routes.dot) | Train times between 18 European cities. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=city-routes) |
+| [social-network.dot](dot/social-network.dot) | Friendships between six people. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=social-network) |
+| [dependency-dag.dot](dot/dependency-dag.dot) | Dependencies between five services. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=dependency-dag) |
+| [route-map.dot](dot/route-map.dot) | Weighted routes with an A* estimate on every vertex. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=route-map) |
+| [walks-and-cycles.dot](dot/walks-and-cycles.dot) | A pipeline with a loop in it. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=walks-and-cycles) |
+| [types-complete-k4.dot](dot/types-complete-k4.dot) | The complete graph on four vertices. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=types-complete-k4) |
+| [types-bipartite.dot](dot/types-bipartite.dot) | A two-sided graph. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=types-bipartite) |
+| [cut-vertex-bridge.dot](dot/cut-vertex-bridge.dot) | A network held together by single links. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=cut-vertex-bridge) |
+| [matching-bipartite.dot](dot/matching-bipartite.dot) | Suppliers and the customers each can serve. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=matching-bipartite) |
 
-Install the .NET SDK (the repository targets `net11.0`), then build and test from the repo root:
+The [acronym glossary](../ACRONYMS.md) expands shorthand such as BFS, DFS and DAG.
 
-```bash
-dotnet build
-dotnet test
-```
+## Sources
 
-You can run the CLI directly from source:
-
-```bash
- --help
-```
-
-## First 2 Commands to Try
-
-```bash
- inspect --input docs/graph-theory/dot/social-network.dot --json
- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --json
-```
-
-## Topic Sources
-
-This expanded tutorial is aligned with the GeeksforGeeks graph-theory tutorial sequence and related concept pages:
-
-Key references are [Graph Theory Tutorial](https://www.geeksforgeeks.org/dsa/graph-theory-tutorial/), [Graph and its representations](https://www.geeksforgeeks.org/graph-and-its-representations/), [Walks, Trails, Paths, Cycles and Circuits](https://www.geeksforgeeks.org/walks-trails-paths-cycles-and-circuits-in-graph/), [Graph Measurements](https://www.geeksforgeeks.org/graph-measurements-length-distance-diameter-eccentricity-radius-center/), [Cut Vertices / Articulation Points](https://www.geeksforgeeks.org/dsa/articulation-points-or-cut-vertices-in-a-graph/), [Bridges in a graph](https://www.geeksforgeeks.org/bridge-in-a-graph/), and [Independent sets, vertex cover, and matching](https://www.geeksforgeeks.org/dsa/properties-of-a-graph-and-its-applications/).
-
-Additional conceptual coverage and algorithm taxonomy are cross-checked with Tutorialspoint's graph-theory index and linked pages:
-
-Supplementary Tutorialspoint references include the [Graph Theory Index](https://www.tutorialspoint.com/graph_theory/index.htm), [Graph Traversability](https://www.tutorialspoint.com/graph_theory/graph_theory_traversability.htm), [Graph Matchings](https://www.tutorialspoint.com/graph_theory/graph_theory_matchings.htm), [Floyd-Warshall Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_floydwarshall_algorithm.htm), [Johnson's Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_johnsons_algorithm.htm), [Prim's Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_prims_algorithm.htm), [Hopcroft-Karp Algorithm](https://www.tutorialspoint.com/graph_theory/graph_theory_hopcroftkarp_algorithm.htm), [Graph Coloring](https://www.tutorialspoint.com/graph_theory/graph_theory_graph_coloring.htm), [Graph Isomorphism](https://www.tutorialspoint.com/graph_theory/graph_theory_isomorphism.htm), [PageRank Centrality](https://www.tutorialspoint.com/graph_theory/graph_theory_page_rank_centrality.htm), and [Graph Connectivity](https://www.tutorialspoint.com/graph_theory/graph_theory_connectivity.htm).
-
-Continue with [Core Concepts](01-core-concepts.md).
+The order of topics follows the [GeeksforGeeks graph theory tutorial](https://www.geeksforgeeks.org/dsa/graph-theory-tutorial/) and its pages on [representations](https://www.geeksforgeeks.org/graph-and-its-representations/), [walks, trails, paths and cycles](https://www.geeksforgeeks.org/walks-trails-paths-cycles-and-circuits-in-graph/), [measurements](https://www.geeksforgeeks.org/graph-measurements-length-distance-diameter-eccentricity-radius-center/), [cut vertices](https://www.geeksforgeeks.org/dsa/articulation-points-or-cut-vertices-in-a-graph/) and [bridges](https://www.geeksforgeeks.org/bridge-in-a-graph/). Concepts are cross-checked against the [Tutorialspoint graph theory index](https://www.tutorialspoint.com/graph_theory/index.htm), including its pages on [traversability](https://www.tutorialspoint.com/graph_theory/graph_theory_traversability.htm), [matchings](https://www.tutorialspoint.com/graph_theory/graph_theory_matchings.htm), [coloring](https://www.tutorialspoint.com/graph_theory/graph_theory_graph_coloring.htm), [PageRank](https://www.tutorialspoint.com/graph_theory/graph_theory_page_rank_centrality.htm) and [connectivity](https://www.tutorialspoint.com/graph_theory/graph_theory_connectivity.htm).

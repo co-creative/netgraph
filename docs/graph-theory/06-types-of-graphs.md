@@ -1,64 +1,91 @@
 # Types of Graphs
 
-Is this workload a delivery sequence, a mutual relationship network, or a two-sided assignment, and which algorithm class should be used to avoid wrong business decisions?
+Is this workload a delivery sequence, a network of mutual relationships, or a two-sided assignment of people to shifts? The answer decides which algorithms apply. Run a build-order algorithm on a graph with a cycle, or a matching algorithm on a graph that is not two-sided, and you get an output that looks plausible and is wrong.
 
-## Concept
+## The idea
 
-Graph type is an algorithm constraint, not just a label. Directed graphs model one-way relations, undirected graphs model symmetric relations, weighted graphs introduce cost, complete graphs are maximally dense, bipartite graphs encode two disjoint sides, and a directed acyclic graph (DAG) guarantees no directed cycle.
+A graph's type is a promise about its structure, and every algorithm relies on some of those promises. The types below come up again and again; most real graphs are several at once.
 
-These distinctions determine which results are meaningful. Topological sort requires a DAG, minimum spanning trees require weighted undirected structure, and strong connectivity is a directed-graph property. Ignoring type can produce outputs that look plausible but are invalid for the business question.
+A directed graph has edges with a direction, for one-way relations such as dependencies, flows and links between web pages; an undirected graph has symmetric edges, for relations such as roads, cables and friendships. A weighted graph gives every edge a number, such as a cost, a distance or a capacity. A simple graph has no loops (edges from a vertex to itself) and at most one edge between two vertices; a multigraph allows several.
 
-## Model It with `Net.Code.Graph`
+A complete graph has an edge between every pair of vertices; the complete graph on `n` vertices, written `Kₙ`, has `n(n − 1)/2` edges and is as dense as a simple graph can be. A bipartite graph splits its vertices into two sides so that every edge runs between the sides, never within one: people and shifts, suppliers and customers, students and courses. A directed acyclic graph (DAG) is a directed graph without a directed cycle, which is exactly the kind of graph that has a valid order of work, such as a build order. A tree is a connected undirected graph without cycles; it has exactly one path between any two vertices and `|V| − 1` edges.
+
+The three graphs below are colored by the graph view's Coloring and Layers views. The complete graph needs four colors, because every vertex touches every other one. The bipartite graph needs only two, one for each side. The DAG is drawn in layers, each vertex below everything it depends on.
+
+```dot live view=coloring height=300
+graph CompleteK4 {
+  graph [label="Complete graph K4"];
+
+  A -- B;
+  A -- C;
+  A -- D;
+  B -- C;
+  B -- D;
+  C -- D;
+}
+```
+
+```dot live view=coloring height=300
+graph BipartiteExample {
+  graph [label="Bipartite graph with two partitions"];
+
+  U1 [partition="U"];
+  U2 [partition="U"];
+  U3 [partition="U"];
+  V1 [partition="V"];
+  V2 [partition="V"];
+  V3 [partition="V"];
+
+  U1 -- V1;
+  U1 -- V2;
+  U2 -- V2;
+  U2 -- V3;
+  U3 -- V1;
+}
+```
+
+```dot live view=layers height=340
+digraph DependencyDag {
+  graph [label="Directed acyclic dependency graph"];
+
+  WebApp -> Api;
+  WebApp -> Auth;
+  Api -> Domain;
+  Auth -> Domain;
+  Domain -> Persistence;
+}
+```
+
+## Model it
+
+The kind of graph you create states its type: `CreateDirected` or `CreateUndirected`, with or without a weighted edge type. Other properties, such as being acyclic, complete or bipartite, follow from the edges, so check them rather than assume them:
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
 
-var k4 = Graph.CreateUndirected<string>(
-[
-    new("A", "B"),
-    new("A", "C"),
-    new("A", "D"),
-    new("B", "C"),
-    new("B", "D"),
-    new("C", "D")
-]);
+var k4 = Graph.CreateUndirected<string>([("A", "B"), ("A", "C"), ("A", "D"), ("B", "C"), ("B", "D"), ("C", "D")]);
+var n = k4.VertexCount;
+Console.WriteLine(k4.EdgeCount == n * (n - 1) / 2); // True
 
-var dag = Graph.CreateDirected<string>(
-[
-    new("Build", "Test"),
-    new("Test", "Package"),
-    new("Package", "Deploy")
-]);
+var pipeline = Graph.CreateDirected<string>([("Build", "Test"), ("Test", "Package"), ("Package", "Deploy")]);
+Console.WriteLine(pipeline.TopologicalSort().HasCycle); // False
 
-readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
-var weighted = Graph.CreateDirected<string, WeightedEdge>(
-[
-    new("A", "B", 2),
-    new("B", "C", 1),
-    new("A", "C", 5)
-]);
+var sides = Graph.CreateUndirected<string>([("U1", "V1"), ("U1", "V2"), ("U2", "V2"), ("U2", "V3"), ("U3", "V1")]);
+Console.WriteLine(sides.GreedyColoring().ColorCount); // 2
 ```
 
-## Solve the Question
+A coloring with two colors proves that a graph is bipartite: the two colors are the two sides. A greedy coloring that needs more colors does not prove the opposite, because greedy coloring is not always optimal.
 
-Use inspection to validate type assumptions from files before selecting algorithms.
+## Answer the question
+
+Classify the workload by checking its properties, then pick the algorithm family that relies on them: a DAG gets a topological order, a bipartite graph gets a matching, a weighted undirected graph gets a minimum spanning tree. The `graph` tool checks the same properties on files; download [types-complete-k4.dot](dot/types-complete-k4.dot), [types-bipartite.dot](dot/types-bipartite.dot) and [dependency-dag.dot](dot/dependency-dag.dot):
 
 ```bash
- inspect --input docs/graph-theory/dot/types-complete-k4.dot --json
- inspect --input docs/graph-theory/dot/types-bipartite.dot --json
- inspect --input docs/graph-theory/dot/dependency-dag.dot --json
+graph inspect --input types-complete-k4.dot
+graph run coloring --input types-bipartite.dot
+graph run topological-sort --input dependency-dag.dot
 ```
 
-Then apply a type-specific algorithm. For example, run topological sorting on the DAG and matching on the bipartite graph.
+## Try it
 
-Relevant visuals: [`dot/types-complete-k4.dot`](dot/types-complete-k4.dot), [`dot/types-bipartite.dot`](dot/types-bipartite.dot), and [`dot/dependency-dag.dot`](dot/dependency-dag.dot).
-
-## Practice
-
-1. Add one edge inside the same partition in `types-bipartite.dot`.
-2. Re-render the graph and explain why it is no longer bipartite.
-
-Previous: [CLI Practice Lab](05-cli-practice-lab.md)  
-Next: [Graph Representations](07-graph-representations.md)
-
+Open the [bipartite graph in the playground](https://jhgbrt.github.io/graph/playground/?sample=types-bipartite&ask=coloring) and add an edge within one side, such as `U1 -- U2;`. The coloring now needs three colors: `U1`, `U2` and `V2` form a triangle, and a triangle can never be split into two sides. Then open the [dependency graph](https://jhgbrt.github.io/graph/playground/?sample=dependency-dag&ask=order), add `Persistence -> WebApp;`, and watch the topological order turn into a cycle report.

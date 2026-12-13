@@ -1,122 +1,158 @@
-# Advanced Concepts and Algorithm Roadmap
+# Beyond the Basics
 
-With baseline analytics already live, which next capability should be funded first for the highest business return: better routing, stronger risk analysis, influence ranking, or structural deduplication?
+With routes, dependencies and weak points under control, which capability pays off next: cheaper networks, higher throughput, better rankings, or full distance tables for planning? This chapter tours the algorithm families that answer those questions, each with the question it answers, a live graph or a short program, and where to read more.
 
-## Concept
+## Spanning trees: connect everything for the least cost
 
-Advanced graph theory extends the baseline toolkit into algorithm families with different feasibility profiles. Eulerian problems are often tractable under degree constraints, while Hamiltonian problems are generally hard and require constrained contracts. Connectivity can be quantified beyond components with edge and vertex connectivity metrics. Coloring supports conflict-aware allocation. Isomorphism supports structural deduplication but benefits from staged invariant-first workflows before full matcher APIs.
+Which links should a new fibre network lay so that every site is connected, at the lowest total cost? A spanning tree of a connected undirected graph is a subset of its edges that connects every vertex without forming a cycle; it always has `|V| − 1` edges. A minimum spanning tree is one whose total weight is as low as possible. Kruskal's algorithm adds edges from cheapest to most expensive, skipping any edge that would close a cycle; Prim's algorithm grows one tree outward from a start vertex, always adding the cheapest edge that reaches a new vertex. Both run in `O(|E| log |V|)` time. On a graph that is not connected, they return a minimum spanning forest: one tree per component.
 
-All-pairs shortest paths expand single-source routing into full distance maps, with Floyd-Warshall preferred for dense graphs and Johnson preferred for sparse graphs with possible negative edges but no negative cycles. Ranking metrics such as PageRank and centrality families convert topology into influence scores and should be exposed with explicit convergence and normalization semantics.
+The Spanning tree view below draws the cheapest set of connections that still links all eighteen cities.
 
-## Model It with `Net.Code.Graph`
+```dot live view=tree height=440
+graph CityRoutes {
+  graph [label="Approximate train times between European cities, in hours"];
 
-The library already exposes many advanced baselines, including articulation points, bridges, Eulerian analysis, greedy maximal and Hopcroft-Karp matching, Prim/Kruskal minimum spanning forest, Floyd-Warshall and Johnson all-pairs shortest paths, deterministic greedy coloring, edge and vertex connectivity, PageRank, and closeness/betweenness centrality.
-
-Use a weighted directed graph for all-pairs shortest paths:
-
-```csharp
-using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
-
-readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
-
-var weighted = Graph.CreateDirected<string, WeightedEdge>(
-[
-    new("A", "B", 2),
-    new("A", "C", 5),
-    new("B", "C", 1),
-    new("B", "D", 2),
-    new("C", "D", 1)
-]);
-
-var floyd = weighted.Algorithms().ShortestPath().FloydWarshall(edge => edge.Weight);
-var johnson = weighted.Algorithms().ShortestPath().Johnson(edge => edge.Weight);
+  Amsterdam -- Brussels [weight=2];
+  Amsterdam -- Cologne [weight=3];
+  Amsterdam -- Hamburg [weight=5];
+  Brussels -- Paris [weight=1.5];
+  Brussels -- Cologne [weight=2];
+  Brussels -- London [weight=2];
+  London -- Paris [weight=2.5];
+  Paris -- Lyon [weight=2];
+  Paris -- Strasbourg [weight=2];
+  Lyon -- Marseille [weight=1.7];
+  Lyon -- Geneva [weight=2];
+  Strasbourg -- Frankfurt [weight=2];
+  Strasbourg -- Zurich [weight=2.3];
+  Cologne -- Frankfurt [weight=1];
+  Frankfurt -- Munich [weight=3.3];
+  Frankfurt -- Berlin [weight=4];
+  Hamburg -- Berlin [weight=1.8];
+  Hamburg -- Copenhagen [weight=4.7];
+  Berlin -- Prague [weight=4.2];
+  Munich -- Vienna [weight=4];
+  Munich -- Zurich [weight=3.5];
+  Prague -- Vienna [weight=4];
+  Zurich -- Geneva [weight=2.7];
+  Zurich -- Milan [weight=3.3];
+  Geneva -- Milan [weight=4];
+  Marseille -- Milan [weight=6.5];
+}
 ```
-
-Use a bipartite undirected graph for maximum matching:
-
-```csharp
-using System;
-using Net.Code.Graph;
-
-var bipartite = Graph.CreateUndirected<string>(
-[
-    new("U1", "V1"),
-    new("U1", "V2"),
-    new("U2", "V2"),
-    new("U2", "V3"),
-    new("U3", "V1"),
-    new("U3", "V3")
-]);
-
-var maximum = bipartite.Algorithms().Matching().HopcroftKarp(
-    vertex => vertex.StartsWith("U", StringComparison.Ordinal));
-```
-
-Use an undirected graph for Eulerian and resilience analysis:
 
 ```csharp
 using Net.Code.Graph;
 
-var network = Graph.CreateUndirected<string>(
+var sites = Graph.CreateUndirected<string, Cable>(
 [
-    new("A", "B"),
-    new("B", "C"),
-    new("C", "A"),
-    new("C", "D"),
-    new("D", "A")
+    new("HQ", "North", 4), new("HQ", "East", 1), new("East", "North", 2),
+    new("North", "Lab", 5), new("East", "Lab", 8), new("Lab", "Depot", 3),
 ]);
 
-var eulerian = network.Algorithms().Structure().EulerianTraversal();
-var resilience = network.Algorithms().Resilience().Connectivity();
+var tree = sites.KruskalMinimumSpanningForest(cable => cable.Cost);
+Console.WriteLine($"{tree.Edges.Count} cables, total cost {tree.TotalWeight}"); // 4 cables, total cost 11
+
+record Cable(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
-Use ranking algorithms on relationship flow graphs:
+[Minimum spanning trees](../MINIMUM_SPANNING_TREES.md) covers both algorithms and their options.
+
+## Flow: how much can get through
+
+How many parcels per hour can travel from the warehouse to the store, when every road has a capacity? A flow network is a directed graph whose edges have capacities. The maximum flow from a source to a sink is the most that can travel through it per unit of time without exceeding any capacity, and the max-flow min-cut theorem says that it equals the total capacity of the cheapest set of edges whose removal disconnects the sink: the bottleneck. The Edmonds–Karp algorithm finds both in `O(|V| · |E|²)` time.
 
 ```csharp
 using Net.Code.Graph;
 
-var influence = Graph.CreateDirected<string>(
+var roads = Graph.CreateDirected<string, Road>(
 [
-    new("Landing", "Signup"),
-    new("Landing", "Docs"),
-    new("Docs", "Signup"),
-    new("Signup", "Checkout"),
-    new("Docs", "Checkout")
+    new("Warehouse", "A", 10), new("Warehouse", "B", 5), new("A", "B", 15),
+    new("A", "Store", 4), new("B", "Store", 10),
 ]);
 
-var pageRank = influence.Algorithms().Ranking().PageRank();
-var centrality = influence.Algorithms().Ranking().CentralityMetrics();
+var flow = roads.EdmondsKarpMaxFlow("Warehouse", "Store", road => road.Capacity);
+Console.WriteLine(flow.MaxFlow); // 14
+Console.WriteLine(string.Join(", ", flow.MinCutEdges.Select(r => $"{r.Source}->{r.Target}").Order())); // A->Store, B->Store
+
+record Road(string Source, string Target, double Capacity) : IEdge<string>;
 ```
 
-Roadmap emphasis is now on richer witnesses, stronger variants, and explicit contracts for hard classes such as Hamiltonian and full isomorphism workflows. Track these in `docs/POST_MVP_PLAN.md` and `docs/IMPLEMENTATION_CHECKLIST.json`.
+[Maximum flow and minimum cut](../MAX_FLOW_MIN_CUT.md) explains the result in detail.
 
-## Solve the Question
+## Ranking: which vertices matter most
 
-Use this decision flow when prioritizing advanced analytics:
+Which pages of a site, or which accounts in a network, carry the most influence? PageRank scores a vertex by the scores of the vertices that point to it, divided among their outgoing edges, as if a random visitor followed links and occasionally jumped to a random page. Closeness centrality scores a vertex by how near it is to all others, and betweenness centrality by how many shortest paths pass through it. In the Influence view below, size and warmth follow PageRank: `Signup` and `Checkout` collect the flow of the whole site.
 
-1. Start from the business outcome: global routing quality, assignment optimality, resilience threshold, or influence ranking.
-2. Choose the simplest algorithm family that still provides the required contract.
-3. Validate output on representative sparse and dense graphs before standardizing.
+```dot live view=influence height=340
+digraph Site {
+  graph [label="Links between the pages of a web shop"];
 
-Use CLI for fast operational checks:
-
-```bash
- run shortest-path --input docs/graph-theory/dot/route-map.dot --source A --target F --algorithm dijkstra --json
- run pagerank --input docs/graph-theory/dot/social-network.dot --json
- run centrality --input docs/graph-theory/dot/social-network.dot --json
- run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
- run maximal-matching --input docs/graph-theory/dot/matching-bipartite.dot --json
+  Landing -> Signup;
+  Landing -> Docs;
+  Landing -> Pricing;
+  Docs -> Signup;
+  Pricing -> Signup;
+  Signup -> Checkout;
+  Docs -> Checkout;
+  Checkout -> Landing;
+}
 ```
 
-For advanced scenarios such as Floyd-Warshall/Johnson, Hopcroft-Karp maximum matching, and Eulerian traversal, use the core library APIs shown above.
+```csharp
+using Net.Code.Graph;
 
-## Practice
+var site = Graph.CreateDirected<string>(
+[
+    ("Landing", "Signup"), ("Landing", "Docs"), ("Landing", "Pricing"), ("Docs", "Signup"),
+    ("Pricing", "Signup"), ("Signup", "Checkout"), ("Docs", "Checkout"), ("Checkout", "Landing"),
+]);
 
-1. Pick one dense graph and one sparse graph from your domain, then justify Floyd-Warshall versus Johnson and validate both on the same data.
-2. Compare greedy maximal matching with Hopcroft-Karp maximum matching on one bipartite workload and quantify the difference in cardinality.
-3. Run Eulerian traversal and resilience metrics on one operational network and explain how each output informs a different decision.
+var rank = site.PageRank();
+Console.WriteLine(rank.Scores.MaxBy(pair => pair.Value).Key); // Checkout
+```
 
-Previous: [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md)  
-Back to overview: [Graph Theory Introduction](README.md)
+`Checkout` ranks highest here: both `Signup` and `Docs` lead to it, and `Signup` itself collects three links. `Landing` follows close behind, because `Checkout` passes all its score back to it. `CentralityMetrics` computes closeness and betweenness in one call, and the `graph run pagerank` and `graph run centrality` commands do the same from a file.
 
+## All pairs: the full distance table
+
+How long does it take between every pair of depots, for a planning tool that needs the whole table? Running Dijkstra from every vertex works, but two algorithms compute the table directly. Floyd–Warshall considers every vertex in turn as a possible stop between every pair, in `O(|V|³)` time, which suits small or dense graphs. Johnson's algorithm reweights the edges so that none is negative, then runs Dijkstra from every vertex, which is faster on large sparse graphs. Both accept negative edges and report negative cycles.
+
+```csharp
+using Net.Code.Graph;
+
+var depots = Graph.CreateDirected<string, Leg>(
+[
+    new("A", "B", 2), new("A", "C", 5), new("B", "C", 1), new("B", "D", 2), new("C", "D", 1),
+]);
+
+var table = depots.FloydWarshall(leg => leg.Hours);
+Console.WriteLine(table.DistanceBetween("A", "D")); // 4
+Console.WriteLine(string.Join(" -> ", table.PathBetween("A", "D")!)); // A -> B -> D
+
+record Leg(string Source, string Target, int Hours) : IEdge<string>;
+```
+
+## Eulerian paths and coloring
+
+Can an inspector walk every street of a district exactly once? An Eulerian trail uses every edge exactly once, and an Eulerian circuit also returns to its start. Unlike most questions about visiting things, this one is easy: a connected undirected graph has an Eulerian circuit when every vertex has even degree, and an Eulerian trail when exactly zero or two vertices have odd degree. Coloring assigns each vertex a color so that adjacent vertices differ, which schedules meetings that share attendees into different slots, or assigns frequencies to transmitters that would interfere.
+
+```csharp
+using Net.Code.Graph;
+
+var streets = Graph.CreateUndirected<string>([("A", "B"), ("B", "C"), ("C", "A"), ("C", "D"), ("D", "A")]);
+
+var walk = streets.EulerianTraversal();
+Console.WriteLine($"{walk.HasEulerianPath}, {walk.HasEulerianCircuit}"); // True, False
+Console.WriteLine(streets.GreedyColoring().ColorCount); // 3
+```
+
+`A` and `C` each have three streets, an odd number, so an inspector can walk every street once, but only from `A` to `C` or back. Greedy coloring is fast but not always optimal; finding the fewest colors is hard in general.
+
+## What comes next
+
+Some famous problems are hard in a precise sense: no algorithm is known that solves every instance quickly. Deciding whether a graph has a Hamiltonian cycle, which visits every vertex exactly once, is one of them, and so is finding the smallest number of colors. Deciding whether two graphs are the same up to renaming, graph isomorphism, sits in between. These need explicit contracts, such as time limits and partial answers, before they belong in a library; [What's next](../ROADMAP.md) lists them with the other algorithm families still to come.
+
+## Try it
+
+Open the [city network with the spanning tree question](https://jhgbrt.github.io/graph/playground/?sample=city-routes&ask=tree) and lower the weight of `Marseille -- Milan` to 1. The tree swaps a route through Lyon or Geneva for the new cheap link. Then try the [PageRank question on the social network](https://jhgbrt.github.io/graph/playground/?sample=social-network&ask=rank) and add a few friends for Erin: watch her climb.

@@ -8,7 +8,7 @@ This plan is aligned with:
 - `docs/ARCHITECTURE.md`
 - `D:\dev\jhgbrt\QuikGraph\SUMMARY.md`
 
-Post-MVP roadmap is maintained in `docs/POST_MVP_PLAN.md`.
+Post-MVP roadmap is maintained in `dev/POST_MVP_PLAN.md`.
 
 ## Delivery Principles
 1. Work in pragmatic TDD slices: red -> green -> refactor.
@@ -44,7 +44,7 @@ Post-MVP roadmap is maintained in `docs/POST_MVP_PLAN.md`.
 1. Folder layout from `docs/ARCHITECTURE.md`.
 2. Replacement of placeholder types in `src/Net.Code.Graph`.
 3. Test folder segmentation in `src/Net.Code.Graph.UnitTests`.
-4. Initial decision log folder: `docs/decisions/`.
+4. Initial decision log folder: `dev/decisions/`.
 
 ### Acceptance Criteria
 1. Build succeeds.

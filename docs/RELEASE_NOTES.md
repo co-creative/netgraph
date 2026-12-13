@@ -2,11 +2,11 @@
 
 ## 0.1.0-alpha.2
 
-The edge and graph interfaces and the concrete graphs (`IEdge<TVertex>`, the read-only and mutable directed and undirected graph interfaces, `Edge<TVertex>`, `DirectedAdjacencyGraph` and `UndirectedGraph`) move from `Net.Code.Graph.Abstractions` and `Net.Code.Graph.Structures` to the root `Net.Code.Graph` namespace, so `using Net.Code.Graph;` alone is enough to build a graph and run any algorithm. Code written against 0.1.0-alpha.1 compiles again after deleting `using Net.Code.Graph.Abstractions;` and `using Net.Code.Graph.Structures;`; assemblies compiled against it must be rebuilt ([ADR 0006](decisions/0006-graph-types-in-the-root-namespace.md)).
+The edge and graph interfaces and the concrete graphs (`IEdge<TVertex>`, the read-only and mutable directed and undirected graph interfaces, `Edge<TVertex>`, `DirectedAdjacencyGraph` and `UndirectedGraph`) move from `Net.Code.Graph.Abstractions` and `Net.Code.Graph.Structures` to the root `Net.Code.Graph` namespace, so `using Net.Code.Graph;` alone is enough to build a graph and run any algorithm. Code written against 0.1.0-alpha.1 compiles again after deleting `using Net.Code.Graph.Abstractions;` and `using Net.Code.Graph.Structures;`; assemblies compiled against it must be rebuilt ([decision record](../dev/decisions/0006-graph-types-in-the-root-namespace.md)).
 
 The graph view lays out better on narrow windows and phones: long titles no longer run under the search box, the hint no longer overlaps the legend, and the vertex card on phones is compact. Numbers in the view use English formatting to match its labels, whatever the browser's locale.
 
-Distance measurements follow the textbook definition on graphs that are not connected: a vertex that cannot reach every other vertex has an infinite eccentricity, so such a graph has an infinite diameter, and an isolated vertex is no longer reported as the center. Directed graphs need to be strongly connected for a finite diameter ([ADR 0007](decisions/0007-infinite-eccentricity-when-a-vertex-is-unreachable.md)).
+Distance measurements follow the textbook definition on graphs that are not connected: a vertex that cannot reach every other vertex has an infinite eccentricity, so such a graph has an infinite diameter, and an isolated vertex is no longer reported as the center. Directed graphs need to be strongly connected for a finite diameter ([decision record](../dev/decisions/0007-infinite-eccentricity-when-a-vertex-is-unreachable.md)).
 
 Undirected graphs gain `ConnectedComponents()`, which groups the vertices joined by a path; directed graphs already had `WeaklyConnectedComponents()` and `StronglyConnectedComponents()`.
 
@@ -14,7 +14,7 @@ The weight parameter of `Eccentricity`, `Radius`, `Diameter` and `DistanceMetric
 
 ## 0.1.0-alpha.1
 
-This is the first alpha of the rewritten library. It shares only its package name with `Net.Code.Graph` 0.0.1-preview.1 from January 2024, and code written against that preview will not compile against it. While the version starts with 0, the API can still change between releases; every behavioural change is recorded in the [decision records](decisions/).
+This is the first alpha of the rewritten library. It shares only its package name with `Net.Code.Graph` 0.0.1-preview.1 from January 2024, and code written against that preview will not compile against it. While the version starts with 0, the API can still change between releases; every change that affects existing code is listed on this page.
 
 Four packages are published: `Net.Code.Graph` (graphs, algorithms and implicit search), `Net.Code.Graph.Visualization` (interactive HTML views), `Net.Code.Graph.Graphviz` (Graphviz DOT output) and `Net.Code.Graph.Tool`, the `graph` command-line tool, installed with `dotnet tool install --global Net.Code.Graph.Tool --prerelease`. All target .NET 11.
 
@@ -22,4 +22,4 @@ The library builds graphs from collection expressions of tuples or typed edges, 
 
 `graph view <file>` turns a GraphML, DOT or GML file into a single offline HTML page with an animated layout, routes, and views for components, cycles, influence, weak points, layers, spanning trees and coloring ([Visualization](VISUALIZATION.md)). The same page is available from code through `GraphView`.
 
-Known gaps in this release are tracked in the [post-MVP plan](POST_MVP_PLAN.md): zero-copy graph views, cancellation and parallel algorithms, graph generators, public DOT and GML readers, a GPU renderer for very large graphs in the viewer, and the MSAGL bridge package, which is held back until it ships an adapter.
+Known gaps in this release, described in [What's next](ROADMAP.md): zero-copy graph views, cancellation and parallel algorithms, graph generators, public DOT and GML readers, a GPU renderer for very large graphs in the viewer, and the MSAGL bridge package, which is held back until it ships an adapter.

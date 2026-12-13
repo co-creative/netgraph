@@ -2,7 +2,7 @@
 
 ## Context
 
-Graphs could only grow. Every library surveyed in [Graph Libraries in Other Languages](../LIBRARY_LANDSCAPE.md) supports removal, and QuikGraph's mutable graphs offer `RemoveVertex`, `RemoveEdge` and predicate-based variants. The id-indexed storage from [ADR 0003](0003-id-indexed-core-and-generic-costs.md) makes removal less obvious than in QuikGraph's list-based graphs: vertex and edge ids are dense array indexes, and a cached topology, together with any algorithm result built on it, shares the store's id map and arrays.
+Graphs could only grow. Every library surveyed in [Graph Libraries in Other Languages](../../docs/LIBRARY_LANDSCAPE.md) supports removal, and QuikGraph's mutable graphs offer `RemoveVertex`, `RemoveEdge` and predicate-based variants. The id-indexed storage from [ADR 0003](0003-id-indexed-core-and-generic-costs.md) makes removal less obvious than in QuikGraph's list-based graphs: vertex and edge ids are dense array indexes, and a cached topology, together with any algorithm result built on it, shares the store's id map and arrays.
 
 ## Decision
 

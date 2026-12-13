@@ -45,7 +45,7 @@ The reports in [`benchmarks/baseline/`](benchmarks/baseline/) were measured on t
 
 ## Where the time goes
 
-The gains come from a few design choices, recorded in [ADR 0003](decisions/0003-id-indexed-core-and-generic-costs.md). Vertices get dense integer ids, so algorithms index arrays instead of hashing vertices. Algorithms run on a compressed-sparse-row snapshot of the adjacency, which keeps neighbours contiguous in memory. Weight selectors and heuristics are passed as generic struct parameters, so the just-in-time compiler specializes each search loop. The priority queue is a 4-ary heap with lazy deletion. No algorithm recurses.
+The gains come from a few design choices, recorded in a [decision record](../dev/decisions/0003-id-indexed-core-and-generic-costs.md). Vertices get dense integer ids, so algorithms index arrays instead of hashing vertices. Algorithms run on a compressed-sparse-row snapshot of the adjacency, which keeps neighbours contiguous in memory. Weight selectors and heuristics are passed as generic struct parameters, so the just-in-time compiler specializes each search loop. The priority queue is a 4-ary heap with lazy deletion. No algorithm recurses.
 
 ## Known gaps
 
@@ -53,6 +53,6 @@ Building a graph is 1.8 times as fast as QuikGraph but allocates 1.47 times as m
 
 The remaining 18.3 MB, 48 bytes per edge, is allocated while edges are added to storage that is already large enough. It comes from argument validation. `AddEdge` checks `edge`, `edge.Source` and `edge.Target` with `ArgumentNullException.ThrowIfNull(object)`, which boxes value types, and the same three checks run alone over the same edges allocate 18.31 MB. Removing the boxing and sizing the vertex storage from the input are open items; the saving is not claimed until a benchmark shows it.
 
-Flow, matching, coloring, ranking, resilience, measurements and undirected structure analysis still use the previous dictionary-based implementations and are not benchmarked yet. Porting them is tracked as `P19.10` in [the implementation checklist](IMPLEMENTATION_CHECKLIST.json).
+Flow, matching, coloring, ranking, resilience, measurements and undirected structure analysis still use the previous dictionary-based implementations and are not benchmarked yet. They will move to the core one family at a time; see [What's next](ROADMAP.md).
 
 These numbers come from one machine. Treat ratios as indicative and rerun the suite on your own hardware before relying on a specific figure.

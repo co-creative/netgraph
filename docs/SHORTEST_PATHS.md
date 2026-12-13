@@ -9,6 +9,15 @@ Most callers want one path between two vertices. `graph.ShortestPath(source, tar
 Using the route map from [Graph Theory: Shortest Paths](graph-theory/04-shortest-paths.md):
 
 ```csharp
+using Net.Code.Graph;
+
+var graph = Graph.CreateDirected<string, Route>(
+[
+    new("A", "B", 2), new("A", "C", 6), new("B", "C", 2),
+    new("B", "D", 2), new("C", "D", 2), new("C", "E", 4),
+    new("D", "E", 1), new("D", "F", 7), new("E", "F", 1),
+]);
+
 var path = graph.ShortestPath("A", "F", e => e.Weight);
 if (path is not null)
 {
@@ -16,6 +25,8 @@ if (path is not null)
     Console.WriteLine(path.Cost);        // 6
     Console.WriteLine(path.Edges.Count); // 4
 }
+
+record Route(string Source, string Target, int Weight) : IEdge<string>;
 ```
 
 To get paths from one source to every vertex, use `ShortestPaths(source)` for fewest edges or `ShortestPaths(source, weight)` for cheapest cost (the same as `Dijkstra`). The algorithm-named methods `Dijkstra`, `AStar`, `BellmanFord`, `DagShortestPaths`, `FloydWarshall` and `Johnson` stay available for callers who want a specific algorithm. `Dijkstra`, `AStar`, `ShortestPath` and `ShortestPaths` work on both directed and undirected graphs.

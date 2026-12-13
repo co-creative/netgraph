@@ -1,45 +1,46 @@
-# Documentation Index
+# All Pages
 
-This index organizes the documentation by goal so you can find the right starting point quickly. The same pages are published as a website at https://jhgbrt.github.io/graph/, whose [landing page](index.md) also covers installation, and with a [playground](https://jhgbrt.github.io/graph/playground/) that runs the library in the browser.
+This page lists every page of the documentation, grouped by what you want to do. The same pages are published as a website at https://jhgbrt.github.io/graph/, with a sidebar, search (press `/`), live graph views and a [playground](https://jhgbrt.github.io/graph/playground/) that runs the library in the browser.
 
-## Start by Goal
+## Get started
 
-If you want to write code immediately, start with [Quickstart](QUICKSTART.md).  
-If you want concept-first learning, use [Graph Theory Introduction](graph-theory/README.md).  
-If you want command-line usage, use [Graph CLI](GRAPH_CLI.md).  
-If you encounter shorthand, use [Acronym Glossary](ACRONYMS.md).
+The [overview](index.md) shows what the library does on one page. [Install](INSTALL.md) adds the packages to a project and the `graph` tool to your machine, and the [quickstart](QUICKSTART.md) builds a graph and runs the common algorithms in a few minutes, with every example a complete program. The [release notes](RELEASE_NOTES.md) say what each version contains.
 
-## API and Behavior Reference
+## Learn graph theory
 
-Use [Architecture](ARCHITECTURE.md) for package and namespace boundaries.  
-Use [Complexity Notes](COMPLEXITY.md) for structure-level complexity expectations.  
-Use algorithm behavior contracts:
+The [graph theory course](graph-theory/README.md) explains each concept from a concrete business question, models it with Net.Code.Graph and answers the question in C# and on the command line. Every chapter has live graphs to click and links that open its examples in the playground.
 
-- [Traversal](TRAVERSAL.md)
-- [Shortest Paths](SHORTEST_PATHS.md)
-- [Implicit Search](IMPLICIT_SEARCH.md)
-- [Visualization](VISUALIZATION.md)
-- [Performance](PERFORMANCE.md)
-- [Graph libraries in other languages](LIBRARY_LANDSCAPE.md)
-- [Structure Analysis](STRUCTURE_ANALYSIS.md)
-- [Minimum Spanning Trees](MINIMUM_SPANNING_TREES.md)
-- [Maximum Flow / Minimum Cut](MAX_FLOW_MIN_CUT.md)
+1. [Vertices and edges](graph-theory/01-core-concepts.md)
+2. [Modeling a graph](graph-theory/02-modeling-graphs-in-net-code-graph.md)
+3. [Traversal and reachability](graph-theory/03-traversal-and-reachability.md)
+4. [Shortest paths](graph-theory/04-shortest-paths.md)
+5. [Practice lab](graph-theory/05-cli-practice-lab.md)
+6. [Types of graphs](graph-theory/06-types-of-graphs.md)
+7. [Graph representations](graph-theory/07-graph-representations.md)
+8. [Walks, paths and cycles](graph-theory/08-walks-paths-and-cycles.md)
+9. [Measurements and connectivity](graph-theory/09-graph-measurements-and-connectivity.md)
+10. [Weak points and matchings](graph-theory/10-cut-vertices-bridges-and-matchings.md)
+11. [Beyond the basics](graph-theory/11-advanced-concepts-and-algorithm-roadmap.md)
 
-## Formats and Interop
+## Use the library
 
-Use [GraphML](GRAPHML.md) for supported read/write subset and contracts.  
-Use [Graphviz](GRAPHVIZ.md) for DOT export package behavior.  
-Use [MSAGL Bridge](MSAGL_BRIDGE.md) for adapter-boundary guidance.
+These pages describe each family of algorithms: what it needs, what it guarantees and how it behaves at the edges, such as on disconnected graphs, negative weights or ties.
 
-## Planning and Delivery
+| Page | Covers |
+|---|---|
+| [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search. |
+| [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall and Johnson. |
+| [Implicit search](IMPLICIT_SEARCH.md) | Searching a graph given as a neighbour function, without building it. |
+| [Structure analysis](STRUCTURE_ANALYSIS.md) | Components, topological order, cycles, cut vertices and bridges. |
+| [Minimum spanning trees](MINIMUM_SPANNING_TREES.md) | Kruskal and Prim. |
+| [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md) | Edmonds-Karp. |
+| [GraphML](GRAPHML.md) | Reading and writing GraphML files. |
+| [Graphviz DOT](GRAPHVIZ.md) | Writing graphs as Graphviz DOT. |
 
-Use [Implementation Plan](IMPLEMENTATION_PLAN.md) for MVP history and phase definitions.  
-Use [Post-MVP Plan](POST_MVP_PLAN.md) for roadmap sequencing beyond MVP.  
-Use [Implementation Checklist](IMPLEMENTATION_CHECKLIST.json) for current phase status.  
-Use [Graph Tool Plan](GRAPH_TOOL_PLAN.md) for CLI delivery scope and decisions.  
-Use [Release Checklist](RELEASE_CHECKLIST.md) for release operations.  
-Use [Parity Matrix](PARITY_MATRIX.md) and [Algorithm Prioritization (P13)](P13_ALGORITHM_PRIORITIZATION.md) for parity and prioritization rationale.
+## Use the command line
 
-## Decisions
+[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, and running algorithms on them. [Visualization](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route.
 
-Architecture decision records are indexed in [ADR Index](decisions/README.md).
+## Reference
+
+[How graphs work](GRAPH_MODEL.md) describes the graph types, vertex equality, weights, changing a graph, custom graph types and threads. [Complexity](COMPLEXITY.md) gives the time and memory cost of every operation, and [Performance](PERFORMANCE.md) measures them against QuikGraph with BenchmarkDotNet. [Graph libraries in other languages](LIBRARY_LANDSCAPE.md) compares the library with libraries for other languages. The [acronym glossary](ACRONYMS.md) expands every abbreviation used on these pages. [What's next](ROADMAP.md) lists what is planned.

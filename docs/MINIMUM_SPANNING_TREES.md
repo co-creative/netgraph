@@ -1,16 +1,14 @@
-# Minimum Spanning Trees Behavior
+# Minimum Spanning Trees
 
-This page describes the minimum spanning tree (MST) API and its guarantees.
-
-## Supported Algorithm
-
-The current implementation provides Kruskal and Prim minimum spanning forest algorithms on `IReadOnlyUndirectedGraph<TVertex, TEdge>`.
+`KruskalMinimumSpanningForest` and `PrimMinimumSpanningForest` find a minimum spanning tree (MST) of an undirected graph: the edges that connect every vertex at the lowest total weight. On a graph that is not connected they return a minimum spanning forest, one tree per component.
 
 ## API
 
 Call `graph.KruskalMinimumSpanningForest(e => e.Weight)` or `graph.PrimMinimumSpanningForest(e => e.Weight)`. Both return `MinimumSpanningForestResult<TVertex, TEdge, TCost>`, where the weight type `TCost` is inferred from the selector, as for shortest paths: an `int` weight gives an `int` total. The facade exposes the same methods as `graph.Algorithms().SpanningTrees().Kruskal(...)` and `.Prim(...)`. Vertex identity is the graph's own `VertexComparer`.
 
 ```csharp
+using Net.Code.Graph;
+
 var network = Graph.CreateUndirected<string, Cable>(
 [
     new("hq", "branch-1", 4),
@@ -19,7 +17,10 @@ var network = Graph.CreateUndirected<string, Cable>(
 ]);
 
 var plan = network.KruskalMinimumSpanningForest(cable => cable.Cost);
-// plan.Edges: branch-1 - branch-2, hq - branch-1; plan.TotalWeight == 6
+Console.WriteLine(string.Join(", ", plan.Edges.Select(c => $"{c.Source} - {c.Target}"))); // branch-1 - branch-2, hq - branch-1
+Console.WriteLine(plan.TotalWeight); // 6
+
+record Cable(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
 Kruskal runs in O(E log E) and Prim in O(E log E) with a heap; both evaluate each weight exactly once.

@@ -1,96 +1,127 @@
-# Graph Measurements and Connectivity
+# Measurements and Connectivity
 
-Where should a response hub be placed in a transport network, and which regions become isolated if key links fail?
+Where should a response hub be placed in a rail network so that every city can be reached quickly, and which regions become isolated if a link fails? Placing a hub by looking at a map is guesswork; measuring the graph turns it into a calculation that anyone can repeat and check.
 
-## Concept
+## The idea
 
-Graph measurements quantify structure so decisions are not based on visual guesswork. Degree counts local connections. Distance measures route cost. Eccentricity captures the farthest reachable point from one vertex, radius is the minimum eccentricity across all vertices, diameter is the maximum, and centers are vertices achieving the radius.
+The simplest measurement is the degree of a vertex: how many edges touch it. A high degree marks a busy junction, but it says nothing about how far away everything else is. For that, measure distance: the cost of the shortest path between two vertices, as in [chapter 4](04-shortest-paths.md).
 
-Connectivity adds resilience context. Weakly connected components ignore direction, while strongly connected components require mutual reachability under direction. In directed systems, the difference between weak and strong connectivity can be substantial and operationally important.
+The eccentricity of a vertex is its distance to the vertex farthest from it: the worst case for a hub placed there. The radius of a graph is the smallest eccentricity of any vertex, and the vertices that achieve it are the centers of the graph; they are the best places for a hub when what matters is the worst trip. The diameter is the largest eccentricity: the longest shortest trip anywhere in the network. Every one of these needs the graph to be connected, because an unreachable vertex is infinitely far away.
 
-## Model It with `Net.Code.Graph`
+Connectivity asks whether, and how well, the graph holds together. An undirected graph is connected when there is a path between every two vertices; otherwise it falls apart into connected components. Directed graphs have two notions. Weakly connected components ignore the arrows, while strongly connected components (from [chapter 8](08-walks-paths-and-cycles.md)) require a path in both directions. For resilience, the edge connectivity of a graph is the smallest number of edges whose removal disconnects it, and the vertex connectivity is the smallest number of vertices. A network with edge connectivity 1 has a single link whose failure splits it.
+
+Click a city in the network below to see how far the others are: the wave reaches each one at its true travel time. The Influence view, key `4`, sizes cities by how central they are to the flow through the network.
+
+```dot live from=Frankfurt height=460
+graph CityRoutes {
+  graph [label="Approximate train times between European cities, in hours"];
+
+  Amsterdam -- Brussels [weight=2];
+  Amsterdam -- Cologne [weight=3];
+  Amsterdam -- Hamburg [weight=5];
+  Brussels -- Paris [weight=1.5];
+  Brussels -- Cologne [weight=2];
+  Brussels -- London [weight=2];
+  London -- Paris [weight=2.5];
+  Paris -- Lyon [weight=2];
+  Paris -- Strasbourg [weight=2];
+  Lyon -- Marseille [weight=1.7];
+  Lyon -- Geneva [weight=2];
+  Strasbourg -- Frankfurt [weight=2];
+  Strasbourg -- Zurich [weight=2.3];
+  Cologne -- Frankfurt [weight=1];
+  Frankfurt -- Munich [weight=3.3];
+  Frankfurt -- Berlin [weight=4];
+  Hamburg -- Berlin [weight=1.8];
+  Hamburg -- Copenhagen [weight=4.7];
+  Berlin -- Prague [weight=4.2];
+  Munich -- Vienna [weight=4];
+  Munich -- Zurich [weight=3.5];
+  Prague -- Vienna [weight=4];
+  Zurich -- Geneva [weight=2.7];
+  Zurich -- Milan [weight=3.3];
+  Geneva -- Milan [weight=4];
+  Marseille -- Milan [weight=6.5];
+}
+```
+
+## Model it
+
+The rail network is undirected, because trains run both ways, and weighted by travel time:
 
 ```csharp
 using Net.Code.Graph;
-using Net.Code.Graph.Abstractions;
 
-readonly record struct WeightedEdge(string Source, string Target, double Weight) : IEdge<string>;
-
-var graph = Graph.CreateDirected<string, WeightedEdge>(
+var rail = Graph.CreateUndirected<string, Link>(
 [
-    new("A", "B", 2),
-    new("A", "C", 6),
-    new("B", "C", 2),
-    new("B", "D", 2),
-    new("C", "D", 2),
-    new("D", "E", 1),
-    new("E", "F", 1)
-]);
-```
-
-## Solve the Question
-
-Compute metric candidates for hub and spread analysis:
-
-```csharp
-var measurements = graph.Algorithms().Measurements();
-
-var inDegree = measurements.InDegrees();
-var outDegree = measurements.OutDegrees();
-var eccentricityOfA = measurements.Eccentricity("A", edge => edge.Weight);
-var distanceMetrics = measurements.DistanceMetrics(edge => edge.Weight);
-
-var radius = distanceMetrics.Radius;
-var diameter = distanceMetrics.Diameter;
-var centers = distanceMetrics.Centers;
-```
-
-Compute component structure for isolation analysis:
-
-```csharp
-var connectivityGraph = Graph.CreateDirected<string>(
-[
-    new("A", "B"),
-    new("B", "A"),
-    new("B", "C"),
-    new("D", "E")
+    new("Amsterdam", "Brussels", 2), new("Amsterdam", "Cologne", 3), new("Amsterdam", "Hamburg", 5),
+    new("Brussels", "Paris", 1.5), new("Brussels", "Cologne", 2), new("Brussels", "London", 2),
+    new("London", "Paris", 2.5), new("Paris", "Lyon", 2), new("Paris", "Strasbourg", 2),
+    new("Lyon", "Marseille", 1.7), new("Lyon", "Geneva", 2), new("Strasbourg", "Frankfurt", 2),
+    new("Strasbourg", "Zurich", 2.3), new("Cologne", "Frankfurt", 1), new("Frankfurt", "Munich", 3.3),
+    new("Frankfurt", "Berlin", 4), new("Hamburg", "Berlin", 1.8), new("Hamburg", "Copenhagen", 4.7),
+    new("Berlin", "Prague", 4.2), new("Munich", "Vienna", 4), new("Munich", "Zurich", 3.5),
+    new("Prague", "Vienna", 4), new("Zurich", "Geneva", 2.7), new("Zurich", "Milan", 3.3),
+    new("Geneva", "Milan", 4), new("Marseille", "Milan", 6.5),
 ]);
 
-var weak = connectivityGraph.Algorithms().Structure().WeaklyConnectedComponents();
-var strong = connectivityGraph.Algorithms().Structure().StronglyConnectedComponents();
+var busiest = rail.Degrees().MaxBy(pair => pair.Value);
+Console.WriteLine($"{busiest.Key} has {busiest.Value} connections"); // Brussels has 4 connections
+
+record Link(string Source, string Target, double Hours) : IEdge<string>;
 ```
 
-For explicit failure-tolerance baselines, evaluate edge and vertex connectivity on an undirected projection:
+## Answer the question
 
-```csharp
-var resilienceGraph = Graph.CreateUndirected<string>(
+Place the hub at a center: the city whose farthest destination is closest. Then check how many links can fail before the network splits:
+
+```csharp tab="C#"
+using Net.Code.Graph;
+
+var rail = Graph.CreateUndirected<string, Link>(
 [
-    new("A", "B"),
-    new("B", "C"),
-    new("C", "D"),
-    new("B", "D")
+    new("Amsterdam", "Brussels", 2), new("Amsterdam", "Cologne", 3), new("Amsterdam", "Hamburg", 5),
+    new("Brussels", "Paris", 1.5), new("Brussels", "Cologne", 2), new("Brussels", "London", 2),
+    new("London", "Paris", 2.5), new("Paris", "Lyon", 2), new("Paris", "Strasbourg", 2),
+    new("Lyon", "Marseille", 1.7), new("Lyon", "Geneva", 2), new("Strasbourg", "Frankfurt", 2),
+    new("Strasbourg", "Zurich", 2.3), new("Cologne", "Frankfurt", 1), new("Frankfurt", "Munich", 3.3),
+    new("Frankfurt", "Berlin", 4), new("Hamburg", "Berlin", 1.8), new("Hamburg", "Copenhagen", 4.7),
+    new("Berlin", "Prague", 4.2), new("Munich", "Vienna", 4), new("Munich", "Zurich", 3.5),
+    new("Prague", "Vienna", 4), new("Zurich", "Geneva", 2.7), new("Zurich", "Milan", 3.3),
+    new("Geneva", "Milan", 4), new("Marseille", "Milan", 6.5),
 ]);
 
-var resilience = resilienceGraph.Algorithms().Resilience().Connectivity();
-var edgeConnectivity = resilience.EdgeConnectivity;
-var vertexConnectivity = resilience.VertexConnectivity;
+var metrics = rail.DistanceMetrics(link => link.Hours);
+Console.WriteLine($"Hub: {string.Join(", ", metrics.Centers)}, at most {metrics.Radius:0.0} hours from any city"); // Hub: Frankfurt, at most 10.5 hours from any city
+Console.WriteLine($"Longest trip: {metrics.Diameter:0.0} hours"); // Longest trip: 18.1 hours
+
+var resilience = rail.ConnectivityResilience();
+Console.WriteLine($"Links that must fail to split the network: {resilience.EdgeConnectivity}"); // Links that must fail to split the network: 1
+
+record Link(string Source, string Target, double Hours) : IEdge<string>;
 ```
 
-CLI checks:
-
-```bash
- inspect --input docs/graph-theory/dot/route-map.dot --json
- run shortest-path --input docs/graph-theory/dot/route-map.dot --source B --target F --algorithm dijkstra --json
- run components --input docs/graph-theory/dot/walks-and-cycles.dot --kind strong --json
- run resilience --input docs/graph-theory/dot/cut-vertex-bridge.dot --json
+```bash tab="Command line"
+graph inspect --input city-routes.dot
+graph run centrality --input city-routes.dot
+graph run resilience --input city-routes.dot --json
 ```
 
-## Practice
+A hub in Frankfurt reaches every city within 10.5 hours; the farthest is Copenhagen. The longest shortest trip in the network, Milan to Copenhagen, takes 18.1 hours. An edge connectivity of 1 means one single link holds part of the network on: Copenhagen hangs on its one connection to Hamburg. That is a bridge, the subject of the [next chapter](10-cut-vertices-bridges-and-matchings.md).
 
-1. Add an isolated vertex to `route-map.dot`.
-2. Re-run `inspect` and component analysis.
-3. Decide how isolated vertices should affect your metric-reporting policy.
+For directed graphs, the difference between weak and strong components matters. In a road network with one-way streets, a district can be weakly connected to the rest, so it appears on the map as attached, yet impossible to leave:
 
-Previous: [Walks, Paths, and Cycles](08-walks-paths-and-cycles.md)  
-Next: [Cut Vertices, Bridges, and Matching](10-cut-vertices-bridges-and-matchings.md)
+```csharp
+using Net.Code.Graph;
 
+var streets = Graph.CreateDirected<string>([("A", "B"), ("B", "A"), ("B", "C"), ("D", "E")]);
+
+Console.WriteLine(streets.WeaklyConnectedComponents().ComponentCount); // 2
+Console.WriteLine(streets.StronglyConnectedComponents().ComponentCount); // 4
+```
+
+The command line commands run on [city-routes.dot](dot/city-routes.dot); `centrality` reports closeness and betweenness for every city, two more ways of saying how central a vertex is.
+
+## Try it
+
+Open the [city network in the playground](https://jhgbrt.github.io/graph/playground/?sample=city-routes&ask=weak) with the weak points question, and add a second connection for Copenhagen, such as `Copenhagen -- Berlin [weight=7];`. The bridge to Copenhagen disappears from the answer. Then add an isolated city, `Oslo;`, and ask for the [connected components](https://jhgbrt.github.io/graph/playground/?sample=city-routes&ask=components): the network now has two, and a hub anywhere is infinitely far from Oslo, so distance measurements only make sense per component.

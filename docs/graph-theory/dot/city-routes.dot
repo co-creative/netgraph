@@ -1,0 +1,30 @@
+graph CityRoutes {
+  graph [label="Approximate train times between European cities, in hours"];
+
+  Amsterdam -- Brussels [weight=2];
+  Amsterdam -- Cologne [weight=3];
+  Amsterdam -- Hamburg [weight=5];
+  Brussels -- Paris [weight=1.5];
+  Brussels -- Cologne [weight=2];
+  Brussels -- London [weight=2];
+  London -- Paris [weight=2.5];
+  Paris -- Lyon [weight=2];
+  Paris -- Strasbourg [weight=2];
+  Lyon -- Marseille [weight=1.7];
+  Lyon -- Geneva [weight=2];
+  Strasbourg -- Frankfurt [weight=2];
+  Strasbourg -- Zurich [weight=2.3];
+  Cologne -- Frankfurt [weight=1];
+  Frankfurt -- Munich [weight=3.3];
+  Frankfurt -- Berlin [weight=4];
+  Hamburg -- Berlin [weight=1.8];
+  Hamburg -- Copenhagen [weight=4.7];
+  Berlin -- Prague [weight=4.2];
+  Munich -- Vienna [weight=4];
+  Munich -- Zurich [weight=3.5];
+  Prague -- Vienna [weight=4];
+  Zurich -- Geneva [weight=2.7];
+  Zurich -- Milan [weight=3.3];
+  Geneva -- Milan [weight=4];
+  Marseille -- Milan [weight=6.5];
+}

@@ -28,5 +28,5 @@ Constraints:
 - Advanced observer-style integrations require future extensibility APIs if needed.
 
 Follow-up:
-- Track these divergences in `docs/PARITY_MATRIX.md`.
+- Track these divergences in `dev/PARITY_MATRIX.md`.
 - Revisit component-wide traversal and full-distance materialization if user demand justifies additive APIs.
