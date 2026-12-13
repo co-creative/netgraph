@@ -1,10 +1,10 @@
 # Performance
 
-This page reports measured performance of `Net.Code.Graph` against QuikGraph 2.5.0, the most widely used .NET graph library. Every number here comes from the BenchmarkDotNet reports in [`benchmarks/2026-12-13/`](benchmarks/2026-12-13/). The benchmark code is in `src/Net.Code.Graph.Benchmarks`.
+This page reports measured performance of `Net.Code.Graph` against QuikGraph 2.5.0, an established .NET graph library. Every number here comes from the BenchmarkDotNet reports in [`benchmarks/2026-12-13/`](benchmarks/2026-12-13/). The benchmark code is in `src/Net.Code.Graph.Benchmarks`.
 
 ## Setup
 
-The runs used BenchmarkDotNet 0.15.8 on .NET 11.0.1 (x64 RyuJIT), Windows 11, Intel Core Ultra 7 268V, with 3 warm-up and 8 measured iterations in process. The graphs are a random sparse directed graph of 100,000 vertices with an average out-degree of 4 plus a ring that keeps it connected, a random directed acyclic graph (DAG) of the same size, and a 300 × 300 grid with cell weights from 1 to 9. All inputs are generated from fixed seeds, and both libraries receive the same edge objects. Reproduce the runs with:
+The runs used BenchmarkDotNet 0.15.8 on .NET 11.0.1 (x64 RyuJIT), Windows 11, Intel Core Ultra 7 268V, with 3 warm-up and 8 measured iterations in process. The graphs are a random sparse directed graph of 100,000 vertices and 400,000 edges, where every vertex has one edge to its successor on a ring (keeping the graph strongly connected) and three edges to random vertices, a random directed acyclic graph (DAG) of the same size, and a 300 × 300 grid with cell weights from 1 to 9. All inputs are generated from fixed seeds, and both libraries receive the same edge objects. Reproduce the runs with:
 
 ```bash
 dotnet run -c Release --project src/Net.Code.Graph.Benchmarks -- --filter '*'
@@ -16,20 +16,32 @@ The "warm" rows run the algorithm on a graph that was already built. For `Net.Co
 
 | Scenario (100,000 vertices unless stated) | QuikGraph | Net.Code.Graph | Speed-up | Memory vs QuikGraph |
 |---|---:|---:|---:|---:|
-| Build graph from 400k edges | 31.6 ms | 16.1 ms | 2.0× | 1.47× |
-| Breadth-first search (BFS), warm | 27.8 ms | 1.45 ms | 19× | 0.08× |
-| Depth-first search (DFS), warm | 21.7 ms | 1.43 ms | 15× | 0.11× |
-| Dijkstra, single source, warm | 208 ms | 24.0 ms | 8.7× | 0.09× |
-| Strongly connected components, warm | 47.4 ms | 5.4 ms | 8.8× | 0.09× |
-| Topological sort of a DAG, warm | 16.5 ms | 2.2 ms | 7.6× | 0.11× |
-| Grid 300 × 300 Dijkstra, warm | 63.4 ms | 9.1 ms | 6.9× | 0.04× |
-| Grid 300 × 300 A*, warm | 87.7 ms | 10.4 ms | 8.4× | 0.04× |
-| Build + Dijkstra, cold | 230 ms | 39.8 ms | 5.8× | 0.70× |
-| Build + BFS, cold | 63.5 ms | 20.4 ms | 3.1× | 1.16× |
-| Kruskal minimum spanning forest | 230 ms | 101 ms | 2.3× | 1.09× |
-| Prim minimum spanning forest | 330 ms | 301 ms | 1.1× | 2.03× |
+| Build graph from 400,000 edges | 31.0 ms | 16.8 ms | 1.8× | 1.47× |
+| Breadth-first search (BFS), warm | 19.9 ms | 1.51 ms | 13× | 0.08× |
+| Depth-first search (DFS), warm | 22.8 ms | 2.12 ms | 11× | 0.11× |
+| Dijkstra, single source, warm | 177 ms | 21.7 ms | 8.1× | 0.09× |
+| Strongly connected components, warm | 46.3 ms | 4.75 ms | 9.8× | 0.09× |
+| Topological sort of a DAG, warm | 15.4 ms | 2.06 ms | 7.5× | 0.11× |
+| Grid 300 × 300 Dijkstra, warm | 58.2 ms | 10.1 ms | 5.8× | 0.04× |
+| Grid 300 × 300 A*, warm | 71.9 ms | 9.6 ms | 7.5× | 0.04× |
+| Build + Dijkstra, cold | 224 ms | 38.6 ms | 5.8× | 0.70× |
+| Build + BFS, cold | 65.0 ms | 18.1 ms | 3.6× | 1.16× |
+| Kruskal minimum spanning forest | 115 ms | 39.8 ms | 2.9× | 0.20× |
+| Prim minimum spanning forest | 241 ms | 62.5 ms | 3.9× | 0.28× |
 
-The implicit-search module (`Search`) solves the same grid without building a graph. With an enumerable neighbour function it takes 14.2 ms; with a span writer and a dense index it takes 11.5 ms and allocates as little as the explicit graph. That is about 5.5 times faster than QuikGraph on a graph QuikGraph would first have to build.
+`Search`, the implicit-search module, solves the same grid without building a graph at all. The time depends on how the neighbour function hands over its results:
+
+| Implicit grid search, 300 × 300 | Mean | Allocated |
+|---|---:|---:|
+| Neighbours as `IEnumerable`, hashed node table | 16.6 ms | 15.8 MB |
+| Neighbours written into a span, hashed node table | 12.8 ms | 10.3 MB |
+| Neighbours written into a span, dense index | 8.7 ms | 1.6 MB |
+
+Even the simplest form beats QuikGraph's Dijkstra on a graph it has already built by a factor of 3.5.
+
+## Before and after
+
+The reports in [`benchmarks/baseline/`](benchmarks/baseline/) were measured on the same machine before the id-indexed core existed, when every graph was a dictionary of edge lists. The rewrite took a graph build from 94 ms to 17 ms, BFS from 20 ms to 1.5 ms, single-source Dijkstra from 58 ms to 22 ms and topological sort from 27 ms to 2.1 ms. Strongly connected components went from a stack overflow on the 100,000-vertex ring to 4.8 ms, and Prim, which used to be slower than QuikGraph, went from 307 ms to 63 ms.
 
 ## Where the time goes
 
@@ -37,8 +49,8 @@ The gains come from a few design choices, recorded in [ADR 0003](decisions/0003-
 
 ## Known gaps
 
-Building a graph is twice as fast as QuikGraph but allocates 1.47 times as much memory, because the builder grows its arrays by doubling. Pre-sizing with the `(vertexCapacity, edgeCapacity)` constructor or `EnsureCapacity` avoids most of that.
+Building a graph is 1.8 times as fast as QuikGraph but allocates 1.47 times as much memory. The edge arrays are already pre-sized from the input count; the extra memory comes from the vertex dictionary and vertex arrays, which still grow by doubling. Reducing it is an open item.
 
-Prim and Kruskal still use the previous dictionary-based implementation and have not been ported to the new core yet. Prim is about as fast as QuikGraph and uses twice the memory. The same applies to flow, matching, coloring, ranking, resilience, measurements and undirected structure analysis. Porting them is tracked as `P19.10` in [the implementation checklist](IMPLEMENTATION_CHECKLIST.json).
+Flow, matching, coloring, ranking, resilience, measurements and undirected structure analysis still use the previous dictionary-based implementations and are not benchmarked yet. Porting them is tracked as `P19.10` in [the implementation checklist](IMPLEMENTATION_CHECKLIST.json).
 
 These numbers come from one machine. Treat ratios as indicative and rerun the suite on your own hardware before relying on a specific figure.

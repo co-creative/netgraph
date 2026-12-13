@@ -27,14 +27,17 @@ internal struct MinHeap<TPriority>
 
     public readonly int Count => _count;
 
-    public void Push(int item, TPriority priority)
+    public void Push(int item, TPriority priority) => Push(item, priority, _sequence++);
+
+    /// <summary>Pushes with an explicit tie-break key: equal priorities pop in ascending <paramref name="sequence"/>.</summary>
+    public void Push(int item, TPriority priority, uint sequence)
     {
         if (_count == _entries.Length)
         {
             Array.Resize(ref _entries, _entries.Length * 2);
         }
 
-        var entry = new Entry(priority, _sequence++, item);
+        var entry = new Entry(priority, sequence, item);
         var entries = _entries;
         var index = _count++;
         while (index > 0)

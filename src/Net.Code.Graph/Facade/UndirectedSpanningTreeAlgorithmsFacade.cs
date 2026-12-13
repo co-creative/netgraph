@@ -1,3 +1,4 @@
+using System.Numerics;
 using Net.Code.Graph.Abstractions;
 using Net.Code.Graph.Algorithms.SpanningTrees;
 
@@ -22,18 +23,20 @@ public sealed class UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge>
     /// <summary>
     /// Computes a minimum spanning forest using Kruskal's algorithm.
     /// </summary>
-    /// <param name="weightSelector">Edge weight selector.</param>
+    /// <typeparam name="TCost">The weight type, inferred from <paramref name="weight"/>.</typeparam>
+    /// <param name="weight">Gets the weight of an edge.</param>
     /// <returns>Minimum spanning forest result.</returns>
-    public MinimumSpanningForestResult<TVertex, TEdge> Kruskal(
-        Func<TEdge, double> weightSelector) =>
-        _graph.KruskalMinimumSpanningForest(weightSelector);
+    public MinimumSpanningForestResult<TVertex, TEdge, TCost> Kruskal<TCost>(Func<TEdge, TCost> weight)
+        where TCost : struct, INumber<TCost> =>
+        _graph.KruskalMinimumSpanningForest(weight);
 
     /// <summary>
     /// Computes a minimum spanning forest using Prim's algorithm.
     /// </summary>
-    /// <param name="weightSelector">Edge weight selector.</param>
+    /// <typeparam name="TCost">The weight type, inferred from <paramref name="weight"/>.</typeparam>
+    /// <param name="weight">Gets the weight of an edge.</param>
     /// <returns>Minimum spanning forest result.</returns>
-    public MinimumSpanningForestResult<TVertex, TEdge> Prim(
-        Func<TEdge, double> weightSelector) =>
-        _graph.PrimMinimumSpanningForest(weightSelector);
+    public MinimumSpanningForestResult<TVertex, TEdge, TCost> Prim<TCost>(Func<TEdge, TCost> weight)
+        where TCost : struct, INumber<TCost> =>
+        _graph.PrimMinimumSpanningForest(weight);
 }

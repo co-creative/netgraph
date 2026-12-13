@@ -32,6 +32,10 @@ The algorithm extension classes (`ShortestPathExtensions`, `TraversalExtensions`
 
 `Edge<TVertex>` gained an implicit conversion from a `(source, target)` tuple, so `Graph.CreateDirected<int>([(1, 2), (2, 3)])` builds a graph without `new(...)` per edge. QuikGraph has no equivalent.
 
+## Addendum: spanning trees
+
+Kruskal and Prim moved to the core with generic weights (`MinimumSpanningForestResult<TVertex, TEdge, TCost>`, `TotalWeight` of type `TCost`) and a selector parameter named `weight`, like shortest paths. The parameter in `ArgumentOutOfRangeException` changes from `weightSelector` to `weight`. The chosen edges, their order, the total and the component count are unchanged, which differential tests against the frozen implementation check.
+
 ## Consequences
 
 Algorithms hash each vertex argument once, at the boundary, and then work on plain arrays. Results store arrays and translate ids back to vertices only when they are read. The cost is a stricter contract: the vertex comparer is fixed when the graph is created, and code that relied on infinite distances must check for `null` instead.

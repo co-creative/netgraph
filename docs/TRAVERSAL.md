@@ -14,7 +14,7 @@ Both results are themselves the visit order: `graph.BreadthFirst(1)` can be enum
 
 ## Deterministic Order Contract
 
-Traversal order follows edge insertion order: outgoing edges in `DirectedAdjacencyGraph`, incident edges in `UndirectedGraph`. DFS preserves the same public ordering contract by reversing push order on its internal stack.
+Traversal order follows edge insertion order: outgoing edges in `DirectedAdjacencyGraph`, incident edges in `UndirectedGraph`. DFS is pre-order: it visits a vertex, then descends into its first unvisited neighbour before trying the next.
 
 ## Visited-Set Behavior
 

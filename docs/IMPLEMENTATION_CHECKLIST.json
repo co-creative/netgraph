@@ -781,8 +781,8 @@
         },
         {
           "id": "P19.10",
-          "title": "Port spanning trees, flow, undirected structure, measurements, ranking, coloring, matching and resilience to the core",
-          "status": "not_started"
+          "title": "Port flow, undirected structure, measurements, ranking, coloring, matching and resilience to the core (spanning trees done)",
+          "status": "in_progress"
         },
         {
           "id": "P19.11",

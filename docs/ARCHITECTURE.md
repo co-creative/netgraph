@@ -59,11 +59,15 @@ Start in one project with internal folder/namespace boundaries:
 
 - `Net.Code.Graph.Abstractions`
 - `Net.Code.Graph.Structures`
-- `Net.Code.Graph.Algorithms`
+- `Net.Code.Graph.Algorithms.*` (result types per algorithm family)
 - `Net.Code.Graph.Serialization`
-- `Net.Code.Graph` (public facade entry points)
+- `Net.Code.Graph` (facade entry points, every algorithm extension class, and the `Search` module for implicit graphs)
+- `Net.Code.Graph.Core` (internal: id-indexed storage, the adjacency snapshot and the algorithm kernels)
 
-If package split is needed later, keep these namespaces stable and map each to a project.
+The algorithm extension classes sit in the root namespace on purpose, so one `using Net.Code.Graph;` reaches every algorithm (see ADR 0003). If a package split is needed later, keep these namespaces stable and map each to a project.
+
+## Core Engine
+Each graph stores its vertices in insertion order and maps them to dense integer ids through one dictionary built with the graph's vertex comparer. Edges are stored in flat arrays with per-vertex linked adjacency chains, so adding an edge never allocates. On the first algorithm call the graph builds an immutable compressed-sparse-row `Topology` (offsets, neighbour ids, edge ids) and caches it until the next mutation. Algorithm kernels in `Core` run on that topology with integer ids and arrays only; the public extension methods translate vertices to ids at the boundary and wrap the kernel output in result objects. Graph implementations from outside the library still work: `Topology.Of` builds a snapshot from the public interfaces.
 
 ## Core Domain Model
 ### Vertices
@@ -93,9 +97,7 @@ If package split is needed later, keep these namespaces stable and map each to a
 - `Graph.FromEdges(...)`
 
 ### Algorithm Access
-Use a discoverable facade rather than many disconnected static helpers:
-- `graph.Algorithms().Traversal().BreadthFirst(...)`
-- `graph.Algorithms().ShortestPath().Dijkstra(...)`
+Algorithms are extension methods on the read-only graph interfaces, for example `graph.ShortestPath(a, b, e => e.Weight)` and `graph.BreadthFirst(start)`. The facade groups the same algorithms for discovery: `graph.Algorithms().ShortestPath().Dijkstra(...)`.
 
 ### Results and Options
 - Return result objects for major algorithms.
@@ -132,10 +134,11 @@ Current implementation has expanded beyond MVP to include additional families su
 - Document algorithm preconditions (for example DAG requirement for topological sort).
 
 ## Performance Strategy
-- Keep big-O characteristics explicit in docs.
-- Prefer single-pass enumerations in hot paths.
-- Avoid hidden allocations in tight loops where practical.
-- Keep data structure choice explicit and benchmark-driven.
+- Keep big-O characteristics explicit in docs (`COMPLEXITY.md`).
+- Index arrays by vertex id in kernels; hash vertices only at the API boundary.
+- Pass weight selectors and heuristics as generic struct parameters so loops are specialized.
+- No recursion in algorithms.
+- Back every speed claim with a BenchmarkDotNet report in `docs/benchmarks/` (`PERFORMANCE.md`).
 
 ## Testing Architecture
 Test categories in `src/Net.Code.Graph.UnitTests`:
@@ -144,9 +147,10 @@ Test categories in `src/Net.Code.Graph.UnitTests`:
 - `Contracts`: behavior parity tests inspired by QuikGraph.
 - `Ergonomics`: tests for key user workflows and API defaults.
 
-Future:
-- Add benchmark project for algorithm performance regressions.
-- Add API approval tests to manage intentional breaking changes.
+- `Oracles`: frozen copies of replaced implementations, compared against the current ones on randomized multigraphs with four vertex kinds (differential tests).
+- `Contracts/PublicApiApprovalTests`: the approved public API baseline.
+
+Benchmarks live in `src/Net.Code.Graph.Benchmarks` and compare against QuikGraph.
 
 ## Suggested Folder Layout (single project phase)
 - `src/Net.Code.Graph/Abstractions/`
@@ -154,6 +158,8 @@ Future:
 - `src/Net.Code.Graph/Algorithms/`
 - `src/Net.Code.Graph/Serialization/`
 - `src/Net.Code.Graph/Facade/`
+- `src/Net.Code.Graph/Core/`
+- `src/Net.Code.Graph/Search/`
 
 - `src/Net.Code.Graph.UnitTests/Structures/`
 - `src/Net.Code.Graph.UnitTests/Algorithms/`

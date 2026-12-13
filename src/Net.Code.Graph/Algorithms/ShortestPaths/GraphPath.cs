@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Globalization;
 using System.Numerics;
 using Net.Code.Graph.Abstractions;
 
@@ -58,5 +59,19 @@ public sealed class GraphPath<TVertex, TEdge, TCost> : IReadOnlyList<TVertex>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>Returns the vertices joined by arrows, followed by the cost, for example <c>A -> B -> C (cost 7)</c>.</summary>
-    public override string ToString() => $"{string.Join(" -> ", _vertices)} (cost {Cost})";
+    public override string ToString()
+    {
+        var text = new System.Text.StringBuilder();
+        for (var i = 0; i < _vertices.Length; i++)
+        {
+            if (i > 0)
+            {
+                text.Append(" -> ");
+            }
+
+            text.Append(CultureInfo.InvariantCulture, $"{_vertices[i]}");
+        }
+
+        return text.Append(CultureInfo.InvariantCulture, $" (cost {Cost})").ToString();
+    }
 }

@@ -23,6 +23,7 @@ public sealed class SearchResult<TNode, TCost>
     private readonly bool[] _settled;
     private readonly int _startSlot;
     private readonly int _targetSlot;
+    private TNode[]? _path;
 
     internal SearchResult(
         Func<TNode, int> slotOf,
@@ -60,7 +61,7 @@ public sealed class SearchResult<TNode, TCost>
 
     /// <summary>Gets the path from <see cref="Start"/> to <see cref="Target"/>, both included.</summary>
     /// <exception cref="InvalidOperationException">No target was reached.</exception>
-    public IReadOnlyList<TNode> Path => Found ? BuildPath(_targetSlot) : throw NotFound();
+    public IReadOnlyList<TNode> Path => Found ? _path ??= BuildPath(_targetSlot) : throw NotFound();
 
     /// <summary>Gets the number of settled nodes: how much of the graph the search explored.</summary>
     public int SettledCount { get; }

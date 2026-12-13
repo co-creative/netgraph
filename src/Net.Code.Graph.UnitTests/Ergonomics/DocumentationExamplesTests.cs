@@ -407,4 +407,23 @@ public sealed class DocumentationExamplesTests
             square => square == (7, 7));
         Assert.Equal(6, result.Cost);
     }
+
+    private readonly record struct Cable(string Source, string Target, int Cost) : IEdge<string>;
+
+    [Fact]
+    public void Minimum_spanning_tree_doc_example_matches()
+    {
+        var network = Graph.CreateUndirected<string, Cable>(
+        [
+            new("hq", "branch-1", 4),
+            new("hq", "branch-2", 7),
+            new("branch-1", "branch-2", 2),
+        ]);
+
+        var plan = network.KruskalMinimumSpanningForest(cable => cable.Cost);
+
+        Assert.Equal([new Cable("branch-1", "branch-2", 2), new Cable("hq", "branch-1", 4)], plan.Edges);
+        Assert.Equal(6, plan.TotalWeight);
+        Assert.Equal(plan.Edges.ToHashSet(), network.PrimMinimumSpanningForest(cable => cable.Cost).Edges.ToHashSet());
+    }
 }

@@ -1,6 +1,6 @@
 # Minimum Spanning Trees Behavior
 
-This document describes current minimum spanning tree (MST) behavior in the current implementation.
+This page describes the minimum spanning tree (MST) API and its guarantees.
 
 ## Supported Algorithm
 
@@ -8,7 +8,21 @@ The current implementation provides Kruskal and Prim minimum spanning forest alg
 
 ## API
 
-Use `KruskalMinimumSpanningForest(weightSelector, vertexComparer?)` or `PrimMinimumSpanningForest(weightSelector, vertexComparer?)`, which both return `MinimumSpanningForestResult<TVertex, TEdge>`.
+Call `graph.KruskalMinimumSpanningForest(e => e.Weight)` or `graph.PrimMinimumSpanningForest(e => e.Weight)`. Both return `MinimumSpanningForestResult<TVertex, TEdge, TCost>`, where the weight type `TCost` is inferred from the selector, as for shortest paths: an `int` weight gives an `int` total. The facade exposes the same methods as `graph.Algorithms().SpanningTrees().Kruskal(...)` and `.Prim(...)`. Vertex identity is the graph's own `VertexComparer`.
+
+```csharp
+var network = Graph.CreateUndirected<string, Cable>(
+[
+    new("hq", "branch-1", 4),
+    new("hq", "branch-2", 7),
+    new("branch-1", "branch-2", 2),
+]);
+
+var plan = network.KruskalMinimumSpanningForest(cable => cable.Cost);
+// plan.Edges: branch-1 - branch-2, hq - branch-1; plan.TotalWeight == 6
+```
+
+Kruskal runs in O(E log E) and Prim in O(E log E) with a heap; both evaluate each weight exactly once.
 
 ## Result Contract
 
@@ -16,7 +30,7 @@ Use `KruskalMinimumSpanningForest(weightSelector, vertexComparer?)` or `PrimMini
 
 ## Weight and Determinism Rules
 
-Edge weights must be finite (`NaN`/`Infinity` are rejected), but negative weights are supported. Equal-weight ties are resolved by edge discovery order, which corresponds to edge insertion order in `UndirectedGraph`.
+Edge weights must be finite: `NaN` and infinities throw `ArgumentOutOfRangeException` on `weight`. Negative weights are supported. The total is summed with checked arithmetic, so an integer overflow throws `OverflowException`. Equal weights are resolved by edge insertion order, so Kruskal and Prim choose the same edges whenever the minimum spanning forest is unique, and the same input always gives the same output.
 
 ## Disconnected Graph Semantics
 

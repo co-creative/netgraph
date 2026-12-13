@@ -32,7 +32,7 @@ Status legend:
 | A* finite-heuristic enforcement | A* heuristic contract (runtime safety) | `src/Net.Code.Graph.UnitTests/Contracts/QuikGraphParityTraversalAndShortestPathTests.cs` | parity | Non-finite heuristic values rejected. |
 | Bellman-Ford negative-cycle detection | `Algorithms/ShortestPath/BellmanFordShortestPathAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Contracts/QuikGraphParityTraversalAndShortestPathTests.cs` | parity | Reachable negative cycle detection verified. |
 | DAG shortest paths | `Algorithms/ShortestPath/DagShortestPathAlgorithmTests.cs` | `src/Net.Code.Graph.UnitTests/Contracts/QuikGraphParityFlowAndDagShortestPathTests.cs` | parity | Acyclic precondition and path behavior covered. |
-| Distances collection shape for unreachable vertices | QuikGraph exposes full distance map including unreachable | `src/Net.Code.Graph/Algorithms/ShortestPaths/ShortestPathResult.cs` | intentional_divergence | `Distances` stores reached vertices; `GetDistance` returns `PositiveInfinity` for unreachable targets. |
+| Distances collection shape for unreachable vertices | QuikGraph exposes full distance map including unreachable | `src/Net.Code.Graph/Algorithms/ShortestPaths/ShortestPathResult.cs` | intentional_divergence | `Distances` stores reached vertices; `DistanceTo` returns `null` for unreachable targets (ADR 0003). |
 
 ## Maximum Flow / Minimum Cut
 

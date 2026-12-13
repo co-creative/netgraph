@@ -162,6 +162,33 @@ This plan extends:
 3. Struct/class parity tests cover all newly added public APIs.
 4. Tutorial chapters include concept explanations and runnable examples for implemented slices.
 
+## Phase 19: Performance and Ergonomics Core
+### Goals
+Make `Net.Code.Graph` measurably faster than QuikGraph on common workloads while keeping the API scenario-first, following `PERFORMANCE_BRIEF.md`.
+
+### Deliverables
+1. BenchmarkDotNet suite against QuikGraph with a recorded baseline (done).
+2. Id-indexed storage, cached compressed-sparse-row topology and graph-owned vertex identity (done).
+3. Traversal, shortest paths and directed structure analysis on the new core, with generic costs and differential tests against the old implementation (done).
+4. Implicit search over neighbour functions (done).
+5. Port the remaining families (spanning trees, flow, undirected structure, measurements, ranking, coloring, matching, resilience), aligning their parameter names (`weight`) and generic costs with shortest paths.
+6. Vertex and edge removal.
+
+### Exit Criteria
+Every family runs on the core, differential tests pass, and `PERFORMANCE.md` shows no workload slower than QuikGraph.
+
+## Phase 20: Interactive Visualization
+### Goals
+One command turns any supported graph file into an interactive, animated view that runs offline in a browser, with algorithm results computed by the library shown as overlays.
+
+### Deliverables
+1. `graph view <file>` writes one self-contained HTML file and opens it.
+2. Overlays for traversal order, shortest paths, components, ranking and structure.
+3. A library entry point so applications can produce the same view.
+
+### Exit Criteria
+The view opens without network access, has no console errors on the sample graphs, escapes user-provided labels, and is covered by tests.
+
 ## Dependency Notes
 1. Phase 11 should start immediately after Phase 10.
 2. Phase 12 should begin as soon as parity baselines for core algorithms are stable.

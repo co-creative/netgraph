@@ -15,7 +15,7 @@ Keep the following intentional divergences while preserving core algorithm corre
 
 1. Traversal API remains rooted and result-oriented (`BreadthFirst`, `DepthFirst`) without exposing color/event hooks.
 2. No `ProcessAllComponents` traversal mode in the current public API; traversal covers the component reachable from the provided start vertex.
-3. `ShortestPathResult<TVertex>.Distances` keeps reached vertices only; unreachable vertices are represented through `GetDistance(vertex) == double.PositiveInfinity` and `TryGetPath == false`.
+3. `ShortestPathResult<TVertex>.Distances` keeps reached vertices only; unreachable vertices are represented through `GetDistance(vertex) == double.PositiveInfinity` and `TryGetPath == false`. (Superseded by ADR 0003: `DistanceTo` now returns `null`.)
 
 ## Consequences
 Benefits:

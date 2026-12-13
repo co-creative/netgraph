@@ -165,6 +165,35 @@ public class GridBenchmarks
     [Benchmark]
     public object NetCodeGraph_ShortestPath() => _ncg.ShortestPath(0, _goal, e => e.Weight)!;
 
+    /// <summary>The same grid searched without building a graph, neighbours returned as an enumerable.</summary>
+    [Benchmark]
+    public object NetCodeGraph_ImplicitDijkstraEnumerable() =>
+        Search.Dijkstra<int, double>(0, EnumerateNeighbors, isTarget: v => v == _goal).Path;
+
+    private IEnumerable<(int Node, double Cost)> EnumerateNeighbors(int v)
+    {
+        int x = v % Side, y = v / Side;
+        if (x + 1 < Side)
+        {
+            yield return (v + 1, Fixtures.CellWeight(x + 1, y));
+        }
+
+        if (y + 1 < Side)
+        {
+            yield return (v + Side, Fixtures.CellWeight(x, y + 1));
+        }
+
+        if (x > 0)
+        {
+            yield return (v - 1, Fixtures.CellWeight(x - 1, y));
+        }
+
+        if (y > 0)
+        {
+            yield return (v - Side, Fixtures.CellWeight(x, y - 1));
+        }
+    }
+
     /// <summary>The same grid searched without building a graph: neighbours written into a span.</summary>
     [Benchmark]
     public object NetCodeGraph_ImplicitDijkstra() =>

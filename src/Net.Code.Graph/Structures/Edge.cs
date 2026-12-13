@@ -1,3 +1,4 @@
+using System.Globalization;
 using Net.Code.Graph.Abstractions;
 
 namespace Net.Code.Graph.Structures;
@@ -17,7 +18,7 @@ public readonly record struct Edge<TVertex>(TVertex Source, TVertex Target) : IE
     /// <param name="edge">The tuple.</param>
     public static implicit operator Edge<TVertex>((TVertex Source, TVertex Target) edge) => new(edge.Source, edge.Target);
 
-    /// <summary>Returns <c>Source -> Target</c>.</summary>
-    /// <returns>The edge as text.</returns>
-    public override string ToString() => $"{Source} -> {Target}";
+    /// <summary>Returns <c>(Source, Target)</c>, the same shape as the tuple that converts to this edge.</summary>
+    /// <returns>The edge as culture-invariant text.</returns>
+    public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"({Source}, {Target})");
 }
