@@ -21,7 +21,7 @@ graph view route-map.dot
 
 Every command except `generate` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
-Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one; `communities` reads weights only when `--weight-key` names the attribute.
+Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one; `communities` reads weights only when `--weight-key` names the attribute.
 
 ## view
 
@@ -109,6 +109,8 @@ graph run communities --input social-network.dot --algorithm leiden --seed 7
 | `transitive-closure` | | An edge for every pair of vertices joined by a path; edges the graph does not have are marked as added. |
 | `transitive-reduction` | | The fewest edges of a directed acyclic graph that keep the same reachability, and the edges left out. A cycle is an algorithm error (exit code 4). |
 | `eulerian` | | Whether a walk uses every edge exactly once and, if it also returns to its start, a circuit; the walk itself. A directed input is walked along its arrows. |
+| `cliques` | `--maximum` for only a largest clique | The maximal cliques, largest first, each sorted by vertex name. |
+| `vertex-cover` | | A vertex cover at most twice the size of the smallest. |
 | `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. Parallel edges back each other up, so they are never bridges. |
 | `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. |
 | `coloring` | | A greedy coloring and the number of colors it uses. |

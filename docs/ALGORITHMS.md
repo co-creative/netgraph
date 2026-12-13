@@ -59,6 +59,14 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`GreedyColoring()`](MATCHING_AND_COLORING.md) | undirected | – | a color per vertex | `O(V + E)` |
 | [`Assignment.Hungarian(costs)`](ASSIGNMENT.md) | none: a cost matrix | any number | a column per row at minimum total cost | `O(n² · m)` for `n ≤ m` rows and columns |
 
+## Cliques and covers
+
+| Method | Graph | Weight | Returns | Time |
+|---|---|---|---|---|
+| [`MaximalCliques()`](CLIQUES.md) | undirected | – | every maximal clique, lazily | `O(3^(V/3))` worst case |
+| [`MaximumClique()`](CLIQUES.md) | undirected | – | a largest clique | exponential worst case |
+| [`ApproximateMinimumVertexCover()`](CLIQUES.md) | undirected | – | a vertex cover at most twice the smallest | `O(V + E)` |
+
 ## Isomorphism
 
 | Method | Graph | Weight | Returns | Time |

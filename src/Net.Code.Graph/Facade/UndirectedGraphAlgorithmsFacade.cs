@@ -64,4 +64,10 @@ public sealed class UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
     /// </summary>
     /// <returns>Community detection facade.</returns>
     public UndirectedCommunityAlgorithmsFacade<TVertex, TEdge> Communities() => new(_graph);
+
+    /// <summary>
+    /// Gets clique and vertex cover algorithms.
+    /// </summary>
+    /// <returns>Clique facade.</returns>
+    public UndirectedCliqueAlgorithmsFacade<TVertex, TEdge> Cliques() => new(_graph);
 }

@@ -145,6 +145,7 @@ internal static partial class GraphCli
                     .WithDescription("Test whether two graphs are isomorphic and print a vertex mapping.");
 
                 AddReachabilityCommands(run, runtime);
+                AddCliqueCommands(run, runtime, cancellationToken);
             })
             .WithDescription("Run algorithm scenarios.");
 

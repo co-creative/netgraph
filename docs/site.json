@@ -63,6 +63,7 @@
         { "path": "MAX_FLOW_MIN_CUT.md", "title": "Maximum flow and minimum cut" },
         { "path": "MATCHING_AND_COLORING.md", "title": "Matching and coloring" },
         { "path": "ASSIGNMENT.md", "title": "Assignment" },
+        { "path": "CLIQUES.md", "title": "Cliques and vertex covers" },
         { "path": "ISOMORPHISM.md", "title": "Isomorphism" },
         { "path": "MEASUREMENTS.md", "title": "Measurements" },
         { "path": "RANKING.md", "title": "Ranking" },

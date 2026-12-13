@@ -15,6 +15,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Breadth-first search (BFS)](graph-theory/traversal-and-reachability.md) | A traversal that visits vertices in order of their distance in edges from the start. |
 | [Bridge](graph-theory/weak-points-and-matchings.md) | An edge whose removal disconnects the graph. |
 | [Center](graph-theory/measurements-and-connectivity.md) | A vertex whose eccentricity equals the radius: the best place for a hub. |
+| [Clique](CLIQUES.md) | A set of vertices that are all joined to each other; maximal when no vertex can join, maximum when no clique is larger. |
 | [Closeness centrality](RANKING.md) | How near a vertex is to all others, from the inverse of its average distance. |
 | [Coloring](graph-theory/types-of-graphs.md) | A color for every vertex so that no edge joins two vertices of the same color. |
 | [Complete graph (Kₙ)](graph-theory/types-of-graphs.md) | A graph with an edge between every pair of its `n` vertices. |
@@ -52,6 +53,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Undirected graph](graph-theory/vertices-and-edges.md) | A graph whose edges have no direction. |
 | [Vertex (node)](graph-theory/vertices-and-edges.md) | One thing in a graph: a service, a person, a city, a task. |
 | [Vertex connectivity](graph-theory/measurements-and-connectivity.md) | The smallest number of vertices whose removal disconnects the graph. |
+| [Vertex cover](CLIQUES.md#vertex-covers) | A set of vertices that touches every edge. |
 | [Walk](graph-theory/walks-paths-and-cycles.md) | A sequence of vertices in which each is joined to the next by an edge. |
 | [Weakly connected component](graph-theory/measurements-and-connectivity.md) | A largest group of vertices that are connected when edge directions are ignored. |
 | [Weight](graph-theory/modeling-a-graph.md) | A number on an edge, such as a cost, a distance or a capacity. |

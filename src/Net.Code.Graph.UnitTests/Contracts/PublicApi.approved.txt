@@ -145,6 +145,10 @@ M:Property:TVertex Item[System.Int32 index]
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> VisitOrder
 T:Net.Code.Graph.Assignment
 M:Method:Net.Code.Graph.Algorithms.Matching.AssignmentResult<TCost> Hungarian<TCost>(TCost[] costs, System.Threading.CancellationToken cancellationToken)
+T:Net.Code.Graph.CliqueExtensions
+M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ApproximateMinimumVertexCover<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyList<TVertex>> MaximalCliques<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
+M:Method:System.Collections.Generic.IReadOnlyList<TVertex> MaximumClique<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.ColoringExtensions
 M:Method:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex> GreedyColoring<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 T:Net.Code.Graph.CommunityDetectionExtensions
@@ -531,6 +535,10 @@ M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex
 M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex> BreadthFirst<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex start)
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex start)
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex start)
+T:Net.Code.Graph.UndirectedCliqueAlgorithmsFacade<TVertex, TEdge>
+M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ApproximateMinimumVertexCover()
+M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyList<TVertex>> Maximal(System.Threading.CancellationToken cancellationToken)
+M:Method:System.Collections.Generic.IReadOnlyList<TVertex> Maximum(System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedColoringAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex> Greedy()
 T:Net.Code.Graph.UndirectedCommunityAlgorithmsFacade<TVertex, TEdge>
@@ -566,6 +574,7 @@ M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
 M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.UndirectedGraphAlgorithmsFacade<TVertex, TEdge>
+M:Method:Net.Code.Graph.UndirectedCliqueAlgorithmsFacade<TVertex, TEdge> Cliques()
 M:Method:Net.Code.Graph.UndirectedColoringAlgorithmsFacade<TVertex, TEdge> Coloring()
 M:Method:Net.Code.Graph.UndirectedCommunityAlgorithmsFacade<TVertex, TEdge> Communities()
 M:Method:Net.Code.Graph.UndirectedMatchingAlgorithmsFacade<TVertex, TEdge> Matching()
