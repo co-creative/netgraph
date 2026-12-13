@@ -61,6 +61,9 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `TransitiveClosure` | O(V · E / 64 + V²), plus the edges of the result | O(V² / 64) words: one bit per pair of components |
 | `TransitiveReduction` | O(V · E / 64 + E log E) | O(V² / 64) words: one bit per pair of vertices |
 | `ConnectedComponents` (undirected) | O(V + E) | O(V) |
+| `IncrementalConnectedComponents`: `AddEdge`, `AreConnected` | O(α(V)) amortized | O(V) for the structure |
+| `LowestCommonAncestors` for P pairs | O(V + E + P · α(V)) | O(V + P) |
+| `RandomWalk` for k steps | O(V + E + k), or O(V + E + k log d) with weights | O(V + E + k) |
 | `ArticulationPoints`, `Bridges`, `AnalyzeConnectivity` | O(V + E) | O(V + E) |
 | `EulerianTraversal`, `HasEulerianPath`, `HasEulerianCircuit` | O(V + E) | O(V + E) |
 | `KruskalMinimumSpanningForest`, `PrimMinimumSpanningForest` | O(E log E) | O(V + E) |

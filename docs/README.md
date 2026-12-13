@@ -29,10 +29,10 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 | Page | Covers |
 |---|---|
 | [Generators](GENERATORS.md) | Paths, cycles, grids, trees and other standard graphs, and seeded random graphs. |
-| [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search. |
+| [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search, and random walks. |
 | [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, bidirectional Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall, Johnson, and the k shortest paths (Yen). |
 | [Implicit search](IMPLICIT_SEARCH.md) | Searching a graph given as a neighbor function, without building it. |
-| [Structure](STRUCTURE_ANALYSIS.md) | Topological order, components, condensation, transitive closure and reduction, cut vertices, bridges and Eulerian paths. |
+| [Structure](STRUCTURE_ANALYSIS.md) | Topological order, components, condensation, transitive closure and reduction, incremental components, lowest common ancestors, cut vertices, bridges and Eulerian paths. |
 | [Minimum spanning trees](MINIMUM_SPANNING_TREES.md) | Kruskal and Prim. |
 | [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md) | Edmonds-Karp, with the minimum cut. |
 | [Matching and coloring](MATCHING_AND_COLORING.md) | Greedy and Hopcroft-Karp matching, greedy coloring. |

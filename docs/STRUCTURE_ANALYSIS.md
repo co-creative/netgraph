@@ -1,6 +1,6 @@
 # Structure
 
-These methods describe how a graph is put together. On a directed graph they find a topological order, the weakly and strongly connected components, the condensation of the strong components into an acyclic graph, the transitive closure and reduction, and Eulerian trails. On an undirected graph they find the connected components, the cut vertices and bridges whose loss splits the graph, and Eulerian paths, which use every edge exactly once.
+These methods describe how a graph is put together. On a directed graph they find a topological order, the weakly and strongly connected components, the condensation of the strong components into an acyclic graph, the transitive closure and reduction, and Eulerian trails. On every graph they answer lowest common ancestors in a tree and keep components up to date while edges are added. On an undirected graph they find the connected components, the cut vertices and bridges whose loss splits the graph, and Eulerian paths, which use every edge exactly once.
 
 ```csharp
 using Net.Code.Graph;
@@ -27,6 +27,8 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 | `TransitiveClosure()`, `TransitiveClosure(edgeFactory)` | directed | `DirectedAdjacencyGraph`: an edge for every pair of vertices joined by a path. |
 | `TransitiveReduction()` | directed, acyclic | `DirectedAdjacencyGraph`: the fewest of the original edges that keep the same reachability. |
 | `ConnectedComponents()` | undirected | `ConnectedComponentsResult<TVertex>`: groups of vertices joined by a path. |
+| `IncrementalConnectedComponents()` | both | `IncrementalConnectedComponents<TVertex>`: components that follow edges added later. |
+| `LowestCommonAncestors(root, pairs)` | both, a tree below `root` | `LowestCommonAncestorsResult<TVertex>`: the deepest common ancestor of each pair. |
 | `ArticulationPoints()` | undirected | `IReadOnlyList<TVertex>`: the cut vertices. |
 | `Bridges()` | undirected | `IReadOnlyList<TEdge>`: the edges whose removal disconnects their endpoints. |
 | `AnalyzeConnectivity()` | undirected | `UndirectedConnectivityResult<TVertex, TEdge>`: `ArticulationPoints` and `Bridges` from one search. |
@@ -46,6 +48,21 @@ A graph with a cycle has no topological order. Then `HasCycle` is `true`, `Order
 ## Components
 
 Weak components treat every edge as two-way; strong components use Kosaraju's algorithm. A vertex with no edges is a component of its own. A strongly connected component with more than one vertex always contains a cycle, and every directed cycle lies inside one component. A self-loop is a cycle in a component of one vertex. Both methods visit vertices in the order they were added and edges in insertion order, so the result is the same on every run.
+
+## Components that grow
+
+`IncrementalConnectedComponents<TVertex>` keeps the components up to date while edges are added, without searching the graph again. It is a disjoint-set (union-find) structure: `AddEdge(source, target)` joins the components of the two endpoints and returns whether it joined two different ones, and `AreConnected(first, second)`, `GetComponentSize(vertex)` and `ComponentCount` answer at any time. Create one empty, with an optional vertex comparer, or from a graph with `graph.IncrementalConnectedComponents()`, which adds its vertices and edges and takes its comparer. The structure does not watch the graph: later edges go to the structure, not to the graph. Edges count in both directions, so on a directed graph the components are the weak ones, and edges cannot be removed. Each operation takes `O(α(V))` amortized time, where the inverse Ackermann function α stays below 5 for any graph that fits in memory.
+
+```csharp
+using Net.Code.Graph;
+
+var cables = Graph.CreateUndirected<string>([("Hall", "Lab"), ("Office", "Store")]);
+var components = cables.IncrementalConnectedComponents();
+Console.WriteLine(components.AreConnected("Hall", "Store")); // False
+components.AddEdge("Lab", "Office");
+Console.WriteLine(components.AreConnected("Hall", "Store")); // True
+Console.WriteLine(components.ComponentCount); // 1
+```
 
 ## Condensation
 
@@ -90,6 +107,27 @@ Console.WriteLine(string.Join(", ", reduced.Edges.Select(edge => $"{edge.Source}
 ```
 
 QuikGraph rejects cyclic graphs for both operations. Net.Code.Graph computes the closure of any directed graph and rejects cycles only for the reduction; [decision 0010](../dev/decisions/0010-condensation-and-transitive-graphs.md) records why.
+
+## Lowest common ancestors
+
+In a rooted tree, the lowest common ancestor (LCA) of two vertices is the deepest vertex that has both of them below it, where a vertex counts as below itself. It answers questions such as the nearest manager two employees share, the most recent common ancestor in a family tree, or the smallest folder that holds two files. `LowestCommonAncestors(root, pairs)` answers many pairs at once with Tarjan's offline algorithm: one depth-first pass over the tree, with a disjoint-set structure that tracks the ancestor of every finished part.
+
+On a directed graph the edges point from parent to child, and the tree is everything reachable from the root. On an undirected graph the tree is the component of the root, hung from it. Either way the part that is searched must be a tree: a vertex reached twice, a cycle, a self-loop or two parallel edges make the method throw `InvalidOperationException`. A vertex that is not below the root has no ancestor in the tree, so `TryGetAncestor` returns `false` for its pairs. The root and every vertex of a pair must be in the graph. The result answers by the position of a pair in the list that was passed, or by the two vertices in either order.
+
+```csharp
+using Net.Code.Graph;
+
+var family = Graph.CreateDirected<string>(
+    [("Ada", "Ben"), ("Ada", "Cleo"), ("Ben", "Dan"), ("Ben", "Eve"), ("Eve", "Gus")]);
+
+var ancestors = family.LowestCommonAncestors("Ada", [("Dan", "Gus"), ("Gus", "Cleo")]);
+ancestors.TryGetAncestor("Dan", "Gus", out var nearest);
+Console.WriteLine(nearest); // Ben
+ancestors.TryGetAncestor(1, out var second);
+Console.WriteLine(second); // Ada
+```
+
+The pass takes `O(V + E + P · α(V))` time for `P` pairs and `O(V + P)` memory, and is iterative, so a path of a million vertices does not overflow the stack.
 
 ## Cut vertices, bridges and Eulerian paths
 

@@ -28,6 +28,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Diameter](graph-theory/measurements-and-connectivity.md) | The largest eccentricity: the longest shortest path in the graph. |
 | [Directed acyclic graph (DAG)](graph-theory/types-of-graphs.md) | A directed graph without directed cycles; exactly the graphs with a topological order. |
 | [Directed graph](graph-theory/vertices-and-edges.md) | A graph whose edges point from a source to a target. |
+| [Disjoint-set (union-find)](STRUCTURE_ANALYSIS.md#components-that-grow) | A structure that keeps a partition of vertices into groups and joins two groups in nearly constant time. |
 | [Eccentricity](graph-theory/measurements-and-connectivity.md) | The distance from a vertex to the vertex farthest from it. |
 | [Edge](graph-theory/vertices-and-edges.md) | A connection between two vertices, standing for one relation between them. |
 | [Edge connectivity](graph-theory/measurements-and-connectivity.md) | The smallest number of edges whose removal disconnects the graph. |
@@ -36,12 +37,14 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Induced subgraph](ISOMORPHISM.md) | A set of vertices of a graph together with every edge of the graph between them. |
 | [Isomorphic graphs](ISOMORPHISM.md) | Two graphs that become the same when the vertices of one are renamed; the renaming is an isomorphism. |
 | [k shortest paths](SHORTEST_PATHS.md#alternative-routes-k-shortest-paths) | The cheapest path between two vertices, the second cheapest, and so on; Yen's algorithm finds the loopless ones. |
+| [Lowest common ancestor (LCA)](STRUCTURE_ANALYSIS.md#lowest-common-ancestors) | The deepest vertex of a rooted tree that has two given vertices below it. |
 | [Matching](graph-theory/weak-points-and-matchings.md) | A set of edges in which no vertex appears twice. A maximum matching has the most edges possible. |
 | [Maximum flow and minimum cut](graph-theory/beyond-the-basics.md) | The most that can flow from a source to a sink, and the cheapest set of edges that separates them; the two are equal. |
 | [Minimum spanning tree (MST)](graph-theory/beyond-the-basics.md) | The edges that connect every vertex of an undirected graph at the lowest total weight. |
 | [Negative cycle](graph-theory/shortest-paths.md) | A cycle whose edge weights add up to less than zero; no shortest path through it exists. |
 | [PageRank](graph-theory/beyond-the-basics.md) | A score for every vertex, high when important vertices point to it. |
 | [Path](graph-theory/walks-paths-and-cycles.md) | A walk that never repeats a vertex. |
+| [Random walk](TRAVERSAL.md#random-walks) | A walk that follows a randomly chosen edge at every step. |
 | [Radius](graph-theory/measurements-and-connectivity.md) | The smallest eccentricity in the graph. |
 | [Reachable](graph-theory/traversal-and-reachability.md) | A vertex is reachable from another when a path leads from the one to the other. |
 | [Strongly connected component](graph-theory/walks-paths-and-cycles.md) | A largest group of vertices in a directed graph in which every vertex reaches every other along the arrows. |
@@ -70,6 +73,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | GML | Graph Modelling Language, a text format for graphs. |
 | GraphML | An XML format for graphs. |
 | JSON | JavaScript Object Notation. |
+| LCA | Lowest common ancestor. |
 | MSAGL | Microsoft Automatic Graph Layout. |
 | SSSP | Single-source shortest paths: the shortest paths from one vertex to all others. |
 | VF2 | The second version of the Vento-Foggia graph matching algorithm, by Cordella, Foggia, Sansone and Vento, used for isomorphism and subgraph search. |

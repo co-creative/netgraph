@@ -10,6 +10,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 |---|---|---|---|---|
 | [`BreadthFirst(start)`](TRAVERSAL.md) | both | – | visit order | `O(V + E)` |
 | [`DepthFirst(start)`](TRAVERSAL.md) | both | – | visit order | `O(V + E)` |
+| [`RandomWalk(start, steps, seed)`, `RandomWalk(start, steps, weight, seed)`](TRAVERSAL.md#random-walks) | both | none, or `double` ≥ 0 | visited vertices and edges | `O(V + E + k)` for `k` steps, `O(k log d)` with weights |
 
 ## Shortest paths
 
@@ -39,6 +40,8 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`TransitiveClosure()`, `TransitiveClosure(edgeFactory)`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed | – | a new graph with an edge for every reachable pair | `O(V · E / 64 + V²)` |
 | [`TransitiveReduction()`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed, acyclic | – | a new graph with the fewest edges that keep reachability | `O(V · E / 64 + E log E)` |
 | [`ConnectedComponents()`](STRUCTURE_ANALYSIS.md) | undirected | – | components | `O(V + E)` |
+| [`IncrementalConnectedComponents()`](STRUCTURE_ANALYSIS.md#components-that-grow) | both | – | components that follow added edges | `O(α(V))` per edge or query |
+| [`LowestCommonAncestors(root, pairs)`](STRUCTURE_ANALYSIS.md#lowest-common-ancestors) | both, a tree | – | the lowest common ancestor of each pair | `O(V + E + P · α(V))` |
 | [`ArticulationPoints()`, `Bridges()`, `AnalyzeConnectivity()`](STRUCTURE_ANALYSIS.md) | undirected | – | cut vertices, bridges | `O(V + E)` |
 | [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | both | – | path through every edge | `O(V + E)` |
 

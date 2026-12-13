@@ -1,6 +1,7 @@
 using Net.Code.Graph.Algorithms.Condensation;
 using Net.Code.Graph.Algorithms.Isomorphism;
 using Net.Code.Graph.Algorithms.Structure;
+using Net.Code.Graph.Algorithms.Trees;
 
 namespace Net.Code.Graph;
 
@@ -146,4 +147,13 @@ public sealed class StructureAlgorithmsFacade<TVertex, TEdge>
         CancellationToken cancellationToken = default)
         where TPatternEdge : IEdge<TVertex> =>
         _graph.FindSubgraphIsomorphisms(pattern, vertexMatch, edgeMatch, cancellationToken);
+
+    /// <summary>
+    /// Finds the lowest common ancestor of every pair in the tree below a root (Tarjan's offline algorithm).
+    /// </summary>
+    /// <param name="root">The root of the tree.</param>
+    /// <param name="pairs">The pairs of vertices.</param>
+    /// <returns>The lowest common ancestor of each pair.</returns>
+    public LowestCommonAncestorsResult<TVertex> LowestCommonAncestors(TVertex root, IEnumerable<(TVertex First, TVertex Second)> pairs) =>
+        _graph.LowestCommonAncestors(root, pairs);
 }

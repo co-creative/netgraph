@@ -52,6 +52,11 @@ M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Centers
 M:Property:System.Double Diameter
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Double> Eccentricities
 M:Property:System.Double Radius
+T:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge>
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:TVertex End
+M:Property:System.Int32 StepCount
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex>
 M:Method:System.Double GetBetweenness(TVertex vertex)
 M:Method:System.Double GetCloseness(TVertex vertex)
@@ -143,6 +148,12 @@ M:Method:System.Collections.Generic.IEnumerator<TVertex> GetEnumerator()
 M:Property:System.Int32 Count
 M:Property:TVertex Item[System.Int32 index]
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> VisitOrder
+T:Net.Code.Graph.Algorithms.Trees.LowestCommonAncestorsResult<TVertex>
+M:Method:System.ValueTuple<TVertex, TVertex> GetPair(System.Int32 pairIndex)
+M:Method:System.Boolean TryGetAncestor(System.Int32 pairIndex, out TVertex ancestor)
+M:Method:System.Boolean TryGetAncestor(TVertex first, TVertex second, out TVertex ancestor)
+M:Property:System.Int32 Count
+M:Property:TVertex Root
 T:Net.Code.Graph.Assignment
 M:Method:Net.Code.Graph.Algorithms.Matching.AssignmentResult<TCost> Hungarian<TCost>(TCost[] costs, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.CliqueExtensions
@@ -312,6 +323,20 @@ M:Property:System.Collections.Generic.IEnumerable<TEdge> Edges
 M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
 M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IEnumerable<TVertex> Vertices
+T:Net.Code.Graph.IncrementalConnectedComponents<TVertex>
+M:Constructor:Net.Code.Graph.IncrementalConnectedComponents<TVertex>(System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:System.Boolean AddEdge(TVertex source, TVertex target)
+M:Method:System.Boolean AddEdge<TEdge>(TEdge edge)
+M:Method:System.Boolean AddVertex(TVertex vertex)
+M:Method:System.Boolean AreConnected(TVertex first, TVertex second)
+M:Method:System.Boolean ContainsVertex(TVertex vertex)
+M:Method:System.Int32 GetComponentSize(TVertex vertex)
+M:Property:System.Int32 ComponentCount
+M:Property:System.Collections.Generic.IEqualityComparer<TVertex> VertexComparer
+M:Property:System.Int32 VertexCount
+T:Net.Code.Graph.IncrementalConnectedComponentsExtensions
+M:Method:Net.Code.Graph.IncrementalConnectedComponents<TVertex> IncrementalConnectedComponents<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
+M:Method:Net.Code.Graph.IncrementalConnectedComponents<TVertex> IncrementalConnectedComponents<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 T:Net.Code.Graph.IsomorphismExtensions
 M:Method:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex> FindIsomorphism<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 M:Method:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex> FindIsomorphism<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
@@ -319,6 +344,9 @@ M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IRead
 M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex>> FindSubgraphIsomorphisms<TVertex, TEdge, TPatternEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TPatternEdge> pattern, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TPatternEdge, TEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 M:Method:System.Boolean IsIsomorphicTo<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
 M:Method:System.Boolean IsIsomorphicTo<TVertex, TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+T:Net.Code.Graph.LowestCommonAncestorExtensions
+M:Method:Net.Code.Graph.Algorithms.Trees.LowestCommonAncestorsResult<TVertex> LowestCommonAncestors<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex root, System.Collections.Generic.IEnumerable<System.ValueTuple<TVertex, TVertex>> pairs)
+M:Method:Net.Code.Graph.Algorithms.Trees.LowestCommonAncestorsResult<TVertex> LowestCommonAncestors<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex root, System.Collections.Generic.IEnumerable<System.ValueTuple<TVertex, TVertex>> pairs)
 T:Net.Code.Graph.MatchingExtensions
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Boolean> isLeftPartition)
@@ -332,6 +360,11 @@ M:Constructor:Net.Code.Graph.NeighborWriter<TNode, TItem>(System.Object object, 
 M:Method:System.IAsyncResult BeginInvoke(TNode node, System.Span<TItem> destination, System.AsyncCallback callback, System.Object object)
 M:Method:System.Int32 EndInvoke(System.IAsyncResult result)
 M:Method:System.Int32 Invoke(TNode node, System.Span<TItem> destination)
+T:Net.Code.Graph.RandomWalkExtensions
+M:Method:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge> RandomWalk<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex start, System.Int32 steps, System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed)
+M:Method:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge> RandomWalk<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex start, System.Int32 steps, System.Nullable<System.Int32> seed)
+M:Method:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge> RandomWalk<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex start, System.Int32 steps, System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed)
+M:Method:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge> RandomWalk<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex start, System.Int32 steps, System.Nullable<System.Int32> seed)
 T:Net.Code.Graph.RankingExtensions
 M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Ranking.CentralityMetricsResult<TVertex> CentralityMetrics<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
@@ -513,6 +546,7 @@ M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IRead
 M:Method:System.Boolean HasEulerianCircuit()
 M:Method:System.Boolean HasEulerianPath()
 M:Method:System.Boolean IsIsomorphicTo<TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Trees.LowestCommonAncestorsResult<TVertex> LowestCommonAncestors(TVertex root, System.Collections.Generic.IEnumerable<System.ValueTuple<TVertex, TVertex>> pairs)
 M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> StronglyConnectedComponents()
 M:Method:Net.Code.Graph.Algorithms.Structure.TopologicalSortResult<TVertex> TopologicalSort()
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Edge<TVertex>> TransitiveClosure(System.Threading.CancellationToken cancellationToken)
@@ -530,6 +564,8 @@ M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, TEdge> TransitiveReducti
 T:Net.Code.Graph.TraversalAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex> BreadthFirst(TVertex startVertex)
 M:Method:Net.Code.Graph.Algorithms.Traversal.DepthFirstTraversalResult<TVertex> DepthFirst(TVertex startVertex)
+M:Method:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge> RandomWalk(TVertex start, System.Int32 steps, System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed)
+M:Method:Net.Code.Graph.Algorithms.RandomWalks.RandomWalkResult<TVertex, TEdge> RandomWalk(TVertex start, System.Int32 steps, System.Nullable<System.Int32> seed)
 T:Net.Code.Graph.TraversalExtensions
 M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex> BreadthFirst<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex start)
 M:Method:Net.Code.Graph.Algorithms.Traversal.BreadthFirstTraversalResult<TVertex> BreadthFirst<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex start)
@@ -623,6 +659,7 @@ M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IRead
 M:Method:System.Boolean HasEulerianCircuit()
 M:Method:System.Boolean HasEulerianPath()
 M:Method:System.Boolean IsIsomorphicTo<TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other, System.Func<TVertex, TVertex, System.Boolean> vertexMatch, System.Func<TEdge, TOtherEdge, System.Boolean> edgeMatch, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Trees.LowestCommonAncestorsResult<TVertex> LowestCommonAncestors(TVertex root, System.Collections.Generic.IEnumerable<System.ValueTuple<TVertex, TVertex>> pairs)
 T:Net.Code.Graph.UndirectedStructureAnalysisExtensions
 M:Method:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)

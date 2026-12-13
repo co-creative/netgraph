@@ -111,6 +111,8 @@ graph run communities --input social-network.dot --algorithm leiden --seed 7
 | `eulerian` | | Whether a walk uses every edge exactly once and, if it also returns to its start, a circuit; the walk itself. A directed input is walked along its arrows. |
 | `cliques` | `--maximum` for only a largest clique | The maximal cliques, largest first, each sorted by vertex name. |
 | `vertex-cover` | | A vertex cover at most twice the size of the smallest. |
+| `lowest-common-ancestor` | `--root`, `--first`, `--second` | The deepest vertex with both vertices below it, in the tree below the root (edges from parent to child in a directed file). A graph that is not a tree below the root is an algorithm error. |
+| `random-walk` | `--start`; `--steps` (default 10); `--seed`; `--weight-key`, the edge attribute with a non-negative weight (default: every edge equally likely) | The visited vertices. The walk stops early at a vertex with no edge to take. |
 | `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. Parallel edges back each other up, so they are never bridges. |
 | `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. |
 | `coloring` | | A greedy coloring and the number of colors it uses. |
