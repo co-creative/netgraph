@@ -1,6 +1,6 @@
 # Other graph libraries
 
-Net.Code.Graph combines a typed, generic API with a dense integer core; its closest relative is rustworkx. This page compares that design with the designs of graph libraries in other languages, as their documentation describes them, and says what the library borrows. The only speed figures are those in [Performance](PERFORMANCE.md), measured against QuikGraph.
+Net.Code.Graph combines a typed, generic API with a dense integer core; its closest relative is rustworkx. This page compares that design with the designs of graph libraries in other languages, as their documentation describes them, and says what the library borrows. The only speed figures are those in [Performance](PERFORMANCE.md), measured against QuikGraph and against rustworkx, igraph and NetworKit.
 
 ## Seven designs
 
@@ -24,8 +24,8 @@ Compared with the libraries above, it has fewer algorithms in some families; [Wh
 
 ## What to take and what to leave
 
-Net.Code.Graph takes stable vertex identity on removal from petgraph and rustworkx, access to incoming edges from the BGL and NetworkX, and seeded graph generators from NetworkX. The planned features borrow masked views from NetworkX and the BGL, parallelism from NetworKit and rustworkx, and broad file-format support from NetworkX. The graph view's WebGL rendering and worker-based layout follow sigma.js and graphology. Direction-optimizing BFS and a single-instruction, multiple-data (SIMD) sparse product for PageRank bring the main GraphBLAS gains without adopting its programming model.
+Net.Code.Graph takes stable vertex identity on removal from petgraph and rustworkx, access to incoming edges from the BGL and NetworkX, and seeded graph generators from NetworkX. Views follow the masked views of NetworkX and the BGL, deterministic parallelism follows NetworKit and rustworkx, and reading GraphML, DOT and GML follows NetworkX's broad file support. The graph view's WebGL rendering and worker-based layout follow sigma.js and graphology. Direction-optimizing BFS and a single-instruction, multiple-data (SIMD) sparse product for PageRank, the main GraphBLAS gains, are planned without adopting its programming model.
 
 Three things are deliberately left out. Untyped attribute dictionaries in the style of NetworkX would give up the typed edges and weight functions that make the API safe. Exposing integer ids publicly, as igraph does, would leak the storage layout into user code. Visitor callbacks in the style of the BGL are not offered: results are objects, and implicit search covers the cases where code must act during a search.
 
-No benchmark compares Net.Code.Graph with libraries in other languages, so this page makes no speed claim against them. A comparison with rustworkx, igraph and NetworKit on SNAP and GAP Benchmark Suite graphs is planned.
+[Performance](PERFORMANCE.md#against-libraries-in-other-languages) compares Net.Code.Graph with rustworkx, igraph and NetworKit on two SNAP graphs with a million vertices. It is the fastest of the four in breadth-first search and strongly connected components; NetworKit is faster in single-source Dijkstra, by 13 to 17 %. The page explains where the comparison is not exact. The GAP Benchmark Suite graphs, with tens of millions of vertices, were not measured.

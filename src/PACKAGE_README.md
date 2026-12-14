@@ -41,4 +41,4 @@ The `graph` tool opens any GraphML, DOT or GML file as an interactive page with 
 - [Performance](https://github.com/jhgbrt/graph/blob/master/docs/PERFORMANCE.md), with the BenchmarkDotNet reports behind every number
 - [Graph CLI](https://github.com/jhgbrt/graph/blob/master/docs/GRAPH_CLI.md)
 
-Net.Code.Graph is 0.x alpha software: the API can still change between versions, and every change in behavior is recorded in [`dev/decisions/`](https://github.com/jhgbrt/graph/tree/master/dev/decisions).
+Net.Code.Graph follows semantic versioning from 1.0.0 on: breaking changes to the public API come only with a new major version. Every change in behavior is recorded in [`dev/decisions/`](https://github.com/jhgbrt/graph/tree/master/dev/decisions).

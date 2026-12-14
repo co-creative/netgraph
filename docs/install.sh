@@ -18,10 +18,10 @@ fi
 
 if dotnet tool list --global | grep -qi "^${package}[[:space:]]"; then
   echo "Updating ${package}..."
-  dotnet tool update --global "$package" --prerelease
+  dotnet tool update --global "$package"
 else
   echo "Installing ${package}..."
-  dotnet tool install --global "$package" --prerelease
+  dotnet tool install --global "$package"
 fi
 
 tools_dir="$HOME/.dotnet/tools"

@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+1.0.0 is the first stable version. From here on the public API follows semantic versioning: a change that breaks code compiled against 1.x needs a new major version. The conventions fixed for 1.0, such as cancellation tokens on long-running algorithms, seeds on randomized ones and results that do not depend on parallelism, are in a [decision record](../dev/decisions/0008-conventions-for-1.0.md). Four packages are published: `Net.Code.Graph`, `Net.Code.Graph.Visualization`, the new `Net.Code.Graph.Msagl`, and the `graph` tool `Net.Code.Graph.Tool`; none needs `--prerelease` any more. The changes since 0.1.0-alpha.2 follow.
+
 The library reads and writes GraphML, DOT and GML. `GraphReader.Read` detects the format and returns a `GraphDocument` with the graph and every attribute of the file; `GraphWriter.Write` writes a document in any of the three formats, and `GmlSerializer` writes your own graph types as GML. The DOT reader now follows the full Graphviz grammar: subgraphs, also as edge ends, default node and edge attributes, `strict` graphs, HTML strings and string concatenation. In GraphML, attributes are named by the `attr.name` of their key. `graph convert --to` accepts `graphml` and `gml` as well as `dot`, and keeps attributes ([Reading and writing files](FILES.md)).
 
 `DotSerializer` and `DotWriteOptions` move from the `Net.Code.Graph.Graphviz` package to the namespace `Net.Code.Graph.Serialization.Dot` in the main package, and `Net.Code.Graph.Graphviz` is no longer published: remove the package reference and change the `using` ([decision record](../dev/decisions/0008-conventions-for-1.0.md)). The DOT and GraphML writers now tell vertices apart with the graph's vertex comparer, and the DOT writer keeps backslashes, so that escape sequences such as `\n` in labels keep their Graphviz meaning.
@@ -29,6 +31,8 @@ Most algorithms that QuikGraph had and this library lacked are now in: `Condensa
 The graph view handles large graphs. Above 2,500 vertices plus edges it draws with WebGL on the graphics card, with the layout in a background worker: a 20,000-vertex graph moves at 60 frames per second instead of about 1, and a 100,000-vertex graph stays interactive. `graph view --live` keeps a small local server running that computes routes on demand, so routes work at any size; `GraphViewServer` offers the same from code ([Interactive graph view](VISUALIZATION.md)).
 
 Adding edges with value-type vertices or edges no longer boxes them for the argument checks. Building a graph of 400,000 edges allocates 0.76 times as much memory as QuikGraph, where it allocated 1.47 times as much ([Performance](PERFORMANCE.md)).
+
+[Performance](PERFORMANCE.md#against-libraries-in-other-languages) now also compares the library with rustworkx, igraph and NetworKit on two SNAP graphs with about a million vertices each.
 
 ## 0.1.0-alpha.2
 

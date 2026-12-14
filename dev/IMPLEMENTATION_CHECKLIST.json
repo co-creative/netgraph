@@ -559,7 +559,7 @@
     {
       "id": "P15",
       "name": "Release Automation and Adoption",
-      "status": "in_progress",
+      "status": "done",
       "items": [
         {
           "id": "P15.1",
@@ -582,7 +582,8 @@
         {
           "id": "P15.4",
           "title": "Run dry-run release and validate release checklist completeness",
-          "status": "not_started"
+          "status": "done",
+          "notes": "1.0.0 dry run: four packages packed and inspected, tool installed from a local feed and run, consumer project restored and run."
         },
         {
           "id": "P15.5",
@@ -596,7 +597,8 @@
           "status": "done",
           "notes": "src/Net.Code.Graph.Playground served at /playground/."
         }
-      ]
+      ],
+      "notes": ""
     },
     {
       "id": "P16",
@@ -862,7 +864,7 @@
     {
       "id": "P21",
       "name": "Core Model and Breadth",
-      "status": "in_progress",
+      "status": "done",
       "items": [
         {
           "id": "P21.1",
@@ -902,10 +904,11 @@
         {
           "id": "P21.7",
           "title": "Cross-library benchmark against rustworkx, igraph and NetworKit on SNAP and GAP graphs",
-          "status": "in_progress",
-          "notes": "Harness in src/Net.Code.Graph.Benchmarks/CrossLibrary and CrossLibraryBenchmarks (SNAP web-Google, roadNet-PA)."
+          "status": "done",
+          "notes": "SNAP web-Google and roadNet-PA vs rustworkx, igraph, NetworKit: docs/benchmarks/2026-12-13/cross-library, PERFORMANCE.md. GAP graphs deferred (ROADMAP)."
         }
-      ]
+      ],
+      "notes": ""
     }
   ],
   "crossCutting": [

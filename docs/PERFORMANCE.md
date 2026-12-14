@@ -80,6 +80,23 @@ At 16 vertices the parallel distance measurements saved about one microsecond in
 
 Floyd-Warshall and Johnson split their work over threads on larger graphs, and give the same result as a sequential run, bit for bit. [`AllPairsBenchmarks.md`](benchmarks/2026-12-13/AllPairsBenchmarks.md) measures both on sparse random directed graphs with four edges per vertex, run sequentially and in parallel on 8 cores. Johnson, which runs one Dijkstra search per source vertex, is about as fast in parallel at 32 vertices (26 µs against 30 µs) and 4.4 times as fast at 256 vertices (2.3 ms against 9.9 ms), so it runs in parallel from 32 vertices on. Floyd-Warshall can only split each of its |V| rounds, and the cost of starting a round in parallel outweighs the gain below about 100 vertices: at 64 vertices the parallel run takes 567 µs against 311 µs, at 128 vertices 2.1 ms against 2.6 ms, and at 256 vertices 8.0 ms against 18.1 ms. It runs in parallel from 128 vertices on.
 
+## Against libraries in other languages
+
+The same four tasks ran in rustworkx 0.18.1, python-igraph 1.0.0 and NetworKit 11.3 from Python 3.14, and in Net.Code.Graph, on two graphs from the Stanford Network Analysis Project (SNAP): the Pennsylvania road network (1,088,092 vertices, 3,083,796 directed edges, both directions of every road) and the Google web graph (875,713 vertices, 5,105,039 edges). Every library read the same edge list, with the integer weight `((7 · source + 13 · target) mod 9) + 1`, and searched from vertex 0; building the graph was not timed. The Python side reports the median of seven runs after one warm-up, measured with `time.perf_counter` ([`python.md`](benchmarks/2026-12-13/cross-library/python.md)); the .NET side is a BenchmarkDotNet run on the same machine ([`dotnet.md`](benchmarks/2026-12-13/cross-library/dotnet.md)). The scripts that download the graphs and time the Python libraries are in `src/Net.Code.Graph.Benchmarks/CrossLibrary`.
+
+| Graph and task | rustworkx | igraph | NetworKit | Net.Code.Graph |
+|---|---:|---:|---:|---:|
+| Road network, breadth-first search | 123 ms | 121 ms | 98 ms | 26 ms |
+| Road network, Dijkstra to every vertex | 436 ms | 627 ms | 219 ms | 265 ms |
+| Road network, strongly connected components | 171 ms | 373 ms | 146 ms | 62 ms |
+| Road network, PageRank | 720 ms | 858 ms | 289 ms | 292 ms |
+| Web graph, breadth-first search | 114 ms | 113 ms | 95 ms | 23 ms |
+| Web graph, Dijkstra to every vertex | 388 ms | 710 ms | 283 ms | 325 ms |
+| Web graph, strongly connected components | 513 ms | 453 ms | 174 ms | 164 ms |
+| Web graph, PageRank | 1,077 ms | 693 ms | 938 ms | 411 ms |
+
+The comparison is not exact in three places. The Python libraries return their results as Python objects, and converting a million entries is part of their time; this weighs most on breadth-first search, where rustworkx and igraph return lists. rustworkx takes the edge weight from a Python function, called once per edge. PageRank stops at a different point in each library: igraph solves the system with PRPACK, the others iterate until a tolerance of 10⁻⁶ that each library measures in its own way, so those rows compare runs, not the same amount of work. NetworKit and Net.Code.Graph both use all 8 cores for PageRank. Within those limits, Net.Code.Graph is the fastest of the four in breadth-first search and strongly connected components, and NetworKit is faster than it in single-source Dijkstra, by 17 % on the road network and 13 % on the web graph. The Dijkstra run on the road network varied more than the others (standard deviation 37 ms).
+
 ## Earlier reports
 
 The reports in [`benchmarks/baseline/`](benchmarks/baseline/) were measured on the same machine with the earlier implementation, in which every graph was a dictionary of edge lists. They are kept for comparison.

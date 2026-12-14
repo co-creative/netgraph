@@ -7,7 +7,7 @@ Net.Code.Graph ships as NuGet packages for your .NET projects and as `graph`, a 
 Add the core package to a project:
 
 ```bash
-dotnet add package Net.Code.Graph --prerelease
+dotnet add package Net.Code.Graph
 ```
 
 Then bring the algorithms into scope with one `using`:
@@ -40,7 +40,7 @@ curl -fsSL https://jhgbrt.github.io/graph/install.sh | bash
 ```
 
 ```bash tab=".NET CLI"
-dotnet tool install --global Net.Code.Graph.Tool --prerelease
+dotnet tool install --global Net.Code.Graph.Tool
 ```
 
 The scripts run the .NET CLI command shown in the last tab, so you can also run it yourself. Read [install.ps1](install.ps1) or [install.sh](install.sh) before piping them into a shell.
@@ -55,7 +55,7 @@ graph view route-map.dot
 
 ## Versions
 
-Net.Code.Graph is alpha software: its version starts with 0, every package is a prerelease, and the API can still change from one version to the next. Every change that affects existing code is listed in the [release notes](RELEASE_NOTES.md), which also say what each version contains. This site describes the latest version.
+Net.Code.Graph follows semantic versioning from 1.0.0 on: a minor or patch version never breaks code that compiles against an earlier 1.x version, and a change that does needs a new major version. The [release notes](RELEASE_NOTES.md) say what each version contains and list every change that affects existing code. This site describes the latest version.
 
 ## Where to go next
 

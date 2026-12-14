@@ -127,7 +127,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 ## User Workflow Overrides (2026-12-13)
 - Target framework is `net11.0` for all projects, set once in `Directory.Build.props`.
 - Top priority: make `Net.Code.Graph` the best .NET graph library on two axes at once: measured performance and API ergonomics. Follow `dev/PERFORMANCE_BRIEF.md` (benchmarks first, then id-based cores, then implicit search) and record the outcome in `dev/IMPLEMENTATION_CHECKLIST.json` as phase `P19` (`P18` was already used for advanced theory algorithms).
-- Public API breaks are acceptable while the package is `0.x-alpha`; record every behavioural divergence in `dev/decisions/`.
+- Public API breaks were acceptable while the package was `0.x-alpha`; from 1.0.0 on they need a major version (see the 1.0.0 section below). Record every behavioural divergence in `dev/decisions/`.
 - No speed claim in README or package metadata without a BenchmarkDotNet result in `docs/` that backs it.
 - Replaced algorithm implementations stay available as test oracles (randomized differential tests) until the new core has proven parity.
 - Never push or publish packages to nuget.org without explicit user approval.
@@ -138,7 +138,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 ## User Workflow Overrides (2026-12-13, website)
 - Publish documentation as a GitHub Pages site built from `docs/` by the .NET site builder `src/Net.Code.Graph.Site` (not Jekyll, not the GitHub wiki), deployed by `.github/workflows/pages.yml` (Pages source: GitHub Actions). Navigation lives in `docs/site.json`; every page must be listed there or marked unlisted, and the build fails on any broken link or anchor.
 - The site's live demo is a Blazor WebAssembly playground (`src/Net.Code.Graph.Playground`, served at `/playground/`); keep its logic in plain, unit-tested classes and keep it reading files through the same internal readers (`src/Net.Code.Graph.Formats`) as the `graph` tool. `docs/index.md` is the landing page and must serve both as an introduction to graph theory and as library documentation; `docs/README.md` stays the documentation index.
-- The landing page carries the CLI install path (`docs/install.ps1`, `docs/install.sh`, wrapping `dotnet tool install --global Net.Code.Graph.Tool --prerelease`) and links to the NuGet packages. Track the site as checklist item `P15.5`.
+- The landing page carries the CLI install path (`docs/install.ps1`, `docs/install.sh`, wrapping `dotnet tool install --global Net.Code.Graph.Tool`) and links to the NuGet packages. Track the site as checklist item `P15.5`.
 
 ## User Workflow Overrides (2026-12-13, documentation)
 - `docs/` holds user-facing documentation only. Planning documents (`IMPLEMENTATION_CHECKLIST.json`, `POST_MVP_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `GRAPH_TOOL_PLAN.md`, `PERFORMANCE_BRIEF.md`, `PARITY_MATRIX.md`, `P13_ALGORITHM_PRIORITIZATION.md`, `RELEASE_CHECKLIST.md`) and architecture decision records (`dev/decisions/`) live in `dev/`, which the site does not publish.

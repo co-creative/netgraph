@@ -18,10 +18,10 @@
     $installed = & dotnet tool list --global | Select-String -SimpleMatch -Pattern $package.ToLowerInvariant()
     if ($installed) {
         Write-Host "Updating $package..."
-        & dotnet tool update --global $package --prerelease
+        & dotnet tool update --global $package
     } else {
         Write-Host "Installing $package..."
-        & dotnet tool install --global $package --prerelease
+        & dotnet tool install --global $package
     }
     if ($LASTEXITCODE -ne 0) { throw "dotnet tool exited with code $LASTEXITCODE." }
 
