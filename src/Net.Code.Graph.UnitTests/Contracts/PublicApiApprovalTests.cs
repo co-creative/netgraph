@@ -4,11 +4,20 @@ namespace Net.Code.Graph.UnitTests.Contracts;
 
 public sealed class PublicApiApprovalTests
 {
-    [Fact]
-    public void Public_api_matches_approved_baseline()
+    public static TheoryData<string, Type> Packages() => new()
     {
-        var baselinePath = GetBaselinePath();
-        var actual = NormalizeLineEndings(GeneratePublicApiSnapshot(typeof(Graph).Assembly));
+        { "PublicApi.approved.txt", typeof(Graph) },
+        { "PublicApi.Visualization.approved.txt", typeof(Net.Code.Graph.Visualization.GraphViewOptions<,>) },
+        { "PublicApi.Msagl.approved.txt", typeof(Net.Code.Graph.Msagl.MsaglLayout) },
+    };
+
+    [Theory]
+    [MemberData(nameof(Packages))]
+    public void Public_api_matches_approved_baseline(string baselineFile, Type packageType)
+    {
+        ArgumentNullException.ThrowIfNull(packageType);
+        var baselinePath = GetBaselinePath(baselineFile);
+        var actual = NormalizeLineEndings(GeneratePublicApiSnapshot(packageType.Assembly));
 
         if (Environment.GetEnvironmentVariable("UPDATE_PUBLIC_API_BASELINE") == "1")
         {
@@ -143,11 +152,11 @@ public sealed class PublicApiApprovalTests
         return (type.FullName ?? type.Name).Replace('+', '.');
     }
 
-    private static string GetBaselinePath()
+    private static string GetBaselinePath(string baselineFile)
     {
         var projectDirectory = Path.GetFullPath(
             Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
-        return Path.Combine(projectDirectory, "Contracts", "PublicApi.approved.txt");
+        return Path.Combine(projectDirectory, "Contracts", baselineFile);
     }
 
     private static string NormalizeLineEndings(string value) => value.Replace("\r\n", "\n");

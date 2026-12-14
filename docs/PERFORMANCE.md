@@ -1,6 +1,6 @@
 # Performance
 
-This page reports measured performance of `Net.Code.Graph` against QuikGraph 2.5.0, an established .NET graph library. Every number here comes from the BenchmarkDotNet reports in [`benchmarks/2026-12-13/`](benchmarks/2026-12-13/). The benchmark code is in `src/Net.Code.Graph.Benchmarks`.
+This page reports measured performance of `Net.Code.Graph` against QuikGraph 2.5.0, an established .NET graph library, and against rustworkx, igraph and NetworKit, graph libraries for Python with cores written in Rust, C and C++. Every .NET number here comes from the BenchmarkDotNet reports in [`benchmarks/2026-12-13/`](benchmarks/2026-12-13/); the Python numbers come from the timing script described under [Against libraries in other languages](#against-libraries-in-other-languages). The benchmark code is in `src/Net.Code.Graph.Benchmarks`.
 
 ## Setup
 
@@ -16,7 +16,7 @@ The "warm" rows run the algorithm on a graph that was already built. For `Net.Co
 
 | Scenario (100,000 vertices unless stated) | QuikGraph | Net.Code.Graph | Speed-up | Memory vs QuikGraph |
 |---|---:|---:|---:|---:|
-| Build graph from 400,000 edges | 32.5 ms | 11.5 ms | 2.8× | 0.76× |
+| Build graph from 400,000 edges | 33.1 ms | 12.5 ms | 2.7× | 0.76× |
 | Breadth-first search (BFS), warm | 19.9 ms | 1.51 ms | 13× | 0.08× |
 | Depth-first search (DFS), warm | 22.8 ms | 2.12 ms | 11× | 0.11× |
 | Dijkstra, single source, warm | 177 ms | 21.7 ms | 8.1× | 0.09× |
@@ -24,8 +24,8 @@ The "warm" rows run the algorithm on a graph that was already built. For `Net.Co
 | Topological sort of a DAG, warm | 15.4 ms | 2.06 ms | 7.5× | 0.11× |
 | Grid 300 × 300 Dijkstra, warm | 58.2 ms | 10.1 ms | 5.8× | 0.04× |
 | Grid 300 × 300 A*, warm | 71.9 ms | 9.6 ms | 7.5× | 0.04× |
-| Build + Dijkstra, cold | 415 ms | 69.6 ms | 6.0× | 0.42× |
-| Build + BFS, cold | 107 ms | 21.1 ms | 5.1× | 0.66× |
+| Build + Dijkstra, cold | 313 ms | 48.9 ms | 6.4× | 0.42× |
+| Build + BFS, cold | 77.3 ms | 18.8 ms | 4.1× | 0.66× |
 | Kruskal minimum spanning forest | 115 ms | 39.8 ms | 2.9× | 0.20× |
 | Prim minimum spanning forest | 241 ms | 62.5 ms | 3.9× | 0.28× |
 
@@ -78,7 +78,7 @@ At 16 vertices the parallel distance measurements saved about one microsecond in
 
 ## Parallel all-pairs shortest paths
 
-Floyd-Warshall and Johnson split their work over threads on larger graphs, and give the same result as a sequential run, bit for bit. [`AllPairsBenchmarks.md`](benchmarks/2026-12-13/AllPairsBenchmarks.md) measures both on sparse random directed graphs with four edges per vertex, run sequentially and in parallel on 8 cores. Johnson, which runs one Dijkstra search per source vertex, is about as fast in parallel at 32 vertices (26 µs against 30 µs) and 4.4 times as fast at 256 vertices (2.3 ms against 9.9 ms), so it runs in parallel from 32 vertices on. Floyd-Warshall can only split each of its |V| rounds, and the cost of starting a round in parallel outweighs the gain below about 100 vertices: at 64 vertices the parallel run takes 567 µs against 311 µs, at 128 vertices 2.1 ms against 2.6 ms, and at 256 vertices 8.0 ms against 18.1 ms. It runs in parallel from 128 vertices on.
+Floyd-Warshall and Johnson split their work over threads on larger graphs, and give the same result as a sequential run, bit for bit. [`AllPairsBenchmarks.md`](benchmarks/2026-12-13/AllPairsBenchmarks.md) measures both on sparse random directed graphs with four edges per vertex, run sequentially and in parallel on 8 cores. Johnson, which runs one Dijkstra search per source vertex, is slightly faster in parallel at 32 vertices (25 µs against 30 µs) and 3.8 times as fast at 256 vertices (2.4 ms against 9.0 ms), so it runs in parallel from 32 vertices on. Floyd-Warshall can only split each of its |V| rounds, and the cost of starting a round in parallel outweighs the gain below about 100 vertices: at 64 vertices the parallel run takes 560 µs against 308 µs, at 128 vertices 2.0 ms against 2.4 ms, and at 256 vertices 8.0 ms against 17.4 ms. It runs in parallel from 128 vertices on.
 
 ## Against libraries in other languages
 
@@ -107,5 +107,5 @@ The implementation uses the techniques below, recorded in a [decision record](..
 
 ## Known gaps
 
-Building a graph used to allocate more than QuikGraph: 37.75 MB against 25.61 MB. A breakdown run, in [`BuildBenchmarks-breakdown.md`](benchmarks/2026-12-13/BuildBenchmarks-breakdown.md), traced 18.3 MB of that to the argument checks in `AddEdge`, which boxed every value-type edge and vertex. The checks now box nothing, and the build allocates 20.4 MB against QuikGraph's 26.9 MB. The rest is storage (13.9 MB for 100,000 vertices and 400,000 edges) and growth: `Graph.CreateDirected` knows the edge count in advance but not the vertex count, so the vertex storage grows by doubling. The build and cold-start reports were measured again after this change, on a machine that was busier than during the other runs, so their absolute times are higher than the others; compare them through the ratios.
+Building a graph used to allocate more than QuikGraph: 37.75 MB against 25.61 MB. A breakdown run, in [`BuildBenchmarks-breakdown.md`](benchmarks/2026-12-13/BuildBenchmarks-breakdown.md), traced 18.3 MB of that to the argument checks in `AddEdge`, which boxed every value-type edge and vertex. The checks now box nothing, and the build allocates 20.4 MB against QuikGraph's 26.9 MB. The rest is storage (13.9 MB for 100,000 vertices and 400,000 edges) and growth: `Graph.CreateDirected` knows the edge count in advance but not the vertex count, so the vertex storage grows by doubling.
 

@@ -66,6 +66,11 @@ jobs:
           user: ${{ secrets.NUGET_USER }} # nuget.org profile name, not the email address
 
       # Pushing a .nupkg also pushes the .snupkg next to it. --skip-duplicate lets a
-      # re-run finish a release that stopped part-way.
+      # re-run finish a release that stopped part-way. The core package goes first and
+      # Net.Code.Graph.Msagl, the newest package id, last, so that a refusal of a new id
+      # cannot hold back the packages that depend on nothing new.
       - name: Push
-        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: |
+          for package in Net.Code.Graph Net.Code.Graph.Visualization Net.Code.Graph.Tool Net.Code.Graph.Msagl; do
+            dotnet nuget push "artifacts/$package.${GITHUB_REF_NAME#v}.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done

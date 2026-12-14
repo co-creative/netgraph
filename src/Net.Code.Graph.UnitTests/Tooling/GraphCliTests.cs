@@ -706,6 +706,30 @@ public sealed partial class GraphCliTests
         Assert.Equal(["a,b", "c,d"], communities);
     }
 
+    [Fact]
+    public async Task Run_communities_reads_the_weight_attribute_without_an_option()
+    {
+        using var temp = new TempDirectory();
+        var inputPath = temp.WriteFile("square.dot", """
+            graph G {
+              a -- b [weight=1]; b -- c [weight=10]; c -- d [weight=1]; d -- a [weight=10];
+            }
+            """);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(
+            ["run", "communities", "--input", inputPath, "--algorithm", "leiden", "--json"],
+            console,
+            new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        using var document = JsonDocument.Parse(console.OutputText);
+        var communities = document.RootElement.GetProperty("communities").EnumerateArray()
+            .Select(community => string.Join(",", community.EnumerateArray().Select(vertex => vertex.GetString())))
+            .ToArray();
+        Assert.Equal(["a,d", "b,c"], communities);
+    }
+
     [Theory]
     [InlineData("--algorithm", "girvan-newman")]
     [InlineData("--resolution", "-1")]

@@ -1,0 +1,87 @@
+T:Net.Code.Graph.Msagl.BezierSegment
+M:Constructor:Net.Code.Graph.Msagl.BezierSegment(Net.Code.Graph.Msagl.LayoutPoint Start, Net.Code.Graph.Msagl.LayoutPoint Control1, Net.Code.Graph.Msagl.LayoutPoint Control2, Net.Code.Graph.Msagl.LayoutPoint End)
+M:Method:System.Void Deconstruct(out Net.Code.Graph.Msagl.LayoutPoint Start, out Net.Code.Graph.Msagl.LayoutPoint Control1, out Net.Code.Graph.Msagl.LayoutPoint Control2, out Net.Code.Graph.Msagl.LayoutPoint End)
+M:Method:System.Boolean Equals(Net.Code.Graph.Msagl.BezierSegment other)
+M:Method:System.Boolean Equals(System.Object obj)
+M:Method:System.Int32 GetHashCode()
+M:Method:System.String ToString()
+M:Property:Net.Code.Graph.Msagl.LayoutPoint Control1
+M:Property:Net.Code.Graph.Msagl.LayoutPoint Control2
+M:Property:Net.Code.Graph.Msagl.LayoutPoint End
+M:Property:Net.Code.Graph.Msagl.LayoutPoint Start
+T:Net.Code.Graph.Msagl.EdgeLayout<TVertex, TEdge>
+M:Property:TEdge Edge
+M:Property:Net.Code.Graph.Msagl.LayoutPoint End
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Msagl.BezierSegment> Route
+M:Property:Net.Code.Graph.Msagl.LayoutPoint Start
+T:Net.Code.Graph.Msagl.GraphLayout<TVertex, TEdge>
+M:Method:Net.Code.Graph.Msagl.VertexLayout<TVertex> GetVertex(TVertex vertex)
+M:Method:System.String ToSvg()
+M:Method:System.Boolean TryGetVertex(TVertex vertex, out Net.Code.Graph.Msagl.VertexLayout<TVertex> layout)
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Msagl.EdgeLayout<TVertex, TEdge>> Edges
+M:Property:System.Boolean IsDirected
+M:Property:Net.Code.Graph.Msagl.LayoutSize Size
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Msagl.VertexLayout<TVertex>> Vertices
+T:Net.Code.Graph.Msagl.LayoutDirection
+M:Field:Net.Code.Graph.Msagl.LayoutDirection BottomToTop
+M:Field:Net.Code.Graph.Msagl.LayoutDirection LeftToRight
+M:Field:Net.Code.Graph.Msagl.LayoutDirection RightToLeft
+M:Field:Net.Code.Graph.Msagl.LayoutDirection TopToBottom
+M:Field:System.Int32 value__
+T:Net.Code.Graph.Msagl.LayoutPoint
+M:Constructor:Net.Code.Graph.Msagl.LayoutPoint(System.Double X, System.Double Y)
+M:Method:System.Void Deconstruct(out System.Double X, out System.Double Y)
+M:Method:System.Boolean Equals(Net.Code.Graph.Msagl.LayoutPoint other)
+M:Method:System.Boolean Equals(System.Object obj)
+M:Method:System.Int32 GetHashCode()
+M:Method:System.String ToString()
+M:Property:System.Double X
+M:Property:System.Double Y
+T:Net.Code.Graph.Msagl.LayoutSize
+M:Constructor:Net.Code.Graph.Msagl.LayoutSize(System.Double Width, System.Double Height)
+M:Method:System.Void Deconstruct(out System.Double Width, out System.Double Height)
+M:Method:System.Boolean Equals(Net.Code.Graph.Msagl.LayoutSize other)
+M:Method:System.Boolean Equals(System.Object obj)
+M:Method:System.Int32 GetHashCode()
+M:Method:System.String ToString()
+M:Property:System.Double Height
+M:Property:System.Double Width
+T:Net.Code.Graph.Msagl.MsaglEdgeRouting
+M:Field:Net.Code.Graph.Msagl.MsaglEdgeRouting Automatic
+M:Field:Net.Code.Graph.Msagl.MsaglEdgeRouting Rectilinear
+M:Field:Net.Code.Graph.Msagl.MsaglEdgeRouting Splines
+M:Field:Net.Code.Graph.Msagl.MsaglEdgeRouting StraightLines
+M:Field:System.Int32 value__
+T:Net.Code.Graph.Msagl.MsaglLayout
+M:Method:Net.Code.Graph.Msagl.GraphLayout<TVertex, TEdge> ComputeLayout<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Msagl.MsaglLayoutOptions<TVertex> options, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Msagl.GraphLayout<TVertex, TEdge> ComputeLayout<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Msagl.MsaglLayoutOptions<TVertex> options, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Msagl.GraphLayout<TVertex, TEdge> ReadLayout<TVertex, TEdge>(Microsoft.Msagl.Core.Layout.GeometryGraph geometryGraph, System.Boolean isDirected, System.Func<TVertex, System.String> vertexLabel, System.Collections.Generic.IEqualityComparer<TVertex> vertexComparer)
+M:Method:Microsoft.Msagl.Core.Layout.GeometryGraph ToGeometryGraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Msagl.MsaglLayoutOptions<TVertex> options)
+M:Method:Microsoft.Msagl.Core.Layout.GeometryGraph ToGeometryGraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Msagl.MsaglLayoutOptions<TVertex> options)
+T:Net.Code.Graph.Msagl.MsaglLayoutAlgorithm
+M:Field:Net.Code.Graph.Msagl.MsaglLayoutAlgorithm ForceDirected
+M:Field:Net.Code.Graph.Msagl.MsaglLayoutAlgorithm Layered
+M:Field:Net.Code.Graph.Msagl.MsaglLayoutAlgorithm MultidimensionalScaling
+M:Field:System.Int32 value__
+T:Net.Code.Graph.Msagl.MsaglLayoutOptions<TVertex>
+M:Constructor:Net.Code.Graph.Msagl.MsaglLayoutOptions<TVertex>()
+M:Method:Microsoft.Msagl.Core.Layout.LayoutAlgorithmSettings CreateLayoutSettings()
+M:Property:Net.Code.Graph.Msagl.MsaglLayoutAlgorithm Algorithm
+M:Property:System.Double DefaultVertexHeight
+M:Property:Net.Code.Graph.Msagl.LayoutDirection Direction
+M:Property:Net.Code.Graph.Msagl.MsaglEdgeRouting EdgeRouting
+M:Property:System.Nullable<System.Int32> Seed
+M:Property:System.Func<TVertex, System.String> VertexLabel
+M:Property:System.Func<TVertex, Net.Code.Graph.Msagl.LayoutSize> VertexSize
+T:Net.Code.Graph.Msagl.VertexLayout<TVertex>
+M:Constructor:Net.Code.Graph.Msagl.VertexLayout<TVertex>(TVertex Vertex, System.String Label, Net.Code.Graph.Msagl.LayoutPoint Center, Net.Code.Graph.Msagl.LayoutSize Size)
+M:Method:System.Void Deconstruct(out TVertex Vertex, out System.String Label, out Net.Code.Graph.Msagl.LayoutPoint Center, out Net.Code.Graph.Msagl.LayoutSize Size)
+M:Method:System.Boolean Equals(Net.Code.Graph.Msagl.VertexLayout<TVertex> other)
+M:Method:System.Boolean Equals(System.Object obj)
+M:Method:System.Int32 GetHashCode()
+M:Method:System.String ToString()
+M:Property:Net.Code.Graph.Msagl.LayoutPoint Center
+M:Property:System.String Label
+M:Property:Net.Code.Graph.Msagl.LayoutSize Size
+M:Property:Net.Code.Graph.Msagl.LayoutPoint TopLeft
+M:Property:TVertex Vertex

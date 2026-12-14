@@ -112,7 +112,7 @@ graph run communities --input social-network.dot
 graph run communities --input network.graphml --algorithm leiden --resolution 1.5 --seed 7 --weight-key strength --json
 ```
 
-`--algorithm` is `louvain` (the default), `leiden` or `label-propagation`. `--weight-key` names the edge attribute that holds the weight; without it, every edge weighs 1. The answer lists the communities, each sorted by vertex name, and the modularity. [The graph tool](GRAPH_CLI.md) lists all options, and `graph view` has a Communities view that colors the vertices by their Louvain community.
+`--algorithm` is `louvain` (the default), `leiden` or `label-propagation`. `--weight-key` names the edge attribute that holds the weight; without it, the command uses `weight` when every edge has a number for it, as `graph view` and the playground do, and otherwise every edge weighs 1. The answer lists the communities, each sorted by vertex name, and the modularity. [The graph tool](GRAPH_CLI.md) lists all options, and `graph view` has a Communities view that colors the vertices by their Louvain community.
 
 ## Complexity
 

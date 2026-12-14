@@ -1578,6 +1578,7 @@ internal static partial class GraphCli
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);
                 var communities = undirected.Algorithms().Communities();
+                weightKey ??= graph.InferWeightAttribute();
                 Func<AttributedEdge, double> weight = weightKey is null
                     ? static _ => 1d
                     : edge => ReadNonNegativeWeight(edge, weightKey);

@@ -16,7 +16,7 @@ public sealed class MsaglLayoutOptions<TVertex>
     where TVertex : notnull
 {
     /// <summary>The height of a vertex box when <see cref="VertexSize"/> is not set.</summary>
-    public const double DefaultVertexHeight = 28;
+    public static double DefaultVertexHeight { get; } = 28;
 
     /// <summary>Gets the algorithm that places the vertices. Defaults to <see cref="MsaglLayoutAlgorithm.Layered"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is not a defined algorithm.</exception>

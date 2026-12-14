@@ -581,7 +581,8 @@ internal static class ShortestPathCore
                     return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false);
                 }
             }
-            catch (AggregateException exception) when (exception.InnerExceptions.All(inner => inner is OverflowException))
+            catch (Exception exception) when (exception is OverflowException
+                || (exception is AggregateException aggregate && aggregate.InnerExceptions.All(inner => inner is OverflowException)))
             {
                 // Repeated sequentially below, which gives the sequential outcome for the overflow.
             }

@@ -1,0 +1,24 @@
+T:Net.Code.Graph.Visualization.GraphView
+M:Method:System.Void Save<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.String path, Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge> options)
+M:Method:System.Void Save<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.String path, Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge> options)
+M:Method:System.String ToHtml<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge> options)
+M:Method:System.String ToHtml<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge> options)
+T:Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge>()
+M:Property:System.Int32 DefaultRouteVertexLimit
+M:Property:System.Func<TEdge, System.Double> EdgeWeight
+M:Property:Net.Code.Graph.Visualization.GraphViewRenderer Renderer
+M:Property:System.Int32 RouteVertexLimit
+M:Property:System.String Title
+M:Property:System.Func<TVertex, System.String> VertexLabel
+M:Property:System.Int32 WebGLThreshold
+T:Net.Code.Graph.Visualization.GraphViewRenderer
+M:Field:Net.Code.Graph.Visualization.GraphViewRenderer Automatic
+M:Field:Net.Code.Graph.Visualization.GraphViewRenderer Canvas
+M:Field:Net.Code.Graph.Visualization.GraphViewRenderer WebGL
+M:Field:System.Int32 value__
+T:Net.Code.Graph.Visualization.GraphViewServer
+M:Method:System.Threading.Tasks.ValueTask DisposeAsync()
+M:Method:Net.Code.Graph.Visualization.GraphViewServer Start<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge> options)
+M:Method:Net.Code.Graph.Visualization.GraphViewServer Start<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge> options)
+M:Property:System.Uri Url

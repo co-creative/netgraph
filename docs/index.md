@@ -160,7 +160,7 @@ digraph RouteMap {
 <div class="stat"><b>9.8×</b><span>faster strongly connected components</span></div>
 <div class="stat"><b>3.9×</b><span>faster Prim minimum spanning tree</span></div>
 </div>
-<p>Building the graph is 2.8 times faster and allocates 0.76 times as much memory; building and running one query is 5.1 to 6.0 times faster. <a href="PERFORMANCE.html">Performance</a> lists every scenario, the method and the known gaps.</p>
+<p>Building the graph is 2.7 times faster and allocates 0.76 times as much memory; building and running one query is 4.1 to 6.4 times faster. <a href="PERFORMANCE.html">Performance</a> lists every scenario, the method and the known gaps.</p>
 </div>
 </section>
 

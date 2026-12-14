@@ -21,7 +21,7 @@ graph view route-map.dot
 
 Every command except `generate` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
-Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one; `communities` reads weights only when `--weight-key` names the attribute.
+Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, and `communities` uses `weight` when every edge has a number for it.
 
 ## view
 
@@ -127,7 +127,7 @@ graph run communities --input social-network.dot --algorithm leiden --seed 7
 | `pagerank` | `--damping` (default 0.85), `--max-iterations` (default 1000), `--tolerance` (default 10⁻⁸) | A score per vertex, whether it converged and after how many rounds. |
 | `centrality` | | Closeness and betweenness per vertex. |
 | `isomorphism <first> <second>` | Two graph files instead of `--input`, both directed or both undirected | Whether the graphs are the same up to renaming their vertices, and the mapping from the first file's vertices to the second's. Graphs that differ are an answer, not an error: the exit code is 0. |
-| `communities` | `--algorithm` `louvain` (default), `leiden` or `label-propagation`; `--resolution` (default 1); `--seed`; `--weight-key`, the edge attribute with a non-negative weight (default: every edge weighs 1) | The communities, each sorted by vertex name, and their modularity. |
+| `communities` | `--algorithm` `louvain` (default), `leiden` or `label-propagation`; `--resolution` (default 1); `--seed`; `--weight-key`, the edge attribute with a non-negative weight (default: `weight` when every edge has a number for it, otherwise every edge weighs 1) | The communities, each sorted by vertex name, and their modularity. |
 
 The [algorithm catalog](ALGORITHMS.md) describes every algorithm in detail.
 

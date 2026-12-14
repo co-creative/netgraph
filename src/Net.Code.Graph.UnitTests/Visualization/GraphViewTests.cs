@@ -166,7 +166,7 @@ public sealed class GraphViewTests
     [Fact]
     public void Automatic_renderer_switches_to_WebGL_at_the_threshold()
     {
-        const int threshold = GraphViewOptions<int, Edge<int>>.WebGLThreshold;
+        var threshold = GraphViewOptions<int, Edge<int>>.WebGLThreshold;
         // A path of k vertices has k - 1 edges: 2k - 1 elements.
         var below = PathGraph(threshold / 2);
         var at = PathGraph((threshold / 2) + 1);
