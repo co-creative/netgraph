@@ -13,8 +13,7 @@
     { "title": "Learn", "section": "learn" },
     { "title": "Library", "section": "library" },
     { "title": "Command line", "section": "cli" },
-    { "title": "Playground", "url": "playground/" },
-    { "title": "GitHub", "url": "https://github.com/jhgbrt/graph" }
+    { "title": "Playground", "url": "playground/" }
   ],
   "sections": [
     {
