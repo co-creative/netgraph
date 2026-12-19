@@ -30,6 +30,7 @@ internal static class CliSchemas
         ["render"] = typeof(RenderPayload),
         ["view"] = typeof(ViewPayload),
         ["convert"] = typeof(GraphTextPayload),
+        ["import dotnet"] = typeof(ImportDotnetPayload),
         ["schema"] = typeof(SchemaPayload),
         [ErrorName] = typeof(ErrorPayload),
         ["run shortest-path"] = typeof(ShortestPathPayload),

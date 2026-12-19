@@ -351,3 +351,31 @@ internal sealed record SchemaPayload : CliPayload
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public JsonObject? Schema { get; init; }
 }
+
+/// <summary>
+/// The payload of <c>graph import dotnet</c>: the project reference graph as text, its size, and what was not
+/// evaluated.
+/// </summary>
+internal sealed record ImportDotnetPayload : CliPayload
+{
+    /// <summary>The format of <see cref="Text"/>: <c>dot</c>, <c>graphml</c>, <c>gml</c>, <c>json</c> or <c>edge-list</c>.</summary>
+    public required string Format { get; init; }
+
+    public required string Text { get; init; }
+
+    public required int VertexCount { get; init; }
+
+    public required int EdgeCount { get; init; }
+
+    /// <summary>The number of project vertices, missing projects included.</summary>
+    public required int ProjectCount { get; init; }
+
+    /// <summary>The number of package vertices; 0 without <c>--packages</c>.</summary>
+    public required int PackageCount { get; init; }
+
+    /// <summary>The full path of the file the text was written to, or <see langword="null"/> when none was.</summary>
+    public required string? OutputPath { get; init; }
+
+    /// <summary>The conditions, imports, properties and projects that were not read or resolved, in the order found.</summary>
+    public required IReadOnlyList<Import.ImportWarning> Warnings { get; init; }
+}

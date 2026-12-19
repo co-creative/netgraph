@@ -36,6 +36,7 @@ namespace Net.Code.Graph.Tool.Json;
 [JsonSerializable(typeof(RandomWalkPayload))]
 [JsonSerializable(typeof(EdgeReference))]
 [JsonSerializable(typeof(GraphTextPayload))]
+[JsonSerializable(typeof(ImportDotnetPayload))]
 [JsonSerializable(typeof(RenderPayload))]
 [JsonSerializable(typeof(ViewPayload))]
 [JsonSerializable(typeof(SchemaPayload))]

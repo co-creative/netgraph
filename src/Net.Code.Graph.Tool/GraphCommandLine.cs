@@ -28,6 +28,7 @@ internal static partial class GraphCommandLine
             View(runtime),
             Convert(runtime),
             Generate(runtime),
+            Import(runtime),
             Run(runtime),
             Schema(runtime),
         };

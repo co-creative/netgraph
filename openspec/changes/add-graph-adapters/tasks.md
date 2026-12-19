@@ -19,10 +19,10 @@
 
 - [x] 3.1 Tests: every graph-reading command accepts both formats, `--undirected`, `--vertices`, and `convert --to
   json|edge-list` with `--vertices-output` and the warning (`CliAdapterFormatTests`); implement
-- [ ] 3.2 Tests: `import dotnet` on fixture solutions (`.sln`, `.slnx`, project closure, name collisions, central
+- [x] 3.2 Tests: `import dotnet` on fixture solutions (`.sln`, `.slnx`, project closure, name collisions, central
   versions, unresolved property, missing project) and on this repository's `Net.Code.Graph.slnx`
   (`CliImportDotnetTests`); implement the solution and project readers
-- [ ] 3.3 `import dotnet --json` payload and schema; `--to` formats
+- [x] 3.3 `import dotnet --json` payload and schema; `--to` formats
 
 ## 4. Playground, docs, finish
 

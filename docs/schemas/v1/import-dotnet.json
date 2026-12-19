@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/import-dotnet.json",
+  "title": "graph import dotnet payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "vertexCount": {
+      "type": "integer"
+    },
+    "edgeCount": {
+      "type": "integer"
+    },
+    "projectCount": {
+      "type": "integer"
+    },
+    "packageCount": {
+      "type": "integer"
+    },
+    "outputPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "message"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "format",
+    "text",
+    "vertexCount",
+    "edgeCount",
+    "projectCount",
+    "packageCount",
+    "outputPath",
+    "warnings"
+  ]
+}
