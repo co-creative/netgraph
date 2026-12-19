@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "command": "run all-pairs",
+  "algorithm": "floyd-warshall",
+  "inputDirected": true,
+  "vertices": [
+    "a",
+    "b",
+    "c"
+  ],
+  "distances": [],
+  "negativeCycle": [
+    {
+      "source": "a",
+      "target": "b",
+      "index": 0
+    },
+    {
+      "source": "b",
+      "target": "c",
+      "index": 1
+    },
+    {
+      "source": "c",
+      "target": "a",
+      "index": 2
+    }
+  ],
+  "certificate": {
+    "firstEdges": [],
+    "negativeCycle": [
+      {
+        "source": "a",
+        "target": "b",
+        "index": 0
+      },
+      {
+        "source": "b",
+        "target": "c",
+        "index": 1
+      },
+      {
+        "source": "c",
+        "target": "a",
+        "index": 2
+      }
+    ]
+  },
+  "verification": {
+    "valid": true,
+    "claim": "witnessed",
+    "violations": []
+  }
+}

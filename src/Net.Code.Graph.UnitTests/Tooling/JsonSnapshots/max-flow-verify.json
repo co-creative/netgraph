@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "command": "run max-flow",
+  "source": "Warehouse",
+  "target": "Store",
+  "maxFlow": 14,
+  "edgeFlows": [
+    {
+      "edge": {
+        "source": "Warehouse",
+        "target": "A",
+        "index": 0
+      },
+      "flow": 9
+    },
+    {
+      "edge": {
+        "source": "Warehouse",
+        "target": "B",
+        "index": 1
+      },
+      "flow": 5
+    },
+    {
+      "edge": {
+        "source": "A",
+        "target": "B",
+        "index": 2
+      },
+      "flow": 5
+    },
+    {
+      "edge": {
+        "source": "A",
+        "target": "Store",
+        "index": 3
+      },
+      "flow": 4
+    },
+    {
+      "edge": {
+        "source": "B",
+        "target": "Store",
+        "index": 4
+      },
+      "flow": 10
+    }
+  ],
+  "minCut": {
+    "sourceSide": [
+      "Warehouse",
+      "A",
+      "B"
+    ],
+    "sinkSide": [
+      "Store"
+    ],
+    "edges": [
+      {
+        "source": "A",
+        "target": "Store",
+        "index": 3
+      },
+      {
+        "source": "B",
+        "target": "Store",
+        "index": 4
+      }
+    ]
+  },
+  "certificate": {
+    "flows": [
+      {
+        "edge": {
+          "source": "Warehouse",
+          "target": "A",
+          "index": 0
+        },
+        "flow": 9
+      },
+      {
+        "edge": {
+          "source": "Warehouse",
+          "target": "B",
+          "index": 1
+        },
+        "flow": 5
+      },
+      {
+        "edge": {
+          "source": "A",
+          "target": "B",
+          "index": 2
+        },
+        "flow": 5
+      },
+      {
+        "edge": {
+          "source": "A",
+          "target": "Store",
+          "index": 3
+        },
+        "flow": 4
+      },
+      {
+        "edge": {
+          "source": "B",
+          "target": "Store",
+          "index": 4
+        },
+        "flow": 10
+      }
+    ],
+    "sourceSide": [
+      "Warehouse",
+      "A",
+      "B"
+    ]
+  },
+  "verification": {
+    "valid": true,
+    "claim": "optimal",
+    "violations": []
+  }
+}

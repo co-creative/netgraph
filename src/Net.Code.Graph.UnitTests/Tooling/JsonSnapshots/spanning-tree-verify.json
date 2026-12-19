@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "command": "run spanning-tree",
+  "algorithm": "kruskal",
+  "inputDirected": false,
+  "edges": [
+    {
+      "source": "Cologne",
+      "target": "Frankfurt",
+      "index": 13
+    },
+    {
+      "source": "Brussels",
+      "target": "Paris",
+      "index": 3
+    },
+    {
+      "source": "Lyon",
+      "target": "Marseille",
+      "index": 9
+    },
+    {
+      "source": "Hamburg",
+      "target": "Berlin",
+      "index": 16
+    },
+    {
+      "source": "Amsterdam",
+      "target": "Brussels",
+      "index": 0
+    },
+    {
+      "source": "Brussels",
+      "target": "Cologne",
+      "index": 4
+    },
+    {
+      "source": "Brussels",
+      "target": "London",
+      "index": 5
+    },
+    {
+      "source": "Paris",
+      "target": "Lyon",
+      "index": 7
+    },
+    {
+      "source": "Paris",
+      "target": "Strasbourg",
+      "index": 8
+    },
+    {
+      "source": "Lyon",
+      "target": "Geneva",
+      "index": 10
+    },
+    {
+      "source": "Strasbourg",
+      "target": "Zurich",
+      "index": 12
+    },
+    {
+      "source": "Frankfurt",
+      "target": "Munich",
+      "index": 14
+    },
+    {
+      "source": "Zurich",
+      "target": "Milan",
+      "index": 23
+    },
+    {
+      "source": "Frankfurt",
+      "target": "Berlin",
+      "index": 15
+    },
+    {
+      "source": "Munich",
+      "target": "Vienna",
+      "index": 19
+    },
+    {
+      "source": "Prague",
+      "target": "Vienna",
+      "index": 21
+    },
+    {
+      "source": "Hamburg",
+      "target": "Copenhagen",
+      "index": 17
+    }
+  ],
+  "totalWeight": 43.60000000000001,
+  "componentCount": 1,
+  "isSpanningTree": true,
+  "certificate": {
+    "forest": [
+      {
+        "source": "Cologne",
+        "target": "Frankfurt",
+        "index": 13
+      },
+      {
+        "source": "Brussels",
+        "target": "Paris",
+        "index": 3
+      },
+      {
+        "source": "Lyon",
+        "target": "Marseille",
+        "index": 9
+      },
+      {
+        "source": "Hamburg",
+        "target": "Berlin",
+        "index": 16
+      },
+      {
+        "source": "Amsterdam",
+        "target": "Brussels",
+        "index": 0
+      },
+      {
+        "source": "Brussels",
+        "target": "Cologne",
+        "index": 4
+      },
+      {
+        "source": "Brussels",
+        "target": "London",
+        "index": 5
+      },
+      {
+        "source": "Paris",
+        "target": "Lyon",
+        "index": 7
+      },
+      {
+        "source": "Paris",
+        "target": "Strasbourg",
+        "index": 8
+      },
+      {
+        "source": "Lyon",
+        "target": "Geneva",
+        "index": 10
+      },
+      {
+        "source": "Strasbourg",
+        "target": "Zurich",
+        "index": 12
+      },
+      {
+        "source": "Frankfurt",
+        "target": "Munich",
+        "index": 14
+      },
+      {
+        "source": "Zurich",
+        "target": "Milan",
+        "index": 23
+      },
+      {
+        "source": "Frankfurt",
+        "target": "Berlin",
+        "index": 15
+      },
+      {
+        "source": "Munich",
+        "target": "Vienna",
+        "index": 19
+      },
+      {
+        "source": "Prague",
+        "target": "Vienna",
+        "index": 21
+      },
+      {
+        "source": "Hamburg",
+        "target": "Copenhagen",
+        "index": 17
+      }
+    ]
+  },
+  "verification": {
+    "valid": true,
+    "claim": "optimal",
+    "violations": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "command": "run assignment",
+  "maximize": false,
+  "rows": [
+    "ann",
+    "ben",
+    "cleo"
+  ],
+  "columns": [
+    "paint",
+    "plumb",
+    "wire",
+    "tile"
+  ],
+  "pairs": [
+    {
+      "row": "ann",
+      "column": "paint",
+      "cost": 4
+    },
+    {
+      "row": "ben",
+      "column": "plumb",
+      "cost": 3
+    },
+    {
+      "row": "cleo",
+      "column": "wire",
+      "cost": 2
+    }
+  ],
+  "totalCost": 9,
+  "rowPotentials": {
+    "ann": 4,
+    "ben": 3,
+    "cleo": 2
+  },
+  "columnPotentials": {
+    "paint": 0,
+    "plumb": 0,
+    "tile": 0,
+    "wire": 0
+  },
+  "certificate": {
+    "rowPotentials": {
+      "ann": 4,
+      "ben": 3,
+      "cleo": 2
+    },
+    "columnPotentials": {
+      "paint": 0,
+      "plumb": 0,
+      "tile": 0,
+      "wire": 0
+    }
+  },
+  "verification": {
+    "valid": true,
+    "claim": "optimal",
+    "violations": []
+  }
+}

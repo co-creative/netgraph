@@ -103,11 +103,17 @@ internal sealed record AllPairsPayload : VerifiablePayload<AllPairsCertificate>
 
 /// <summary>The certificate of <c>run all-pairs</c>: the first edge of every shortest path, or a negative cycle.</summary>
 /// <param name="FirstEdges">
-/// For each row and column of the distances, the first edge of a shortest path; <see langword="null"/> on the diagonal
-/// and where there is no path. Empty when there is a negative cycle.
+/// The first edge of a shortest path for every pair of different vertices joined by a path, by source and then
+/// target in the order of <c>vertices</c>; empty when there is a negative cycle.
 /// </param>
 /// <param name="NegativeCycle">The edges of one negative cycle, in order; empty when there is none.</param>
-internal sealed record AllPairsCertificate(IReadOnlyList<IReadOnlyList<EdgeReference?>> FirstEdges, IReadOnlyList<EdgeReference> NegativeCycle);
+internal sealed record AllPairsCertificate(IReadOnlyList<FirstEdgePayload> FirstEdges, IReadOnlyList<EdgeReference> NegativeCycle);
+
+/// <summary>The first edge of a shortest path between two vertices.</summary>
+/// <param name="From">The start of the path.</param>
+/// <param name="To">The end of the path.</param>
+/// <param name="Edge">The first edge of the path.</param>
+internal sealed record FirstEdgePayload(string From, string To, EdgeReference Edge);
 
 /// <summary>The payload of <c>graph run assignment</c>.</summary>
 internal sealed record AssignmentPayload : VerifiablePayload<AssignmentCertificate>

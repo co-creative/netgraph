@@ -245,10 +245,10 @@ internal static partial class GraphCli
             var vertices = table.Vertices;
             return new AllPairsCertificate(
                 [
-                    .. vertices.Select(from => (IReadOnlyList<EdgeReference?>)
-                    [
-                        .. vertices.Select(to => table.TryGetPath(from, to, out var path) && path.Edges.Count > 0 ? references[path.Edges[0]] : null),
-                    ]),
+                    .. vertices.SelectMany(from => vertices
+                        .Where(to => !string.Equals(from, to, StringComparison.Ordinal))
+                        .Select(to => table.TryGetPath(from, to, out var path) ? new FirstEdgePayload(from, to, references[path.Edges[0]]) : null)
+                        .OfType<FirstEdgePayload>()),
                 ],
                 []);
         }

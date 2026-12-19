@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Net.Code.Graph.Tool;
+using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.UnitTests.Tooling;
 
@@ -189,6 +190,115 @@ public sealed class CliVerifyTests
         Assert.False(different.GetProperty("verification").GetProperty("valid").GetBoolean());
         Assert.Equal("unverifiable", different.GetProperty("verification").GetProperty("claim").GetString());
         Assert.Equal("no-certificate", different.GetProperty("verification").GetProperty("violations")[0].GetProperty("kind").GetString());
+    }
+
+    [Fact]
+    public async Task Max_flow_is_proved_optimal_with_the_flow_on_every_edge()
+    {
+        const string Network = "digraph { s -> a [capacity=3]; s -> b [capacity=2]; a -> t [capacity=2]; b -> t [capacity=3]; a -> b [capacity=1]; }";
+
+        var (exitCode, payload) = await RunJsonAsync("run max-flow --input g.dot --source s --target t --verify", ("g.dot", Network));
+
+        Assert.Equal(0, exitCode);
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("optimal", payload.GetProperty("verification").GetProperty("claim").GetString());
+        var flows = payload.GetProperty("certificate").GetProperty("flows").EnumerateArray().ToArray();
+        Assert.Equal([0, 1, 2, 3, 4], flows.Select(flow => flow.GetProperty("edge").GetProperty("index").GetInt32()));
+        Assert.Contains("s", payload.GetProperty("certificate").GetProperty("sourceSide").EnumerateArray().Select(vertex => vertex.GetString()));
+    }
+
+    [Fact]
+    public async Task Spanning_forest_of_a_disconnected_graph_is_proved_optimal()
+    {
+        var (_, payload) = await RunJsonAsync("run spanning-tree --input g.dot --algorithm prim --verify", ("g.dot", "graph { a -- b [weight=2]; b -- c [weight=1]; a -- c [weight=3]; x -- y [weight=4]; }"));
+
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("optimal", payload.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.Equal([0, 1, 3], payload.GetProperty("certificate").GetProperty("forest").EnumerateArray().Select(edge => edge.GetProperty("index").GetInt32()).Order());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" --left-key left")]
+    public async Task Bipartite_matching_is_proved_maximum_by_its_cover(string sides)
+    {
+        const string Graph = "graph { a [left=1]; b [left=1]; x; y; a -- x; a -- y; b -- x; }";
+
+        var (exitCode, payload) = await RunJsonAsync($"run bipartite-matching --input g.dot{sides} --verify", ("g.dot", Graph));
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal("optimal", payload.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        var certificate = payload.GetProperty("certificate");
+        Assert.Equal(2, certificate.GetProperty("matching").GetArrayLength());
+        Assert.Equal(2, certificate.GetProperty("vertexCover").GetArrayLength());
+    }
+
+    [Theory]
+    [InlineData("floyd-warshall")]
+    [InlineData("johnson")]
+    public async Task All_pairs_distances_are_proved_optimal_with_the_first_edge_of_each_path(string algorithm)
+    {
+        var (_, payload) = await RunJsonAsync($"run all-pairs --input g.dot --algorithm {algorithm} --verify", ("g.dot", RouteMap));
+
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("optimal", payload.GetProperty("verification").GetProperty("claim").GetString());
+        var firstEdges = payload.GetProperty("certificate").GetProperty("firstEdges").EnumerateArray().ToArray();
+        Assert.Equal(15, firstEdges.Length);
+        var toF = Assert.Single(firstEdges, entry => entry.GetProperty("from").GetString() == "A" && entry.GetProperty("to").GetString() == "F");
+        AssertEdge(toF.GetProperty("edge"), "A", "B", 0);
+        Assert.DoesNotContain(firstEdges, entry => entry.GetProperty("from").GetString() == entry.GetProperty("to").GetString());
+    }
+
+    [Fact]
+    public async Task All_pairs_witnesses_a_negative_cycle()
+    {
+        var (_, payload) = await RunJsonAsync("run all-pairs --input g.dot --verify", ("g.dot", "digraph { a -> b [weight=1]; b -> c [weight=-3]; c -> a [weight=1]; d -> a [weight=1]; }"));
+
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("witnessed", payload.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.Equal(3, payload.GetProperty("certificate").GetProperty("negativeCycle").GetArrayLength());
+        Assert.Equal(0, payload.GetProperty("certificate").GetProperty("firstEdges").GetArrayLength());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" --maximize")]
+    public async Task Assignment_is_proved_optimal_by_its_potentials(string objective)
+    {
+        var (exitCode, payload) = await RunJsonAsync($"run assignment --matrix jobs.csv{objective} --verify", ("jobs.csv", "w,paint,plumb,wire,tile\nann,4,9,7,6\nben,6,3,8,5\ncleo,5,8,2,7\n"));
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal(3, payload.GetProperty("pairs").EnumerateArray().Select(pair => pair.GetProperty("column").GetString()).Distinct().Count());
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("optimal", payload.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.Equal(
+            payload.GetProperty("rowPotentials").EnumerateObject().Select(row => (row.Name, row.Value.GetDouble())),
+            payload.GetProperty("certificate").GetProperty("rowPotentials").EnumerateObject().Select(row => (row.Name, row.Value.GetDouble())));
+        Assert.Equal(4, payload.GetProperty("certificate").GetProperty("columnPotentials").EnumerateObject().Count());
+    }
+
+    [Fact]
+    public async Task Assignment_with_more_rows_than_columns_is_proved_optimal()
+    {
+        var (_, payload) = await RunJsonAsync("run assignment --matrix m.csv --verify", ("m.csv", "w,job\nann,5\nben,2\n"));
+
+        Assert.Equal("ben", Assert.Single(payload.GetProperty("pairs").EnumerateArray()).GetProperty("row").GetString());
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+    }
+
+    [Fact]
+    public void Assignment_violations_name_cells_by_row_and_column()
+    {
+        var plan = Assignment.Hungarian(new double[,] { { 1, 5 }, { 5, 1 } });
+
+        var verification = VerificationPayload.From(plan.Verify(new double[,] { { 1, 5 }, { 0, 1 } }), ["ann", "ben"], ["paint", "wire"]);
+
+        Assert.False(verification.Valid);
+        Assert.Equal("optimal", verification.Claim);
+        var cell = Assert.Single(verification.Violations.SelectMany(violation => violation.Edges).Distinct());
+        Assert.Equal(new EdgeReference("ben", "paint", 2), cell);
+        Assert.All(verification.Violations, violation => Assert.Empty(violation.Vertices));
     }
 
     [Fact]

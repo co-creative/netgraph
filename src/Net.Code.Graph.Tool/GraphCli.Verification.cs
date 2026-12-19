@@ -14,12 +14,17 @@ internal static partial class GraphCli
     /// </summary>
     internal static ImmutableSortedSet<string> VerifiableCommands { get; } = ImmutableSortedSet.Create(
         StringComparer.Ordinal,
+        "run all-pairs",
+        "run assignment",
         "run bipartite",
+        "run bipartite-matching",
         "run coloring",
         "run components",
         "run isomorphism",
+        "run max-flow",
         "run maximal-matching",
         "run shortest-path",
+        "run spanning-tree",
         "run topological-sort");
 
     /// <summary>The relative tolerance of the tool's own cost comparison, the library checkers' default.</summary>

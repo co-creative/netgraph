@@ -66,10 +66,39 @@
         "firstEdges": {
           "type": "array",
           "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/properties/negativeCycle/items"
-            }
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "edge": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string"
+                  },
+                  "index": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "source",
+                  "target",
+                  "index"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "edge"
+            ]
           }
         },
         "negativeCycle": {

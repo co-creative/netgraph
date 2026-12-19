@@ -35,6 +35,8 @@ public sealed class CliJsonSnapshotTests
         }
         """;
 
+    private const string NegativeCycle = "digraph { a -> b [weight=1]; b -> c [weight=-3]; c -> a [weight=1]; }";
+
     private const string FirstPath = "graph { Zed -- Amy; Amy -- Bob; }";
 
     private const string SecondPath = "graph { x -- y; y -- z; }";
@@ -99,6 +101,12 @@ public sealed class CliJsonSnapshotTests
         { "all-pairs-johnson", "run all-pairs --input route-map.dot --algorithm johnson" },
         { "assignment", "run assignment --matrix workers-jobs.csv" },
         { "assignment-maximize", "run assignment --matrix workers-jobs.csv --maximize" },
+        { "max-flow-verify", "run max-flow --input flow-network.dot --source Warehouse --target Store --verify" },
+        { "spanning-tree-verify", "run spanning-tree --input city-routes.dot --verify" },
+        { "bipartite-matching-verify", "run bipartite-matching --input matching-bipartite.dot --verify" },
+        { "all-pairs-verify", "run all-pairs --input route-map.dot --verify" },
+        { "all-pairs-negative-cycle-verify", "run all-pairs --input negative-cycle.dot --verify" },
+        { "assignment-verify", "run assignment --matrix workers-jobs.csv --verify" },
     };
 
     [Theory]
@@ -151,6 +159,7 @@ public sealed class CliJsonSnapshotTests
         var tree = temp.WriteFile("tree.dot", Tree);
         var firstPath = temp.WriteFile("first-path.dot", FirstPath);
         var secondPath = temp.WriteFile("second-path.dot", SecondPath);
+        var negativeCycle = temp.WriteFile("negative-cycle.dot", NegativeCycle);
         return
         [
             .. commandLine.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => word switch
@@ -159,6 +168,7 @@ public sealed class CliJsonSnapshotTests
                 "tree.dot" => tree,
                 "first-path.dot" => firstPath,
                 "second-path.dot" => secondPath,
+                "negative-cycle.dot" => negativeCycle,
                 _ when word.EndsWith(".dot", StringComparison.Ordinal) => Path.Combine(SampleFolder, word),
                 _ when word.EndsWith(".csv", StringComparison.Ordinal) => Path.Combine(DataFolder, word),
                 _ => word,

@@ -67,8 +67,12 @@ reader is a small RFC 4180 parser in the tool, with no dependency. `--maximize` 
   undefined; `negativeCycle` holds its edges. Johnson's algorithm throws on a negative cycle: algorithm error with a
   hint to rerun with `--algorithm floyd-warshall`. An undirected edge is read in both directions, so a negative
   undirected edge is a negative cycle. The cap is checked after reading the graph and before any computation;
-  `--max-vertices` below 1 is a usage error. The certificate is `{firstEdges, negativeCycle}`: the first edge of a
-  shortest path for each pair (null on the diagonal and where there is no path), or the cycle alone.
+  `--max-vertices` below 1 is a usage error. The certificate is `{firstEdges, negativeCycle}`: `firstEdges` lists
+  `{from, to, edge}` for every pair of different vertices joined by a path (a matrix with `null` cells was tried, but
+  the schema generator cannot mark a nullable reference inside a generic list, so the schema rejected it), or only the
+  cycle. Measured at the cap, on a random directed graph of 500 vertices and about 2,000 weighted edges (Debug build,
+  tool start-up included): `--json` takes 0.7 s and writes 2.8 MB; `--json --verify` takes 1.6 s and writes 46 MB,
+  nearly all of it `firstEdges`. The "few MB" estimate holds for the answer; the certificate is an opt-in cost.
 - **Assignment payload.** `rows` and `columns` (file order), `pairs` `{row, column, cost}` in row order, `totalCost`,
   and `rowPotentials` and `columnPotentials` as maps keyed by name; row and column names must be unique and
   non-empty. With `--maximize` the potentials are negated back, so they are prices whose sums are at least each

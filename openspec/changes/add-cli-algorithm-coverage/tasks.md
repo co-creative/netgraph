@@ -9,7 +9,7 @@
 
 ## 2. Contract
 
-- [ ] 2.1 Payload records in `GraphCliJsonContext`, regenerated schemas, `--verify` wiring; `CliJsonSchemaTests` and
+- [x] 2.1 Payload records in `GraphCliJsonContext`, regenerated schemas, `--verify` wiring; `CliJsonSchemaTests` and
   `CliVerifyTests` cover the new commands
 
 ## 3. Docs and finish
