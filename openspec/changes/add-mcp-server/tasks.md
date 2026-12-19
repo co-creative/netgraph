@@ -22,9 +22,12 @@
 
 ## 4. Docs and finish
 
-- [ ] 4.1 `GRAPH_CLI.md` (`mcp` and its options), release notes, `docs/ROADMAP.md` drops the MCP sentence. The agent
-  guide is in `add-agent-docs`
+- [ ] 4.1 `GRAPH_CLI.md` (`mcp` and its options), release notes, `docs/ROADMAP.md` drops the MCP sentence
 - [ ] 4.1b Root `.mcp.json` running the server from source, with a test that it parses and names an existing
-  command (`RepositoryMcpConfigTests`)
+  command (`RepositoryMcpConfigTests`). Maintainer decision (2026-12-19): the committed file lists both the `graph`
+  server and the `roslynk` server (`dnx Roslynk --yes -- stdio`) that the maintainer's local `.mcp.json` already has
+- [ ] 4.1c Agent guide (`docs/AI_AGENTS.md`) and skill (`docs/agent-skill/SKILL.md`): `graph mcp`, Claude Code
+  `.mcp.json` and VS Code `.vscode/mcp.json` examples, `MCP` in `docs/ACRONYMS.md` if missing; `AgentSkillTests` green
+  (moved here from `add-agent-docs` when this change was deferred)
 - [ ] 4.2 Pack and install dry run: `graph mcp` starts from the installed tool
 - [ ] 4.3 `dotnet build` and `dotnet test` green
