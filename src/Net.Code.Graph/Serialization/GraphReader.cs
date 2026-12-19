@@ -102,7 +102,7 @@ public static class GraphReader
             return GraphFormat.Gml;
         }
 
-        if (LooksLikeDot(trimmed))
+        if (LooksLikeDot(SkipDotComments(trimmed)))
         {
             return GraphFormat.Dot;
         }
@@ -124,6 +124,28 @@ public static class GraphReader
         }
 
         return copy.AsReadOnly();
+    }
+
+    /// <summary>The text after the <c>//</c> and <c>/* */</c> comments it opens with, which only DOT has.</summary>
+    private static string SkipDotComments(string input)
+    {
+        while (true)
+        {
+            if (input.StartsWith("//", StringComparison.Ordinal))
+            {
+                var end = input.IndexOf('\n', StringComparison.Ordinal);
+                input = end < 0 ? string.Empty : input[(end + 1)..].TrimStart();
+            }
+            else if (input.StartsWith("/*", StringComparison.Ordinal))
+            {
+                var end = input.IndexOf("*/", 2, StringComparison.Ordinal);
+                input = end < 0 ? string.Empty : input[(end + 2)..].TrimStart();
+            }
+            else
+            {
+                return input;
+            }
+        }
     }
 
     private static bool LooksLikeDot(string input)

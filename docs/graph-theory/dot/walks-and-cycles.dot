@@ -1,3 +1,4 @@
+// Directed, weighted: the cycle A, B, C with a tail to D and E. Walks, paths and cycles.
 digraph WalksAndCycles {
   graph [label="Walk/path/cycle playground"];
 

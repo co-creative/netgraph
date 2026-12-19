@@ -1,3 +1,4 @@
+// Directed, weighted: routes from A to F, each vertex with a heuristic h for A*. Shortest paths with Dijkstra and A*.
 digraph RouteMap {
   graph [label="Weighted routes with node heuristic 'h'"];
 

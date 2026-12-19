@@ -1,3 +1,4 @@
+// Directed, acyclic: project dependencies from WebApp down to Persistence. Topological order, reachability.
 digraph DependencyDag {
   graph [label="Directed acyclic dependency graph"];
 

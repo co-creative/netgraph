@@ -1,11 +1,11 @@
 ## 1. Site outputs
 
-- [ ] 1.1 Tests: `llms.txt` structure, summaries and truncation, unlisted pages left out (`LlmsTxtTests`, with a
+- [x] 1.1 Tests: `llms.txt` structure, summaries and truncation, unlisted pages left out (`LlmsTxtTests`, with a
   snapshot of the summaries); implement `LlmsTxtWriter`
-- [ ] 1.1b Tests: `## Optional` lists every sample with its URL and comment (`LlmsTxtTests.Samples`); implement;
+- [x] 1.1b Tests: `## Optional` lists every sample with its URL and comment (`LlmsTxtTests.Samples`); implement;
   add a leading `//` comment to samples that lack one
-- [ ] 1.2 Tests: `llms-full.txt` order and rewritten links (`LlmsFullTxtTests`); implement
-- [ ] 1.3 Tests: Markdown copies published with rewritten links, covered by the link checker
+- [x] 1.2 Tests: `llms-full.txt` order and rewritten links (`LlmsFullTxtTests`); implement
+- [x] 1.3 Tests: Markdown copies published with rewritten links, covered by the link checker
   (`MarkdownCopyTests`); implement in `SiteBuilder`
 
 ## 2. Guide and skill

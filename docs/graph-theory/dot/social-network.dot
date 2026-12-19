@@ -1,3 +1,4 @@
+// Undirected: friendships between six people. Degrees, traversal, distances and communities.
 graph SocialNetwork {
   graph [label="Undirected social connections"];
 

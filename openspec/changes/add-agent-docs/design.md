@@ -45,6 +45,16 @@ taken from its leading `//` comment. With these, an agent has ready-made inputs 
 try `graph solve` on them without writing a graph first. `llms-full.txt` doesn't include the samples. They are
 fetched on demand.
 
+### Settled while implementing the site outputs
+- A page whose front matter has a `description` (the landing page, which opens with raw HTML) uses it as its summary;
+  every other page uses its first paragraph.
+- `llms-full.txt` makes relative links absolute to the HTML pages (`SHORTEST_PATHS.html#dijkstra`), since the bundle is
+  read away from the site; `llms.txt` and the Markdown copies point at the `.md` copies.
+- The samples are the `*.dot` files of the sample folder; the PNG pictures next to them are left out.
+- With a leading `//` comment the playground could no longer read the samples, because `GraphReader.DetectFormat`
+  sniffed the first word only. It now skips the `//` and `/* */` comments a DOT text opens with. That is a fix for any
+  DOT input that starts with a comment, not a change of behaviour for valid input that was detected before.
+
 ## Risks / Trade-offs
 
 - [The first paragraph of some page is a poor summary] → the test lists the generated summaries in a snapshot, so a

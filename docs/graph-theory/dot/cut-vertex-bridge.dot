@@ -1,3 +1,4 @@
+// Undirected: a small graph with articulation points (B, C, E) and bridges. Weak points and connectivity.
 graph CutVertexBridge {
   graph [label="Articulation points and bridges playground"];
 

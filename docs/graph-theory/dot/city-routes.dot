@@ -1,3 +1,4 @@
+// Undirected, weighted: approximate train times in hours between European cities. Shortest paths, distances, minimum spanning trees.
 graph CityRoutes {
   graph [label="Approximate train times between European cities, in hours"];
 
