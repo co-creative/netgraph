@@ -9,6 +9,9 @@
 
 - [ ] 2.1 `viewer.html`: overlay lenses, legend, badge, violations, `#view=overlay:<name>`; tests on the emitted
   model and fragment handling (`GraphViewOverlayPageTests`); manual check in both renderers and the live view
+  - Code and tests are done (commit "feat(viewer): overlay views…"). The manual browser check is still open: the
+    browser automation refused `file://` pages and blocked `http://127.0.0.1` by policy, so neither the written pages
+    nor the live view could be opened.
 
 ## 3. CLI
 
@@ -19,6 +22,6 @@
 
 ## 4. Docs and finish
 
-- [ ] 4.1 `VISUALIZATION.md` section with a runnable C# example, `CHECKING_RESULTS.md` example, `GRAPH_CLI.md`,
+- [x] 4.1 `VISUALIZATION.md` section with a runnable C# example, `CHECKING_RESULTS.md` example, `GRAPH_CLI.md`,
   release notes, `docs/ROADMAP.md` drops the viewer sentence
-- [ ] 4.2 `dotnet build` and `dotnet test` green
+- [x] 4.2 `dotnet build` and `dotnet test` green

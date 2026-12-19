@@ -44,6 +44,8 @@ Drag a vertex to move it, drag the background to pan and use the wheel to zoom. 
 | `--vertex-label-key <key>` | The vertex attribute to show as its label (GraphML data keys). |
 | `--live` | Serve the page from this machine and compute routes on demand instead of writing a file; see [Live mode](#live-mode). |
 | `--renderer <name>` | `auto` (the default), `canvas` or `webgl`. `auto` draws with WebGL from 2,500 vertices plus edges on. |
+| `--overlay <file>` | A JSON result of `graph run` or `graph solve` to draw over the graph, or `-` for standard input; may be repeated. See [Checking a result visually](#checking-a-result-visually). |
+| `--highlight <items>` | Vertices and edges to mark by hand, such as `A,B->C,D--E`; may be repeated. |
 
 ## Live mode
 
@@ -56,6 +58,65 @@ graph view huge.graphml --live
 The command prints an address such as `http://127.0.0.1:52817/3f9c.../`, opens it and keeps running until you press Ctrl+C. Each click asks the command for the shortest-path tree of the clicked vertex, which Net.Code.Graph computes with Dijkstra, or with Bellman-Ford when a directed graph has a negative weight, using the same weights as a written page. The server listens on `127.0.0.1` only, so other machines cannot reach it, and answers only under the random part of the address, so other pages open in the browser cannot query it. Once the command stops, the page still shows the graph and every view, but a click can no longer compute routes and the inspector says so.
 
 A written page is still the default because it needs nothing running: it can be attached to a ticket or opened on another machine. [Decision record 0013](../dev/decisions/0013-live-graph-view.md) explains the trade-off.
+
+## Checking a result visually
+
+An algorithm's answer is easier to check on the graph than in a list of names. `graph view --overlay` draws a result that `graph run` or `graph solve` wrote with `--json` over the graph it was computed on: the path that was found, the minimum cut behind a flow value, the cycle that blocks a build order, or the two sides of a bipartite graph. Each overlay becomes a view of its own in the rail on the left, named after the command, and the page opens on it. The marked vertices and edges are drawn over the dimmed graph, groups such as the sides of a cut get a color each, and labels such as the distance from the source appear next to their vertices.
+
+```bash
+graph run shortest-path --input route-map.dot --source A --target F --verify --json > path.json
+graph view route-map.dot --overlay path.json
+```
+
+When the result was checked with `--verify`, the legend shows its verdict. A result whose certificate holds gets a badge with what it proves, such as "verified: optimal"; a result whose check failed lists the violations and draws the vertices and edges they name in red. The page shows the verdict it was given and does not check anything itself. `--overlay -` reads the result from standard input, so a pipe works too, and `--overlay` can be given several times, for example to compare two paths; a name used twice gets a number, as in `shortest-path-2`.
+
+`--view` on a `run` command, or on `graph solve`, does both steps at once: it runs the command, prints its usual output and then opens the page with the result. It takes the `--output`, `--no-open` and `--live` options of `graph view`. With `--json`, standard output keeps only the command's JSON and the line naming the page goes to standard error.
+
+```bash
+graph solve order --input walks-and-cycles.dot --view
+```
+
+On the walks-and-cycles sample there is no build order, so the page opens on the cycle that `solve` found, with the badge "verified: witnessed". `--highlight` marks vertices and edges without running anything first: `graph view route-map.dot --highlight "A->B,B->D"` marks two edges and their ends, and an edge written `A--B` matches either direction. A vertex or edge that the graph doesn't contain is an error that names it.
+
+Overlays exist for `shortest-path`, `k-shortest-paths`, `traversal`, `topological-sort`, `components`, `cut-vertices`, `bridges`, `maximal-matching`, `coloring`, `communities`, `bipartite`, `cliques`, `vertex-cover`, `tour`, `bisection`, `eulerian`, `condensation`, `transitive-reduction`, `lowest-common-ancestor`, `random-walk`, `max-flow`, `spanning-tree` and `bipartite-matching`. The other commands, such as `pagerank` or `all-pairs`, answer with numbers or tables rather than parts of the graph, and the error for them lists the commands above. Edges are found by their position in the input file, so parallel edges stay apart; output fields from 1.0.0 that give only the two ends of an edge mark every edge between them. A result that names a vertex or edge the input doesn't have is an error, since it was most likely written for another file.
+
+In C#, `GraphViewOptions.Overlays` takes a list of `GraphOverlay` objects, and factories build them from the library's results: `FromPath`, `FromCycle`, `FromMaxFlow`, `FromPartition`, `FromSpanningForest` and `FromVerification`.
+
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Visualization;
+
+var graph = Graph.CreateDirected<string, Road>(
+[
+    new("depot", "north", 4),
+    new("depot", "east", 2),
+    new("east", "north", 1),
+    new("north", "harbour", 5),
+]);
+
+var route = graph.ShortestPath("depot", "harbour", road => road.Km)!;
+var flow = graph.EdmondsKarpMaxFlow("depot", "harbour", road => road.Km);
+
+GraphView.Save(graph, "roads-checked.html", new GraphViewOptions<string, Road>
+{
+    Title = "Delivery network",
+    EdgeWeight = road => road.Km,
+    Overlays =
+    [
+        GraphOverlay.FromPath("route", route, road => road.Km),
+        GraphOverlay.FromMaxFlow("bottleneck", flow),
+        GraphOverlay.FromVerification("flow check", flow.Verify(graph, road => road.Km)),
+    ],
+});
+
+Console.WriteLine($"route cost {route.Cost}, max flow {flow.MaxFlow}");
+// expected output
+// route cost 8, max flow 5
+
+record Road(string Source, string Target, int Km) : IEdge<string>;
+```
+
+The route overlay labels every vertex with the distance so far, the bottleneck overlay draws the cut edges `depot -> north` and `east -> north` between the two sides, `depot` and `east` against the rest, and the check overlay shows "verified: optimal". Edge classes are matched by reference, so parallel edges stay apart; edge structs, such as `Edge<T>`, are matched by value, so an overlay marks every equal edge. A path or cycle given only as vertices marks the edges between consecutive vertices. A name used twice, or a vertex or edge that the graph doesn't contain, makes `GraphView` and `GraphViewServer` throw an `ArgumentException`.
 
 ## From code
 
@@ -117,7 +178,7 @@ At 100,000 vertices the frame rate stays high, but the layout worker delivers ne
 Generating the 100,000-vertex page takes about two seconds and produces a 6.6 MB file. Graphs with self-loops have no proper coloring, so the Coloring view is turned off for them.
 ## Linking to a view and scripting it
 
-A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views listed above, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree`, `coloring` and `communities`.
+A page opens in a given state when its address carries a hash such as `roads.html#view=weak&from=Depot&to=Harbour`: `view` names one of the views listed above, and `from` and `to` are vertex labels (URL-encoded) that select a vertex and show the route to another. As the user clicks, the hash follows, so the address can be copied and shared. Values that do not apply to the graph are ignored. The view keys are `structure`, `components`, `cycles`, `influence`, `weak`, `layers`, `tree`, `coloring` and `communities`, and `overlay:<name>` for each overlay, such as `#view=overlay:shortest-path`. A page with overlays opens on the first one, so its address always names the view, also `view=structure`.
 
 A page that embeds the view, for example in an `iframe`, can drive it through `window.graphView`. Every call checks its input and returns whether it changed anything, so a call that does not apply is harmless:
 

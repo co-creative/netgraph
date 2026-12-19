@@ -180,6 +180,18 @@ With `--json`, the output gains two fields. `certificate` holds the evidence the
 
 `--verify` works on `shortest-path`, `all-pairs`, `topological-sort`, `components`, `maximal-matching`, `bipartite-matching`, `coloring`, `isomorphism`, `bipartite`, `max-flow`, `spanning-tree` and `assignment`. For `--algorithm astar` and `bidirectional`, which return only a path, the certificate comes from a full Dijkstra run from the source, and the tool adds a `path-cost` violation when the reported path's cost differs from the certified distance; an A* heuristic that overestimates shows up this way. The greedy matching and coloring of the tool are `feasible`, never `optimal`; `bipartite-matching` is `optimal`, proved by its vertex cover. The certificates of the newer commands are `{flows, sourceSide}` for `max-flow`, `{forest}` for `spanning-tree`, `{matching, vertexCover}` for `bipartite-matching`, `{firstEdges, negativeCycle}` for `all-pairs`, and the row and column potentials for `assignment`, whose violations name a cell as an edge reference from its row to its column. The `all-pairs` certificate lists the first edge of a shortest path for every pair, which makes it much larger than the answer on large graphs. On any other `run` command, `--verify` is a usage error (exit code 1) whose hint lists these commands. A certificate that fails doesn't change the exit code: the command ran, and the verdict is in `verification`.
 
+## Seeing a result on the graph
+
+A verdict is quickest to check on the graph itself. `graph view --overlay` draws a JSON result over its graph, with the verdict as a badge such as "verified: optimal", or with the violations listed and their vertices and edges drawn in red. `--view` on the `run` command does both steps at once:
+
+```bash
+graph run shortest-path --input route-map.dot --source A --target F --verify --json > path.json
+graph view route-map.dot --overlay path.json
+graph run max-flow --input flow-network.dot --source Warehouse --target Store --verify --view
+```
+
+The second line opens the path A, B, D, E, F with the distance from A next to each vertex. The third opens the minimum cut of the flow network, the edges `A -> Store` and `B -> Store`, with the source side and the sink side in two colors. [Checking a result visually](VISUALIZATION.md#checking-a-result-visually) lists the commands that have a picture.
+
 ## See also
 
 - [Shortest paths](SHORTEST_PATHS.md), [Structure](STRUCTURE_ANALYSIS.md), [Matching and coloring](MATCHING_AND_COLORING.md), [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md), [Minimum spanning trees](MINIMUM_SPANNING_TREES.md), [Assignment](ASSIGNMENT.md) and [Isomorphism](ISOMORPHISM.md), the algorithms behind each certificate

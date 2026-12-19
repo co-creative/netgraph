@@ -64,8 +64,16 @@ graph view huge.graphml --live
 | `--vertex-label-key` | The vertex attribute to show as its label. |
 | `--live` | Serve the page from this machine instead of writing it, and compute routes on demand, so they work at any graph size. The command prints the address and runs until Ctrl+C. |
 | `--renderer` | `auto` (the default), `canvas` or `webgl`. `auto` draws large graphs with the graphics card. |
+| `--overlay` | A JSON result of `graph run` or `graph solve`, or `-` for standard input, to draw over the graph with its verdict. May be repeated. |
+| `--highlight` | Vertices and edges to mark, separated by commas, such as `A,B->C,D--E`; `--` matches either direction. May be repeated. |
 
-The written page is self-contained and works offline. With `--live`, the page is served from `127.0.0.1` under a random address, and routes stop working once the command ends. [Interactive graph view](VISUALIZATION.md) describes what the page can do.
+The written page is self-contained and works offline. With `--live`, the page is served from `127.0.0.1` under a random address, and routes stop working once the command ends. [Interactive graph view](VISUALIZATION.md) describes what the page can do, and [Checking a result visually](VISUALIZATION.md#checking-a-result-visually) which `run` results have an overlay.
+
+`--view` on a `run` command or on `solve` runs the command, prints its output and then opens the viewer on the same graph with the result drawn over it. It takes `--output`, `--no-open` and `--live` as `view` does; without `--view` they are an error, and so is `--view` on a command whose result has no picture, such as `pagerank`. With `--json`, standard output keeps only the command's JSON, and the line naming the page goes to standard error.
+
+```bash
+graph run shortest-path --input route-map.dot --source A --target F --verify --view
+```
 
 ## inspect, render and convert
 

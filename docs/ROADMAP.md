@@ -4,7 +4,7 @@ This page lists planned work. It has no dates, and the order can change; the [re
 
 ## Working with coding agents
 
-The library and the `graph` tool will be made easier to use for coding agents. The graph viewer will show a result, its certificate or a failed check on top of the graph. A Model Context Protocol (MCP) server, `graph mcp`, will give agents direct access to the tool, including the question catalogue and `graph solve`.
+The library and the `graph` tool will be made easier to use for coding agents. A Model Context Protocol (MCP) server, `graph mcp`, will give agents direct access to the tool, including the question catalogue and `graph solve`.
 
 ## Algorithms
 
