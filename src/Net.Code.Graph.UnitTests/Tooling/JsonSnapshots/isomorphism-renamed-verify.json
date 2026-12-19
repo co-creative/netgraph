@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "command": "run isomorphism",
+  "inputDirected": false,
+  "isIsomorphic": true,
+  "mapping": {
+    "Amy": "y",
+    "Bob": "z",
+    "Zed": "x"
+  },
+  "certificate": {
+    "mapping": {
+      "Amy": "y",
+      "Bob": "z",
+      "Zed": "x"
+    }
+  },
+  "verification": {
+    "valid": true,
+    "claim": "witnessed",
+    "violations": []
+  }
+}

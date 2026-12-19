@@ -22,7 +22,7 @@ internal sealed record InspectPayload : CliPayload
 internal sealed record DataKeyPayload(string Id, string Target, string AttributeName, string AttributeType);
 
 /// <summary>The payload of <c>graph run shortest-path</c>.</summary>
-internal sealed record ShortestPathPayload : CliPayload
+internal sealed record ShortestPathPayload : VerifiablePayload<ShortestPathCertificate>
 {
     public required string Algorithm { get; init; }
 
@@ -69,7 +69,7 @@ internal sealed record TraversalPayload : CliPayload
 }
 
 /// <summary>The payload of <c>graph run topological-sort</c>.</summary>
-internal sealed record TopologicalSortPayload : CliPayload
+internal sealed record TopologicalSortPayload : VerifiablePayload<TopologicalSortCertificate>
 {
     public required bool HasCycle { get; init; }
 
@@ -79,7 +79,7 @@ internal sealed record TopologicalSortPayload : CliPayload
 }
 
 /// <summary>The payload of <c>graph run components</c>.</summary>
-internal sealed record ComponentsPayload : CliPayload
+internal sealed record ComponentsPayload : VerifiablePayload<ComponentsCertificate>
 {
     public required string Kind { get; init; }
 
@@ -103,7 +103,7 @@ internal sealed record BridgesPayload : CliPayload
 }
 
 /// <summary>The payload of <c>graph run maximal-matching</c>.</summary>
-internal sealed record MaximalMatchingPayload : CliPayload
+internal sealed record MaximalMatchingPayload : VerifiablePayload<MatchingCertificate>
 {
     public required bool InputDirected { get; init; }
 
@@ -127,7 +127,7 @@ internal sealed record ClosureEdgePayload(string Source, string Target)
 }
 
 /// <summary>The payload of <c>graph run coloring</c>.</summary>
-internal sealed record ColoringPayload : CliPayload
+internal sealed record ColoringPayload : VerifiablePayload<ColoringCertificate>
 {
     public required bool InputDirected { get; init; }
 
@@ -183,13 +183,30 @@ internal sealed record CentralityPayload : CliPayload
 }
 
 /// <summary>The payload of <c>graph run isomorphism</c>.</summary>
-internal sealed record IsomorphismPayload : CliPayload
+internal sealed record IsomorphismPayload : VerifiablePayload<IsomorphismCertificate>
 {
     public required bool InputDirected { get; init; }
 
     public required bool IsIsomorphic { get; init; }
 
     public required ImmutableSortedDictionary<string, string> Mapping { get; init; }
+}
+
+/// <summary>The payload of <c>graph run bipartite</c>.</summary>
+internal sealed record BipartitePayload : VerifiablePayload<BipartiteCertificate>
+{
+    public required bool InputDirected { get; init; }
+
+    public required bool IsBipartite { get; init; }
+
+    /// <summary>One side, holding the first vertex of each component; empty when the graph is not bipartite.</summary>
+    public required IReadOnlyList<string> Left { get; init; }
+
+    /// <summary>The other side; empty when the graph is not bipartite.</summary>
+    public required IReadOnlyList<string> Right { get; init; }
+
+    /// <summary>The vertices of one cycle of odd length, in order; empty when the graph is bipartite.</summary>
+    public required IReadOnlyList<string> OddCycle { get; init; }
 }
 
 /// <summary>The payload of <c>graph run cliques</c>.</summary>

@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
+using Net.Code.Graph.Algorithms.Structure;
 using Net.Code.Graph.Msagl;
 using Net.Code.Graph.Serialization;
 using Net.Code.Graph.Serialization.Dot;
@@ -146,6 +147,10 @@ internal static partial class GraphCli
         where T : CliPayload =>
         JsonSerializer.Serialize(payload, (JsonTypeInfo<T>)GraphCliJsonContext.Default.GetTypeInfo(typeof(T))!);
 
+    /// <summary>
+    /// Runs a shortest-path algorithm. With <paramref name="references"/> (<c>--verify</c>) the payload also gets the
+    /// certificate and the verdict of its checker.
+    /// </summary>
     private static ShortestPathPayload ComputeShortestPath(
         DirectedAdjacencyGraph<string, AttributedEdge> graph,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
@@ -153,14 +158,17 @@ internal static partial class GraphCli
         string target,
         string algorithm,
         string weightKey,
-        string? heuristicKey)
+        string? heuristicKey,
+        IReadOnlyDictionary<AttributedEdge, EdgeReference>? references)
     {
         static IReadOnlyList<string> CreatePath(IReadOnlyList<string>? path) =>
             path is null ? [] : [.. path];
 
+        Func<AttributedEdge, double> weight = edge => ReadWeight(edge, weightKey);
+
         if (algorithm.Equals("dijkstra", StringComparison.Ordinal))
         {
-            var shortestPaths = graph.Dijkstra(source, edge => ReadWeight(edge, weightKey));
+            var shortestPaths = graph.Dijkstra(source, weight);
             var reachable = shortestPaths.TryGetPath(target, out var path);
             return new ShortestPathPayload
             {
@@ -169,13 +177,15 @@ internal static partial class GraphCli
                 Target = target,
                 Reachable = reachable,
                 Distance = shortestPaths.DistanceTo(target),
-                Path = CreatePath(path)
+                Path = CreatePath(path),
+                Certificate = references is null ? null : SingleSourceCertificate("dijkstra", shortestPaths, references),
+                Verification = references is null ? null : VerificationPayload.From(shortestPaths.Verify(graph, weight), references),
             };
         }
 
         if (algorithm.Equals("bellman-ford", StringComparison.Ordinal))
         {
-            var shortestPaths = graph.BellmanFord(source, edge => ReadWeight(edge, weightKey));
+            var shortestPaths = graph.BellmanFord(source, weight);
             var reachable = shortestPaths.TryGetPath(target, out var path);
             return new ShortestPathPayload
             {
@@ -188,23 +198,33 @@ internal static partial class GraphCli
                 HasNegativeCycle = shortestPaths.HasNegativeCycle,
                 NegativeCycleVertices = shortestPaths.NegativeCycleVertices
                     .OrderBy(vertex => vertex, StringComparer.Ordinal)
-                    .ToArray()
+                    .ToArray(),
+                Certificate = references is null
+                    ? null
+                    : shortestPaths.HasNegativeCycle
+                        ? new ShortestPathCertificate
+                        {
+                            Algorithm = "bellman-ford",
+                            Source = source,
+                            Distances = ImmutableSortedDictionary<string, double>.Empty.WithComparers(StringComparer.Ordinal),
+                            ParentEdges = ImmutableSortedDictionary<string, EdgeReference>.Empty.WithComparers(StringComparer.Ordinal),
+                            NegativeCycle = [.. shortestPaths.NegativeCycle.Select(edge => references[edge])],
+                        }
+                        : SingleSourceCertificate("bellman-ford", shortestPaths.Paths, references),
+                Verification = references is null ? null : VerificationPayload.From(shortestPaths.Verify(graph, weight), references),
             };
         }
 
+        ShortestPathPayload pathOnly;
         if (algorithm.Equals("astar", StringComparison.Ordinal))
         {
             Func<string, double> heuristicSelector = heuristicKey is null
                 ? static _ => 0d
                 : vertex => ReadHeuristic(vertex, heuristicKey, vertexDataById);
 
-            var shortestPaths = graph.AStar(
-                source,
-                target,
-                edge => ReadWeight(edge, weightKey),
-                heuristicSelector);
+            var shortestPaths = graph.AStar(source, target, weight, heuristicSelector);
             var reachable = shortestPaths.TryGetPath(target, out var path);
-            return new ShortestPathPayload
+            pathOnly = new ShortestPathPayload
             {
                 Algorithm = "astar",
                 Source = source,
@@ -214,11 +234,10 @@ internal static partial class GraphCli
                 Path = CreatePath(path)
             };
         }
-
-        if (algorithm.Equals("bidirectional", StringComparison.Ordinal))
+        else if (algorithm.Equals("bidirectional", StringComparison.Ordinal))
         {
-            var path = graph.BidirectionalShortestPath(source, target, edge => ReadWeight(edge, weightKey));
-            return new ShortestPathPayload
+            var path = graph.BidirectionalShortestPath(source, target, weight);
+            pathOnly = new ShortestPathPayload
             {
                 Algorithm = "bidirectional",
                 Source = source,
@@ -228,8 +247,12 @@ internal static partial class GraphCli
                 Path = CreatePath(path)
             };
         }
+        else
+        {
+            throw CliException.Usage("Algorithm must be one of: dijkstra, bidirectional, bellman-ford, astar.");
+        }
 
-        throw CliException.Usage("Algorithm must be one of: dijkstra, bidirectional, bellman-ford, astar.");
+        return references is null ? pathOnly : CertifyPathOnly(pathOnly, graph, weight, references);
     }
 
     private static double ReadWeight(AttributedEdge edge, string weightKey)
@@ -309,7 +332,13 @@ internal static partial class GraphCli
             : path;
     }
 
-    private static DirectedAdjacencyGraph<string, AttributedEdge> AsDirectedGraph(GraphDocument graph)
+    /// <summary>
+    /// The graph as a directed graph; an undirected graph gets an edge in each direction. Each copied edge is added to
+    /// <paramref name="references"/>, when given, with the reference of the file edge it copies.
+    /// </summary>
+    private static DirectedAdjacencyGraph<string, AttributedEdge> AsDirectedGraph(
+        GraphDocument graph,
+        Dictionary<AttributedEdge, EdgeReference>? references = null)
     {
         if (graph.IsDirected)
         {
@@ -324,17 +353,23 @@ internal static partial class GraphCli
 
         foreach (var edge in graph.Edges)
         {
-            directed.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Attributes));
+            directed.AddEdge(Copy(edge, edge.Source, edge.Target, references));
             if (!string.Equals(edge.Source, edge.Target, StringComparison.Ordinal))
             {
-                directed.AddEdge(new AttributedEdge(edge.Target, edge.Source, edge.Attributes));
+                directed.AddEdge(Copy(edge, edge.Target, edge.Source, references));
             }
         }
 
         return directed;
     }
 
-    private static UndirectedGraph<string, AttributedEdge> AsUndirectedGraph(GraphDocument graph)
+    /// <summary>
+    /// The graph as an undirected graph. Each copied edge is added to <paramref name="references"/>, when given, with
+    /// the reference of the file edge it copies.
+    /// </summary>
+    private static UndirectedGraph<string, AttributedEdge> AsUndirectedGraph(
+        GraphDocument graph,
+        Dictionary<AttributedEdge, EdgeReference>? references = null)
     {
         if (!graph.IsDirected)
         {
@@ -349,10 +384,21 @@ internal static partial class GraphCli
 
         foreach (var edge in graph.Edges)
         {
-            undirected.AddEdge(new AttributedEdge(edge.Source, edge.Target, edge.Attributes));
+            undirected.AddEdge(Copy(edge, edge.Source, edge.Target, references));
         }
 
         return undirected;
+    }
+
+    private static AttributedEdge Copy(AttributedEdge edge, string source, string target, Dictionary<AttributedEdge, EdgeReference>? references)
+    {
+        var copy = new AttributedEdge(source, target, edge.Attributes);
+        if (references is not null)
+        {
+            references.Add(copy, references[edge]);
+        }
+
+        return copy;
     }
 
     private static UndirectedEdge NormalizeUndirectedEdge(string source, string target) =>
@@ -367,9 +413,6 @@ internal static partial class GraphCli
             analysis.ArticulationPoints.Order(StringComparer.Ordinal).ToArray(),
             SortUndirectedEdges(analysis.Bridges));
     }
-
-    private static IReadOnlyList<UndirectedEdge> ComputeGreedyMaximalMatching(GraphDocument graph) =>
-        SortUndirectedEdges(AsUndirectedGraph(graph).GreedyMaximalMatching().Edges);
 
     private static UndirectedEdge[] SortUndirectedEdges(IEnumerable<AttributedEdge> edges) =>
         edges
@@ -388,6 +431,12 @@ internal static partial class GraphCli
             .Cast<IReadOnlyList<string>>()
             .ToArray();
     }
+
+    /// <summary>The position in <paramref name="components"/> of the component that holds each vertex.</summary>
+    private static ImmutableSortedDictionary<string, int> ComponentOf(IReadOnlyList<IReadOnlyList<string>> components) =>
+        components
+            .SelectMany((component, index) => component.Select(vertex => KeyValuePair.Create(vertex, index)))
+            .ToImmutableSortedDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
 
     /// <summary>Runs Graphviz <c>dot</c> to lay out and draw <paramref name="dot"/> into <paramref name="outputPath"/>.</summary>
     private static async Task RenderWithGraphvizAsync(
@@ -554,7 +603,8 @@ internal static partial class GraphCli
     /// <param name="Command">The words of the command.</param>
     /// <param name="Json">Whether <c>--json</c> was given.</param>
     /// <param name="InputFormat">The value of <c>--input-format</c>, or <see langword="null"/> to detect the format.</param>
-    internal sealed record Invocation(string Command, bool Json, string? InputFormat);
+    /// <param name="Verify">Whether <c>--verify</c> was given.</param>
+    internal sealed record Invocation(string Command, bool Json, string? InputFormat, bool Verify = false);
 
     internal sealed partial class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner, IBrowserLauncher browser)
     {
@@ -736,7 +786,8 @@ internal static partial class GraphCli
             ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(invocation, input);
-                var directedGraph = AsDirectedGraph(graph);
+                var references = invocation.Verify ? EdgeReferenceMap.For(graph) : null;
+                var directedGraph = AsDirectedGraph(graph, references);
                 RequireVertex(directedGraph.ContainsVertex(source), "Source", source, input);
                 RequireVertex(directedGraph.ContainsVertex(target), "Target", target, input);
 
@@ -750,7 +801,8 @@ internal static partial class GraphCli
                         target,
                         algorithm.ToLowerInvariant(),
                         weightKey,
-                        heuristicKey);
+                        heuristicKey,
+                        references);
                 }
                 catch (ArgumentOutOfRangeException exception)
                 {
@@ -781,6 +833,7 @@ internal static partial class GraphCli
                     _console.WriteLine($"negativeCycleVertices: {string.Join(", ", result.NegativeCycleVertices)}");
                 }
 
+                WriteVerification(result.Verification);
                 return ExitCodes.Success;
             });
 
@@ -897,11 +950,14 @@ internal static partial class GraphCli
                     .Structure()
                     .TopologicalSort();
 
+                var references = invocation.Verify ? EdgeReferenceMap.For(graph) : null;
                 var payload = new TopologicalSortPayload
                 {
                     HasCycle = result.HasCycle,
                     Order = [.. result.Order],
                     CycleVertices = [.. result.CycleVertices.Order(StringComparer.Ordinal)],
+                    Certificate = references is null ? null : new TopologicalSortCertificate([.. result.Order], [.. result.Cycle]),
+                    Verification = references is null ? null : VerificationPayload.From(result.Verify(graph.DirectedGraph!), references),
                 };
 
                 if (invocation.Json)
@@ -918,6 +974,7 @@ internal static partial class GraphCli
                     _console.WriteLine($"cycleVertices: {string.Join(", ", payload.CycleVertices)}");
                 }
 
+                WriteVerification(payload.Verification);
                 return ExitCodes.Success;
             });
 
@@ -925,30 +982,24 @@ internal static partial class GraphCli
             ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(invocation, input);
-                var directedGraph = AsDirectedGraph(graph);
+                var references = invocation.Verify ? EdgeReferenceMap.For(graph) : null;
+                var directedGraph = AsDirectedGraph(graph, references);
                 var normalizedKind = kind.ToLowerInvariant();
 
-                IReadOnlyList<IReadOnlyList<string>> components = normalizedKind switch
+                var (found, componentKind) = normalizedKind switch
                 {
-                    "weak" => NormalizeComponents(
-                        directedGraph
-                            .Algorithms()
-                            .Structure()
-                            .WeaklyConnectedComponents()
-                            .Components),
-                    "strong" => NormalizeComponents(
-                        directedGraph
-                            .Algorithms()
-                            .Structure()
-                            .StronglyConnectedComponents()
-                            .Components),
+                    "weak" => (directedGraph.Algorithms().Structure().WeaklyConnectedComponents(), ComponentKind.Weak),
+                    "strong" => (directedGraph.Algorithms().Structure().StronglyConnectedComponents(), ComponentKind.Strong),
                     _ => throw CliException.Usage("Component kind must be one of: weak, strong.")
                 };
+                var components = NormalizeComponents(found.Components);
 
                 var result = new ComponentsPayload
                 {
                     Kind = normalizedKind,
-                    Components = components
+                    Components = components,
+                    Certificate = references is null ? null : new ComponentsCertificate(ComponentOf(components)),
+                    Verification = references is null ? null : VerificationPayload.From(found.Verify(directedGraph, componentKind), references),
                 };
 
                 if (invocation.Json)
@@ -965,6 +1016,7 @@ internal static partial class GraphCli
                     _console.WriteLine($"component[{index}]: {string.Join(", ", result.Components[index])}");
                 }
 
+                WriteVerification(result.Verification);
                 return ExitCodes.Success;
             });
 
@@ -1022,12 +1074,18 @@ internal static partial class GraphCli
             ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(invocation, input);
-                var matching = ComputeGreedyMaximalMatching(graph);
+                var references = invocation.Verify ? EdgeReferenceMap.For(graph) : null;
+                var undirected = AsUndirectedGraph(graph, references);
+                var matching = undirected.GreedyMaximalMatching();
                 var result = new MaximalMatchingPayload
                 {
                     InputDirected = graph.IsDirected,
                     Algorithm = "greedy",
-                    Edges = [.. matching.Select(edge => new EdgePayload(edge.Source, edge.Target))],
+                    Edges = [.. SortUndirectedEdges(matching.Edges).Select(edge => new EdgePayload(edge.Source, edge.Target))],
+                    Certificate = references is null
+                        ? null
+                        : new MatchingCertificate(ReferencesInFileOrder(matching.Edges, references), matching.VertexCover is null ? null : [.. matching.VertexCover]),
+                    Verification = references is null ? null : VerificationPayload.From(matching.Verify(undirected), references),
                 };
 
                 if (invocation.Json)
@@ -1044,6 +1102,7 @@ internal static partial class GraphCli
                     _console.WriteLine($"match: {edge.Source} -- {edge.Target}");
                 }
 
+                WriteVerification(result.Verification);
                 return ExitCodes.Success;
             });
 
@@ -1051,13 +1110,16 @@ internal static partial class GraphCli
             ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(invocation, input);
-                var undirected = AsUndirectedGraph(graph);
+                var references = invocation.Verify ? EdgeReferenceMap.For(graph) : null;
+                var undirected = AsUndirectedGraph(graph, references);
                 var coloring = undirected.Algorithms().Coloring().Greedy();
                 var result = new ColoringPayload
                 {
                     InputDirected = graph.IsDirected,
                     ColorCount = coloring.ColorCount,
                     Colors = Sorted(coloring.Colors),
+                    Certificate = references is null ? null : new ColoringCertificate(Sorted(coloring.Colors)),
+                    Verification = references is null ? null : VerificationPayload.From(coloring.Verify(undirected), references),
                 };
 
                 if (invocation.Json)
@@ -1073,6 +1135,47 @@ internal static partial class GraphCli
                     _console.WriteLine($"color: {entry.Key} -> {entry.Value}");
                 }
 
+                WriteVerification(result.Verification);
+                return ExitCodes.Success;
+            });
+
+        public int RunBipartite(Invocation invocation, string input) =>
+            ExecuteCommon(invocation, () =>
+            {
+                var graph = LoadGraph(invocation, input);
+                var references = invocation.Verify ? EdgeReferenceMap.For(graph) : null;
+                var undirected = AsUndirectedGraph(graph, references);
+                var bipartition = undirected.Bipartition();
+                var result = new BipartitePayload
+                {
+                    InputDirected = graph.IsDirected,
+                    IsBipartite = bipartition.IsBipartite,
+                    Left = [.. bipartition.Left],
+                    Right = [.. bipartition.Right],
+                    OddCycle = [.. bipartition.OddCycle],
+                    Certificate = references is null ? null : new BipartiteCertificate([.. bipartition.Left], [.. bipartition.Right], [.. bipartition.OddCycle]),
+                    Verification = references is null ? null : VerificationPayload.From(bipartition.Verify(undirected), references),
+                };
+
+                if (invocation.Json)
+                {
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
+                }
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"isBipartite: {result.IsBipartite.ToString().ToLowerInvariant()}");
+                if (result.IsBipartite)
+                {
+                    _console.WriteLine($"left: {string.Join(", ", result.Left)}");
+                    _console.WriteLine($"right: {string.Join(", ", result.Right)}");
+                }
+                else
+                {
+                    _console.WriteLine($"oddCycle: {string.Join(" -> ", result.OddCycle)}");
+                }
+
+                WriteVerification(result.Verification);
                 return ExitCodes.Success;
             });
 
@@ -1207,6 +1310,18 @@ internal static partial class GraphCli
                     IsIsomorphic = isomorphism.IsIsomorphic,
                     Mapping = Sorted(isomorphism.Mapping),
                 };
+                if (invocation.Verify)
+                {
+                    // Violations name edges of the first graph only, so the references are those of the first file.
+                    var verification = firstGraph.IsDirected
+                        ? isomorphism.Verify(firstGraph.DirectedGraph!, secondGraph.DirectedGraph!)
+                        : isomorphism.Verify(firstGraph.UndirectedGraph!, secondGraph.UndirectedGraph!);
+                    result = result with
+                    {
+                        Certificate = new IsomorphismCertificate(result.Mapping),
+                        Verification = VerificationPayload.From(verification, EdgeReferenceMap.For(firstGraph)),
+                    };
+                }
 
                 if (invocation.Json)
                 {
@@ -1221,6 +1336,7 @@ internal static partial class GraphCli
                     _console.WriteLine($"map: {entry.Key} -> {entry.Value}");
                 }
 
+                WriteVerification(result.Verification);
                 return ExitCodes.Success;
             });
 
@@ -1345,6 +1461,15 @@ internal static partial class GraphCli
             _console.WriteLine(SerializeJson((T)payload.ForCommand(invocation.Command)));
         }
 
+        /// <summary>Writes the one verification line of text output, when <c>--verify</c> was given.</summary>
+        private void WriteVerification(VerificationPayload? verification)
+        {
+            if (verification is not null)
+            {
+                _console.WriteLine(verification.Summary());
+            }
+        }
+
         /// <summary>Fails with an algorithm error when a vertex that an option names is not in the graph.</summary>
         private static void RequireVertex(bool found, string role, string vertex, string input)
         {
@@ -1359,6 +1484,7 @@ internal static partial class GraphCli
         {
             try
             {
+                RequireChecker(invocation);
                 return execute();
             }
             catch (Exception exception) when (TryClassify(exception, out var code))
@@ -1372,6 +1498,7 @@ internal static partial class GraphCli
         {
             try
             {
+                RequireChecker(invocation);
                 return await execute().ConfigureAwait(false);
             }
             catch (Exception exception) when (TryClassify(exception, out var code))

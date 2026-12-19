@@ -1,0 +1,266 @@
+using System.Text.Json;
+using Net.Code.Graph.Tool;
+
+namespace Net.Code.Graph.UnitTests.Tooling;
+
+/// <summary><c>--verify</c> on the <c>run</c> commands that have a checker, and its refusal elsewhere.</summary>
+public sealed class CliVerifyTests
+{
+    private const string RouteMap = """
+        digraph {
+          A [h=6]; B [h=4]; C [h=4]; D [h=2]; E [h=1]; F [h=0];
+          A -> B [weight=2];
+          A -> C [weight=6];
+          B -> C [weight=2];
+          B -> D [weight=2];
+          C -> D [weight=2];
+          C -> E [weight=4];
+          D -> E [weight=1];
+          D -> F [weight=7];
+          E -> F [weight=1];
+        }
+        """;
+
+    [Fact]
+    public async Task Dijkstra_is_proved_optimal_with_distances_and_parent_edges()
+    {
+        var (exitCode, payload) = await RunJsonAsync("run shortest-path --input g.dot --source A --target F --verify", ("g.dot", RouteMap));
+
+        Assert.Equal(0, exitCode);
+        var verification = payload.GetProperty("verification");
+        Assert.True(verification.GetProperty("valid").GetBoolean());
+        Assert.Equal("optimal", verification.GetProperty("claim").GetString());
+        Assert.Equal(0, verification.GetProperty("violations").GetArrayLength());
+        var certificate = payload.GetProperty("certificate");
+        Assert.Equal("dijkstra", certificate.GetProperty("algorithm").GetString());
+        Assert.Equal("A", certificate.GetProperty("source").GetString());
+        Assert.Equal(6d, certificate.GetProperty("distances").GetProperty("F").GetDouble());
+        Assert.False(certificate.GetProperty("parentEdges").TryGetProperty("A", out _));
+        AssertEdge(certificate.GetProperty("parentEdges").GetProperty("F"), "E", "F", 8);
+        Assert.Equal(0, certificate.GetProperty("negativeCycle").GetArrayLength());
+    }
+
+    [Theory]
+    [InlineData("astar --heuristic-key h")]
+    [InlineData("bidirectional")]
+    public async Task Path_only_algorithms_are_certified_by_a_single_source_run(string algorithm)
+    {
+        var (exitCode, payload) = await RunJsonAsync($"run shortest-path --input g.dot --source A --target F --algorithm {algorithm} --verify", ("g.dot", RouteMap));
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal("dijkstra", payload.GetProperty("certificate").GetProperty("algorithm").GetString());
+        Assert.Equal(6d, payload.GetProperty("certificate").GetProperty("distances").GetProperty("F").GetDouble());
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("optimal", payload.GetProperty("verification").GetProperty("claim").GetString());
+    }
+
+    [Fact]
+    public async Task A_star_with_an_overestimating_heuristic_fails_the_path_cost_check()
+    {
+        const string Graph = "digraph { s [h=0]; a [h=100]; g [h=0]; s -> g [weight=10]; s -> a [weight=1]; a -> g [weight=1]; }";
+
+        var (exitCode, payload) = await RunJsonAsync("run shortest-path --input g.dot --source s --target g --algorithm astar --heuristic-key h --verify", ("g.dot", Graph));
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal(10d, payload.GetProperty("distance").GetDouble());
+        var verification = payload.GetProperty("verification");
+        Assert.False(verification.GetProperty("valid").GetBoolean());
+        var violation = Assert.Single(verification.GetProperty("violations").EnumerateArray());
+        Assert.Equal("path-cost", violation.GetProperty("kind").GetString());
+        Assert.Contains("10", violation.GetProperty("message").GetString(), StringComparison.Ordinal);
+        Assert.Equal(["g"], violation.GetProperty("vertices").EnumerateArray().Select(vertex => vertex.GetString()));
+    }
+
+    [Fact]
+    public async Task Unreachable_target_agrees_with_the_certificate()
+    {
+        var (_, payload) = await RunJsonAsync("run shortest-path --input g.dot --source b --target a --algorithm bidirectional --verify", ("g.dot", "digraph { a -> b [weight=1]; }"));
+
+        Assert.False(payload.GetProperty("reachable").GetBoolean());
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Bellman_ford_witnesses_a_negative_cycle_with_its_edges()
+    {
+        const string Graph = "digraph { A -> B [weight=1]; B -> C [weight=1]; C -> D [weight=-3]; D -> B [weight=1]; }";
+
+        var (_, payload) = await RunJsonAsync("run shortest-path --input g.dot --source A --target D --algorithm bellman-ford --verify", ("g.dot", Graph));
+
+        Assert.Equal("witnessed", payload.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        var cycle = payload.GetProperty("certificate").GetProperty("negativeCycle").EnumerateArray().Select(edge => edge.GetProperty("index").GetInt32()).ToArray();
+        Assert.Equal(3, cycle.Length);
+        Assert.Equal([1, 2, 3], cycle.Order());
+    }
+
+    [Fact]
+    public async Task Edges_of_an_undirected_input_refer_to_the_file_edge_as_written()
+    {
+        var (_, payload) = await RunJsonAsync("run shortest-path --input g.dot --source a --target c --verify", ("g.dot", "graph { a -- b [weight=1]; c -- b [weight=1]; }"));
+
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        AssertEdge(payload.GetProperty("certificate").GetProperty("parentEdges").GetProperty("c"), "c", "b", 1);
+    }
+
+    [Fact]
+    public async Task Parallel_edges_keep_their_own_reference()
+    {
+        var (_, payload) = await RunJsonAsync("run shortest-path --input g.dot --source a --target b --verify", ("g.dot", "digraph { a -> b [weight=5]; a -> b [weight=1]; }"));
+
+        AssertEdge(payload.GetProperty("certificate").GetProperty("parentEdges").GetProperty("b"), "a", "b", 1);
+    }
+
+    [Fact]
+    public async Task Topological_order_is_proved_and_a_cycle_is_witnessed()
+    {
+        var (_, acyclic) = await RunJsonAsync("run topological-sort --input g.dot --verify", ("g.dot", "digraph { a -> b; b -> c; }"));
+        var (_, cyclic) = await RunJsonAsync("run topological-sort --input g.dot --verify", ("g.dot", "digraph { a -> b; b -> c; c -> a; c -> d; }"));
+
+        Assert.Equal("optimal", acyclic.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.Equal(["a", "b", "c"], acyclic.GetProperty("certificate").GetProperty("order").EnumerateArray().Select(vertex => vertex.GetString()));
+        Assert.Equal(0, acyclic.GetProperty("certificate").GetProperty("cycle").GetArrayLength());
+        Assert.True(cyclic.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("witnessed", cyclic.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.Equal(3, cyclic.GetProperty("certificate").GetProperty("cycle").GetArrayLength());
+    }
+
+    [Theory]
+    [InlineData("weak")]
+    [InlineData("strong")]
+    public async Task Components_are_proved_with_the_component_of_each_vertex(string kind)
+    {
+        var (_, payload) = await RunJsonAsync($"run components --input g.dot --kind {kind} --verify", ("g.dot", "digraph { a -> b; b -> a; b -> c; d; }"));
+
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("optimal", payload.GetProperty("verification").GetProperty("claim").GetString());
+        var componentOf = payload.GetProperty("certificate").GetProperty("componentOf");
+        var components = payload.GetProperty("components");
+        foreach (var vertex in new[] { "a", "b", "c", "d" })
+        {
+            var index = componentOf.GetProperty(vertex).GetInt32();
+            Assert.Contains(vertex, components[index].EnumerateArray().Select(member => member.GetString()));
+        }
+    }
+
+    [Fact]
+    public async Task Greedy_matching_is_only_feasible()
+    {
+        var (_, payload) = await RunJsonAsync("run maximal-matching --input g.dot --verify", ("g.dot", "digraph { a -> b; b -> c; c -> d; }"));
+
+        Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("feasible", payload.GetProperty("verification").GetProperty("claim").GetString());
+        var matching = payload.GetProperty("certificate").GetProperty("matching").EnumerateArray().Select(edge => edge.GetProperty("index").GetInt32()).ToArray();
+        Assert.NotEmpty(matching);
+        Assert.Equal(JsonValueKind.Null, payload.GetProperty("certificate").GetProperty("vertexCover").ValueKind);
+    }
+
+    [Fact]
+    public async Task Greedy_coloring_is_only_feasible()
+    {
+        var (_, payload) = await RunJsonAsync("run coloring --input g.dot --verify", ("g.dot", "graph { a -- b; b -- c; c -- a; }"));
+
+        Assert.Equal("feasible", payload.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.Equal(3, payload.GetProperty("certificate").GetProperty("colors").EnumerateObject().Count());
+    }
+
+    [Fact]
+    public async Task Isomorphism_is_witnessed_and_not_isomorphic_is_unverifiable()
+    {
+        var (exitCode, same) = await RunJsonAsync("run isomorphism first.dot second.dot --verify", ("first.dot", "graph { a -- b; b -- c; }"), ("second.dot", "graph { x -- y; y -- z; }"));
+        var (otherExitCode, different) = await RunJsonAsync("run isomorphism first.dot second.dot --verify", ("first.dot", "graph { a -- b; b -- c; }"), ("second.dot", "graph { x -- y; y -- z; z -- x; }"));
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal("witnessed", same.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.Equal("y", same.GetProperty("certificate").GetProperty("mapping").GetProperty("b").GetString());
+        Assert.Equal(0, otherExitCode);
+        Assert.False(different.GetProperty("verification").GetProperty("valid").GetBoolean());
+        Assert.Equal("unverifiable", different.GetProperty("verification").GetProperty("claim").GetString());
+        Assert.Equal("no-certificate", different.GetProperty("verification").GetProperty("violations")[0].GetProperty("kind").GetString());
+    }
+
+    [Fact]
+    public async Task A_command_without_a_checker_refuses_verify_with_a_hint()
+    {
+        var (exitCode, payload) = await RunJsonAsync("run pagerank --input g.dot --verify", ("g.dot", RouteMap));
+
+        Assert.Equal(1, exitCode);
+        var error = payload.GetProperty("error");
+        Assert.Equal("usage-error", error.GetProperty("code").GetString());
+        Assert.Contains("run pagerank", error.GetProperty("message").GetString(), StringComparison.Ordinal);
+        var hint = error.GetProperty("hint").GetString()!;
+        Assert.Contains("'--verify'", hint, StringComparison.Ordinal);
+        Assert.All(GraphCli.VerifiableCommands, command => Assert.Contains(command, hint, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Verify_shows_in_help_only_where_a_checker_exists()
+    {
+        var run = GraphCommandLine.Create(new RecordingConsole(), new FakeProcessRunner(), new RecordingBrowser())
+            .Subcommands.Single(command => command.Name == "run");
+
+        Assert.All(run.Subcommands, command =>
+        {
+            var verify = command.Options.Single(option => option.Name == "--verify");
+            Assert.Equal(!GraphCli.VerifiableCommands.Contains("run " + command.Name), verify.Hidden);
+        });
+        Assert.Contains("run bipartite", GraphCli.VerifiableCommands);
+    }
+
+    [Fact]
+    public async Task Text_output_ends_with_one_verification_line()
+    {
+        using var temp = new TempDirectory();
+        var input = temp.WriteFile("g.dot", RouteMap);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["run", "shortest-path", "--input", input, "--source", "A", "--target", "F", "--verify"], console, new FakeProcessRunner());
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal("verification: valid (optimal)", console.OutputLines[^1]);
+        Assert.Single(console.OutputLines, line => line.StartsWith("verification:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Text_output_names_the_first_violation()
+    {
+        using var temp = new TempDirectory();
+        var first = temp.WriteFile("first.dot", "graph { a -- b; }");
+        var second = temp.WriteFile("second.dot", "graph { x; y; }");
+        var console = new RecordingConsole();
+
+        await GraphCli.RunAsync(["run", "isomorphism", first, second, "--verify"], console, new FakeProcessRunner());
+
+        Assert.StartsWith("verification: invalid (unverifiable), 1 violation: ", console.OutputLines[^1], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("run shortest-path --input g.dot --source A --target F")]
+    [InlineData("run topological-sort --input g.dot")]
+    public async Task Without_verify_the_payload_has_no_certificate(string commandLine)
+    {
+        var (_, payload) = await RunJsonAsync(commandLine, ("g.dot", RouteMap));
+
+        Assert.False(payload.TryGetProperty("certificate", out _));
+        Assert.False(payload.TryGetProperty("verification", out _));
+    }
+
+    private static void AssertEdge(JsonElement edge, string source, string target, int index)
+    {
+        Assert.Equal(source, edge.GetProperty("source").GetString());
+        Assert.Equal(target, edge.GetProperty("target").GetString());
+        Assert.Equal(index, edge.GetProperty("index").GetInt32());
+    }
+
+    internal static async Task<(int ExitCode, JsonElement Payload)> RunJsonAsync(string commandLine, params (string Name, string Text)[] files)
+    {
+        using var temp = new TempDirectory();
+        var paths = files.ToDictionary(file => file.Name, file => temp.WriteFile(file.Name, file.Text), StringComparer.Ordinal);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync([.. commandLine.Split(' ').Select(word => paths.GetValueOrDefault(word, word)), "--json"], console, new FakeProcessRunner());
+
+        using var document = JsonDocument.Parse(console.OutputText);
+        return (exitCode, document.RootElement.Clone());
+    }
+}

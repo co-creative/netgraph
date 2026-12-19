@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "command": "run shortest-path",
+  "algorithm": "bellman-ford",
+  "source": "A",
+  "target": "F",
+  "reachable": true,
+  "distance": 6,
+  "path": [
+    "A",
+    "B",
+    "D",
+    "E",
+    "F"
+  ],
+  "hasNegativeCycle": false,
+  "negativeCycleVertices": [],
+  "certificate": {
+    "algorithm": "bellman-ford",
+    "source": "A",
+    "distances": {
+      "A": 0,
+      "B": 2,
+      "C": 4,
+      "D": 4,
+      "E": 5,
+      "F": 6
+    },
+    "parentEdges": {
+      "B": {
+        "source": "A",
+        "target": "B",
+        "index": 0
+      },
+      "C": {
+        "source": "B",
+        "target": "C",
+        "index": 2
+      },
+      "D": {
+        "source": "B",
+        "target": "D",
+        "index": 3
+      },
+      "E": {
+        "source": "D",
+        "target": "E",
+        "index": 6
+      },
+      "F": {
+        "source": "E",
+        "target": "F",
+        "index": 8
+      }
+    },
+    "negativeCycle": []
+  },
+  "verification": {
+    "valid": true,
+    "claim": "optimal",
+    "violations": []
+  }
+}

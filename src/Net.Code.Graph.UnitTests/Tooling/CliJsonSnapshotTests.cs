@@ -79,6 +79,18 @@ public sealed class CliJsonSnapshotTests
         { "random-walk", "run random-walk --input social-network.dot --start Alice --seed 3" },
         { "tour", "run tour --input city-routes.dot --weight-key weight" },
         { "bisection", "run bisection --input social-network.dot --seed 1" },
+        { "bipartite", "run bipartite --input matching-bipartite.dot" },
+        { "bipartite-odd-cycle-verify", "run bipartite --input walks-and-cycles.dot --verify" },
+        { "bipartite-verify", "run bipartite --input matching-bipartite.dot --verify" },
+        { "shortest-path-dijkstra-verify", "run shortest-path --input route-map.dot --source A --target F --verify" },
+        { "shortest-path-astar-verify", "run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h --verify" },
+        { "shortest-path-bellman-ford-verify", "run shortest-path --input route-map.dot --source A --target F --algorithm bellman-ford --verify" },
+        { "topological-sort-verify", "run topological-sort --input dependency-dag.dot --verify" },
+        { "topological-sort-cycle-verify", "run topological-sort --input walks-and-cycles.dot --verify" },
+        { "components-strong-verify", "run components --input walks-and-cycles.dot --kind strong --verify" },
+        { "maximal-matching-verify", "run maximal-matching --input matching-bipartite.dot --verify" },
+        { "coloring-verify", "run coloring --input social-network.dot --verify" },
+        { "isomorphism-renamed-verify", "run isomorphism first-path.dot second-path.dot --verify" },
     };
 
     [Theory]

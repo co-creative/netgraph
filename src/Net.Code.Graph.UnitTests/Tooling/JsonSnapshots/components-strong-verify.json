@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "command": "run components",
+  "kind": "strong",
+  "components": [
+    [
+      "A",
+      "B",
+      "C"
+    ],
+    [
+      "D"
+    ],
+    [
+      "E"
+    ]
+  ],
+  "certificate": {
+    "componentOf": {
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "D": 1,
+      "E": 2
+    }
+  },
+  "verification": {
+    "valid": true,
+    "claim": "optimal",
+    "violations": []
+  }
+}

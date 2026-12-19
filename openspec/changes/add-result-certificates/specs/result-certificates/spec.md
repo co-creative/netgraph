@@ -144,8 +144,14 @@ the cut, forest edges, matching and cover, colors, mapping, sides or odd cycle),
 It SHALL print one summary line in text output. For `shortest-path` with `--algorithm astar` or `bidirectional`, which
 return only a path, `--verify` SHALL produce the certificate with a single-source run from the source, and SHALL also
 check that the reported path's cost equals the certified distance to the target. For an algorithm without a checker, `--verify` SHALL fail with `usage-error` and a hint
-that lists the algorithms that have one.
+that lists the algorithms that have one. `claim` and `kind` SHALL be written in kebab case. An invalid certificate
+SHALL NOT change the exit code.
 
 #### Scenario: Verified shortest path
 - **WHEN** `graph run shortest-path --input g.dot --source A --target F --verify --json` runs
 - **THEN** the payload contains `verification.valid` true and `verification.claim` `"optimal"`
+
+#### Scenario: Command without a checker
+- **WHEN** `graph run pagerank --input g.dot --verify --json` runs
+- **THEN** the payload holds `error.code` `"usage-error"`, exit code 1, and a hint that lists the commands with a
+  checker

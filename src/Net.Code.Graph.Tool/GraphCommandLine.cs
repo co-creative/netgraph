@@ -32,6 +32,7 @@ internal static partial class GraphCommandLine
             Schema(runtime),
         };
         AddInputFormat(root);
+        AddVerify(root.Subcommands.Single(command => command.Name == "run"));
         ShowHelpWhenCalledAlone(root);
         return root;
     }
@@ -52,6 +53,25 @@ internal static partial class GraphCommandLine
         if (command.Options.Any(option => option.Name == "--input") || command.Name == "isomorphism")
         {
             command.Add(Optional<string>(InputFormatName, "graphml, dot or gml; detected from the file name or the content when left out"));
+        }
+    }
+
+    private const string VerifyName = "--verify";
+
+    /// <summary>
+    /// Gives every <c>run</c> command the <c>--verify</c> option. It shows in help only on the commands that have a
+    /// checker; the others accept it, hidden, and refuse it with a hint that lists the commands that have one.
+    /// </summary>
+    private static void AddVerify(Command run)
+    {
+        foreach (var command in run.Subcommands)
+        {
+            var verifiable = GraphCli.VerifiableCommands.Contains($"run {command.Name}");
+            command.Add(new Option<bool>(VerifyName)
+            {
+                Description = "Check the result with a certificate and add 'certificate' and 'verification' to the output",
+                Hidden = !verifiable,
+            });
         }
     }
 
@@ -140,6 +160,7 @@ internal static partial class GraphCommandLine
             InputCommand("bridges", "Detect bridges on the undirected projection.", runtime.RunBridges),
             InputCommand("maximal-matching", "Compute a greedy maximal matching on the undirected projection.", runtime.RunMaximalMatching),
             InputCommand("coloring", "Compute deterministic greedy coloring on the undirected projection.", runtime.RunColoring),
+            InputCommand("bipartite", "Split the undirected projection into two sides with every edge between them, or find an odd cycle.", runtime.RunBipartite),
             InputCommand("resilience", "Compute edge/vertex connectivity resilience on the undirected projection.", runtime.RunResilience),
             PageRank(runtime),
             Communities(runtime),
@@ -298,16 +319,18 @@ internal static partial class GraphCommandLine
         return command;
     }
 
-    /// <summary>The path of the parsed command, such as <c>run shortest-path</c>, with its <c>--json</c> and <c>--input-format</c> values.</summary>
+    /// <summary>The path of the parsed command, such as <c>run shortest-path</c>, with its <c>--json</c>, <c>--input-format</c> and <c>--verify</c> values.</summary>
     private static GraphCli.Invocation Invocation(ParseResult parseResult)
     {
         var options = parseResult.CommandResult.Command.Options;
         var json = options.OfType<Option<bool>>().FirstOrDefault(option => option.Name == "--json");
         var inputFormat = options.OfType<Option<string>>().FirstOrDefault(option => option.Name == InputFormatName);
+        var verify = options.OfType<Option<bool>>().FirstOrDefault(option => option.Name == VerifyName);
         return new GraphCli.Invocation(
             GraphCli.CommandPath(parseResult.CommandResult),
             json is not null && parseResult.GetValue(json),
-            inputFormat is null ? null : parseResult.GetValue(inputFormat));
+            inputFormat is null ? null : parseResult.GetValue(inputFormat),
+            verify is not null && parseResult.GetValue(verify));
     }
 
     /// <summary>A group such as <c>run</c>, typed without a command, lists its commands and exits with 0, as in 1.0.0.</summary>

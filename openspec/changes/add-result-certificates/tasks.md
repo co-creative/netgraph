@@ -35,9 +35,9 @@
 
 ## 5. CLI
 
-- [ ] 5.1 Tests: `--verify` adds `certificate` and `verification` for each supported command, uses a single-source
+- [x] 5.1 Tests: `--verify` adds `certificate` and `verification` for each supported command, uses a single-source
   certificate for `astar` and `bidirectional`, and fails with a hint elsewhere (`CliVerifyTests`); implement
-- [ ] 5.2 Tests: `run bipartite`, text and JSON, with `--verify`; implement; regenerate the JSON schemas
+- [x] 5.2 Tests: `run bipartite`, text and JSON, with `--verify`; implement; regenerate the JSON schemas
 
 ## 6. Docs, playground, finish
 

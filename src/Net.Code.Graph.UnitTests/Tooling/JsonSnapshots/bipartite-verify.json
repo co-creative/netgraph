@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "command": "run bipartite",
+  "inputDirected": false,
+  "isBipartite": true,
+  "left": [
+    "U1",
+    "U2",
+    "U3"
+  ],
+  "right": [
+    "V1",
+    "V2",
+    "V3"
+  ],
+  "oddCycle": [],
+  "certificate": {
+    "left": [
+      "U1",
+      "U2",
+      "U3"
+    ],
+    "right": [
+      "V1",
+      "V2",
+      "V3"
+    ],
+    "oddCycle": []
+  },
+  "verification": {
+    "valid": true,
+    "claim": "optimal",
+    "violations": []
+  }
+}

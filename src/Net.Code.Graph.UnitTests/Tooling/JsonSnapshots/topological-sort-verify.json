@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "command": "run topological-sort",
+  "hasCycle": false,
+  "order": [
+    "WebApp",
+    "Api",
+    "Auth",
+    "Domain",
+    "Persistence"
+  ],
+  "cycleVertices": [],
+  "certificate": {
+    "order": [
+      "WebApp",
+      "Api",
+      "Auth",
+      "Domain",
+      "Persistence"
+    ],
+    "cycle": []
+  },
+  "verification": {
+    "valid": true,
+    "claim": "optimal",
+    "violations": []
+  }
+}

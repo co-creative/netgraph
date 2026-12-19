@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "command": "run topological-sort",
+  "hasCycle": true,
+  "order": [],
+  "cycleVertices": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "certificate": {
+    "order": [],
+    "cycle": [
+      "B",
+      "C",
+      "A"
+    ]
+  },
+  "verification": {
+    "valid": true,
+    "claim": "witnessed",
+    "violations": []
+  }
+}

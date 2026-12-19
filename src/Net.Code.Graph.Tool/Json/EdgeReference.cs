@@ -13,9 +13,10 @@ internal static class EdgeReferenceMap
 {
     /// <summary>
     /// The reference of every edge of <paramref name="graph"/>, keyed by the edge instance; the readers add edges in
-    /// file order, so an edge's position in <see cref="GraphDocument.Edges"/> is its position in the file.
+    /// file order, so an edge's position in <see cref="GraphDocument.Edges"/> is its position in the file. A
+    /// directed or undirected copy of the graph adds the references of the edges it copies.
     /// </summary>
-    public static IReadOnlyDictionary<AttributedEdge, EdgeReference> For(GraphDocument graph)
+    public static Dictionary<AttributedEdge, EdgeReference> For(GraphDocument graph)
     {
         ArgumentNullException.ThrowIfNull(graph);
 

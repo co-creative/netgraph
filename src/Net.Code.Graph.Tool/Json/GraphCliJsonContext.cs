@@ -24,6 +24,7 @@ namespace Net.Code.Graph.Tool.Json;
 [JsonSerializable(typeof(CommunitiesPayload))]
 [JsonSerializable(typeof(CentralityPayload))]
 [JsonSerializable(typeof(IsomorphismPayload))]
+[JsonSerializable(typeof(BipartitePayload))]
 [JsonSerializable(typeof(CliquesPayload))]
 [JsonSerializable(typeof(VertexCoverPayload))]
 [JsonSerializable(typeof(TourPayload))]

@@ -19,7 +19,7 @@ internal static class CliSchemas
     private static readonly JsonSchemaExporterOptions ExporterOptions = new()
     {
         TreatNullObliviousAsNonNullable = true,
-        TransformSchemaNode = ListErrorCodes,
+        TransformSchemaNode = ListValues,
     };
 
     private static readonly JsonSerializerOptions TextOptions = new() { WriteIndented = true, NewLine = "\n" };
@@ -46,6 +46,7 @@ internal static class CliSchemas
         ["run communities"] = typeof(CommunitiesPayload),
         ["run centrality"] = typeof(CentralityPayload),
         ["run isomorphism"] = typeof(IsomorphismPayload),
+        ["run bipartite"] = typeof(BipartitePayload),
         ["run condensation"] = typeof(CondensationPayload),
         ["run transitive-closure"] = typeof(TransitiveClosurePayload),
         ["run transitive-reduction"] = typeof(TransitiveReductionPayload),
@@ -97,12 +98,23 @@ internal static class CliSchemas
     /// <summary>A schema as indented text with <c>\n</c> line ends, as it is committed.</summary>
     public static string ToText(JsonObject schema) => schema.ToJsonString(TextOptions);
 
-    /// <summary>Gives <see cref="ErrorDetail.Code"/> the list of its values.</summary>
-    private static JsonNode ListErrorCodes(JsonSchemaExporterContext context, JsonNode schema)
+    /// <summary>
+    /// Gives the string fields with a fixed set of values the list of those values: <see cref="ErrorDetail.Code"/>,
+    /// <see cref="VerificationPayload.Claim"/> and <see cref="ViolationPayload.Kind"/>.
+    /// </summary>
+    private static JsonNode ListValues(JsonSchemaExporterContext context, JsonNode schema)
     {
-        if (context.PropertyInfo is { Name: "code" } property && property.DeclaringType == typeof(ErrorDetail) && schema is JsonObject code)
+        IEnumerable<string>? values = context.PropertyInfo switch
         {
-            code["enum"] = new JsonArray([.. Enum.GetValues<GraphCli.CliErrorCode>().Select(value => (JsonNode)GraphCli.ErrorCodeName(value))]);
+            { Name: "code" } property when property.DeclaringType == typeof(ErrorDetail) =>
+                Enum.GetValues<GraphCli.CliErrorCode>().Select(GraphCli.ErrorCodeName),
+            { Name: "claim" } property when property.DeclaringType == typeof(VerificationPayload) => VerificationPayload.Claims,
+            { Name: "kind" } property when property.DeclaringType == typeof(ViolationPayload) => VerificationPayload.Kinds,
+            _ => null,
+        };
+        if (values is not null && schema is JsonObject field)
+        {
+            field["enum"] = new JsonArray([.. values.Select(value => (JsonNode)value)]);
         }
 
         return schema;

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "command": "run maximal-matching",
+  "inputDirected": false,
+  "algorithm": "greedy",
+  "edges": [
+    {
+      "source": "U1",
+      "target": "V1"
+    },
+    {
+      "source": "U2",
+      "target": "V2"
+    }
+  ],
+  "certificate": {
+    "matching": [
+      {
+        "source": "U1",
+        "target": "V1",
+        "index": 0
+      },
+      {
+        "source": "U2",
+        "target": "V2",
+        "index": 2
+      }
+    ],
+    "vertexCover": null
+  },
+  "verification": {
+    "valid": true,
+    "claim": "feasible",
+    "violations": []
+  }
+}

@@ -30,6 +30,10 @@ internal static partial class GraphCli
         /// <summary>For a schema asked for a command that has none.</summary>
         public static string SchemaList { get; } = "Run 'graph schema --list' to see the commands that have a schema.";
 
+        /// <summary>For <c>--verify</c> on a command that has no checker.</summary>
+        public static string Verify { get; } =
+            $"Only these commands check their result with '--verify': {string.Join(", ", VerifiableCommands)}.";
+
         /// <summary>For a command line that does not parse.</summary>
         public static string CommandHelp(string command) =>
             command.Length == 0 ? "Run 'graph --help' to list the commands." : $"Run 'graph {command} --help' to list its options.";
