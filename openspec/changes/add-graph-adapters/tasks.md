@@ -1,18 +1,18 @@
 ## 1. JSON Graph Format
 
-- [ ] 1.1 Tests: read nodes, labels, metadata, edges, direction, missing node error, nested metadata as JSON text
+- [x] 1.1 Tests: read nodes, labels, metadata, edges, direction, missing node error, nested metadata as JSON text
   (`JsonGraphSerializerTests`); implement `GraphFormat.Json` reading
-- [ ] 1.2 Tests: write and round-trip from DOT, GraphML and GML, and detection by extension and content
+- [x] 1.2 Tests: write and round-trip from DOT, GraphML and GML, and detection by extension and content
   (`JsonGraphRoundTripTests`); implement writing and detection
 
 ## 2. Edge lists
 
-- [ ] 2.1 Tests: header rules, quoting, TSV, empty cells, short rows, line numbers in errors (`EdgeListReaderTests`);
+- [x] 2.1 Tests: header rules, quoting, TSV, empty cells, short rows, line numbers in errors (`EdgeListReaderTests`);
   implement `GraphFormat.EdgeList` with its own span-based RFC 4180 reader
-- [ ] 2.2 Tests: vertex table, isolated vertices, unknown endpoint error, `directed: false`
+- [x] 2.2 Tests: vertex table, isolated vertices, unknown endpoint error, `directed: false`
   (`EdgeListVertexTableTests`); implement the overloads
-- [ ] 2.3 Tests: writer header order, quoting round trip, detection (`EdgeListWriterTests`); implement
-- [ ] 2.4 Randomized round-trip test across all five formats on generated graphs with attributes
+- [x] 2.3 Tests: writer header order, quoting round trip, detection (`EdgeListWriterTests`); implement
+- [x] 2.4 Randomized round-trip test across all five formats on generated graphs with attributes
   (`FormatRoundTripPropertyTests`)
 
 ## 3. CLI

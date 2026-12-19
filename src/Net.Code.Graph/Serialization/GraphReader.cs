@@ -1,20 +1,24 @@
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using Net.Code.Graph.Serialization.EdgeList;
 using Net.Code.Graph.Serialization.GraphMl;
+using Net.Code.Graph.Serialization.Json;
 
 namespace Net.Code.Graph.Serialization;
 
 /// <summary>
-/// Reads GraphML, DOT and GML text into a <see cref="GraphDocument"/>, with string vertex ids and every attribute of
-/// the file. The <c>graph</c> tool and the playground read files with it.
+/// Reads GraphML, DOT, GML, JSON Graph Format and edge-list text into a <see cref="GraphDocument"/>, with string vertex
+/// ids and every attribute of the file. The <c>graph</c> tool and the playground read files with it.
 /// </summary>
 /// <remarks>
 /// DOT support covers the graph language of Graphviz: <c>graph</c> and <c>digraph</c>, <c>strict</c>, node and edge
 /// statements with attribute lists, edge chains such as <c>a -&gt; b -&gt; c</c>, quoted, numeric and HTML ids,
 /// comments, and default <c>node</c>/<c>edge</c> attributes. Subgraphs contribute their vertices and edges. GML support
 /// covers <c>graph</c> with <c>node</c> (<c>id</c>, <c>label</c>) and <c>edge</c> (<c>source</c>, <c>target</c>) records
-/// and their scalar attributes.
+/// and their scalar attributes. JSON Graph Format support covers version 2 documents with a single <c>graph</c> object:
+/// node labels and metadata become vertex attributes, edge ids, labels, relations and metadata become edge attributes,
+/// and nested metadata values are kept as their JSON text.
 /// </remarks>
 public static class GraphReader
 {
@@ -23,8 +27,8 @@ public static class GraphReader
     /// </summary>
     /// <param name="text">The graph text.</param>
     /// <param name="fileName">
-    /// The file the text came from, whose extension (<c>.graphml</c>, <c>.xml</c>, <c>.dot</c>, <c>.gv</c>, <c>.gml</c>)
-    /// decides the format; <see langword="null"/> to detect it from the text alone.
+    /// The file the text came from, whose extension (<c>.graphml</c>, <c>.xml</c>, <c>.dot</c>, <c>.gv</c>, <c>.gml</c>,
+    /// <c>.json</c>, <c>.csv</c>, <c>.tsv</c>) decides the format; <see langword="null"/> to detect it from the text alone.
     /// </param>
     /// <returns>The graph and its attributes.</returns>
     /// <exception cref="NotSupportedException">The format cannot be determined.</exception>
@@ -47,8 +51,54 @@ public static class GraphReader
             GraphFormat.GraphMl => LoadGraphFromGraphMl(text),
             GraphFormat.Dot => LoadGraphFromDot(text),
             GraphFormat.Gml => LoadGraphFromGml(text),
+            GraphFormat.Json => LoadGraphFromJson(text),
+            GraphFormat.EdgeList => ReadEdgeList(text),
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown graph format."),
         };
+    }
+
+    /// <summary>
+    /// Reads an edge list: a comma- or tab-separated table with a header row that has <c>source</c> and <c>target</c>
+    /// columns.
+    /// </summary>
+    /// <param name="edges">The edge table.</param>
+    /// <param name="directed">
+    /// <see langword="true"/> (the default) for a directed graph, <see langword="false"/> for an undirected one; a table
+    /// cannot say which it is.
+    /// </param>
+    /// <returns>The graph, with every other column as an edge attribute.</returns>
+    /// <exception cref="FormatException">The table is not a valid edge list; the message names the line.</exception>
+    /// <remarks>
+    /// The table follows RFC 4180: cells that hold a delimiter, a quote or a line break are quoted, and a quote in a
+    /// quoted cell is doubled. It is tab-separated when its header line has a tab and no comma, and comma-separated
+    /// otherwise. The <c>source</c> and <c>target</c> headers are matched ignoring case. Empty cells are left out, blank
+    /// lines are skipped, and a row with more or fewer cells than the header is an error.
+    /// </remarks>
+    public static GraphDocument ReadEdgeList(string edges, bool directed = true)
+    {
+        ArgumentNullException.ThrowIfNull(edges);
+        return LoadGraphFromEdgeList(edges, vertices: null, directed);
+    }
+
+    /// <summary>
+    /// Reads an edge list together with a vertex table, which adds vertices without edges and vertex attributes.
+    /// </summary>
+    /// <param name="edges">The edge table, with <c>source</c> and <c>target</c> columns.</param>
+    /// <param name="vertices">
+    /// The vertex table, with an <c>id</c> column; every other column is a vertex attribute. The vertices keep the order
+    /// of this table.
+    /// </param>
+    /// <param name="directed"><see langword="true"/> (the default) for a directed graph, <see langword="false"/> for an undirected one.</param>
+    /// <returns>The graph, with its vertex and edge attributes.</returns>
+    /// <exception cref="FormatException">
+    /// A table is not valid, a vertex is listed twice, or an edge names a vertex that is not in the vertex table.
+    /// </exception>
+    /// <remarks>Both tables follow the rules of <see cref="ReadEdgeList(string, bool)"/>.</remarks>
+    public static GraphDocument ReadEdgeList(string edges, string vertices, bool directed = true)
+    {
+        ArgumentNullException.ThrowIfNull(edges);
+        ArgumentNullException.ThrowIfNull(vertices);
+        return LoadGraphFromEdgeList(edges, vertices, directed);
     }
 
     /// <summary>
@@ -68,7 +118,12 @@ public static class GraphReader
     /// <param name="text">The graph text.</param>
     /// <param name="fileName">The file the text came from, or <see langword="null"/>.</param>
     /// <returns>The format.</returns>
-    /// <exception cref="NotSupportedException">The text is not GraphML, DOT or GML.</exception>
+    /// <exception cref="NotSupportedException">The text is not in a supported format.</exception>
+    /// <remarks>
+    /// Text that starts with <c>&lt;</c> is GraphML, and a JSON object with a top-level <c>graph</c> property is JSON
+    /// Graph Format; otherwise the text is GML or DOT by its first keyword and bracket, or an edge list when its first
+    /// line is a delimited header with <c>source</c> and <c>target</c> cells. A detected edge list is read as directed.
+    /// </remarks>
     public static GraphFormat DetectFormat(string text, string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -91,10 +146,26 @@ public static class GraphReader
             return GraphFormat.Gml;
         }
 
+        if (extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
+        {
+            return GraphFormat.Json;
+        }
+
+        if (extension.Equals(".csv", StringComparison.OrdinalIgnoreCase) ||
+            extension.Equals(".tsv", StringComparison.OrdinalIgnoreCase))
+        {
+            return GraphFormat.EdgeList;
+        }
+
         var trimmed = text.TrimStart();
         if (trimmed.StartsWith('<'))
         {
             return GraphFormat.GraphMl;
+        }
+
+        if (trimmed.StartsWith('{') && JsonGraphSerializer.LooksLikeJsonGraph(trimmed))
+        {
+            return GraphFormat.Json;
         }
 
         if (LooksLikeGml(trimmed))
@@ -107,10 +178,17 @@ public static class GraphReader
             return GraphFormat.Dot;
         }
 
+        if (EdgeListSerializer.LooksLikeEdgeList(text))
+        {
+            return GraphFormat.EdgeList;
+        }
+
         throw new NotSupportedException(fileName is null
-            ? "Unable to determine the input format. Supported formats are GraphML, DOT, and GML."
-            : $"Unable to determine input format for '{fileName}'. Supported formats are GraphML, DOT, and GML.");
+            ? $"Unable to determine the input format. {SupportedFormats}"
+            : $"Unable to determine input format for '{fileName}'. {SupportedFormats}");
     }
+
+    private const string SupportedFormats = "Supported formats are GraphML, DOT, GML, JSON Graph Format, and CSV or TSV edge lists.";
 
     internal static IReadOnlyDictionary<string, string> CopyAttributes(IReadOnlyDictionary<string, string>? attributes)
     {
@@ -234,6 +312,28 @@ public static class GraphReader
         var parsed = GmlDocumentParser.Parse(gml);
         return CreateGraphDocument(
             GraphFormat.Gml,
+            parsed.IsDirected,
+            parsed.VertexDataById,
+            parsed.Edges,
+            parsed.GraphData);
+    }
+
+    private static GraphDocument LoadGraphFromEdgeList(string edges, string? vertices, bool directed)
+    {
+        var parsed = EdgeListSerializer.Read(edges, vertices, directed);
+        return CreateGraphDocument(
+            GraphFormat.EdgeList,
+            parsed.IsDirected,
+            parsed.VertexDataById,
+            parsed.Edges,
+            parsed.GraphData);
+    }
+
+    private static GraphDocument LoadGraphFromJson(string json)
+    {
+        var parsed = JsonGraphSerializer.Read(json);
+        return CreateGraphDocument(
+            GraphFormat.Json,
             parsed.IsDirected,
             parsed.VertexDataById,
             parsed.Edges,
