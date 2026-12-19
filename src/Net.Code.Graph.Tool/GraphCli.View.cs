@@ -1,7 +1,6 @@
 using Net.Code.Graph.Serialization;
-using Net.Code.Graph.Visualization;
-
 using Net.Code.Graph.Tool.Json;
+using Net.Code.Graph.Visualization;
 
 namespace Net.Code.Graph.Tool;
 

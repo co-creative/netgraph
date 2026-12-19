@@ -10,7 +10,7 @@ internal static partial class GraphCli
     {
         /// <summary>For an option that names a vertex the graph does not have.</summary>
         public static string UnknownVertex(string input) =>
-            $"Vertex ids are case-sensitive and must match the input exactly; 'graph convert --input {input} --to dot --json' prints the graph with every vertex id.";
+            $"Vertex ids are case-sensitive and must match the input exactly; 'graph run components --input {input} --json' lists every vertex id.";
 
         /// <summary>For a shortest-path algorithm that rejects a negative edge weight.</summary>
         public static string NegativeWeight { get; } =

@@ -1,6 +1,5 @@
 using System.Globalization;
 using Net.Code.Graph.Serialization.Dot;
-
 using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;

@@ -1,7 +1,6 @@
 using System.Globalization;
 using Net.Code.Graph.Algorithms.Tours;
 using Net.Code.Graph.Serialization;
-
 using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;

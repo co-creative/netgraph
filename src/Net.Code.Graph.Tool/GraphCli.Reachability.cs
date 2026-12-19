@@ -1,5 +1,4 @@
 using Net.Code.Graph.Serialization;
-
 using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;

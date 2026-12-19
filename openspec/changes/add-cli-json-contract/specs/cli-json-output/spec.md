@@ -56,8 +56,8 @@ plain message SHALL still be written to stderr, and the exit code SHALL be the s
 #### Scenario: Unknown vertex
 - **WHEN** `graph run shortest-path --input g.dot --source A --target Z --json` runs and `Z` is not a vertex
 - **THEN** stdout holds `error.code` `"algorithm-error"`, `error.exitCode` 4 (the 1.0.0 exit code for a vertex the
-  graph lacks), a message naming `Z`, and a hint that `graph convert --input g.dot --to dot --json` prints the graph
-  with every vertex id; the process exits with 4
+  graph lacks), a message naming `Z`, and a hint that `graph run components --input g.dot --json` lists every vertex
+  id; the process exits with 4
 
 #### Scenario: Command-line error
 - **WHEN** `graph run shortest-path --input g.dot --source A --json` runs without the required `--target`

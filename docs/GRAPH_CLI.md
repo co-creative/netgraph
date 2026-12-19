@@ -20,7 +20,7 @@ graph view route-map.dot
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 | `graph schema <command>` | Prints the JSON Schema of a command's `--json` output. |
 
-Every command except `generate` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+Every command except `generate` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
 Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, and `communities` uses `weight` when every edge has a number for it.
 
@@ -186,13 +186,13 @@ When a command fails with `--json`, the object holds `error` instead of the answ
   "error": {
     "code": "algorithm-error",
     "exitCode": 4,
-    "message": "Target vertex 'Z' was not found.",
-    "hint": "Vertex ids are case-sensitive and must match the input exactly; 'graph convert --input route-map.dot --to dot --json' prints the graph with every vertex id."
+    "message": "Target vertex \u0027Z\u0027 was not found.",
+    "hint": "Vertex ids are case-sensitive and must match the input exactly; \u0027graph run components --input route-map.dot --json\u0027 lists every vertex id."
   }
 }
 ```
 
-A graph that a script builds in memory needs no temporary file: `--input -` reads it from standard input. The format is detected from the content, and `--input-format graphml`, `dot` or `gml` names it where detection fails, which is then a usage error with that hint. Reading standard input, `convert` without `--output` prints the converted graph, and `render` and `view` need `--output`, since there is no input file name to derive one from.
+A graph that a script builds in memory needs no temporary file: `--input -` reads it from standard input, as UTF-8 like a file. The format is detected from the content, and `--input-format graphml`, `dot` or `gml` names it where detection fails, which is then a usage error with that hint. Reading standard input, `convert` without `--output` prints the converted graph, and `render` and `view` need `--output`, since there is no input file name to derive one from.
 
 ```bash
 echo "digraph { a -> b }" | graph run topological-sort --input - --json

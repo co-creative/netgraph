@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Net.Code.Graph.Tool;
 
@@ -39,7 +40,7 @@ public sealed partial class CliJsonErrorTests
         Assert.Equal("algorithm-error", error.GetProperty("code").GetString());
         Assert.Equal(4, error.GetProperty("exitCode").GetInt32());
         Assert.Contains("'Z'", error.GetProperty("message").GetString(), StringComparison.Ordinal);
-        Assert.Contains("graph convert --input ", error.GetProperty("hint").GetString(), StringComparison.Ordinal);
+        Assert.Contains("graph run components --input ", error.GetProperty("hint").GetString(), StringComparison.Ordinal);
         Assert.Equal("Target vertex 'Z' was not found.", console.ErrorText);
     }
 
@@ -85,6 +86,16 @@ public sealed partial class CliJsonErrorTests
         // The XML reader notices the unclosed <node> at the end tag on line 4.
         Assert.Equal(4, error.GetProperty("location").GetProperty("line").GetInt32());
         Assert.True(error.GetProperty("location").GetProperty("column").GetInt32() > 0);
+    }
+
+    [Fact]
+    public async Task Parse_error_in_an_edge_list_names_the_line_only()
+    {
+        var (exitCode, error, _) = await RunAsync("inspect --input broken.csv");
+
+        Assert.Equal(3, exitCode);
+        Assert.Equal(3, error.GetProperty("location").GetProperty("line").GetInt32());
+        Assert.False(error.GetProperty("location").TryGetProperty("column", out _));
     }
 
     [Fact]
@@ -204,6 +215,7 @@ public sealed partial class CliJsonErrorTests
             ["cycle.dot"] = temp.WriteFile("cycle.dot", "digraph { a -> b; b -> a; }"),
             ["broken.dot"] = temp.WriteFile("broken.dot", "// A comment that spans\n// two lines.\ndigraph G {\n  a -> ;\n}\n"),
             ["unclosed.dot"] = temp.WriteFile("unclosed.dot", "digraph G {\n  a -> b;\n"),
+            ["broken.csv"] = temp.WriteFile("broken.csv", "source,target\na,b\na,b,extra\n"),
             ["broken.graphml"] = temp.WriteFile("broken.graphml", "<graphml>\n  <graph>\n    <node id=\"a\">\n  </graph>\n</graphml>\n"),
         };
         string[] args = [.. commandLine.Split(' ').Select(word => files.GetValueOrDefault(word, word)), "--json"];
@@ -211,7 +223,11 @@ public sealed partial class CliJsonErrorTests
 
         var exitCode = await GraphCli.RunAsync(args, console, new FakeProcessRunner());
 
-        var document = JsonDocument.Parse(console.OutputText);
+        var schema = JsonNode.Parse(File.ReadAllText(Path.Combine(CliJsonSchemaTests.SchemaFolder, "error.json")))!.AsObject();
+        var problems = JsonSchemaValidator.Validate(schema, JsonNode.Parse(console.OutputText));
+        Assert.True(problems.Count == 0, string.Join("; ", problems));
+
+        using var document = JsonDocument.Parse(console.OutputText);
         return (exitCode, document.RootElement.GetProperty("error").Clone(), console);
     }
 }
