@@ -155,6 +155,19 @@ Settled while implementing the library side; the specs are updated where they na
   `verification` (and in the text summary line `verification: valid (optimal)` or
   `verification: invalid (<claim>), <n> violation(s): <first message>`). "Not isomorphic" is always invalid by design.
 
+## Implementation decisions (docs, playground, benchmark)
+
+- **Playground.** `AnalysisResult` gains an `AnalysisVerdict` (valid, claim, first violation) for the questions with a
+  checker: shortest path, topological order, components, cycles (strong components), spanning tree, matching and
+  coloring. The shortest-path question gets the same treatment as the CLI: a full single-source run is the
+  certificate and the reported path must agree with it. The badge reads `verified: <claim>` (greedy matching and
+  coloring show `feasible`) or `not verified`, and links to the "Checking results" page.
+- **Course.** "Types of graphs" now checks bipartiteness with `Bipartition()` instead of `GreedyColoring()`, since
+  only the odd cycle proves the "no"; its CLI walkthrough uses `graph run bipartite`.
+- **Benchmark.** `VerificationBenchmarks` times each checker against its algorithm on the benchmark graphs; the
+  numbers are in `dev/CERTIFICATE_BENCHMARKS.md` (checkers cost 0.7 to 5 times the algorithm, from hash lookups on
+  the public interfaces). No claim is made in `docs/`.
+
 ## Risks / Trade-offs
 
 - [New public accessor (`ParentEdge`) is a permanent commitment] → keep it minimal and documented, and review it in

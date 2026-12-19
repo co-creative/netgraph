@@ -58,7 +58,7 @@ digraph DependencyDag {
 
 ## Checking a graph's type
 
-The kind of graph you create states its type: `CreateDirected` or `CreateUndirected`, with or without a weighted edge type. Other properties, such as being acyclic, complete or bipartite, follow from the edges, so check them rather than assume them. The checks below use two algorithms that later chapters explain in full: `TopologicalSort`, which reports whether a directed graph has a cycle ([Walks, paths and cycles](walks-paths-and-cycles.md)), and `GreedyColoring`:
+The kind of graph you create states its type: `CreateDirected` or `CreateUndirected`, with or without a weighted edge type. Other properties, such as being acyclic, complete or bipartite, follow from the edges, so check them rather than assume them. The checks below use two algorithms: `TopologicalSort`, which reports whether a directed graph has a cycle and which a later chapter explains in full ([Walks, paths and cycles](walks-paths-and-cycles.md)), and `Bipartition`, which splits an undirected graph into two sides or finds a cycle of odd length:
 
 ```csharp
 using Net.Code.Graph;
@@ -71,10 +71,10 @@ var pipeline = Graph.CreateDirected<string>([("Build", "Test"), ("Test", "Packag
 Console.WriteLine(pipeline.TopologicalSort().HasCycle); // False
 
 var sides = Graph.CreateUndirected<string>([("U1", "V1"), ("U1", "V2"), ("U2", "V2"), ("U2", "V3"), ("U3", "V1")]);
-Console.WriteLine(sides.GreedyColoring().ColorCount); // 2
+Console.WriteLine(sides.Bipartition().IsBipartite); // True
 ```
 
-A coloring with two colors proves that a graph is bipartite: the two colors are the two sides. A greedy coloring that needs more colors does not prove the opposite, because greedy coloring is not always optimal.
+Both answers come with proof. Two sides with every edge between them show that a graph is bipartite, and a cycle of odd length shows that it is not: going around it, the sides would have to alternate an odd number of times and come back wrong. A coloring with two colors also proves that a graph is bipartite, but a greedy coloring that needs more colors does not prove the opposite, because greedy coloring is not always optimal. [Checking results](../CHECKING_RESULTS.md) shows how to verify such answers.
 
 ## Choosing the algorithm family
 
@@ -82,7 +82,7 @@ Classify the workload by checking its properties, then pick the algorithm family
 
 ```bash
 graph inspect --input types-complete-k4.dot
-graph run coloring --input types-bipartite.dot
+graph run bipartite --input types-bipartite.dot
 graph run topological-sort --input dependency-dag.dot
 ```
 

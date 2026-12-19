@@ -22,7 +22,7 @@ graph view route-map.dot
 
 Every command except `generate` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
-Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, and `communities` uses `weight` when every edge has a number for it.
+Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, the bipartite test, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, and `communities` uses `weight` when every edge has a number for it.
 
 ## view
 
@@ -102,6 +102,7 @@ graph run transitive-reduction --input dependency-dag.dot
 graph run pagerank --input social-network.dot --damping 0.9
 graph run isomorphism first.dot second.graphml
 graph run communities --input social-network.dot --algorithm leiden --seed 7
+graph run bipartite --input matching-bipartite.dot --verify
 ```
 
 | Command | Options | Answer |
@@ -124,6 +125,7 @@ graph run communities --input social-network.dot --algorithm leiden --seed 7
 | `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. Parallel edges back each other up, so they are never bridges. |
 | `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. |
 | `coloring` | | A greedy coloring and the number of colors it uses. |
+| `bipartite` | | Whether the vertices split into two sides with every edge between them: the two sides, or a cycle of odd length that proves no split exists. |
 | `resilience` | | Whether the graph is connected, and its edge and vertex connectivity. |
 | `pagerank` | `--damping` (default 0.85), `--max-iterations` (default 1000), `--tolerance` (default 10⁻⁸) | A score per vertex, whether it converged and after how many rounds. |
 | `centrality` | | Closeness and betweenness per vertex. |
@@ -131,6 +133,10 @@ graph run communities --input social-network.dot --algorithm leiden --seed 7
 | `communities` | `--algorithm` `louvain` (default), `leiden` or `label-propagation`; `--resolution` (default 1); `--seed`; `--weight-key`, the edge attribute with a non-negative weight (default: `weight` when every edge has a number for it, otherwise every edge weighs 1) | The communities, each sorted by vertex name, and their modularity. |
 
 The [algorithm catalog](ALGORITHMS.md) describes every algorithm in detail.
+
+### Checking an answer
+
+`--verify` on `shortest-path`, `topological-sort`, `components`, `maximal-matching`, `coloring`, `isomorphism` and `bipartite` checks the answer with a certificate, the evidence that proves it, and ends the text output with one line such as `verification: valid (optimal)`. With `--json`, the object gains `certificate`, the evidence with edges written as edge references, and `verification`, with `valid`, the `claim` (`optimal`, `feasible`, `witnessed` or `unverifiable`) and the `violations` found. `astar` and `bidirectional` return only a path, so their certificate comes from a full Dijkstra run from the source, and a path whose cost differs from the certified distance is a `path-cost` violation. A certificate that fails doesn't change the exit code; on the other `run` commands `--verify` is a usage error. [Checking results](CHECKING_RESULTS.md#on-the-command-line) shows the output and explains each claim.
 
 ## In a build pipeline
 
@@ -150,7 +156,7 @@ The tool also exits with a non-zero code when it cannot read a file or a command
 
 ## JSON output
 
-With `--json`, every command writes exactly one JSON object to standard output and nothing else; progress messages, such as those of a live view, go to standard error. The object starts with two fields that every command writes: `schemaVersion`, the version of the output contract, which is `1`, and `command`, the command that wrote it, such as `"run shortest-path"`. The fields after them are the command's answer. `inspect` and the `run` commands keep the fields they had in 1.0.0, so a script that reads `.hasCycle` keeps working. `generate` and `convert` return the graph text with its `format`, `vertexCount`, `edgeCount` and the `outputPath` they wrote, or `null` when they wrote no file. `render` returns the `outputPath` it wrote, and `view` the `outputPath` of the page, or the `url` of a live view.
+With `--json`, every command writes exactly one JSON object to standard output and nothing else; progress messages, such as those of a live view, go to standard error. The object starts with two fields that every command writes: `schemaVersion`, the version of the output contract, which is `1`, and `command`, the command that wrote it, such as `"run shortest-path"`. The fields after them are the command's answer. `inspect` and the `run` commands keep the fields they had in 1.0.0, so a script that reads `.hasCycle` keeps working. `generate` and `convert` return the graph text with its `format`, `vertexCount`, `edgeCount` and the `outputPath` they wrote, or `null` when they wrote no file. `render` returns the `outputPath` it wrote, and `view` the `outputPath` of the page, or the `url` of a live view. With `--verify`, the `run` commands that have a checker add `certificate` and `verification` ([Checking an answer](#checking-an-answer)).
 
 ```bash
 graph run topological-sort --input dependency-dag.dot --json

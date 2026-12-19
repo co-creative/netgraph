@@ -41,9 +41,9 @@
 
 ## 6. Docs, playground, finish
 
-- [ ] 6.1 `docs/CHECKING_RESULTS.md` with runnable C# (verify Dijkstra, a negative cycle, an odd cycle) and CLI
+- [x] 6.1 `docs/CHECKING_RESULTS.md` with runnable C# (verify Dijkstra, a negative cycle, an odd cycle) and CLI
   walkthroughs; `docs/site.json`; reference pages; `GRAPH_CLI.md`; `docs/PROBLEMS.md` bipartite row; `docs/ROADMAP.md` drops the certificate sentences;
   release notes
-- [ ] 6.2 Playground: verified badge on answers with a checker, with tests in the playground logic classes
-- [ ] 6.3 Benchmark: checker time against algorithm time on the benchmark graphs (recorded in `dev/`, not claimed)
-- [ ] 6.4 `dotnet build` and `dotnet test` green
+- [x] 6.2 Playground: verified badge on answers with a checker, with tests in the playground logic classes
+- [x] 6.3 Benchmark: checker time against algorithm time on the benchmark graphs (recorded in `dev/`, not claimed)
+- [x] 6.4 `dotnet build` and `dotnet test` green

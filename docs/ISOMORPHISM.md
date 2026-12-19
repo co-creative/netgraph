@@ -33,6 +33,8 @@ Each method exists for directed graphs and for undirected graphs; both graphs mu
 
 When the graphs are not isomorphic, `IsIsomorphic` is `false` and `Mapping` is empty. Two empty graphs are isomorphic, with an empty mapping.
 
+`Verify(graph, other)` checks that `Mapping` is a one-to-one mapping that carries the edges of each graph onto edges of the other, which is a witness that the graphs are isomorphic. "Not isomorphic" has no short proof, so verifying that answer reports claim `Unverifiable` and is not valid ([Checking results](CHECKING_RESULTS.md)).
+
 ## What counts as the same
 
 The mapping must carry every edge onto an edge, and the number of edges must match pair by pair. Between two vertices joined by two parallel edges, the images must be joined by two parallel edges too, and a vertex with a self-loop must map to a vertex with the same number of self-loops. In a directed graph, an edge from `u` to `v` must map to an edge from the image of `u` to the image of `v`, so a chain `a → b → c` is not isomorphic to `a → b ← c`, although the two are the same when read as undirected.

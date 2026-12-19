@@ -273,8 +273,60 @@ public sealed class GraphPlaygroundTests
                 Assert.False(string.IsNullOrWhiteSpace(result.Answer), $"{analysis.Key} on {name}");
                 Assert.StartsWith("using Net.Code.Graph;", result.CSharp, StringComparison.Ordinal);
                 Assert.Contains("graph ", result.Cli, StringComparison.Ordinal);
+                Assert.True(result.Verdict?.IsValid ?? true, $"{analysis.Key} on {name}: {result.Verdict?.Detail}");
             }
         }
+    }
+
+    [Theory]
+    [InlineData("path", "verified: optimal")]
+    [InlineData("order", "verified: optimal")]
+    [InlineData("components", "verified: optimal")]
+    [InlineData("cycles", "verified: optimal")]
+    [InlineData("tree", "verified: optimal")]
+    [InlineData("matching", "verified: feasible")]
+    [InlineData("coloring", "verified: feasible")]
+    public void Answers_with_a_checker_carry_its_verdict(string key, string badge)
+    {
+        var result = Ask(WeightedDot, key, "A", "C");
+
+        Assert.NotNull(result.Verdict);
+        Assert.True(result.Verdict.IsValid);
+        Assert.Equal(badge, result.Verdict.Label);
+    }
+
+    [Theory]
+    [InlineData("routes")]
+    [InlineData("bfs")]
+    [InlineData("weak")]
+    [InlineData("rank")]
+    [InlineData("communities")]
+    public void Answers_without_a_checker_have_no_verdict(string key) =>
+        Assert.Null(Ask(WeightedDot, key, "A", "C").Verdict);
+
+    [Fact]
+    public void A_cycle_is_a_witnessed_answer()
+    {
+        var result = Ask("digraph G { A -> B; B -> C; C -> A; }", "order");
+
+        Assert.Equal("verified: witnessed", result.Verdict!.Label);
+    }
+
+    [Fact]
+    public void An_unreachable_target_is_verified_by_the_full_search()
+    {
+        var result = Ask("digraph G { A -> B; C; }", "path", "B", "A");
+
+        Assert.True(result.Verdict!.IsValid);
+        Assert.Equal("verified: optimal", result.Verdict.Label);
+    }
+
+    [Fact]
+    public void A_verdict_that_fails_says_so()
+    {
+        var verdict = new AnalysisVerdict(IsValid: false, Claim: "optimal", Detail: "The path costs 5, the certified distance is 4.");
+
+        Assert.Equal("not verified", verdict.Label);
     }
 
     [Fact]

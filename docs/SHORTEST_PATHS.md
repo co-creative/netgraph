@@ -100,9 +100,11 @@ A `GraphPath<TVertex, TEdge, TCost>` is itself the list of its vertices, from so
 
 A* reports the vertices it settled before reaching the goal. It is optimal when the heuristic is consistent: never more than the true remaining cost, and `h(u) <= weight(u, v) + h(v)` for every edge.
 
-`BellmanFordResult` adds `HasNegativeCycle` and `NegativeCycleVertices`, the endpoints of edges that could still be relaxed after |V| - 1 rounds, in edge order. When a negative cycle is present, a path query whose predecessors run into the cycle returns `null`.
+`BellmanFordResult` adds `HasNegativeCycle` and `NegativeCycleVertices`, the endpoints of edges that could still be relaxed after |V| - 1 rounds, in edge order, and `NegativeCycle`, the edges of one negative cycle in order. When a negative cycle is present, a path query whose predecessors run into the cycle returns `null`.
 
-`AllPairsShortestPathResult<TVertex, TEdge, TCost>` stores dense |V| × |V| matrices and answers `DistanceBetween(source, target)` and `PathBetween(source, target)`. `PathBetween` returns the same `GraphPath` as the single-source algorithms, with the vertices, the edges and the cost, because the result keeps the first edge of a shortest path for every pair. Floyd-Warshall reports negative cycles through `HasNegativeCycle`.
+`TryGetParentEdge(vertex, out edge)` gives the edge through which a reached vertex was reached, in O(1); it returns `false` for the source and for unreached vertices. The distances and parent edges are a certificate: `Verify(graph, weight)` on the single-source, Bellman-Ford and all-pairs results checks them against a graph and says whether they are proved optimal, or whether a negative cycle is witnessed. [Checking results](CHECKING_RESULTS.md) shows how.
+
+`AllPairsShortestPathResult<TVertex, TEdge, TCost>` stores dense |V| × |V| matrices and answers `DistanceBetween(source, target)` and `PathBetween(source, target)`. `PathBetween` returns the same `GraphPath` as the single-source algorithms, with the vertices, the edges and the cost, because the result keeps the first edge of a shortest path for every pair. Floyd-Warshall reports negative cycles through `HasNegativeCycle` and `NegativeCycle`; Johnson throws `InvalidOperationException` on one.
 
 ## Deterministic tie behavior
 
@@ -116,4 +118,5 @@ When several paths cost the same, the result is always the same. Vertices with e
 - [Complexity](COMPLEXITY.md)
 - [Performance](PERFORMANCE.md)
 - [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md)
+- [Checking results](CHECKING_RESULTS.md)
 - [Graph theory: shortest paths](graph-theory/shortest-paths.md)

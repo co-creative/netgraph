@@ -95,6 +95,13 @@
 
                 <output class="answer" aria-live="polite">@_result?.Answer</output>
 
+                @if (_result?.Verdict is { } verdict)
+                {
+                    <p class="verdict @(verdict.IsValid ? "valid" : "invalid")" title="@(verdict.Detail ?? "A separate checker confirmed this answer against the graph.")">
+                        <a href="../CHECKING_RESULTS.html">@verdict.Label</a>
+                    </p>
+                }
+
                 @if (_result is { CSharp.Length: > 0 } result)
                 {
                     <div class="tabs" role="tablist">

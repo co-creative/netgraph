@@ -1,5 +1,9 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text;
+using Net.Code.Graph.Algorithms.ShortestPaths;
+using Net.Code.Graph.Algorithms.Structure;
+using Net.Code.Graph.Algorithms.Verification;
 using Net.Code.Graph.Serialization;
 
 namespace Net.Code.Graph.Playground;
@@ -31,7 +35,31 @@ internal sealed record Analysis(string Key, string Title, AnalysisInput Input, s
 /// The answer to an analysis: a sentence for the reader, the same question in C# and on the command line, and what
 /// the graph view should show.
 /// </summary>
-internal sealed record AnalysisResult(string Answer, string CSharp, string Cli, string View, string? From, string? To);
+/// <param name="Answer">The answer, as a sentence.</param>
+/// <param name="CSharp">A program that computes the same answer.</param>
+/// <param name="Cli">The <c>graph</c> command that computes the same answer.</param>
+/// <param name="View">The graph view key that shows the answer.</param>
+/// <param name="From">The start vertex the answer used, if any.</param>
+/// <param name="To">The end vertex the answer used, if any.</param>
+/// <param name="Verdict">What the checker of the answer found, or <see langword="null"/> when the answer has no checker.</param>
+internal sealed record AnalysisResult(string Answer, string CSharp, string Cli, string View, string? From, string? To, AnalysisVerdict? Verdict = null);
+
+/// <summary>What the checker of an answer found: whether its certificate holds and what it proves.</summary>
+/// <param name="IsValid">Whether the certificate holds.</param>
+/// <param name="Claim">What a valid certificate proves, in lower case: <c>optimal</c>, <c>feasible</c>, <c>witnessed</c> or <c>unverifiable</c>.</param>
+/// <param name="Detail">The first violation, or <see langword="null"/> when the certificate holds.</param>
+internal sealed record AnalysisVerdict(bool IsValid, string Claim, string? Detail = null)
+{
+    /// <summary>The text of the badge next to the answer, such as <c>verified: optimal</c>.</summary>
+    public string Label => IsValid ? $"verified: {Claim}" : "not verified";
+
+    /// <summary>The verdict of a library checker.</summary>
+    public static AnalysisVerdict Of<TEdge>(VerificationResult<string, TEdge> check)
+    {
+        ArgumentNullException.ThrowIfNull(check);
+        return new(check.IsValid, check.Claim.ToString().ToLowerInvariant(), check.Violations.FirstOrDefault()?.Message);
+    }
+}
 
 /// <summary>
 /// The questions the playground answers, each computed with Net.Code.Graph and written out as the C# and the
@@ -105,7 +133,7 @@ internal static class Analyses
         var context = new Context(document, graph.WeightKey, graph.FileName);
         try
         {
-            var (answer, csharp, cli) = analysis.Key switch
+            var (answer, csharp, cli, verdict) = analysis.Key switch
             {
                 "path" => ShortestPath(context, from!, to!),
                 "routes" => AlternativeRoutes(context, from!, to!),
@@ -122,7 +150,7 @@ internal static class Analyses
                 "communities" => Communities(context),
                 _ => throw new ArgumentOutOfRangeException(nameof(analysis), analysis.Key, "Unknown analysis."),
             };
-            return new(answer, csharp, cli, analysis.View, from, to);
+            return new(answer, csharp, cli, analysis.View, from, to, verdict);
         }
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
         {
@@ -130,16 +158,32 @@ internal static class Analyses
         }
     }
 
-    private static (string, string, string) ShortestPath(Context context, string from, string to)
+    private static (string, string, string, AnalysisVerdict?) ShortestPath(Context context, string from, string to)
     {
         var document = context.Document;
         var key = context.WeightKey;
-        object? path = (document.IsDirected, key) switch
+        var (path, verdict) = (document.IsDirected, key) switch
         {
-            (true, null) => document.DirectedGraph!.ShortestPath(from, to),
-            (true, _) => document.DirectedGraph!.ShortestPath(from, to, context.Weight),
-            (false, null) => document.UndirectedGraph!.ShortestPath(from, to),
-            (false, _) => document.UndirectedGraph!.ShortestPath(from, to, context.Weight),
+            (true, null) => Certified(
+                document.DirectedGraph!.ShortestPath(from, to),
+                document.DirectedGraph!.ShortestPaths(from),
+                result => result.Verify(document.DirectedGraph!, _ => 1),
+                to),
+            (true, _) => Certified(
+                document.DirectedGraph!.ShortestPath(from, to, context.Weight),
+                document.DirectedGraph!.Dijkstra(from, context.Weight),
+                result => result.Verify(document.DirectedGraph!, context.Weight),
+                to),
+            (false, null) => Certified(
+                document.UndirectedGraph!.ShortestPath(from, to),
+                document.UndirectedGraph!.ShortestPaths(from),
+                result => result.Verify(document.UndirectedGraph!, _ => 1),
+                to),
+            (false, _) => Certified(
+                document.UndirectedGraph!.ShortestPath(from, to, context.Weight),
+                document.UndirectedGraph!.Dijkstra(from, context.Weight),
+                result => result.Verify(document.UndirectedGraph!, context.Weight),
+                to),
         };
         var answer = path?.ToString() ?? $"There is no path from {from} to {to}{(document.IsDirected ? " along the edge directions" : string.Empty)}.";
         var weight = key is null ? string.Empty : ", link => link.Weight";
@@ -148,12 +192,40 @@ internal static class Analyses
             Console.WriteLine(path?.ToString() ?? "No path");
             """);
         var weightOption = key is null || key == GraphDocument.WeightAttribute ? string.Empty : $" --weight-key {Quote(key)}";
-        return (answer, code, context.Cli("run shortest-path", $"--source {Quote(from)} --target {Quote(to)}{weightOption}"));
+        return (answer, code, context.Cli("run shortest-path", $"--source {Quote(from)} --target {Quote(to)}{weightOption}"), verdict);
     }
+
+    /// <summary>
+    /// The verdict on a path from an early-stopped search: a full run from the source is the certificate, its checker
+    /// proves it, and the path must agree with the certified distance to the target.
+    /// </summary>
+    private static (object? Path, AnalysisVerdict Verdict) Certified<TEdge, TCost>(
+        GraphPath<string, TEdge, TCost>? path,
+        ShortestPathResult<string, TEdge, TCost> full,
+        Func<ShortestPathResult<string, TEdge, TCost>, VerificationResult<string, TEdge>> verify,
+        string to)
+        where TEdge : IEdge<string>
+        where TCost : struct, INumber<TCost>
+    {
+        var verdict = AnalysisVerdict.Of(verify(full));
+        var reached = full.TryGetDistance(to, out var distance);
+        string? disagreement = (path, reached) switch
+        {
+            (null, true) => $"The search found no path, but {to} is reachable at distance {distance}.",
+            (not null, false) => $"The search found a path, but the certificate does not reach {to}.",
+            (not null, true) when !SameCost(double.CreateTruncating(path.Cost), double.CreateTruncating(distance)) =>
+                $"The path costs {path.Cost}, but the certified distance is {distance}.",
+            _ => null,
+        };
+        return (path, disagreement is null || !verdict.IsValid ? verdict : verdict with { IsValid = false, Detail = disagreement });
+    }
+
+    private static bool SameCost(double first, double second) =>
+        Math.Abs(first - second) <= 1e-9 * Math.Max(1d, Math.Max(Math.Abs(first), Math.Abs(second)));
 
     private const int RouteCount = 3;
 
-    private static (string, string, string) AlternativeRoutes(Context context, string from, string to)
+    private static (string, string, string, AnalysisVerdict?) AlternativeRoutes(Context context, string from, string to)
     {
         var document = context.Document;
         var key = context.WeightKey;
@@ -176,10 +248,10 @@ internal static class Analyses
             }
             """);
         var weightOption = key is null || key == GraphDocument.WeightAttribute ? string.Empty : $" --weight-key {Quote(key)}";
-        return (answer, code, context.Cli("run k-shortest-paths", $"--source {Quote(from)} --target {Quote(to)} --k {RouteCount.ToString(CultureInfo.InvariantCulture)}{weightOption}"));
+        return (answer, code, context.Cli("run k-shortest-paths", $"--source {Quote(from)} --target {Quote(to)} --k {RouteCount.ToString(CultureInfo.InvariantCulture)}{weightOption}"), null);
     }
 
-    private static (string, string, string) Traversal(Context context, string from, bool breadthFirst)
+    private static (string, string, string, AnalysisVerdict?) Traversal(Context context, string from, bool breadthFirst)
     {
         var document = context.Document;
         IReadOnlyList<string> order = (document.IsDirected, breadthFirst) switch
@@ -196,10 +268,10 @@ internal static class Analyses
             var order = graph.{method}({Literal(from)});
             Console.WriteLine(string.Join(" -> ", order));
             """);
-        return (answer, code, context.Cli("run traversal", $"--start {Quote(from)} --strategy {(breadthFirst ? "bfs" : "dfs")}"));
+        return (answer, code, context.Cli("run traversal", $"--start {Quote(from)} --strategy {(breadthFirst ? "bfs" : "dfs")}"), null);
     }
 
-    private static (string, string, string) TopologicalOrder(Context context)
+    private static (string, string, string, AnalysisVerdict?) TopologicalOrder(Context context)
     {
         var sort = context.Document.DirectedGraph!.TopologicalSort();
         var answer = sort.HasCycle
@@ -211,10 +283,10 @@ internal static class Analyses
                 ? "Cycle through " + string.Join(", ", sort.CycleVertices)
                 : string.Join(" -> ", sort.Order));
             """);
-        return (answer, code, context.Cli("run topological-sort"));
+        return (answer, code, context.Cli("run topological-sort"), AnalysisVerdict.Of(sort.Verify(context.Document.DirectedGraph!)));
     }
 
-    private static (string, string, string) Components(Context context)
+    private static (string, string, string, AnalysisVerdict?) Components(Context context)
     {
         var directed = context.Document.IsDirected;
         var result = directed ? context.Directed.WeaklyConnectedComponents() : context.Undirected.ConnectedComponents();
@@ -228,13 +300,15 @@ internal static class Analyses
                 Console.WriteLine(string.Join(", ", component));
             }
             """);
-        return (answer, code, context.Cli("run components", "--kind weak"));
+        var check = directed ? result.Verify(context.Directed, ComponentKind.Weak) : result.Verify(context.Undirected);
+        return (answer, code, context.Cli("run components", "--kind weak"), AnalysisVerdict.Of(check));
     }
 
-    private static (string, string, string) Cycles(Context context)
+    private static (string, string, string, AnalysisVerdict?) Cycles(Context context)
     {
         var graph = context.Document.DirectedGraph!;
-        var cyclic = context.InReadingOrder(graph.StronglyConnectedComponents().Components
+        var strong = graph.StronglyConnectedComponents();
+        var cyclic = context.InReadingOrder(strong.Components
             .Where(component => component.Count > 1 || graph.OutEdges(component[0]).Any(edge => edge.Target == component[0])));
         var answer = cyclic.Count == 0
             ? "The graph has no cycles: every strongly connected component is a single vertex."
@@ -249,10 +323,10 @@ internal static class Analyses
                 Console.WriteLine(string.Join(", ", component));
             }
             """);
-        return (answer, code, context.Cli("run components", "--kind strong"));
+        return (answer, code, context.Cli("run components", "--kind strong"), AnalysisVerdict.Of(strong.Verify(graph, ComponentKind.Strong)));
     }
 
-    private static (string, string, string) WeakPoints(Context context)
+    private static (string, string, string, AnalysisVerdict?) WeakPoints(Context context)
     {
         var weak = context.Undirected.AnalyzeConnectivity();
         var cut = weak.ArticulationPoints.Count == 0 ? "no cut vertices" : $"cut {(weak.ArticulationPoints.Count == 1 ? "vertex" : "vertices")} {string.Join(", ", weak.ArticulationPoints)}";
@@ -263,10 +337,10 @@ internal static class Analyses
             Console.WriteLine("Cut vertices: " + string.Join(", ", weak.ArticulationPoints));
             Console.WriteLine("Bridges: " + string.Join(", ", weak.Bridges.Select(b => $"{b.Source} -- {b.Target}")));
             """);
-        return (answer, code, context.Cli("run cut-vertices") + Environment.NewLine + context.Cli("run bridges"));
+        return (answer, code, context.Cli("run cut-vertices") + Environment.NewLine + context.Cli("run bridges"), null);
     }
 
-    private static (string, string, string) SpanningTree(Context context)
+    private static (string, string, string, AnalysisVerdict?) SpanningTree(Context context)
     {
         var forest = context.Undirected.KruskalMinimumSpanningForest(context.UndirectedWeight);
         var edges = string.Join(", ", forest.Edges.Select(edge => context.WeightKey is null
@@ -283,10 +357,14 @@ internal static class Analyses
                 Console.WriteLine($"{edge.Source} -- {edge.Target}");
             }
             """);
-        return (answer, code, "# graph view draws the spanning tree (press 7 in the view):" + Environment.NewLine + $"graph view {context.FileName}");
+        return (
+            answer,
+            code,
+            "# graph view draws the spanning tree (press 7 in the view):" + Environment.NewLine + $"graph view {context.FileName}",
+            AnalysisVerdict.Of(forest.Verify(context.Undirected, context.UndirectedWeight)));
     }
 
-    private static (string, string, string) Matching(Context context)
+    private static (string, string, string, AnalysisVerdict?) Matching(Context context)
     {
         var matching = context.Undirected.GreedyMaximalMatching();
         var answer = matching.Size == 0
@@ -299,10 +377,10 @@ internal static class Analyses
                 Console.WriteLine($"{pair.Source} -- {pair.Target}");
             }
             """);
-        return (answer, code, context.Cli("run maximal-matching"));
+        return (answer, code, context.Cli("run maximal-matching"), AnalysisVerdict.Of(matching.Verify(context.Undirected)));
     }
 
-    private static (string, string, string) PageRank(Context context)
+    private static (string, string, string, AnalysisVerdict?) PageRank(Context context)
     {
         var document = context.Document;
         var rank = document.IsDirected ? document.DirectedGraph!.PageRank() : document.UndirectedGraph!.PageRank();
@@ -316,10 +394,10 @@ internal static class Analyses
                 Console.WriteLine($"{vertex} {score:0.000}");
             }
             """);
-        return (answer, code, context.Cli("run pagerank"));
+        return (answer, code, context.Cli("run pagerank"), null);
     }
 
-    private static (string, string, string) Coloring(Context context)
+    private static (string, string, string, AnalysisVerdict?) Coloring(Context context)
     {
         var coloring = context.Undirected.GreedyColoring();
         var groups = context.InReadingOrder(coloring.Colors.GroupBy(pair => pair.Value).Select(group => group.Select(pair => pair.Key).ToList()))
@@ -332,10 +410,10 @@ internal static class Analyses
                 Console.WriteLine($"Color {group.Key}: {string.Join(", ", group.Select(pair => pair.Key))}");
             }
             """);
-        return (answer, code, context.Cli("run coloring"));
+        return (answer, code, context.Cli("run coloring"), AnalysisVerdict.Of(coloring.Verify(context.Undirected)));
     }
 
-    private static (string, string, string) Communities(Context context)
+    private static (string, string, string, AnalysisVerdict?) Communities(Context context)
     {
         var communities = context.Undirected.Louvain(context.UndirectedWeight);
         var groups = context.InReadingOrder(communities.Communities).Select(Set);
@@ -351,7 +429,7 @@ internal static class Analyses
             }
             """);
         var weightOption = context.WeightKey is null ? string.Empty : $"--weight-key {Quote(context.WeightKey)}";
-        return (answer, code, context.Cli("run communities", weightOption));
+        return (answer, code, context.Cli("run communities", weightOption), null);
     }
 
     private static string Set(IReadOnlyList<string> vertices) => "{" + string.Join(", ", vertices) + "}";

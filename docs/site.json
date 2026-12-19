@@ -68,6 +68,7 @@
         { "path": "ISOMORPHISM.md", "title": "Isomorphism" },
         { "path": "MEASUREMENTS.md", "title": "Measurements" },
         { "path": "RANKING.md", "title": "Ranking" },
+        { "path": "CHECKING_RESULTS.md", "title": "Checking results" },
         { "path": "FILES.md", "title": "Reading and writing files" },
         { "path": "COMMUNITIES.md", "title": "Communities" },
         { "path": "GRAPHML.md", "title": "GraphML" },

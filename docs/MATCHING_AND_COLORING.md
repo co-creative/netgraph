@@ -27,7 +27,7 @@ Console.WriteLine($"{slots.ColorCount} slots; Biology in slot {slots.GetColor("B
 | `HopcroftKarpMaximumBipartiteMatching(isLeftPartition)` | `MatchingResult<TVertex, TEdge>`: a maximum matching of a bipartite graph. |
 | `GreedyColoring()` | `GraphColoringResult<TVertex>`: a color for every vertex. |
 
-`MatchingResult` holds the matched `Edges`, as they are stored in the graph, the `MatchedVertices`, and the `Size`, which is the number of matched edges. `GraphColoringResult` holds `Colors`, a dictionary from vertex to color, `GetColor(vertex)` and `ColorCount`. Colors are numbers from 0.
+`MatchingResult` holds the matched `Edges`, as they are stored in the graph, the `MatchedVertices`, and the `Size`, which is the number of matched edges. Hopcroft–Karp also sets `VertexCover`, a set of vertices that touches every edge and has as many vertices as the matching has edges, which proves that no larger matching exists (König's theorem); it is `null` for the greedy matching. `GraphColoringResult` holds `Colors`, a dictionary from vertex to color, `GetColor(vertex)` and `ColorCount`. Colors are numbers from 0.
 
 ## Matching
 
@@ -40,6 +40,10 @@ A maximal matching cannot be extended by adding an edge; a maximum matching has 
 ## Coloring
 
 `GreedyColoring` visits the vertices in the order they were added and gives each the smallest color that none of its colored neighbors has. It never needs more colors than the highest degree plus one, but it does not always find the fewest, which is a hard problem for large graphs. The result depends on the order: a bipartite graph can get three or more colors when the vertices were added in an unlucky order, so more than two colors does not prove that a graph is not bipartite. A self-loop makes coloring impossible, so the method throws `InvalidOperationException` when it finds one.
+
+## Checking the results
+
+`Verify(graph)` on a matching checks that the matched edges are edges of the graph and share no vertex, and with a `VertexCover` that the cover touches every edge and is as large as the matching: the claim is then `Optimal`, and `Feasible` without a cover. On a coloring it checks that no edge joins two vertices of the same color, which is `Feasible`: it does not prove that fewer colors are impossible. [Checking results](CHECKING_RESULTS.md) lists every check.
 
 ## Complexity
 

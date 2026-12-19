@@ -26,7 +26,7 @@ record Cable(string Source, string Target, int Cost) : IEdge<string>;
 | `KruskalMinimumSpanningForest(weight)` | `MinimumSpanningForestResult<TVertex, TEdge, TCost>` |
 | `PrimMinimumSpanningForest(weight)` | `MinimumSpanningForestResult<TVertex, TEdge, TCost>` |
 
-The result holds `Edges`, the chosen edges in the order the algorithm chose them; `TotalWeight`, their sum; `VertexCount`; `ComponentCount`, the number of connected components of the graph, isolated vertices included; and `IsSpanningTree`, which is `true` when the graph is connected, so that the forest is a single tree. The same methods are available as `graph.Algorithms().SpanningTrees().Kruskal(...)` and `.Prim(...)`.
+The result holds `Edges`, the chosen edges in the order the algorithm chose them; `TotalWeight`, their sum; `VertexCount`; `ComponentCount`, the number of connected components of the graph, isolated vertices included; and `IsSpanningTree`, which is `true` when the graph is connected, so that the forest is a single tree. `Verify(graph, weight)` checks that the edges form a forest spanning every component and that no edge outside it weighs less than a forest edge on the path between its ends (the cycle property), which proves the forest minimum, in `O(E log V)` ([Checking results](CHECKING_RESULTS.md)). The same methods are available as `graph.Algorithms().SpanningTrees().Kruskal(...)` and `.Prim(...)`.
 
 ## Behavior
 

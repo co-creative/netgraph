@@ -26,7 +26,7 @@ The flow is 14: at most 4 can leave `A` directly for `T`, and at most 10 can ent
 |---|---|
 | `EdmondsKarpMaxFlow(source, sink, capacity)` | `MaxFlowResult<TVertex, TEdge>` |
 
-The result holds `MaxFlow`, the value of the flow; `EdgeFlows`, the flow on every edge of the graph; `MinCutEdges`, the edges that cross from the source side to the sink side; and `SourcePartition` and `SinkPartition`, the vertices on each side of the cut. The same algorithm is available as `graph.Algorithms().Flow().EdmondsKarp(...)`.
+The result holds `MaxFlow`, the value of the flow; `EdgeFlows`, the flow on every edge of the graph; `MinCutEdges`, the edges that cross from the source side to the sink side; and `SourcePartition` and `SinkPartition`, the vertices on each side of the cut; `Source` and `Sink` name the two ends. `Verify(graph, capacity)` checks capacities, flow conservation and that the flow equals the capacity of the cut, which proves both optimal ([Checking results](CHECKING_RESULTS.md)). The same algorithm is available as `graph.Algorithms().Flow().EdmondsKarp(...)`.
 
 ## Behavior
 

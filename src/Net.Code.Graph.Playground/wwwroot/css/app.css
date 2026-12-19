@@ -134,6 +134,13 @@ textarea::selection { background: #3a3670; }
     padding: .75rem .9rem; border-radius: 8px; background: var(--accent-soft); color: var(--heading);
 }
 
+/* The checker's verdict on the answer, next to it. */
+.verdict { margin: -.35rem 0 0; font: .78rem var(--mono); }
+.verdict a { display: inline-block; padding: .15rem .55rem; border-radius: 999px; text-decoration: none; color: var(--accent-strong); background: var(--accent-soft); }
+.verdict a::before { content: "\2713  "; }
+.verdict.invalid a { color: var(--danger); background: var(--danger-soft); }
+.verdict.invalid a::before { content: "\2717  "; }
+
 /* C# and command line samples: one code panel with tabs. */
 .tabs {
     display: flex; align-items: center; gap: .15rem; padding: 0 .5rem;

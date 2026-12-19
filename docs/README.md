@@ -32,7 +32,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 | [Traversal](TRAVERSAL.md) | Breadth-first and depth-first search, and random walks. |
 | [Shortest paths](SHORTEST_PATHS.md) | Dijkstra, bidirectional Dijkstra, A*, Bellman-Ford, shortest paths in acyclic graphs, Floyd-Warshall, Johnson, and the k shortest paths (Yen). |
 | [Implicit search](IMPLICIT_SEARCH.md) | Searching a graph given as a neighbor function, without building it. |
-| [Structure](STRUCTURE_ANALYSIS.md) | Topological order, components, condensation, transitive closure and reduction, incremental components, lowest common ancestors, cut vertices, bridges and Eulerian paths. |
+| [Structure](STRUCTURE_ANALYSIS.md) | Topological order, components, condensation, transitive closure and reduction, incremental components, lowest common ancestors, cut vertices, bridges, Eulerian paths and the bipartite test. |
 | [Minimum spanning trees](MINIMUM_SPANNING_TREES.md) | Kruskal and Prim. |
 | [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md) | Edmonds-Karp, with the minimum cut. |
 | [Matching and coloring](MATCHING_AND_COLORING.md) | Greedy and Hopcroft-Karp matching, greedy coloring. |
@@ -42,6 +42,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 | [Isomorphism](ISOMORPHISM.md) | Whether two graphs are the same up to renaming, and where a pattern occurs in a graph (VF2). |
 | [Measurements](MEASUREMENTS.md) | Degrees, eccentricity, radius, diameter, edge and vertex connectivity. |
 | [Ranking](RANKING.md) | PageRank, closeness and betweenness centrality. |
+| [Checking results](CHECKING_RESULTS.md) | Certificates: checking an answer against the graph with `Verify`, and what each check proves. |
 | [Reading and writing files](FILES.md) | Reading, writing and converting GraphML, DOT and GML. |
 | [Communities](COMMUNITIES.md) | Leiden, Louvain and label propagation, and the modularity of a partition. |
 | [GraphML](GRAPHML.md) | Reading and writing GraphML files. |

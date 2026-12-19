@@ -24,7 +24,7 @@ Worker 0 takes job 2, worker 1 job 1, worker 2 job 0 and worker 3 job 3, for 140
 
 | Method | Returns |
 |---|---|
-| `Assignment.Hungarian(costs)` | `AssignmentResult<TCost>`: `ColumnOfRow`, `RowOfColumn`, `Count` and `TotalCost`. |
+| `Assignment.Hungarian(costs)` | `AssignmentResult<TCost>`: `ColumnOfRow`, `RowOfColumn`, `Count`, `TotalCost`, `RowPotentials` and `ColumnPotentials`. |
 
 `Assignment` is a static class in the `Net.Code.Graph` namespace, because its input is a matrix rather than a graph. `AssignmentResult<TCost>` lives in `Net.Code.Graph.Algorithms.Matching`, next to the other matching results.
 
@@ -34,7 +34,7 @@ The costs may be of any numeric type, such as `int`, `long`, `double` or `decima
 
 The matrix does not have to be square. With more columns than rows, every row gets a column and the columns left over have row -1 in `RowOfColumn`. With more rows than columns, every column gets a row and the rows left over have column -1 in `ColumnOfRow`. `Count` is the number of pairs, the smaller of the two dimensions. A pair that must never be chosen can be given a cost larger than the sum of all the others.
 
-The algorithm, the Jonker-Volgenant form of Kuhn and Munkres's method, keeps a price for every row and column and adds one row at a time along the cheapest chain of reassignments, so it never has to try the assignments one by one. When several assignments cost the same, it returns the one it finds first in row and column order, the same on every run.
+The algorithm, the Jonker-Volgenant form of Kuhn and Munkres's method, keeps a price for every row and column and adds one row at a time along the cheapest chain of reassignments, so it never has to try the assignments one by one. Those prices are the `RowPotentials` and `ColumnPotentials` of the result, and they prove the assignment optimal: `Verify(costs)` checks that no row and column price add up to more than the cost of their cell, and that they add up to exactly the cost on every assigned cell, in `O(n · m)` ([Checking results](CHECKING_RESULTS.md)). When several assignments cost the same, it returns the one it finds first in row and column order, the same on every run.
 
 ## Complexity
 

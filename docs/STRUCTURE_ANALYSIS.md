@@ -20,7 +20,7 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 
 | Method | Graph | Returns |
 |---|---|---|
-| `TopologicalSort()` | directed | `TopologicalSortResult<TVertex>`: `Order`, `HasCycle`, `CycleVertices`. |
+| `TopologicalSort()` | directed | `TopologicalSortResult<TVertex>`: `Order`, `HasCycle`, `CycleVertices`, `Cycle`. |
 | `WeaklyConnectedComponents()` | directed | `ConnectedComponentsResult<TVertex>`: groups of vertices joined when edge directions are ignored. |
 | `StronglyConnectedComponents()` | directed | `ConnectedComponentsResult<TVertex>`: groups in which every vertex reaches every other along the arrows. |
 | `Condensation()` | directed | `CondensationResult<TVertex, TEdge>`: the strong components and the acyclic graph between them. |
@@ -34,6 +34,7 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 | `AnalyzeConnectivity()` | undirected | `UndirectedConnectivityResult<TVertex, TEdge>`: `ArticulationPoints` and `Bridges` from one search. |
 | `EulerianTraversal()` | both | `EulerianTraversalResult<TVertex, TEdge>`: `HasEulerianPath`, `HasEulerianCircuit`, `VertexPath`, `EdgePath`. |
 | `HasEulerianPath()`, `HasEulerianCircuit()` | both | `bool`. |
+| `Bipartition()` | undirected | `BipartitionResult<TVertex>`: `IsBipartite`, the two sides `Left` and `Right`, or an `OddCycle`. |
 
 `ConnectedComponentsResult` lists `Components` and their `ComponentCount`, and finds the component of a vertex with `GetComponentIndex(vertex)` or `TryGetComponentIndex(vertex, out index)`.
 
@@ -43,7 +44,7 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 
 `TopologicalSort` uses Kahn's algorithm. It starts with the vertices that have no incoming edge, in the order they were added, and places a vertex as soon as everything that points to it has been placed. On a directed acyclic graph (DAG), `HasCycle` is `false` and `Order` holds every vertex once, with every edge pointing forward.
 
-A graph with a cycle has no topological order. Then `HasCycle` is `true`, `Order` holds the vertices that could be placed, and `CycleVertices` holds the rest: the vertices on a cycle and every vertex that waits for one. The method does not throw. In the graph `E -> A -> B`, `B <-> C`, `C -> D`, `Order` is `E, A` and `CycleVertices` is `B, C, D`. To find only the vertices that form the cycles, take the strongly connected components with more than one vertex, plus any vertex with an edge to itself.
+A graph with a cycle has no topological order. Then `HasCycle` is `true`, `Order` holds the vertices that could be placed, and `CycleVertices` holds the rest: the vertices on a cycle and every vertex that waits for one. The method does not throw. In the graph `E -> A -> B`, `B <-> C`, `C -> D`, `Order` is `E, A` and `CycleVertices` is `B, C, D`. `Cycle` holds one directed cycle among them, in order, here `C, B`: the proof that no order exists. To find every vertex that lies on a cycle, take the strongly connected components with more than one vertex, plus any vertex with an edge to itself.
 
 ## Components
 
@@ -146,6 +147,14 @@ Console.WriteLine($"{tour.HasEulerianPath}, {tour.HasEulerianCircuit}"); // True
 Console.WriteLine(string.Join(" -> ", tour.VertexPath)); // A -> B -> C -> A -> C
 ```
 
+## Two sides: the bipartite test
+
+`Bipartition()` splits the vertices of an undirected graph into two sides with every edge between them, or finds a cycle of odd length, which proves that no such split exists. The first vertex of each connected component goes to `Left`, and both sides list their vertices in insertion order. When the graph is not bipartite, `Left` and `Right` are empty and `OddCycle` holds the vertices of one odd cycle in order; a self-loop is an odd cycle of one vertex. [Checking results](CHECKING_RESULTS.md#an-odd-cycle-two-sides-or-not) has an example.
+
+## Checking the results
+
+`TopologicalSortResult`, `ConnectedComponentsResult` and `BipartitionResult` have a `Verify` method that checks the result against a graph: that every edge goes forward in the order, or that `Cycle` is a cycle of the graph; that the components partition the vertices and are connected and maximal, with `ComponentKind.Weak` or `Strong` on a directed graph; and that every edge joins the two sides, or that `OddCycle` is an odd cycle. [Checking results](CHECKING_RESULTS.md) explains what each check proves.
+
 ## Complexity
 
 Every method on this page runs in `O(|V| + |E|)` time and memory, except the transitive closure and reduction. They keep one bit for every pair of components or vertices, so they take `O(V · E / 64)` time plus the size of the result, and `O(V² / 8)` bytes of memory; both accept a `CancellationToken`.
@@ -154,4 +163,5 @@ Every method on this page runs in `O(|V| + |E|)` time and memory, except the tra
 
 - [Traversal](TRAVERSAL.md)
 - [Measurements](MEASUREMENTS.md) for connectivity numbers
+- [Checking results](CHECKING_RESULTS.md)
 - Graph theory: [walks, paths and cycles](graph-theory/walks-paths-and-cycles.md) and [cut vertices, bridges and matchings](graph-theory/weak-points-and-matchings.md)

@@ -44,6 +44,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`LowestCommonAncestors(root, pairs)`](STRUCTURE_ANALYSIS.md#lowest-common-ancestors) | both, a tree | – | the lowest common ancestor of each pair | `O(V + E + P · α(V))` |
 | [`ArticulationPoints()`, `Bridges()`, `AnalyzeConnectivity()`](STRUCTURE_ANALYSIS.md) | undirected | – | cut vertices, bridges | `O(V + E)` |
 | [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | both | – | path through every edge | `O(V + E)` |
+| [`Bipartition()`](STRUCTURE_ANALYSIS.md#two-sides-the-bipartite-test) | undirected | – | two sides, or an odd cycle | `O(V + E)` |
 
 ## Spanning trees and flow
 
