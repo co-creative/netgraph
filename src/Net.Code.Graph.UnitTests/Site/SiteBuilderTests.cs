@@ -1,7 +1,6 @@
 extern alias PlaygroundApp;
-
-using PlaygroundApp::Net.Code.Graph.Playground;
 using Net.Code.Graph.Site;
+using PlaygroundApp::Net.Code.Graph.Playground;
 
 namespace Net.Code.Graph.UnitTests.Site;
 
