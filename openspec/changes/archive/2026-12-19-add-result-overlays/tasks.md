@@ -7,11 +7,12 @@
 
 ## 2. Viewer
 
-- [ ] 2.1 `viewer.html`: overlay lenses, legend, badge, violations, `#view=overlay:<name>`; tests on the emitted
+- [x] 2.1 `viewer.html`: overlay lenses, legend, badge, violations, `#view=overlay:<name>`; tests on the emitted
   model and fragment handling (`GraphViewOverlayPageTests`); manual check in both renderers and the live view
-  - Code and tests are done (commit "feat(viewer): overlay views…"). The manual browser check is still open: the
-    browser automation refused `file://` pages and blocked `http://127.0.0.1` by policy, so neither the written pages
-    nor the live view could be opened.
+  - Code and tests are done (commit "feat(viewer): overlay views…"). Browser automation could not open the pages
+    (`file://` refused, `http://127.0.0.1` blocked by policy), so the maintainer did the manual check on 2026-12-19:
+    pages written with the canvas and the WebGL renderer, a failed verification, a max-flow cut, a `solve` cycle, two
+    overlays on one page, and the live view all showed the overlay views, legend, badge and violations as specified.
 
 ## 3. CLI
 
