@@ -8,20 +8,20 @@
 <title><!--GRAPH_TITLE--></title>
 <style>
   :root {
-    --abyss: #0a2230;
-    --abyss-deep: #061821;
-    --tide: #123847;
-    --tide-line: #1f4c5d;
-    --sonar: #6ee7f0;
+    --abyss: #1b1932;
+    --abyss-deep: #131226;
+    --tide: #2a2750;
+    --tide-line: #3a3760;
+    --sonar: #b9a6ff;
     --signal: #ffc857;
-    --alarm: #ff7a8a;
-    --foam: #dcebef;
-    --mist: #8fb1bb;
+    --alarm: #ff9a9a;
+    --foam: #e6e3f5;
+    --mist: #a29fbb;
     --face: Bahnschrift, "DIN Alternate", "DIN 2014", "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--abyss-deep); color: var(--foam); font: 14px/1.45 var(--face); font-variant-numeric: tabular-nums; }
-  body { background: radial-gradient(circle at 42% 38%, #0e2d3d, #061821 70%); }
+  body { background: radial-gradient(circle at 42% 38%, #221f40, #131226 70%); }
   /* Two stacked canvases: #gl draws edges and vertices with WebGL on large graphs; #stage draws the rest and takes the pointer. */
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   #stage { cursor: grab; touch-action: none; }
@@ -39,18 +39,18 @@
   .masthead p { margin: 6px 0 0; color: var(--mist); font-size: 14px; }
 
   .search { position: fixed; top: 20px; right: 24px; width: 260px; }
-  .search input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--tide-line); background: rgba(10, 34, 48, 0.85); backdrop-filter: blur(8px); outline: none; }
+  .search input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--tide-line); background: rgba(27, 25, 50, 0.85); backdrop-filter: blur(8px); outline: none; }
   .search input:focus { border-color: var(--sonar); }
   .search input::placeholder { color: var(--mist); }
-  .search ul { list-style: none; margin: 4px 0 0; padding: 4px; border-radius: 8px; background: rgba(10, 34, 48, 0.96); border: 1px solid var(--tide-line); }
+  .search ul { list-style: none; margin: 4px 0 0; padding: 4px; border-radius: 8px; background: rgba(27, 25, 50, 0.96); border: 1px solid var(--tide-line); }
   .search ul:empty { display: none; }
   .search li { padding: 6px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .search li[aria-selected="true"], .search li:hover { background: var(--tide); }
 
-  .lenses { position: fixed; left: 24px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 10px; background: rgba(10, 34, 48, 0.72); backdrop-filter: blur(10px); border: 1px solid rgba(31, 76, 93, 0.7); }
+  .lenses { position: fixed; left: 24px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 10px; background: rgba(27, 25, 50, 0.72); backdrop-filter: blur(10px); border: 1px solid rgba(58, 55, 96, 0.7); }
   .lenses button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 7px 12px 7px 8px; border: 0; border-radius: 6px; background: none; cursor: pointer; color: var(--mist); }
   .lenses button kbd { font: inherit; font-size: 11px; width: 18px; text-align: center; color: var(--mist); opacity: 0.6; }
-  .lenses button:hover:not(:disabled) { color: var(--foam); background: rgba(31, 76, 93, 0.5); }
+  .lenses button:hover:not(:disabled) { color: var(--foam); background: rgba(58, 55, 96, 0.5); }
   .lenses button[aria-pressed="true"] { color: var(--abyss); background: var(--sonar); }
   .lenses button[aria-pressed="true"] kbd { color: var(--abyss); opacity: 0.8; }
   .lenses button:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -59,7 +59,7 @@
   .swatches { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
   .swatches span { width: 14px; height: 14px; border-radius: 50%; }
 
-  .inspector { position: fixed; top: 76px; right: 24px; width: 260px; padding: 16px 18px; border-radius: 10px; background: rgba(10, 34, 48, 0.86); backdrop-filter: blur(10px); border: 1px solid var(--tide-line); transform: translateX(calc(100% + 40px)); visibility: hidden; transition: transform 260ms cubic-bezier(.2,.8,.2,1), visibility 0s 260ms; }
+  .inspector { position: fixed; top: 76px; right: 24px; width: 260px; padding: 16px 18px; border-radius: 10px; background: rgba(27, 25, 50, 0.86); backdrop-filter: blur(10px); border: 1px solid var(--tide-line); transform: translateX(calc(100% + 40px)); visibility: hidden; transition: transform 260ms cubic-bezier(.2,.8,.2,1), visibility 0s 260ms; }
   .inspector.open { transform: none; visibility: visible; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
   .inspector h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
   .inspector dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
@@ -67,7 +67,7 @@
   .inspector dd { margin: 0; text-align: right; }
   .inspector .note { margin: 12px 0 0; color: var(--mist); font-size: 13px; }
 
-  .route { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, calc(100% + 48px)); visibility: hidden; display: flex; align-items: baseline; gap: 18px; padding: 12px 20px; border-radius: 999px; background: rgba(10, 34, 48, 0.9); border: 1px solid rgba(255, 200, 87, 0.45); backdrop-filter: blur(10px); white-space: nowrap; transition: transform 300ms cubic-bezier(.2,.8,.2,1), visibility 0s 300ms; max-width: calc(100vw - 48px); }
+  .route { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, calc(100% + 48px)); visibility: hidden; display: flex; align-items: baseline; gap: 18px; padding: 12px 20px; border-radius: 999px; background: rgba(27, 25, 50, 0.9); border: 1px solid rgba(255, 200, 87, 0.45); backdrop-filter: blur(10px); white-space: nowrap; transition: transform 300ms cubic-bezier(.2,.8,.2,1), visibility 0s 300ms; max-width: calc(100vw - 48px); }
   .route.open { transform: translate(-50%, 0); visibility: visible; transition: transform 300ms cubic-bezier(.2,.8,.2,1); }
   .route b { color: var(--signal); font-weight: 600; font-size: 18px; }
   .route span { color: var(--mist); overflow: hidden; text-overflow: ellipsis; }
@@ -75,11 +75,11 @@
   .hint { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); color: var(--mist); font-size: 13px; pointer-events: none; transition: opacity 400ms; }
   .hint.stacked { left: 24px; transform: none; bottom: calc(36px + var(--legend-height, 0px)); max-width: 330px; }
   .tools { position: fixed; right: 24px; bottom: 24px; display: flex; gap: 6px; }
-  .tools button { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--tide-line); background: rgba(10, 34, 48, 0.8); cursor: pointer; color: var(--mist); }
+  .tools button { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--tide-line); background: rgba(27, 25, 50, 0.8); cursor: pointer; color: var(--mist); }
   .tools button:hover { color: var(--foam); border-color: var(--mist); }
 
   dialog { max-width: 440px; padding: 22px 26px; border-radius: 12px; border: 1px solid var(--tide-line); background: var(--abyss); color: var(--foam); }
-  dialog::backdrop { background: rgba(6, 24, 33, 0.6); }
+  dialog::backdrop { background: rgba(19, 18, 38, 0.6); }
   dialog h2 { margin: 0 0 12px; font-size: 20px; }
   dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
   dialog dt { color: var(--sonar); }
@@ -447,12 +447,12 @@ void main() {
   const layerCount = a.layers ? maxOf(a.layers) + 1 : 0;
 
   // ---------- Palette -------------------------------------------------------------------------------------------
-  const hues = ["#6ee7f0", "#f6a5c0", "#b7e36f", "#ffc857", "#a8a3ff", "#ff9e6d", "#5fd3a6", "#e7b6ff", "#7fb4ff", "#f2e27a"];
+  const hues = ["#b9a6ff", "#f6a5c0", "#b7e36f", "#ffc857", "#6ee7f0", "#ff9e6d", "#5fd3a6", "#e7b6ff", "#7fb4ff", "#f2e27a"];
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const palette = hues.map(hex);
-  const QUIET = hex("#86c5d0"), FOAM = hex("#dcebef"), SONAR = hex("#6ee7f0"), SIGNAL = hex("#ffc857"), ALARM = hex("#ff7a8a"), DIM = hex("#2a5261"), MIST = hex("#8fb1bb");
-  const heat = t => { // abyss teal to sonar to signal: influence
-    const stops = [hex("#2f6b7b"), hex("#6ee7f0"), hex("#ffc857"), hex("#fff4d6")];
+  const QUIET = hex("#a99fd6"), FOAM = hex("#e6e3f5"), SONAR = hex("#b9a6ff"), SIGNAL = hex("#ffc857"), ALARM = hex("#ff9a9a"), DIM = hex("#3a3760"), MIST = hex("#a29fbb");
+  const heat = t => { // abyss violet to sonar to signal: influence
+    const stops = [hex("#4a3f8a"), hex("#b9a6ff"), hex("#ffc857"), hex("#fff4d6")];
     const x = Math.min(0.999, Math.max(0, t)) * (stops.length - 1), i = Math.floor(x), f = x - i;
     return stops[i].map((c, k) => c + (stops[i + 1][k] - c) * f);
   };
@@ -1024,7 +1024,7 @@ void main() {
   }
 
   function drawArrows(px) {
-    ctx.fillStyle = "rgba(143,177,187,0.55)";
+    ctx.fillStyle = "rgba(162,159,187,0.55)";
     ctx.beginPath();
     for (let e = 0; e < m; e++) {
       const s = es[e], d = et[e]; if (s === d) continue;
@@ -1063,9 +1063,9 @@ void main() {
       for (let e = 0; e < m; e++) {
         const p = es[e], q = et[e]; if (p === q) continue;
         const mx = (x[p] + x[q]) / 2, my = (y[p] + y[q]) / 2, text = fmt(data.edgeWeight[e]);
-        ctx.fillStyle = "rgba(6,24,33,0.85)"; const w = ctx.measureText(text).width + 8 * px;
+        ctx.fillStyle = "rgba(19,18,38,0.85)"; const w = ctx.measureText(text).width + 8 * px;
         ctx.fillRect(mx - w / 2, my - fontSize * 0.65, w, fontSize * 1.3);
-        ctx.fillStyle = "rgba(143,177,187,0.95)"; ctx.fillText(text, mx, my);
+        ctx.fillStyle = "rgba(162,159,187,0.95)"; ctx.fillText(text, mx, my);
       }
       ctx.textAlign = "start";
     }
@@ -1077,8 +1077,8 @@ void main() {
       const important = v === selected || v === routeTo || v === hovered;
       if (!important && placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
       placed.push(box);
-      ctx.lineWidth = 3 * px; ctx.strokeStyle = "rgba(6,24,33,0.85)"; ctx.strokeText(text, tx, ty);
-      ctx.fillStyle = important ? "#ffffff" : "rgba(220,235,239,0.82)"; ctx.fillText(text, tx, ty);
+      ctx.lineWidth = 3 * px; ctx.strokeStyle = "rgba(19,18,38,0.85)"; ctx.strokeText(text, tx, ty);
+      ctx.fillStyle = important ? "#ffffff" : "rgba(230,227,245,0.82)"; ctx.fillText(text, tx, ty);
     }
   }
 
@@ -1220,7 +1220,7 @@ void main() {
     image.width = canvas.width; image.height = canvas.height;
     const g = image.getContext("2d");
     const bg = g.createRadialGradient(image.width * 0.42, image.height * 0.38, 0, image.width * 0.42, image.height * 0.38, Math.hypot(image.width, image.height) * 0.7);
-    bg.addColorStop(0, "#0e2d3d"); bg.addColorStop(1, "#061821");
+    bg.addColorStop(0, "#221f40"); bg.addColorStop(1, "#131226");
     g.fillStyle = bg; g.fillRect(0, 0, image.width, image.height);
     if (glRenderer) g.drawImage(glCanvas, 0, 0);
     g.drawImage(canvas, 0, 0);
