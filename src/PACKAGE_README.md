@@ -4,7 +4,7 @@ A graph library for .NET 11. You describe a graph in a few lines and ask it ques
 
 | Package | What it adds |
 |---|---|
-| `Net.Code.Graph` | Graphs, algorithms, implicit search, and GraphML, DOT and GML files |
+| `Net.Code.Graph` | Graphs, algorithms, implicit search, and GraphML, DOT, GML, JSON Graph Format and edge-list files |
 | `Net.Code.Graph.Visualization` | Interactive, self-contained HTML views of a graph |
 | `Net.Code.Graph.Msagl` | Layouts computed by Microsoft Automatic Graph Layout (MSAGL), and SVG drawings of them |
 | `Net.Code.Graph.Tool` | The `graph` command-line tool |
@@ -30,7 +30,7 @@ Every algorithm is an extension method that `using Net.Code.Graph;` brings into 
 
 ## See your graph
 
-The `graph` tool opens any GraphML, DOT or GML file as an interactive page with `graph view services.dot`. From code, `GraphView.ToHtml(graph)` in `Net.Code.Graph.Visualization` produces the same page. To draw a graph yourself, `graph.ComputeLayout()` in `Net.Code.Graph.Msagl` returns the position of every vertex and the route of every edge, and `ToSvg()` turns it into a picture. See [Visualization](https://github.com/jhgbrt/graph/blob/master/docs/VISUALIZATION.md) and [Layout with MSAGL](https://github.com/jhgbrt/graph/blob/master/docs/MSAGL.md).
+The `graph` tool opens any GraphML, DOT, GML or JSON Graph Format file, or an edge list, as an interactive page with `graph view services.dot`. From code, `GraphView.ToHtml(graph)` in `Net.Code.Graph.Visualization` produces the same page. To draw a graph yourself, `graph.ComputeLayout()` in `Net.Code.Graph.Msagl` returns the position of every vertex and the route of every edge, and `ToSvg()` turns it into a picture. See [Visualization](https://github.com/jhgbrt/graph/blob/master/docs/VISUALIZATION.md) and [Layout with MSAGL](https://github.com/jhgbrt/graph/blob/master/docs/MSAGL.md).
 
 ![Route between two services in graph view](https://raw.githubusercontent.com/jhgbrt/graph/master/docs/images/graph-view-route.png)
 

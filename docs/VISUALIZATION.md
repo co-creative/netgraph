@@ -6,7 +6,7 @@
 graph view city-routes.dot
 ```
 
-The command reads GraphML, DOT or GML, writes `city-routes.html` next to the input and opens it. [city-routes.dot](graph-theory/dot/city-routes.dot), the rail network of the course, is a good file to start with. The page is one self-contained file: it needs no network access, no installation and no server, so you can attach it to a ticket or open it on another machine.
+The command reads GraphML, DOT, GML, JSON Graph Format or an edge list, writes `city-routes.html` next to the input and opens it. [city-routes.dot](graph-theory/dot/city-routes.dot), the rail network of the course, is a good file to start with. The page is one self-contained file: it needs no network access, no installation and no server, so you can attach it to a ticket or open it on another machine.
 
 ![A route between two services, drawn over the shortest-path tree of the selected vertex](images/graph-view-route.png)
 

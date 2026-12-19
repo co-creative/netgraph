@@ -43,7 +43,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 | [Measurements](MEASUREMENTS.md) | Degrees, eccentricity, radius, diameter, edge and vertex connectivity. |
 | [Ranking](RANKING.md) | PageRank, closeness and betweenness centrality. |
 | [Checking results](CHECKING_RESULTS.md) | Certificates: checking an answer against the graph with `Verify`, and what each check proves. |
-| [Reading and writing files](FILES.md) | Reading, writing and converting GraphML, DOT and GML. |
+| [Reading and writing files](FILES.md) | Reading, writing and converting GraphML, DOT, GML, JSON Graph Format and edge lists. |
 | [Communities](COMMUNITIES.md) | Leiden, Louvain and label propagation, and the modularity of a partition. |
 | [GraphML](GRAPHML.md) | Reading and writing GraphML files. |
 | [Graphviz DOT](GRAPHVIZ.md) | Writing graphs as Graphviz DOT. |

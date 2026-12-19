@@ -12,7 +12,7 @@ Current baseline:
 
 Primary inspiration is QuikGraph behavior, not QuikGraph internal structure.
 
-Two projects support the tool and the website without being packages of their own. `src/Net.Code.Graph.Formats` reads GraphML, DOT and GML text into a graph with string vertices and attributed edges; it is internal, not packaged, and ships inside the `graph` tool package, until a public reader API replaces it (checklist item P21.5). `src/Net.Code.Graph.Playground` is a Blazor WebAssembly app that runs the library in the browser on the documentation site; it reads text through the same `Formats` project as `graph view`, so both agree on formats and weight defaults, and `.github/workflows/pages.yml` publishes it under `/playground/`.
+Two projects build the website without being packages of their own: `src/Net.Code.Graph.Site`, the site builder, and `src/Net.Code.Graph.Playground`. The formats are read by the public `GraphReader` of the core package, which replaced the internal `src/Net.Code.Graph.Formats` project (checklist item P21.5). `src/Net.Code.Graph.Playground` is a Blazor WebAssembly app that runs the library in the browser on the documentation site; it reads text through the same `GraphReader` as `graph view`, so both agree on formats and weight defaults, and `.github/workflows/pages.yml` publishes it under `/playground/`.
 
 The `graph` tool has one command tree. `GraphCommandLine` builds it, with one builder per command group (`Generate`, `Reachability`, `Trees`, `Cliques`, `Heuristics`, `View`), and every option is an explicit `Option<T>` with its name, default and description. Help, shell completion and the tests of the command surface read this tree; each action calls a `CommandRuntime` method in `GraphCli`, which does the work and returns the exit code. `GraphCli.RunAsync` parses the arguments, keeps the exit codes of 1.0.0 (129 for help and unknown options, 1 for other command-line errors) and links Ctrl+C with the caller's cancellation token. `CliSurface.1.0.0.json` in the unit tests is the frozen 1.0.0 surface: the tree must keep every command, option and default in it.
 
@@ -46,7 +46,7 @@ Examples: traversal, shortest paths, topological sort, components, minimum spann
 4. `Serialization`
 Purpose: import/export adapters that depend on abstractions, not concrete internals.
 
-GraphML, DOT and GML are read and written by the core package (ADR 0008). Layout is not serialization: the optional `Net.Code.Graph.Msagl` package computes layouts with MSAGL and writes them as SVG.
+GraphML, DOT, GML, JSON Graph Format and CSV or TSV edge lists are read and written by the core package (ADR 0008; the last two since the `add-graph-adapters` change). Layout is not serialization: the optional `Net.Code.Graph.Msagl` package computes layouts with MSAGL and writes them as SVG.
 
 5. `Facade`
 Purpose: discoverable, task-oriented user entry points.

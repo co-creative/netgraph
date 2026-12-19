@@ -75,12 +75,14 @@ This page explains the terms of graph theory used on this site, each with a link
 | DOT | The graph description language of Graphviz. |
 | GML | Graph Modelling Language, a text format for graphs. |
 | GraphML | An XML format for graphs. |
+| JGF | JSON Graph Format, a JSON format for graphs; see [Reading and writing files](FILES.md#json-graph-format). |
 | JSON | JavaScript Object Notation. |
 | LCA | Lowest common ancestor. |
 | LLM | Large language model, the kind of model behind coding agents. |
 | MCP | Model Context Protocol, the protocol coding agents use to call local tools. |
 | MDS | Multidimensional scaling: placing points so that their distances follow given distances. |
 | MSAGL | Microsoft Automatic Graph Layout, a graph layout library; see [Layout with MSAGL](MSAGL.md). |
+| RFC | Request for Comments, a numbered Internet standard; RFC 4180 describes CSV files. |
 | SSSP | Single-source shortest paths: the shortest paths from one vertex to all others. |
 | SVG | Scalable Vector Graphics, an XML format for drawings. |
 | TSP | Traveling salesman problem: the shortest closed tour through every vertex. |

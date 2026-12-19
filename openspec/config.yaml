@@ -3,7 +3,7 @@ schema: spec-driven
 # Project context, shown to agents when they create change artifacts.
 context: |
   Net.Code.Graph: a modern .NET graph library (net11.0, C# latest, nullable), released as 1.0.0 on nuget.org.
-  Packages: Net.Code.Graph (core graph types, algorithms, GraphML/DOT/GML formats), Net.Code.Graph.Visualization,
+  Packages: Net.Code.Graph (core graph types, algorithms, GraphML/DOT/GML/JSON Graph Format/edge-list formats), Net.Code.Graph.Visualization,
   Net.Code.Graph.Msagl, and the `graph` .NET tool (System.CommandLine 3.0.0). Docs site built from docs/ by src/Net.Code.Graph.Site,
   with a Blazor WebAssembly playground (src/Net.Code.Graph.Playground). Tests: xUnit in src/Net.Code.Graph.UnitTests,
   benchmarks in src/Net.Code.Graph.Benchmarks. QuikGraph is a behavioural reference and test oracle, not a template.

@@ -212,7 +212,7 @@ var dot = DotSerializer.WriteDirected(
     });
 ```
 
-See [Graphviz DOT](GRAPHVIZ.md), and [Reading and writing files](FILES.md) to read DOT and GML.
+See [Graphviz DOT](GRAPHVIZ.md), and [Reading and writing files](FILES.md) to read DOT, GML, JSON Graph Format and edge lists.
 
 ## Show a graph
 
@@ -242,7 +242,7 @@ record Road(string Source, string Target, int Km) : IEdge<string>;
 
 ## Use the graph tool
 
-The `graph` tool runs the same algorithms on GraphML, DOT and GML files. Download [route-map.dot](graph-theory/dot/route-map.dot), a small graph of weighted routes, and try:
+The `graph` tool runs the same algorithms on GraphML, DOT, GML and JSON Graph Format files and edge lists. Download [route-map.dot](graph-theory/dot/route-map.dot), a small graph of weighted routes, and try:
 
 ```bash
 graph inspect --input route-map.dot

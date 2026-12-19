@@ -8,7 +8,7 @@ This page describes the graph types of Net.Code.Graph and the rules they follow:
 |---|---|---|
 | `Net.Code.Graph` | `Net.Code.Graph` | Graph types and interfaces, every algorithm as an extension method, implicit search (`Search`). |
 | | `Net.Code.Graph.Algorithms.*` | The result types of the algorithms. |
-| | `Net.Code.Graph.Serialization` | Reading and writing GraphML, DOT and GML files (`GraphReader`, `GraphWriter`), with the serializers per format in `.GraphMl`, `.Dot` and `.Gml`. |
+| | `Net.Code.Graph.Serialization` | Reading and writing GraphML, DOT, GML and JSON Graph Format files and edge lists (`GraphReader`, `GraphWriter`), with the serializers per format in `.GraphMl`, `.Dot` and `.Gml`. |
 | `Net.Code.Graph.Visualization` | `Net.Code.Graph.Visualization` | The interactive HTML graph view. |
 | `Net.Code.Graph.Msagl` | `Net.Code.Graph.Msagl` | [Layouts computed by Microsoft Automatic Graph Layout (MSAGL)](MSAGL.md): vertex positions, edge routes and Scalable Vector Graphics (SVG). |
 

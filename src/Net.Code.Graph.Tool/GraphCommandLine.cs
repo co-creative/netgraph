@@ -129,7 +129,7 @@ internal static partial class GraphCommandLine
         var vertexLabelKey = Optional<string>("--vertex-label-key");
         var edgeLabelKey = Optional<string>("--edge-label-key");
         var json = JsonFlag();
-        var command = new Command("convert", "Convert a graph to GraphML, DOT, GML, JSON Graph Format or a CSV edge list, keeping its attributes.")
+        var command = new Command("convert", "Convert a graph to GraphML, DOT, GML, JSON Graph Format or a CSV edge list, keeping every attribute the target format can hold.")
         {
             input, to, output, verticesOutput, graphName, vertexLabelKey, edgeLabelKey, json,
         };
