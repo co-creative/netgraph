@@ -87,6 +87,14 @@ test reads these keys, which is more robust than matching course links.
 - **Communities.** The rule chooses Leiden, which refines Louvain's communities so each is connected; label
   propagation is rejected because it does not maximize modularity and depends on the seed.
 
+- **Playground follows the advisor.** Questions with several candidates run what the advisor chooses, and the line
+  under the answer names it with the first reason: a shortest path uses Bellman–Ford when a weight is negative (it
+  used to report Dijkstra's error), matching uses Hopcroft–Karp on a bipartite graph, the spanning tree uses Prim on a
+  dense graph, and communities use Leiden instead of Louvain. A shortest path that counts steps has no weights to
+  decide on and shows no reason line, nor do questions with one candidate. On an undirected graph a negative edge is a
+  negative cycle, which the answer says instead of running anything. The question list takes keys, titles, inputs and
+  the directed-only flag from the catalogue; the graph view of each answer stays in the playground.
+
 ## Risks / Trade-offs
 
 - [Catalogue drift as features land] → the consistency test fails on any unknown command, ask key or broken link.

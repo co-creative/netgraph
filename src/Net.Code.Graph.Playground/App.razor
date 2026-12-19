@@ -95,6 +95,11 @@
 
                 <output class="answer" aria-live="polite">@_result?.Answer</output>
 
+                @if (_result?.Reason is { } reason)
+                {
+                    <p class="reason">@reason</p>
+                }
+
                 @if (_result?.Verdict is { } verdict)
                 {
                     <p class="verdict @(verdict.IsValid ? "valid" : "invalid")" title="@(verdict.Detail ?? "A separate checker confirmed this answer against the graph.")">

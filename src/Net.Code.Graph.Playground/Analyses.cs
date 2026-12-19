@@ -5,6 +5,7 @@ using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Algorithms.Structure;
 using Net.Code.Graph.Algorithms.Verification;
 using Net.Code.Graph.Serialization;
+using Net.Code.Graph.Tool.Catalog;
 
 namespace Net.Code.Graph.Playground;
 
@@ -42,7 +43,11 @@ internal sealed record Analysis(string Key, string Title, AnalysisInput Input, s
 /// <param name="From">The start vertex the answer used, if any.</param>
 /// <param name="To">The end vertex the answer used, if any.</param>
 /// <param name="Verdict">What the checker of the answer found, or <see langword="null"/> when the answer has no checker.</param>
-internal sealed record AnalysisResult(string Answer, string CSharp, string Cli, string View, string? From, string? To, AnalysisVerdict? Verdict = null);
+/// <param name="Reason">
+/// The algorithm the answer used and the advisor's first reason for it, such as <c>Bellman–Ford: An edge has a negative
+/// 'weight', …</c>; <see langword="null"/> when the question has one algorithm.
+/// </param>
+internal sealed record AnalysisResult(string Answer, string CSharp, string Cli, string View, string? From, string? To, AnalysisVerdict? Verdict = null, string? Reason = null);
 
 /// <summary>What the checker of an answer found: whether its certificate holds and what it proves.</summary>
 /// <param name="IsValid">Whether the certificate holds.</param>
@@ -63,27 +68,61 @@ internal sealed record AnalysisVerdict(bool IsValid, string Claim, string? Detai
 
 /// <summary>
 /// The questions the playground answers, each computed with Net.Code.Graph and written out as the C# and the
-/// <c>graph</c> command that give the same answer.
+/// <c>graph</c> command that give the same answer. Keys, titles, inputs and the graphs a question applies to come from
+/// the question catalogue; where a question has several algorithms, the advisor chooses as <c>graph solve</c> does.
 /// </summary>
 internal static class Analyses
 {
-    /// <summary>Gets every analysis, in the order the playground lists them.</summary>
-    public static IReadOnlyList<Analysis> All { get; } =
+    /// <summary>The playground's questions by ask key, in the order it lists them, with the graph view of each answer.</summary>
+    private static readonly (string Ask, string View)[] Views =
     [
-        new("path", "Shortest path", AnalysisInput.FromTo, "structure"),
-        new("routes", "Alternative routes", AnalysisInput.FromTo, "structure"),
-        new("bfs", "Breadth-first order", AnalysisInput.From, "structure"),
-        new("dfs", "Depth-first order", AnalysisInput.From, "structure"),
-        new("order", "Topological order", AnalysisInput.None, "layers", DirectedOnly: true),
-        new("components", "Connected components", AnalysisInput.None, "components"),
-        new("cycles", "Cycles (strong components)", AnalysisInput.None, "cycles", DirectedOnly: true),
-        new("weak", "Cut vertices and bridges", AnalysisInput.None, "weak"),
-        new("tree", "Minimum spanning tree", AnalysisInput.None, "tree"),
-        new("matching", "Maximal matching", AnalysisInput.None, "structure"),
-        new("rank", "PageRank", AnalysisInput.None, "influence"),
-        new("coloring", "Coloring", AnalysisInput.None, "coloring"),
-        new("communities", "Communities", AnalysisInput.None, "communities"),
+        ("path", "structure"),
+        ("routes", "structure"),
+        ("bfs", "structure"),
+        ("dfs", "structure"),
+        ("order", "layers"),
+        ("components", "components"),
+        ("cycles", "cycles"),
+        ("weak", "weak"),
+        ("tree", "tree"),
+        ("matching", "structure"),
+        ("rank", "influence"),
+        ("coloring", "coloring"),
+        ("communities", "communities"),
     ];
+
+    /// <summary>The names the reason line gives the algorithms the advisor chooses between.</summary>
+    private static readonly Dictionary<string, string> AlgorithmNames = new(StringComparer.Ordinal)
+    {
+        ["dijkstra"] = "Dijkstra",
+        ["bellman-ford"] = "Bellman–Ford",
+        ["astar"] = "A*",
+        ["bidirectional"] = "Bidirectional search",
+        ["breadth-first"] = "Breadth-first search",
+        ["weak-components"] = "Weak components",
+        ["cut-vertices"] = "Cut vertices",
+        ["kruskal"] = "Kruskal",
+        ["prim"] = "Prim",
+        ["hopcroft-karp"] = "Hopcroft–Karp",
+        ["greedy-maximal"] = "Greedy maximal matching",
+        ["leiden"] = "Leiden",
+    };
+
+    /// <summary>Gets every analysis, in the order the playground lists them, named as the catalogue names its question.</summary>
+    public static IReadOnlyList<Analysis> All { get; } = [.. Views.Select(view => FromCatalogue(view.Ask, view.View))];
+
+    private static Analysis FromCatalogue(string ask, string view)
+    {
+        var question = QuestionCatalog.Default.FindByPlaygroundAsk(ask)
+            ?? throw new InvalidOperationException($"The question catalogue has no question with the playground key '{ask}'.");
+        var input = question.Inputs.Count(input => input.Required && input.Kind == "vertex") switch
+        {
+            0 => AnalysisInput.None,
+            1 => AnalysisInput.From,
+            _ => AnalysisInput.FromTo,
+        };
+        return new(ask, question.Title, input, view, DirectedOnly: question.AppliesTo == "directed");
+    }
 
     /// <summary>Gets the analysis the playground opens with.</summary>
     public static Analysis Default => All[0];
@@ -133,9 +172,11 @@ internal static class Analyses
         var context = new Context(document, graph.WeightKey, graph.FileName);
         try
         {
+            var advice = Advise(analysis, context);
+            var algorithm = advice?.Choice.Algorithm;
             var (answer, csharp, cli, verdict) = analysis.Key switch
             {
-                "path" => ShortestPath(context, from!, to!),
+                "path" => ShortestPath(context, from!, to!, algorithm),
                 "routes" => AlternativeRoutes(context, from!, to!),
                 "bfs" => Traversal(context, from!, breadthFirst: true),
                 "dfs" => Traversal(context, from!, breadthFirst: false),
@@ -143,14 +184,15 @@ internal static class Analyses
                 "components" => Components(context),
                 "cycles" => Cycles(context),
                 "weak" => WeakPoints(context),
-                "tree" => SpanningTree(context),
-                "matching" => Matching(context),
+                "tree" => SpanningTree(context, algorithm!),
+                "matching" => Matching(context, algorithm!),
                 "rank" => PageRank(context),
                 "coloring" => Coloring(context),
                 "communities" => Communities(context),
                 _ => throw new ArgumentOutOfRangeException(nameof(analysis), analysis.Key, "Unknown analysis."),
             };
-            return new(answer, csharp, cli, analysis.View, from, to, verdict);
+            var why = advice is null ? null : $"{AlgorithmNames[advice.Choice.Algorithm]}: {advice.Reasons[0]}";
+            return new(answer, csharp, cli, analysis.View, from, to, verdict, why);
         }
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
         {
@@ -158,8 +200,28 @@ internal static class Analyses
         }
     }
 
-    private static (string, string, string, AnalysisVerdict?) ShortestPath(Context context, string from, string to)
+    /// <summary>
+    /// The advisor's choice for a question with several algorithms, as <c>graph solve</c> makes it; <see langword="null"/>
+    /// for a question with one, and for a shortest path that counts steps, which has no weights to decide on.
+    /// </summary>
+    private static Advice? Advise(Analysis analysis, Context context)
     {
+        var question = QuestionCatalog.Default.FindByPlaygroundAsk(analysis.Key)!;
+        if (question.Candidates.Count < 2 || (analysis.Key == "path" && context.WeightKey is null))
+        {
+            return null;
+        }
+
+        return AlgorithmAdvisor.Advise(question, new GraphFacts(context.Document, context.WeightKey ?? GraphDocument.WeightAttribute));
+    }
+
+    private static (string, string, string, AnalysisVerdict?) ShortestPath(Context context, string from, string to, string? algorithm)
+    {
+        if (algorithm == "bellman-ford")
+        {
+            return BellmanFord(context, from, to);
+        }
+
         var document = context.Document;
         var key = context.WeightKey;
         var (path, verdict) = (document.IsDirected, key) switch
@@ -191,14 +253,43 @@ internal static class Analyses
             var path = graph.ShortestPath({Literal(from)}, {Literal(to)}{weight});
             Console.WriteLine(path?.ToString() ?? "No path");
             """);
-        var weightOption = key is null || key == GraphDocument.WeightAttribute ? string.Empty : $" --weight-key {Quote(key)}";
-        return (answer, code, context.Cli("run shortest-path", $"--source {Quote(from)} --target {Quote(to)}{weightOption}"), verdict);
+        return (answer, code, context.Cli("run shortest-path", $"--source {Quote(from)} --target {Quote(to)}{WeightOption(key)}"), verdict);
     }
 
     /// <summary>
+    /// A shortest path on a graph with a negative weight. On an undirected graph such an edge is itself a negative
+    /// cycle, because walking it back and forth lowers the cost without end.
+    /// </summary>
+    private static (string, string, string, AnalysisVerdict?) BellmanFord(Context context, string from, string to)
+    {
+        var cli = context.Cli("run shortest-path", $"--source {Quote(from)} --target {Quote(to)}{WeightOption(context.WeightKey)} --algorithm bellman-ford");
+        if (!context.Document.IsDirected)
+        {
+            return ("There is no shortest path: an undirected edge with a negative weight is a negative cycle, which lowers the cost each time it is walked back and forth.", string.Empty, cli, null);
+        }
+
+        var graph = context.Document.DirectedGraph!;
+        var result = graph.BellmanFord(from, context.Weight);
+        var answer = result.HasNegativeCycle
+            ? $"There is no shortest path: the negative cycle {string.Join(" -> ", result.NegativeCycle.Select(edge => edge.Source).Append(result.NegativeCycle[0].Source))} lowers the cost each time it is walked."
+            : result.Paths.TryGetPath(to, out var path)
+                ? path.ToString()
+                : $"There is no path from {from} to {to} along the edge directions.";
+        var code = context.Code(CodeShape.AsRead, $"""
+            var result = graph.BellmanFord({Literal(from)}, link => link.Weight);
+            Console.WriteLine(result.HasNegativeCycle
+                ? "Negative cycle " + string.Join(" -> ", result.NegativeCycle.Select(edge => edge.Source))
+                : result.Paths.TryGetPath({Literal(to)}, out var path) ? path.ToString() : "No path");
+            """);
+        return (answer, code, cli, AnalysisVerdict.Of(result.Verify(graph, context.Weight)));
+    }
+
+    private static string WeightOption(string? key) =>
+        key is null || key == GraphDocument.WeightAttribute ? string.Empty : $" --weight-key {Quote(key)}";
+
+    /// <summary>
     /// The verdict on a path from an early-stopped search: a full run from the source is the certificate, its checker
-    /// proves it, and the path must agree with the certified distance to the target. When the full run fails, such as
-    /// on a negative weight beyond the target, the path keeps its answer and is not verified.
+    /// proves it, and the path must agree with the certified distance to the target.
     /// </summary>
     private static (object? Path, AnalysisVerdict Verdict) Certified<TEdge, TCost>(
         GraphPath<string, TEdge, TCost>? path,
@@ -208,16 +299,7 @@ internal static class Analyses
         where TEdge : IEdge<string>
         where TCost : struct, INumber<TCost>
     {
-        ShortestPathResult<string, TEdge, TCost> full;
-        try
-        {
-            full = runFull();
-        }
-        catch (ArgumentException exception)
-        {
-            return (path, new AnalysisVerdict(IsValid: false, "unverifiable", Clean(exception)));
-        }
-
+        var full = runFull();
         var verdict = AnalysisVerdict.Of(verify(full));
         var reached = full.TryGetDistance(to, out var distance);
         string? disagreement = (path, reached) switch
@@ -258,8 +340,7 @@ internal static class Analyses
                 Console.WriteLine(route);
             }
             """);
-        var weightOption = key is null || key == GraphDocument.WeightAttribute ? string.Empty : $" --weight-key {Quote(key)}";
-        return (answer, code, context.Cli("run k-shortest-paths", $"--source {Quote(from)} --target {Quote(to)} --k {RouteCount.ToString(CultureInfo.InvariantCulture)}{weightOption}"), null);
+        return (answer, code, context.Cli("run k-shortest-paths", $"--source {Quote(from)} --target {Quote(to)} --k {RouteCount.ToString(CultureInfo.InvariantCulture)}{WeightOption(key)}"), null);
     }
 
     private static (string, string, string, AnalysisVerdict?) Traversal(Context context, string from, bool breadthFirst)
@@ -351,9 +432,12 @@ internal static class Analyses
         return (answer, code, context.Cli("run cut-vertices") + Environment.NewLine + context.Cli("run bridges"), null);
     }
 
-    private static (string, string, string, AnalysisVerdict?) SpanningTree(Context context)
+    private static (string, string, string, AnalysisVerdict?) SpanningTree(Context context, string algorithm)
     {
-        var forest = context.Undirected.KruskalMinimumSpanningForest(context.UndirectedWeight);
+        var prim = algorithm == "prim";
+        var forest = prim
+            ? context.Undirected.PrimMinimumSpanningForest(context.UndirectedWeight)
+            : context.Undirected.KruskalMinimumSpanningForest(context.UndirectedWeight);
         var edges = string.Join(", ", forest.Edges.Select(edge => context.WeightKey is null
             ? $"{edge.Source} -- {edge.Target}"
             : $"{edge.Source} -- {edge.Target} ({Number(context.UndirectedWeight(edge))})"));
@@ -361,7 +445,7 @@ internal static class Analyses
         var answer = $"{kind}, total weight {Number(forest.TotalWeight)}: {edges}";
         var weight = context.WeightKey is null ? "_ => 1" : "link => link.Weight";
         var code = context.Code(CodeShape.Undirected, $$$"""
-            var tree = graph.KruskalMinimumSpanningForest({{{weight}}});
+            var tree = graph.{{{(prim ? "Prim" : "Kruskal")}}}MinimumSpanningForest({{{weight}}});
             Console.WriteLine($"Total weight {tree.TotalWeight}");
             foreach (var edge in tree.Edges)
             {
@@ -375,20 +459,27 @@ internal static class Analyses
             AnalysisVerdict.Of(forest.Verify(context.Undirected, context.UndirectedWeight)));
     }
 
-    private static (string, string, string, AnalysisVerdict?) Matching(Context context)
+    private static (string, string, string, AnalysisVerdict?) Matching(Context context, string algorithm)
     {
-        var matching = context.Undirected.GreedyMaximalMatching();
+        var maximum = algorithm == "hopcroft-karp";
+        var matching = maximum
+            ? context.Undirected.HopcroftKarpMaximumBipartiteMatching(context.Undirected.Bipartition().Left.ToHashSet(StringComparer.Ordinal).Contains)
+            : context.Undirected.GreedyMaximalMatching();
         var answer = matching.Size == 0
             ? "The graph has no edges to match."
             : $"{Count(matching.Size, "pair", "pairs")}: {string.Join(", ", matching.Edges.Select(edge => $"{edge.Source} -- {edge.Target}"))}";
-        var code = context.Code(CodeShape.Undirected, """
-            var matching = graph.GreedyMaximalMatching();
+        var call = maximum
+            ? "graph.HopcroftKarpMaximumBipartiteMatching(graph.Bipartition().Left.Contains)"
+            : "graph.GreedyMaximalMatching()";
+        var code = context.Code(CodeShape.Undirected, $$"""
+            var matching = {{call}};
             foreach (var pair in matching.Edges)
             {
                 Console.WriteLine($"{pair.Source} -- {pair.Target}");
             }
             """);
-        return (answer, code, context.Cli("run maximal-matching"), AnalysisVerdict.Of(matching.Verify(context.Undirected)));
+        var cli = context.Cli(maximum ? "run bipartite-matching" : "run maximal-matching");
+        return (answer, code, cli, AnalysisVerdict.Of(matching.Verify(context.Undirected)));
     }
 
     private static (string, string, string, AnalysisVerdict?) PageRank(Context context)
@@ -426,21 +517,21 @@ internal static class Analyses
 
     private static (string, string, string, AnalysisVerdict?) Communities(Context context)
     {
-        var communities = context.Undirected.Louvain(context.UndirectedWeight);
+        var communities = context.Undirected.Leiden(context.UndirectedWeight);
         var groups = context.InReadingOrder(communities.Communities).Select(Set);
         var modularity = communities.Modularity.ToString("0.000", CultureInfo.InvariantCulture);
         var answer = $"{Count(communities.Count, "community", "communities")}, modularity {modularity}: {string.Join(" ", groups)}";
         var weight = context.WeightKey is null ? string.Empty : "link => link.Weight";
         var code = context.Code(CodeShape.Undirected, $$"""
-            var communities = graph.Louvain({{weight}});
+            var communities = graph.Leiden({{weight}});
             Console.WriteLine($"Modularity {communities.Modularity:0.000}");
             foreach (var community in communities.Communities)
             {
                 Console.WriteLine(string.Join(", ", community));
             }
             """);
-        var weightOption = context.WeightKey is null ? string.Empty : $"--weight-key {Quote(context.WeightKey)}";
-        return (answer, code, context.Cli("run communities", weightOption), null);
+        var weightOption = context.WeightKey is null ? string.Empty : $" --weight-key {Quote(context.WeightKey)}";
+        return (answer, code, context.Cli("run communities", "--algorithm leiden" + weightOption), null);
     }
 
     private static string Set(IReadOnlyList<string> vertices) => "{" + string.Join(", ", vertices) + "}";

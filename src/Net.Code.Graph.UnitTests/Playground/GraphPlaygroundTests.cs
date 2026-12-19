@@ -89,12 +89,88 @@ public sealed class GraphPlaygroundTests
         Assert.Equal("There is no path from B to A along the edge directions.", Ask("digraph G { A -> B; C; }", "path", "B", "A").Answer);
 
     [Fact]
-    public void Shortest_path_explains_negative_weights_instead_of_throwing()
+    public void Shortest_path_with_a_negative_weight_uses_Bellman_Ford_and_says_why()
     {
         var result = Ask("digraph G { A -> B [weight=-1]; }", "path", "A", "B");
 
-        Assert.Equal("Edge weights must be non-negative.", result.Answer);
+        Assert.Equal("A -> B (cost -1)", result.Answer);
+        Assert.StartsWith("Bellman–Ford: An edge has a negative 'weight'", result.Reason, StringComparison.Ordinal);
+        Assert.Equal("graph run shortest-path --input graph.dot --source A --target B --algorithm bellman-ford", result.Cli);
+        Assert.Contains("graph.BellmanFord(\"A\", link => link.Weight)", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("verified: optimal", result.Verdict!.Label);
+    }
+
+    [Fact]
+    public void Shortest_path_reports_a_negative_cycle()
+    {
+        var result = Ask("digraph G { A -> B [weight=1]; B -> A [weight=-2]; B -> C [weight=1]; }", "path", "A", "C");
+
+        Assert.StartsWith("There is no shortest path: the negative cycle ", result.Answer, StringComparison.Ordinal);
+        Assert.Contains("A -> B -> A", result.Answer, StringComparison.Ordinal);
+        Assert.True(result.Verdict!.IsValid);
+    }
+
+    [Fact]
+    public void Shortest_path_on_an_undirected_graph_with_a_negative_weight_explains_the_cycle()
+    {
+        var result = Ask("graph G { A -- B [weight=-1]; }", "path", "A", "B");
+
+        Assert.Contains("negative cycle", result.Answer, StringComparison.Ordinal);
         Assert.Empty(result.CSharp);
+        Assert.StartsWith("Bellman–Ford: ", result.Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Shortest_path_with_non_negative_weights_names_Dijkstra()
+    {
+        Assert.StartsWith("Dijkstra: No edge has a negative 'weight'", Ask(WeightedDot, "path", "A", "C").Reason, StringComparison.Ordinal);
+        Assert.Null(Ask("digraph G { A -> B; }", "path", "A", "B").Reason);
+    }
+
+    [Fact]
+    public void Matching_is_maximum_on_a_bipartite_graph_and_maximal_otherwise()
+    {
+        var bipartite = Ask("graph G { U1 -- V1; U1 -- V2; U2 -- V1; }", "matching");
+        var triangle = Ask("graph G { A -- B; B -- C; C -- A; }", "matching");
+
+        Assert.Equal("2 pairs: U1 -- V2, U2 -- V1", bipartite.Answer);
+        Assert.StartsWith("Hopcroft–Karp: The graph is bipartite", bipartite.Reason, StringComparison.Ordinal);
+        Assert.Equal("verified: optimal", bipartite.Verdict!.Label);
+        Assert.Equal("graph run bipartite-matching --input graph.dot", bipartite.Cli);
+        Assert.StartsWith("Greedy maximal matching: The graph is not bipartite", triangle.Reason, StringComparison.Ordinal);
+        Assert.Equal("graph run maximal-matching --input graph.dot", triangle.Cli);
+    }
+
+    [Fact]
+    public void A_dense_graph_gets_Prim_and_a_sparse_one_Kruskal()
+    {
+        var dense = Ask("graph G { A -- B; A -- C; B -- C; A -- B; B -- C; A -- C; }", "tree");
+        var sparse = Ask("graph G { A -- B; B -- C; }", "tree");
+
+        Assert.StartsWith("Prim: ", dense.Reason, StringComparison.Ordinal);
+        Assert.Contains("graph.PrimMinimumSpanningForest(", dense.CSharp, StringComparison.Ordinal);
+        Assert.StartsWith("Kruskal: ", sparse.Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Questions_with_one_algorithm_have_no_reason_line()
+    {
+        Assert.Null(Ask(WeightedDot, "order").Reason);
+        Assert.Null(Ask(WeightedDot, "rank").Reason);
+    }
+
+    [Fact]
+    public void Questions_take_their_keys_titles_and_inputs_from_the_catalogue()
+    {
+        Assert.All(Analyses.All, analysis =>
+        {
+            var question = Net.Code.Graph.Tool.Catalog.QuestionCatalog.Default.FindByPlaygroundAsk(analysis.Key)!;
+            Assert.Equal(question.Title, analysis.Title);
+            Assert.Equal(question.AppliesTo == "directed", analysis.DirectedOnly);
+        });
+        Assert.Equal(AnalysisInput.FromTo, Analyses.Find("path")!.Input);
+        Assert.Equal(AnalysisInput.From, Analyses.Find("bfs")!.Input);
+        Assert.Equal(AnalysisInput.None, Analyses.Find("order")!.Input);
     }
 
     [Fact]
@@ -246,8 +322,9 @@ public sealed class GraphPlaygroundTests
 
         Assert.Equal("2 communities, modularity 0.357: {a, b, c} {d, e, f}", result.Answer);
         Assert.Equal("communities", result.View);
-        Assert.Contains("graph.Louvain()", result.CSharp, StringComparison.Ordinal);
-        Assert.Equal("graph run communities --input graph.dot", result.Cli);
+        Assert.Contains("graph.Leiden()", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("graph run communities --input graph.dot --algorithm leiden", result.Cli);
+        Assert.StartsWith("Leiden: ", result.Reason, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -257,8 +334,8 @@ public sealed class GraphPlaygroundTests
 
         Assert.StartsWith("2 communities", result.Answer, StringComparison.Ordinal);
         Assert.EndsWith("{a, b} {c, d}", result.Answer, StringComparison.Ordinal);
-        Assert.Contains("graph.Louvain(link => link.Weight)", result.CSharp, StringComparison.Ordinal);
-        Assert.Equal("graph run communities --input graph.dot --weight-key weight", result.Cli);
+        Assert.Contains("graph.Leiden(link => link.Weight)", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("graph run communities --input graph.dot --algorithm leiden --weight-key weight", result.Cli);
     }
 
     [Fact]
@@ -324,15 +401,13 @@ public sealed class GraphPlaygroundTests
     }
 
     [Fact]
-    public void A_negative_weight_beyond_the_target_keeps_the_answer_without_a_verified_badge()
+    public void A_negative_weight_beyond_the_target_is_verified_by_Bellman_Ford()
     {
         var result = Ask("digraph G { A -> B [weight=1]; B -> C [weight=-1]; }", "path", "A", "B");
 
         Assert.Equal("A -> B (cost 1)", result.Answer);
         Assert.NotEmpty(result.CSharp);
-        Assert.False(result.Verdict!.IsValid);
-        Assert.Equal("not verified", result.Verdict.Label);
-        Assert.NotNull(result.Verdict.Detail);
+        Assert.Equal("verified: optimal", result.Verdict!.Label);
     }
 
     [Fact]

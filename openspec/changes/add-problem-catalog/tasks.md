@@ -15,7 +15,7 @@
 
 ## 3. Playground
 
-- [ ] 3.1 Embed the catalogue and link the advisor sources; `Analyses` reads keys and titles from it; reason line
+- [x] 3.1 Embed the catalogue and link the advisor sources; `Analyses` reads keys and titles from it; reason line
   under the answer (tests in the playground logic classes)
 
 ## 4. Docs and finish
