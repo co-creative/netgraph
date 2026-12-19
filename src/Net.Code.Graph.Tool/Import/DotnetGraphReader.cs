@@ -35,6 +35,19 @@ internal sealed partial class DotnetGraphReader
 
     private static readonly string[] ProjectExtensions = [".csproj", ".fsproj", ".vbproj"];
 
+    /// <summary>
+    /// The <c>OutputType</c> and <c>IsPackable</c> an SDK gives a project that doesn't set them, where they are known;
+    /// a project of another SDK, or with a value not listed here, has no such attribute.
+    /// </summary>
+    private static readonly Dictionary<string, (string? OutputType, string? IsPackable)> SdkDefaults = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Microsoft.NET.Sdk"] = ("Library", "true"),
+        ["Microsoft.NET.Sdk.Razor"] = ("Library", "true"),
+        ["Microsoft.NET.Sdk.Web"] = ("Exe", null),
+        ["Microsoft.NET.Sdk.BlazorWebAssembly"] = ("Exe", null),
+        ["Microsoft.NET.Sdk.Worker"] = ("Exe", null),
+    };
+
     private readonly string _baseDirectory;
     private readonly List<ImportWarning> _warnings = [];
     private readonly Dictionary<string, MsBuildFile?> _files = new(StringComparer.OrdinalIgnoreCase);
@@ -135,10 +148,12 @@ internal sealed partial class DotnetGraphReader
 
         var packageReferences = project.Items("PackageReference").ToArray();
         node.TargetFrameworks = Property(project, properties, "TargetFrameworks", report: false) ?? Property(project, properties, "TargetFramework");
-        node.OutputType = Property(project, properties, "OutputType", fallback: "Library");
+        var sdk = ((string?)project.Root.Attribute("Sdk"))?.Split('/')[0].Trim();
+        var (defaultOutputType, defaultIsPackable) = SdkDefaults.GetValueOrDefault(sdk ?? string.Empty);
+        node.OutputType = Property(project, properties, "OutputType", fallback: defaultOutputType);
         node.IsTest = string.Equals(Property(project, properties, "IsTestProject", report: false), "true", StringComparison.OrdinalIgnoreCase)
             || packageReferences.Any(item => item.Includes.Contains("Microsoft.NET.Test.Sdk", StringComparer.OrdinalIgnoreCase));
-        node.IsPackable = Property(project, properties, "IsPackable", fallback: node.IsTest ? "false" : "true");
+        node.IsPackable = Property(project, properties, "IsPackable", fallback: node.IsTest ? "false" : defaultIsPackable);
 
         var directory = Path.GetDirectoryName(project.Path)!;
         foreach (var item in project.Items("ProjectReference"))

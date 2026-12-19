@@ -259,6 +259,32 @@ public sealed class CliImportDotnetTests
     }
 
     [Fact]
+    public async Task Defaults_come_from_the_sdk_and_are_left_out_where_it_is_not_known()
+    {
+        using var temp = new TempDirectory();
+        temp.WriteFile("Web/Web.csproj", """<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly"></Project>""");
+        temp.WriteFile("Other/Other.csproj", """<Project Sdk="Contoso.Sdk/1.0"></Project>""");
+        temp.WriteFile("Razor/Razor.csproj", """<Project Sdk="Microsoft.NET.Sdk.Razor"></Project>""");
+        var slnx = temp.WriteFile("All.slnx", """
+            <Solution>
+              <Project Path="Web/Web.csproj" />
+              <Project Path="Other/Other.csproj" />
+              <Project Path="Razor/Razor.csproj" />
+            </Solution>
+            """);
+
+        var (exitCode, _, graph, _) = await ImportAsync($"import dotnet {slnx}");
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal("Exe", graph.VertexAttributes["Web"]["outputType"]);
+        Assert.False(graph.VertexAttributes["Web"].ContainsKey("isPackable"));
+        Assert.False(graph.VertexAttributes["Other"].ContainsKey("outputType"));
+        Assert.False(graph.VertexAttributes["Other"].ContainsKey("isPackable"));
+        Assert.Equal("Library", graph.VertexAttributes["Razor"]["outputType"]);
+        Assert.Equal("true", graph.VertexAttributes["Razor"]["isPackable"]);
+    }
+
+    [Fact]
     public async Task This_repository_imports_with_its_known_projects()
     {
         var solution = Path.Combine(Path.GetDirectoryName(Site.LlmsTxtTests.FindDocs())!, "Net.Code.Graph.slnx");

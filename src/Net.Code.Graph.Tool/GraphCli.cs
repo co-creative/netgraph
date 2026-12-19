@@ -1189,8 +1189,7 @@ internal static partial class GraphCli
         public int RunIsomorphism(Invocation invocation, string first, string second) =>
             ExecuteCommon(invocation, () =>
             {
-                var firstGraph = LoadGraph(invocation, first);
-                var secondGraph = LoadGraph(invocation, second);
+                var (firstGraph, secondGraph) = LoadGraphPair(invocation, first, second);
                 if (firstGraph.IsDirected != secondGraph.IsDirected)
                 {
                     throw CliException.Algorithm("Both graphs must be directed, or both undirected.");

@@ -76,27 +76,59 @@ internal static partial class GraphCli
         /// </summary>
         private GraphDocument LoadGraph(Invocation invocation, string inputPath)
         {
-            var options = invocation.Input;
+            var (graph, format) = ReadGraph(invocation.Input, inputPath);
+            if (format != GraphFormat.EdgeList && (invocation.Input.Undirected || invocation.Input.Vertices is not null))
+            {
+                throw EdgeListOptionError(invocation.Input, format);
+            }
+
+            return graph;
+        }
+
+        /// <summary>
+        /// Reads the two graphs of <c>run isomorphism</c>; <c>--undirected</c> applies to whichever of them is an edge
+        /// list, and is a usage error when neither is.
+        /// </summary>
+        private (GraphDocument First, GraphDocument Second) LoadGraphPair(Invocation invocation, string firstPath, string secondPath)
+        {
+            var (first, firstFormat) = ReadGraph(invocation.Input, firstPath);
+            var (second, secondFormat) = ReadGraph(invocation.Input, secondPath);
+            if (invocation.Input.Undirected && firstFormat != GraphFormat.EdgeList && secondFormat != GraphFormat.EdgeList)
+            {
+                throw EdgeListOptionError(invocation.Input, firstFormat);
+            }
+
+            return (first, second);
+        }
+
+        private static CliException EdgeListOptionError(InputOptions options, GraphFormat format) =>
+            CliException.Usage(
+                $"'{(options.Undirected ? "--undirected" : "--vertices")}' applies to an edge list only; the input is " +
+                $"{FormatNames.Single(name => name.Format == format).Name}, which states its own vertices and direction.");
+
+        /// <summary>Reads a graph and the format it was read in; the edge-list options apply when it is an edge list.</summary>
+        private (GraphDocument Graph, GraphFormat Format) ReadGraph(InputOptions options, string inputPath)
+        {
             var named = options.Format is null ? (GraphFormat?)null : ParseFormat(options.Format, "--input-format").Format;
             var (text, fileName) = IsStandardInput(inputPath)
                 ? (_console.Input.ReadToEnd(), null)
                 : ReadInputFile(inputPath, "--input");
             var format = named ?? DetectFormat(text, fileName);
-            if (format != GraphFormat.EdgeList && (options.Undirected || options.Vertices is not null))
+            if (format != GraphFormat.EdgeList)
             {
-                var option = options.Undirected ? "--undirected" : "--vertices";
-                throw CliException.Usage($"'{option}' applies to an edge list only; the input is {FormatNames.Single(name => name.Format == format).Name}, which states its own vertices and direction.");
+                options = options with { Undirected = false, Vertices = null };
             }
 
             var vertices = options.Vertices is null ? null : ReadInputFile(options.Vertices, "--vertices").Text;
             try
             {
-                return format switch
+                var graph = format switch
                 {
                     GraphFormat.EdgeList when vertices is not null => GraphReader.ReadEdgeList(text, vertices, directed: !options.Undirected),
                     GraphFormat.EdgeList => GraphReader.ReadEdgeList(text, directed: !options.Undirected),
                     _ => GraphReader.Read(text, format),
                 };
+                return (graph, format);
             }
             catch (FormatException exception)
             {

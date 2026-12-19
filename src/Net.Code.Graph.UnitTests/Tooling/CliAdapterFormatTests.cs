@@ -162,6 +162,32 @@ public sealed class CliAdapterFormatTests
     }
 
     [Fact]
+    public async Task Isomorphism_applies_undirected_to_the_edge_list_input_only()
+    {
+        using var temp = new TempDirectory();
+        var first = temp.WriteFile("first.csv", "source,target\nx,y\ny,z\n");
+        var second = temp.WriteFile("second.dot", "graph { a -- b; b -- c; }");
+
+        var (exitCode, console) = await RunAsync(string.Empty, $"run isomorphism {first} {second} --undirected --json");
+
+        using var document = JsonDocument.Parse(console.OutputText);
+        Assert.Equal(0, exitCode);
+        Assert.True(document.RootElement.GetProperty("isIsomorphic").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Isomorphism_with_undirected_and_no_edge_list_is_a_usage_error()
+    {
+        using var temp = new TempDirectory();
+        var first = temp.WriteFile("first.dot", "graph { a -- b; }");
+
+        var (exitCode, console) = await RunAsync(string.Empty, $"run isomorphism {first} {first} --undirected");
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("edge list", console.ErrorText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Piped_json_graph_format_is_detected()
     {
         var (exitCode, console) = await RunAsync(Jgf, "inspect --input - --json");
