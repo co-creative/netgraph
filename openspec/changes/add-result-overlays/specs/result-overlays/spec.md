@@ -3,7 +3,11 @@
 ### Requirement: Overlay model
 `GraphOverlay<TVertex, TEdge>` SHALL hold a non-empty `Name`, a `Kind` (`Path`, `Cycle`, `Cut`, `Partition`,
 `Highlight`), read-only `Vertices` and `Edges`, optional `Groups` (lists of vertices, for `Partition`), optional
-`VertexLabels` (vertex to text), and an optional `Verification` (a `VerificationResult`). `GraphViewOptions.Overlays`
+`VertexLabels` (vertex to text), and an optional `Verification` (a `GraphOverlayVerification`: a claim and
+violations with a message, vertices and edges, built from a `VerificationResult` or directly). Edges SHALL match the
+graph's edges by reference for edge classes and by equality for edge structs. A `Path` or `Cycle` overlay given as
+vertices only SHALL mark the edges that join consecutive vertices (and, for a cycle, the last to the first), and the
+endpoints of marked edges SHALL be marked. `GraphViewOptions.Overlays`
 SHALL accept a list of overlays with unique names. A duplicate name or a vertex or edge not in the viewed graph SHALL
 raise `ArgumentException` from `GraphView.ToHtml`, `Save` or `GraphViewServer.Start`.
 
@@ -12,7 +16,8 @@ raise `ArgumentException` from `GraphView.ToHtml`, `Save` or `GraphViewServer.St
 - **THEN** `GraphView.ToHtml` throws `ArgumentException` naming the overlay and the vertex
 
 ### Requirement: Factories from results
-`GraphOverlay` SHALL provide `FromPath` (a `GraphPath`, kind `Path`, with the cost at each vertex as a label),
+`GraphOverlay` SHALL provide `FromPath` (a `GraphPath`, kind `Path`, with the cost at each vertex as a label when an
+edge cost is given, and otherwise 0 at the source and the path's cost at the target),
 `FromCycle` (an ordered vertex or edge list, kind `Cycle`), `FromMaxFlow` (kind `Cut`: the cut edges, with the source
 side and sink side as groups), `FromPartition` (any list of vertex groups, kind `Partition`), `FromSpanningForest`
 (kind `Highlight`) and `FromVerification` (kind `Highlight`, marking every vertex and edge named in a violation, and

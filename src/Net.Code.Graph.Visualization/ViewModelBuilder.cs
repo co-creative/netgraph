@@ -17,9 +17,11 @@ internal sealed class IndexedGraph<TVertex>
         IndexedEdge<TVertex>[] edges,
         UndirectedGraph<TVertex, IndexedEdge<TVertex>> undirected,
         DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> digraph,
-        Dictionary<TVertex, int> index)
+        Dictionary<TVertex, int> index,
+        OverlayModel[]? overlays)
     {
         Directed = directed;
+        Overlays = overlays;
         Edges = edges;
         Undirected = undirected;
         Digraph = digraph;
@@ -37,6 +39,9 @@ internal sealed class IndexedGraph<TVertex>
     public DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>> Digraph { get; }
 
     public Dictionary<TVertex, int> Index { get; }
+
+    /// <summary>The overlays by index, checked against the graph; <see langword="null"/> when there are none.</summary>
+    public OverlayModel[]? Overlays { get; }
 
     public bool HasNegativeWeight => Array.Exists(Edges, edge => edge.Weight < 0);
 }
@@ -89,7 +94,8 @@ internal static class ViewModelBuilder
         var digraph = new DirectedAdjacencyGraph<TVertex, IndexedEdge<TVertex>>(n, indexed.Length, comparer);
         digraph.AddVertices(vertices);
         digraph.AddEdges(indexed);
-        return new(directed, indexed, undirected, digraph, index);
+        var overlays = OverlayModels.Resolve(options.Overlays, edges, index, directed);
+        return new(directed, indexed, undirected, digraph, index, overlays);
     }
 
     /// <summary>Builds the page data; a live page leaves routes to the server instead of precomputing them.</summary>
@@ -117,7 +123,8 @@ internal static class ViewModelBuilder
             EdgeTarget: [.. indexed.Select(e => graph.Index[e.Target])],
             EdgeWeight: options.EdgeWeight is null ? null : [.. indexed.Select(e => e.Weight)],
             Analysis: Analyze(graph),
-            Routes: live ? LiveRoutes(graph) : BuildRoutes(graph, options.RouteVertexLimit));
+            Routes: live ? LiveRoutes(graph) : BuildRoutes(graph, options.RouteVertexLimit),
+            Overlays: graph.Overlays);
     }
 
     private static string ChooseRenderer(GraphViewRenderer renderer, int size, int threshold) => renderer switch

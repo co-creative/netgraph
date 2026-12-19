@@ -54,6 +54,7 @@ public sealed class GraphViewServer : IAsyncDisposable
     /// <param name="options">Labels, weights and renderer; <see langword="null"/> for defaults.</param>
     /// <returns>The running server.</returns>
     /// <exception cref="ArgumentOutOfRangeException">An edge weight is not finite.</exception>
+    /// <exception cref="ArgumentException">Two overlays have the same name, or an overlay marks a vertex or edge that the graph doesn't contain.</exception>
     public static GraphViewServer Start<TVertex, TEdge>(
         IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         GraphViewOptions<TVertex, TEdge>? options = null)
@@ -74,6 +75,7 @@ public sealed class GraphViewServer : IAsyncDisposable
     /// <param name="options">Labels, weights and renderer; <see langword="null"/> for defaults.</param>
     /// <returns>The running server.</returns>
     /// <exception cref="ArgumentOutOfRangeException">An edge weight is not finite.</exception>
+    /// <exception cref="ArgumentException">Two overlays have the same name, or an overlay marks a vertex or edge that the graph doesn't contain.</exception>
     public static GraphViewServer Start<TVertex, TEdge>(
         IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         GraphViewOptions<TVertex, TEdge>? options = null)

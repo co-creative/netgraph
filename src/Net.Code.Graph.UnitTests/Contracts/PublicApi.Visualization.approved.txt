@@ -1,3 +1,38 @@
+T:Net.Code.Graph.Visualization.GraphOverlay
+M:Method:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge> FromCycle<TVertex, TEdge>(System.String name, System.Collections.Generic.IEnumerable<TEdge> edges)
+M:Method:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge> FromCycle<TVertex, TEdge>(System.String name, System.Collections.Generic.IEnumerable<TVertex> vertices)
+M:Method:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge> FromMaxFlow<TVertex, TEdge>(System.String name, Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> result)
+M:Method:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge> FromPartition<TVertex, TEdge>(System.String name, System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<TVertex>> groups)
+M:Method:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge> FromPath<TVertex, TEdge, TCost>(System.String name, Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> path, System.Func<TEdge, TCost> edgeCost)
+M:Method:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge> FromSpanningForest<TVertex, TEdge, TCost>(System.String name, Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost> forest)
+M:Method:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge> FromVerification<TVertex, TEdge>(System.String name, Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> result)
+T:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge>(System.String name, Net.Code.Graph.Visualization.GraphOverlayKind kind, System.Collections.Generic.IEnumerable<TVertex> vertices, System.Collections.Generic.IEnumerable<TEdge> edges)
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<TVertex>> Groups
+M:Property:Net.Code.Graph.Visualization.GraphOverlayKind Kind
+M:Property:System.String Name
+M:Property:Net.Code.Graph.Visualization.GraphOverlayVerification<TVertex, TEdge> Verification
+M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.String> VertexLabels
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
+T:Net.Code.Graph.Visualization.GraphOverlayKind
+M:Field:Net.Code.Graph.Visualization.GraphOverlayKind Cut
+M:Field:Net.Code.Graph.Visualization.GraphOverlayKind Cycle
+M:Field:Net.Code.Graph.Visualization.GraphOverlayKind Highlight
+M:Field:Net.Code.Graph.Visualization.GraphOverlayKind Partition
+M:Field:Net.Code.Graph.Visualization.GraphOverlayKind Path
+M:Field:System.Int32 value__
+T:Net.Code.Graph.Visualization.GraphOverlayVerification<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Visualization.GraphOverlayVerification<TVertex, TEdge>(Net.Code.Graph.Algorithms.Verification.CertificateClaim claim, System.Collections.Generic.IEnumerable<Net.Code.Graph.Visualization.GraphOverlayViolation<TVertex, TEdge>> violations)
+M:Method:Net.Code.Graph.Visualization.GraphOverlayVerification<TVertex, TEdge> From(Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> result)
+M:Property:Net.Code.Graph.Algorithms.Verification.CertificateClaim Claim
+M:Property:System.Boolean IsValid
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Visualization.GraphOverlayViolation<TVertex, TEdge>> Violations
+T:Net.Code.Graph.Visualization.GraphOverlayViolation<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Visualization.GraphOverlayViolation<TVertex, TEdge>(System.String message, System.Collections.Generic.IEnumerable<TVertex> vertices, System.Collections.Generic.IEnumerable<TEdge> edges)
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:System.String Message
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.Visualization.GraphView
 M:Method:System.Void Save<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.String path, Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge> options)
 M:Method:System.Void Save<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.String path, Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge> options)
@@ -7,6 +42,7 @@ T:Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge>
 M:Constructor:Net.Code.Graph.Visualization.GraphViewOptions<TVertex, TEdge>()
 M:Property:System.Int32 DefaultRouteVertexLimit
 M:Property:System.Func<TEdge, System.Double> EdgeWeight
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Visualization.GraphOverlay<TVertex, TEdge>> Overlays
 M:Property:Net.Code.Graph.Visualization.GraphViewRenderer Renderer
 M:Property:System.Int32 RouteVertexLimit
 M:Property:System.String Title

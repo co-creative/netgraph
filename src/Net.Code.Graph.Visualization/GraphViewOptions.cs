@@ -42,4 +42,10 @@ public sealed class GraphViewOptions<TVertex, TEdge>
 
     /// <summary>Gets how the page draws the graph. Defaults to <see cref="GraphViewRenderer.Automatic"/>.</summary>
     public GraphViewRenderer Renderer { get; init; }
+
+    /// <summary>
+    /// Gets results to draw over the graph, each a view of its own; the page opens on the first one. Names must be
+    /// unique, and every vertex and edge must be in the graph. Empty by default.
+    /// </summary>
+    public IReadOnlyList<GraphOverlay<TVertex, TEdge>> Overlays { get; init; } = [];
 }

@@ -1,8 +1,8 @@
 ## 1. Model
 
-- [ ] 1.1 Tests: overlay validation (unique names, unknown vertex or edge), factories from each result type
+- [x] 1.1 Tests: overlay validation (unique names, unknown vertex or edge), factories from each result type
   (`GraphOverlayTests`); implement `GraphOverlay`, `GraphOverlayKind` and `GraphViewOptions.Overlays`
-- [ ] 1.2 Tests: the view model carries overlays as indices, labels and verification (`ViewModelOverlayTests`);
+- [x] 1.2 Tests: the view model carries overlays as indices, labels and verification (`ViewModelOverlayTests`);
   implement in `ViewModelBuilder`
 
 ## 2. Viewer

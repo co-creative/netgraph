@@ -37,6 +37,7 @@ public static class GraphView
     /// <param name="options">Labels, weights and limits; <see langword="null"/> for defaults.</param>
     /// <returns>A complete HTML document.</returns>
     /// <exception cref="ArgumentOutOfRangeException">An edge weight is not finite.</exception>
+    /// <exception cref="ArgumentException">Two overlays have the same name, or an overlay marks a vertex or edge that the graph doesn't contain.</exception>
     public static string ToHtml<TVertex, TEdge>(
         IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         GraphViewOptions<TVertex, TEdge>? options = null)
@@ -58,6 +59,7 @@ public static class GraphView
     /// <param name="options">Labels, weights and limits; <see langword="null"/> for defaults.</param>
     /// <returns>A complete HTML document.</returns>
     /// <exception cref="ArgumentOutOfRangeException">An edge weight is not finite.</exception>
+    /// <exception cref="ArgumentException">Two overlays have the same name, or an overlay marks a vertex or edge that the graph doesn't contain.</exception>
     public static string ToHtml<TVertex, TEdge>(
         IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
         GraphViewOptions<TVertex, TEdge>? options = null)

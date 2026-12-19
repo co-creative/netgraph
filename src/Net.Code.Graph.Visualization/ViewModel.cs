@@ -14,7 +14,26 @@ internal sealed record ViewModel(
     int[] EdgeTarget,
     double[]? EdgeWeight,
     Analysis Analysis,
-    Routes Routes);
+    Routes Routes,
+    OverlayModel[]? Overlays);
+
+/// <summary>
+/// A <see cref="GraphOverlay{TVertex, TEdge}"/> by vertex and edge index: <c>Kind</c> and the claim are lower case,
+/// and labels are two parallel arrays, so vertices need no string keys.
+/// </summary>
+internal sealed record OverlayModel(
+    string Name,
+    string Kind,
+    int[] Vertices,
+    int[] Edges,
+    int[][]? Groups,
+    int[]? LabelVertices,
+    string[]? LabelTexts,
+    OverlayVerificationModel? Verification);
+
+internal sealed record OverlayVerificationModel(bool Valid, string Claim, OverlayViolationModel[] Violations);
+
+internal sealed record OverlayViolationModel(string Message, int[] Vertices, int[] Edges);
 
 internal sealed record Analysis(
     int[] Components,

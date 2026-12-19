@@ -46,6 +46,25 @@ Size and cost: the overlay data is O(marked elements). Lens rendering reuses the
 reuses the payload overlay path, so it costs one parser, and it lets a person or an agent point at something without
 running an algorithm first.
 
+### Implementation decisions (measured)
+- **Edge identity.** "Reference equality" holds for edge classes only. `Edge<TVertex>` and other edge structs match by
+  equality, so an overlay that names a struct edge marks every equal edge of the graph (equal parallel structs cannot
+  be told apart, which is the library's own identity for them).
+- **Verification shape.** `VerificationResult` and `CertificateViolation` have internal constructors, and the tool's
+  `path-cost` violation kind has no `CertificateViolationKind`. So an overlay carries its own
+  `GraphOverlayVerification<TVertex, TEdge>` (claim and violations with message, vertices and edges), built from a
+  library result with `GraphOverlayVerification.From` or from a payload's `verification` with its constructor. No
+  core API changes. The badge shows only for a valid verdict; an invalid one (an `unverifiable` isomorphism result
+  included) shows its violations.
+- **Paths and cycles given as vertices.** The page builder, not the factories, adds the edges: a `Path` or `Cycle`
+  overlay with vertices and no edges marks every edge joining consecutive vertices (either way round in an undirected
+  graph), and for a cycle the last vertex to the first. The endpoints of marked edges are always marked. This serves
+  `FromCycle(vertices)` and every 1.0 payload field that names vertices only.
+- **Cost labels.** `GraphPath` holds the total cost only, so `FromPath` takes an optional edge cost: with it every
+  vertex is labelled with the cost so far; without it the source is labelled 0 and the target with the total.
+- **Opening view.** A page with overlays opens on the first overlay unless the fragment names a view; the fragment
+  then always carries `view` (also `view=structure`), so a link to the plain view stays a link to it.
+
 ## Risks / Trade-offs
 
 - [Public API growth in the visualization package] → one type, one enum, one option and six factories, reviewed
