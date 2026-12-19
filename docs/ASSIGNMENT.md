@@ -38,7 +38,7 @@ The algorithm, the Jonker-Volgenant form of Kuhn and Munkres's method, keeps a p
 
 ## On the command line
 
-`graph run assignment` reads the cost matrix from a CSV file whose first line names the columns and whose other lines start with a row name, such as [workers-jobs.csv](data/workers-jobs.csv):
+`graph run assignment` reads the cost matrix from a comma-separated values (CSV) file whose first line names the columns and whose other lines start with a row name, such as [workers-jobs.csv](data/workers-jobs.csv):
 
 ```text
 worker,paint,plumb,wire,tile

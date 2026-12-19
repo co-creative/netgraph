@@ -41,7 +41,7 @@ graph CityRoutes {
 }
 ```
 
-```csharp tab="C#"
+```csharp
 using Net.Code.Graph;
 
 var sites = Graph.CreateUndirected<string, Cable>(
@@ -56,7 +56,7 @@ Console.WriteLine($"{tree.Edges.Count} cables, total cost {tree.TotalWeight}"); 
 record Cable(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
-```bash tab="Command line"
+```bash
 graph run spanning-tree --input city-routes.dot
 graph run spanning-tree --input city-routes.dot --algorithm prim --json
 ```
@@ -131,7 +131,7 @@ Console.WriteLine(rank.Scores.MaxBy(pair => pair.Value).Key); // Checkout
 
 How long does it take between every pair of depots, for a planning tool that needs the whole table? Running Dijkstra from every vertex works, but two algorithms compute the table directly. Floyd–Warshall considers every vertex in turn as a possible stop between every pair, in `O(|V|³)` time, which suits small or dense graphs. Johnson's algorithm reweights the edges so that none is negative, then runs Dijkstra from every vertex, which is faster on large sparse graphs. Both accept negative edges and report negative cycles.
 
-```csharp tab="C#"
+```csharp
 using Net.Code.Graph;
 
 var depots = Graph.CreateDirected<string, Leg>(
@@ -146,7 +146,7 @@ Console.WriteLine(string.Join(" -> ", table.PathBetween("A", "D")!)); // A -> B 
 record Leg(string Source, string Target, int Hours) : IEdge<string>;
 ```
 
-```bash tab="Command line"
+```bash
 graph run all-pairs --input route-map.dot
 ```
 

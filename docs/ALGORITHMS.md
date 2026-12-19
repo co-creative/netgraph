@@ -115,7 +115,7 @@ The static class [`GraphGenerators`](GENERATORS.md) builds graphs instead of ana
 
 ## On the command line
 
-The `graph` tool runs most of these algorithms on a graph file with `graph run <algorithm>`, including maximum flow (`max-flow`), minimum spanning trees (`spanning-tree`), maximum bipartite matching (`bipartite-matching`), all-pairs shortest paths (`all-pairs`) and the assignment problem on a CSV cost matrix (`assignment`). [The graph tool](GRAPH_CLI.md#run) lists every command with its options.
+The `graph` tool runs most of these algorithms on a graph file with `graph run <algorithm>`, including maximum flow (`max-flow`), minimum spanning trees (`spanning-tree`), maximum bipartite matching (`bipartite-matching`), all-pairs shortest paths (`all-pairs`) and the assignment problem on a cost matrix in comma-separated values (CSV) (`assignment`). [The graph tool](GRAPH_CLI.md#run) lists every command with its options.
 
 ## See also
 
