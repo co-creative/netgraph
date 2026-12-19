@@ -20,11 +20,11 @@ internal static partial class GraphCommandLine
             input, root, first, second, json,
         };
         command.SetAction(parseResult => runtime.RunLowestCommonAncestor(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(root),
             parseResult.GetRequiredValue(first),
-            parseResult.GetRequiredValue(second),
-            parseResult.GetValue(json)));
+            parseResult.GetRequiredValue(second)));
         return command;
     }
 
@@ -43,12 +43,12 @@ internal static partial class GraphCommandLine
             input, start, steps, seed, weightKey, json,
         };
         command.SetAction(parseResult => runtime.RunRandomWalk(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(start),
             parseResult.GetRequiredValue(steps),
             parseResult.GetValue(seed),
-            parseResult.GetValue(weightKey),
-            parseResult.GetValue(json)));
+            parseResult.GetValue(weightKey)));
         return command;
     }
 }

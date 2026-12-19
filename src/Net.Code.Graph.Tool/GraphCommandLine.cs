@@ -126,13 +126,13 @@ internal static partial class GraphCommandLine
             input, source, target, algorithm, weightKey, heuristicKey, json,
         };
         command.SetAction(parseResult => runtime.RunShortestPath(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(source),
             parseResult.GetRequiredValue(target),
             parseResult.GetRequiredValue(algorithm),
             parseResult.GetRequiredValue(weightKey),
-            parseResult.GetValue(heuristicKey),
-            parseResult.GetValue(json)));
+            parseResult.GetValue(heuristicKey)));
         return command;
     }
 
@@ -149,12 +149,12 @@ internal static partial class GraphCommandLine
             input, source, target, k, weightKey, json,
         };
         command.SetAction((parseResult, cancellationToken) => Task.FromResult(runtime.RunKShortestPaths(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(source),
             parseResult.GetRequiredValue(target),
             parseResult.GetRequiredValue(k),
             parseResult.GetRequiredValue(weightKey),
-            parseResult.GetValue(json),
             cancellationToken)));
         return command;
     }
@@ -171,11 +171,11 @@ internal static partial class GraphCommandLine
             input, start, strategy, reverse, json,
         };
         command.SetAction(parseResult => runtime.RunTraversal(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(start),
             parseResult.GetRequiredValue(strategy),
-            parseResult.GetValue(reverse),
-            parseResult.GetValue(json)));
+            parseResult.GetValue(reverse)));
         return command;
     }
 
@@ -186,9 +186,9 @@ internal static partial class GraphCommandLine
         var json = Flag("--json");
         var command = new Command("components", "Compute weakly or strongly connected components.") { input, kind, json };
         command.SetAction(parseResult => runtime.RunComponents(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
-            parseResult.GetRequiredValue(kind),
-            parseResult.GetValue(json)));
+            parseResult.GetRequiredValue(kind)));
         return command;
     }
 
@@ -201,11 +201,11 @@ internal static partial class GraphCommandLine
         var json = Flag("--json");
         var command = new Command("pagerank", "Compute PageRank scores.") { input, maxIterations, damping, tolerance, json };
         command.SetAction(parseResult => runtime.RunPageRank(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(maxIterations),
             parseResult.GetRequiredValue(damping),
-            parseResult.GetRequiredValue(tolerance),
-            parseResult.GetValue(json)));
+            parseResult.GetRequiredValue(tolerance)));
         return command;
     }
 
@@ -222,12 +222,12 @@ internal static partial class GraphCommandLine
             input, algorithm, resolution, seed, weightKey, json,
         };
         command.SetAction(parseResult => runtime.RunCommunities(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(algorithm),
             parseResult.GetRequiredValue(resolution),
             parseResult.GetValue(seed),
-            parseResult.GetValue(weightKey),
-            parseResult.GetValue(json)));
+            parseResult.GetValue(weightKey)));
         return command;
     }
 
@@ -238,20 +238,34 @@ internal static partial class GraphCommandLine
         var json = Flag("--json");
         var command = new Command("isomorphism", "Test whether two graphs are isomorphic and print a vertex mapping.") { first, second, json };
         command.SetAction(parseResult => runtime.RunIsomorphism(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(first),
-            parseResult.GetRequiredValue(second),
-            parseResult.GetValue(json)));
+            parseResult.GetRequiredValue(second)));
         return command;
     }
 
     /// <summary>A command with only <c>--input</c> and <c>--json</c>, which most algorithm commands are.</summary>
-    private static Command InputCommand(string name, string description, Func<string, bool, int> run)
+    private static Command InputCommand(string name, string description, Func<GraphCli.Invocation, string, int> run)
     {
         var input = Required<string>("--input");
         var json = Flag("--json");
         var command = new Command(name, description) { input, json };
-        command.SetAction(parseResult => run(parseResult.GetRequiredValue(input), parseResult.GetValue(json)));
+        command.SetAction(parseResult => run(Invocation(parseResult), parseResult.GetRequiredValue(input)));
         return command;
+    }
+
+    /// <summary>The path of the parsed command, such as <c>run shortest-path</c>, and the value of its <c>--json</c> flag.</summary>
+    private static GraphCli.Invocation Invocation(ParseResult parseResult)
+    {
+        var names = new List<string>();
+        for (var result = parseResult.CommandResult; result.Command is not RootCommand; result = (CommandResult)result.Parent!)
+        {
+            names.Add(result.Command.Name);
+        }
+
+        names.Reverse();
+        var json = parseResult.CommandResult.Command.Options.OfType<Option<bool>>().FirstOrDefault(option => option.Name == "--json");
+        return new GraphCli.Invocation(string.Join(' ', names), json is not null && parseResult.GetValue(json));
     }
 
     /// <summary>A group such as <c>run</c>, typed without a command, lists its commands and exits with 0, as in 1.0.0.</summary>

@@ -26,7 +26,7 @@ internal static partial class GraphCli
                 var renderer = ParseRenderer(request.Renderer);
                 if (request.Live && request.Output is not null)
                 {
-                    throw new CliUsageException("--output does not apply with --live: the page is served, not written to a file.");
+                    throw CliException.Usage("--output does not apply with --live: the page is served, not written to a file.");
                 }
 
                 var graph = LoadGraph(input);
@@ -93,8 +93,8 @@ internal static partial class GraphCli
         /// <summary>The input file comes either as the positional argument or with <c>--input</c>, exactly once.</summary>
         private static string ResolveViewInput(string? file, string? inputOption) => (file, inputOption) switch
         {
-            (null, null) => throw new CliUsageException("Specify the input file, either as an argument or with --input."),
-            (not null, not null) => throw new CliUsageException("Specify the input file either as an argument or with --input, not both."),
+            (null, null) => throw CliException.Usage("Specify the input file, either as an argument or with --input."),
+            (not null, not null) => throw CliException.Usage("Specify the input file either as an argument or with --input, not both."),
             _ => file ?? inputOption!,
         };
 
@@ -103,7 +103,7 @@ internal static partial class GraphCli
             "auto" => GraphViewRenderer.Automatic,
             "canvas" => GraphViewRenderer.Canvas,
             "webgl" => GraphViewRenderer.WebGL,
-            _ => throw new CliUsageException("Renderer must be one of: auto, canvas, webgl."),
+            _ => throw CliException.Usage("Renderer must be one of: auto, canvas, webgl."),
         };
 
         /// <summary>

@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run bridges",
   "inputDirected": false,
   "bridges": [
     {

@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run cliques",
   "inputDirected": false,
   "maximum": true,
   "cliques": [

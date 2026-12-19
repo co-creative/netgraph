@@ -5,12 +5,12 @@
 
 ## 2. Output path
 
-- [ ] 2.1 Test: every payload has `schemaVersion` 1 and `command` (`CliJsonContractTests.EveryPayloadIsVersioned`);
+- [x] 2.1 Test: every payload has `schemaVersion` 1 and `command` (`CliJsonContractTests.EveryPayloadIsVersioned`);
   then move payloads to `Json/` as records, add `GraphCliJsonContext` and one `WriteJson` helper; snapshot tests
   stay green apart from the two new fields
-- [ ] 2.2 Test: edge references carry `index` and keep parallel edges distinct (`CliJsonContractTests.EdgeReferences`);
+- [x] 2.2 Test: edge references carry `index` and keep parallel edges distinct (`CliJsonContractTests.EdgeReferences`);
   implement the shared edge-reference record
-- [ ] 2.3 Test: map keys sorted, byte-identical repeated runs (`CliJsonContractTests.OutputIsDeterministic`);
+- [x] 2.3 Test: map keys sorted, byte-identical repeated runs (`CliJsonContractTests.OutputIsDeterministic`);
   implement sorted map serialization
 
 ## 3. Errors

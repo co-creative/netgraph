@@ -1,4 +1,5 @@
-using System.Text.Json;
+
+using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;
 
@@ -6,7 +7,7 @@ internal static partial class GraphCli
 {
     internal sealed partial class CommandRuntime
     {
-        public int RunCliques(string input, bool maximum, bool json, CancellationToken cancellationToken) =>
+        public int RunCliques(Invocation invocation, string input, bool maximum, CancellationToken cancellationToken) =>
             ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
@@ -22,10 +23,10 @@ internal static partial class GraphCli
                     cliques = [];
                 }
 
-                var result = new CliquesCommandResult { InputDirected = graph.IsDirected, Maximum = maximum, Cliques = cliques };
-                if (json)
+                var result = new CliquesPayload { InputDirected = graph.IsDirected, Maximum = maximum, Cliques = cliques };
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -40,15 +41,15 @@ internal static partial class GraphCli
                 return ExitCodes.Success;
             });
 
-        public int RunVertexCover(string input, bool json) =>
+        public int RunVertexCover(Invocation invocation, string input) =>
             ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 var cover = AsUndirectedGraph(graph).ApproximateMinimumVertexCover();
-                var result = new VertexCoverCommandResult { InputDirected = graph.IsDirected, Vertices = [.. cover] };
-                if (json)
+                var result = new VertexCoverPayload { InputDirected = graph.IsDirected, Vertices = [.. cover] };
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -57,21 +58,5 @@ internal static partial class GraphCli
                 _console.WriteLine($"vertices: {string.Join(", ", result.Vertices)}");
                 return ExitCodes.Success;
             });
-    }
-
-    private sealed class CliquesCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required bool Maximum { get; init; }
-
-        public required IReadOnlyList<IReadOnlyList<string>> Cliques { get; init; }
-    }
-
-    private sealed class VertexCoverCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required IReadOnlyList<string> Vertices { get; init; }
     }
 }

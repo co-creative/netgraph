@@ -19,10 +19,10 @@ internal static partial class GraphCommandLine
             input, start, weightKey, json,
         };
         command.SetAction((parseResult, cancellationToken) => Task.FromResult(runtime.RunTour(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetValue(start),
             parseResult.GetValue(weightKey),
-            parseResult.GetValue(json),
             cancellationToken)));
         return command;
     }
@@ -40,10 +40,10 @@ internal static partial class GraphCommandLine
             input, seed, weightKey, json,
         };
         command.SetAction((parseResult, cancellationToken) => Task.FromResult(runtime.RunBisection(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetValue(seed),
             parseResult.GetValue(weightKey),
-            parseResult.GetValue(json),
             cancellationToken)));
         return command;
     }

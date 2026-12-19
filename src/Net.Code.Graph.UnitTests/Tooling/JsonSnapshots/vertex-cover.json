@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run vertex-cover",
   "inputDirected": false,
   "vertices": [
     "A",

@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run condensation",
   "inputDirected": true,
   "components": [
     [

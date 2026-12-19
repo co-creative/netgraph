@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run lowest-common-ancestor",
   "root": "Left",
   "first": "LeftLeaf",
   "second": "RightLeaf",

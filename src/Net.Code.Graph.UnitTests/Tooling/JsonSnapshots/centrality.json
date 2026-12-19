@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run centrality",
   "inputDirected": false,
   "closeness": {
     "Alice": 0.5555555555555556,

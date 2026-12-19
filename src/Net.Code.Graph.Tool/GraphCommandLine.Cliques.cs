@@ -16,9 +16,9 @@ internal static partial class GraphCommandLine
             input, maximum, json,
         };
         cliques.SetAction((parseResult, cancellationToken) => Task.FromResult(runtime.RunCliques(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetValue(maximum),
-            parseResult.GetValue(json),
             cancellationToken)));
 
         return

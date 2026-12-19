@@ -1,4 +1,5 @@
-using System.Text.Json;
+
+using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;
 
@@ -6,18 +7,18 @@ internal static partial class GraphCli
 {
     internal sealed partial class CommandRuntime
     {
-        public int RunRandomWalk(string input, string start, int steps, int? seed, string? weightKey, bool json) =>
+        public int RunRandomWalk(Invocation invocation, string input, string start, int steps, int? seed, string? weightKey) =>
             ExecuteCommon(() =>
             {
                 if (steps < 0)
                 {
-                    throw new CliUsageException("--steps must not be negative.");
+                    throw CliException.Usage("--steps must not be negative.");
                 }
 
                 var graph = LoadGraph(input);
                 if (!graph.Vertices.Contains(start, StringComparer.Ordinal))
                 {
-                    throw new GraphDataException($"Start vertex '{start}' was not found.");
+                    throw CliException.Algorithm($"Start vertex '{start}' was not found.");
                 }
 
                 IReadOnlyList<string> walk;
@@ -34,10 +35,10 @@ internal static partial class GraphCli
                         : graph.UndirectedGraph!.RandomWalk(start, steps, edge => ReadNonNegativeWeight(edge, weightKey), seed).Vertices;
                 }
 
-                var result = new RandomWalkCommandResult { Start = start, Steps = walk.Count - 1, Vertices = [.. walk] };
-                if (json)
+                var result = new RandomWalkPayload { Start = start, Steps = walk.Count - 1, Vertices = [.. walk] };
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -47,7 +48,7 @@ internal static partial class GraphCli
                 return ExitCodes.Success;
             });
 
-        public int RunLowestCommonAncestor(string input, string root, string first, string second, bool json) =>
+        public int RunLowestCommonAncestor(Invocation invocation, string input, string root, string first, string second) =>
             ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
@@ -55,7 +56,7 @@ internal static partial class GraphCli
                 {
                     if (!graph.Vertices.Contains(vertex, StringComparer.Ordinal))
                     {
-                        throw new GraphDataException($"{role} vertex '{vertex}' was not found.");
+                        throw CliException.Algorithm($"{role} vertex '{vertex}' was not found.");
                     }
                 }
 
@@ -68,10 +69,10 @@ internal static partial class GraphCli
                 }
                 catch (InvalidOperationException exception)
                 {
-                    throw new GraphDataException(exception.Message);
+                    throw CliException.Algorithm(exception.Message);
                 }
 
-                var result = new LowestCommonAncestorCommandResult
+                var result = new LowestCommonAncestorPayload
                 {
                     Root = root,
                     First = first,
@@ -79,9 +80,9 @@ internal static partial class GraphCli
                     Ancestor = answer.TryGetAncestor(0, out var ancestor) ? ancestor : null,
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -90,25 +91,5 @@ internal static partial class GraphCli
                 _console.WriteLine(result.Ancestor is null ? "ancestor: none (a vertex is not below the root)" : $"ancestor: {result.Ancestor}");
                 return ExitCodes.Success;
             });
-    }
-
-    private sealed class LowestCommonAncestorCommandResult
-    {
-        public required string Root { get; init; }
-
-        public required string First { get; init; }
-
-        public required string Second { get; init; }
-
-        public required string? Ancestor { get; init; }
-    }
-
-    private sealed class RandomWalkCommandResult
-    {
-        public required string Start { get; init; }
-
-        public required int Steps { get; init; }
-
-        public required IReadOnlyList<string> Vertices { get; init; }
     }
 }

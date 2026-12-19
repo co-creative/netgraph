@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run bisection",
   "inputDirected": false,
   "first": [
     "Alice",

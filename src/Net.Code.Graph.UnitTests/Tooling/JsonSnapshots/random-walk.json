@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run random-walk",
   "start": "Alice",
   "steps": 10,
   "vertices": [

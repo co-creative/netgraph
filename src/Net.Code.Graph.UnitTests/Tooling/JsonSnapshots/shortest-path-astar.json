@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run shortest-path",
   "algorithm": "astar",
   "source": "A",
   "target": "F",

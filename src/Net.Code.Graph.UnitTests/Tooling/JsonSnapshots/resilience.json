@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run resilience",
   "inputDirected": false,
   "isConnected": true,
   "edgeConnectivity": 2,

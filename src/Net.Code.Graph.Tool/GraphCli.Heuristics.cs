@@ -1,7 +1,8 @@
 using System.Globalization;
-using System.Text.Json;
 using Net.Code.Graph.Algorithms.Tours;
 using Net.Code.Graph.Serialization;
+
+using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;
 
@@ -9,7 +10,7 @@ internal static partial class GraphCli
 {
     internal sealed partial class CommandRuntime
     {
-        public int RunTour(string input, string? start, string? weightKey, bool json, CancellationToken cancellationToken) =>
+        public int RunTour(Invocation invocation, string input, string? start, string? weightKey, CancellationToken cancellationToken) =>
             ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
@@ -17,7 +18,7 @@ internal static partial class GraphCli
                 Func<AttributedEdge, double> weight = weightKey is null ? static _ => 1d : edge => ReadNonNegativeWeight(edge, weightKey);
                 if (start is not null && !undirected.ContainsVertex(start))
                 {
-                    throw new GraphDataException($"Start vertex '{start}' was not found.");
+                    throw CliException.Algorithm($"Start vertex '{start}' was not found.");
                 }
 
                 TourResult<string, AttributedEdge> tour;
@@ -29,19 +30,19 @@ internal static partial class GraphCli
                 }
                 catch (InvalidOperationException exception)
                 {
-                    throw new GraphDataException(exception.Message);
+                    throw CliException.Algorithm(exception.Message);
                 }
 
-                var result = new TourCommandResult
+                var result = new TourPayload
                 {
                     InputDirected = graph.IsDirected,
                     Order = [.. tour.Order],
                     Walk = [.. tour.Vertices],
                     Cost = tour.Cost,
                 };
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -52,7 +53,7 @@ internal static partial class GraphCli
                 return ExitCodes.Success;
             });
 
-        public int RunBisection(string input, int? seed, string? weightKey, bool json, CancellationToken cancellationToken) =>
+        public int RunBisection(Invocation invocation, string input, int? seed, string? weightKey, CancellationToken cancellationToken) =>
             ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
@@ -60,16 +61,16 @@ internal static partial class GraphCli
                 var bisection = weightKey is null
                     ? undirected.KernighanLinBisection(seed, cancellationToken)
                     : undirected.KernighanLinBisection(edge => ReadNonNegativeWeight(edge, weightKey), seed, cancellationToken);
-                var result = new BisectionCommandResult
+                var result = new BisectionPayload
                 {
                     InputDirected = graph.IsDirected,
                     First = [.. bisection.First],
                     Second = [.. bisection.Second],
                     CutWeight = bisection.CutWeight,
                 };
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -79,27 +80,5 @@ internal static partial class GraphCli
                 _console.WriteLine($"second: {string.Join(", ", result.Second)}");
                 return ExitCodes.Success;
             });
-    }
-
-    private sealed class TourCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required IReadOnlyList<string> Order { get; init; }
-
-        public required IReadOnlyList<string> Walk { get; init; }
-
-        public required double Cost { get; init; }
-    }
-
-    private sealed class BisectionCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required IReadOnlyList<string> First { get; init; }
-
-        public required IReadOnlyList<string> Second { get; init; }
-
-        public required double CutWeight { get; init; }
     }
 }

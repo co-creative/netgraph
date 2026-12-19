@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run traversal",
   "strategy": "bfs",
   "start": "Persistence",
   "reverse": true,

@@ -1,9 +1,11 @@
 {
+  "schemaVersion": 1,
+  "command": "run isomorphism",
   "inputDirected": false,
   "isIsomorphic": true,
   "mapping": {
-    "Zed": "x",
     "Amy": "y",
-    "Bob": "z"
+    "Bob": "z",
+    "Zed": "x"
   }
 }

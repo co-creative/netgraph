@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run coloring",
   "inputDirected": false,
   "colorCount": 2,
   "colors": {

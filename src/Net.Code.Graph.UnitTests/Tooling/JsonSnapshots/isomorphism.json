@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run isomorphism",
   "inputDirected": false,
   "isIsomorphic": true,
   "mapping": {

@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run traversal",
   "strategy": "dfs",
   "start": "Alice",
   "reverse": false,

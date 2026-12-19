@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run shortest-path",
   "algorithm": "bellman-ford",
   "source": "A",
   "target": "F",

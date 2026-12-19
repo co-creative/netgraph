@@ -33,7 +33,7 @@ internal static partial class GraphCli
         catch (ArgumentOutOfRangeException exception) when (exception.ParamName is { } parameter && GeneratorOptions.TryGetValue(parameter, out var option))
         {
             var reason = exception.Message.Split(" (Parameter '", 2)[0].Replace(parameter, "--" + option, StringComparison.Ordinal);
-            throw new CliUsageException(reason.Contains("--" + option, StringComparison.Ordinal) ? reason : $"--{option}: {reason}");
+            throw CliException.Usage(reason.Contains("--" + option, StringComparison.Ordinal) ? reason : $"--{option}: {reason}");
         }
     }
 

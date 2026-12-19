@@ -2,8 +2,10 @@ using System.CommandLine;
 using System.CommandLine.Help;
 using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Msagl;
@@ -11,6 +13,7 @@ using Net.Code.Graph.Serialization;
 using Net.Code.Graph.Serialization.Dot;
 using Net.Code.Graph.Serialization.GraphMl;
 using Net.Code.Graph.Tool.Infrastructure;
+using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;
 
@@ -21,12 +24,6 @@ internal static partial class GraphCli
     /// stays a value, as it was in 1.0.0.
     /// </summary>
     private static readonly ParserConfiguration ParserConfiguration = CreateParserConfiguration();
-
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-    };
 
     /// <summary>
     /// Runs the <c>graph</c> command line and returns its exit code. Help, parse errors and command output go to
@@ -89,7 +86,7 @@ internal static partial class GraphCli
             .Select(token => token.Value)
             .ToHashSet(StringComparer.Ordinal);
         var hasUnknownOption = parseResult.UnmatchedTokens.Any(token => token.StartsWith('-') && beforeSeparator.Contains(token));
-        var commandLineError = hasUnknownOption ? ExitCodes.HelpOrUnknownOption : ExitCodes.UsageError;
+        var commandLineError = hasUnknownOption ? ExitCodes.HelpOrUnknownOption : (int)CliErrorCode.UsageError;
 
         switch (parseResult.Action)
         {
@@ -120,7 +117,7 @@ internal static partial class GraphCli
         }
     }
 
-    private static ShortestPathCommandResult ComputeShortestPath(
+    private static ShortestPathPayload ComputeShortestPath(
         DirectedAdjacencyGraph<string, AttributedEdge> graph,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> vertexDataById,
         string source,
@@ -130,13 +127,13 @@ internal static partial class GraphCli
         string? heuristicKey)
     {
         static IReadOnlyList<string> CreatePath(IReadOnlyList<string>? path) =>
-            path is null ? Array.Empty<string>() : path.ToArray();
+            path is null ? [] : [.. path];
 
         if (algorithm.Equals("dijkstra", StringComparison.Ordinal))
         {
             var shortestPaths = graph.Dijkstra(source, edge => ReadWeight(edge, weightKey));
             var reachable = shortestPaths.TryGetPath(target, out var path);
-            return new ShortestPathCommandResult
+            return new ShortestPathPayload
             {
                 Algorithm = "dijkstra",
                 Source = source,
@@ -151,7 +148,7 @@ internal static partial class GraphCli
         {
             var shortestPaths = graph.BellmanFord(source, edge => ReadWeight(edge, weightKey));
             var reachable = shortestPaths.TryGetPath(target, out var path);
-            return new ShortestPathCommandResult
+            return new ShortestPathPayload
             {
                 Algorithm = "bellman-ford",
                 Source = source,
@@ -178,7 +175,7 @@ internal static partial class GraphCli
                 edge => ReadWeight(edge, weightKey),
                 heuristicSelector);
             var reachable = shortestPaths.TryGetPath(target, out var path);
-            return new ShortestPathCommandResult
+            return new ShortestPathPayload
             {
                 Algorithm = "astar",
                 Source = source,
@@ -192,7 +189,7 @@ internal static partial class GraphCli
         if (algorithm.Equals("bidirectional", StringComparison.Ordinal))
         {
             var path = graph.BidirectionalShortestPath(source, target, edge => ReadWeight(edge, weightKey));
-            return new ShortestPathCommandResult
+            return new ShortestPathPayload
             {
                 Algorithm = "bidirectional",
                 Source = source,
@@ -203,26 +200,26 @@ internal static partial class GraphCli
             };
         }
 
-        throw new CliUsageException("Algorithm must be one of: dijkstra, bidirectional, bellman-ford, astar.");
+        throw CliException.Usage("Algorithm must be one of: dijkstra, bidirectional, bellman-ford, astar.");
     }
 
     private static double ReadWeight(AttributedEdge edge, string weightKey)
     {
         if (!edge.Attributes.TryGetValue(weightKey, out var rawWeight))
         {
-            throw new GraphDataException(
+            throw CliException.Algorithm(
                 $"Edge '{edge.Source}' -> '{edge.Target}' is missing required weight key '{weightKey}'.");
         }
 
         if (!double.TryParse(rawWeight, NumberStyles.Float, CultureInfo.InvariantCulture, out var weight))
         {
-            throw new GraphDataException(
+            throw CliException.Algorithm(
                 $"Edge '{edge.Source}' -> '{edge.Target}' has non-numeric weight '{rawWeight}' for key '{weightKey}'.");
         }
 
         if (double.IsNaN(weight) || double.IsInfinity(weight))
         {
-            throw new GraphDataException(
+            throw CliException.Algorithm(
                 $"Edge '{edge.Source}' -> '{edge.Target}' has non-finite weight '{rawWeight}' for key '{weightKey}'.");
         }
 
@@ -234,7 +231,7 @@ internal static partial class GraphCli
         var weight = ReadWeight(edge, weightKey);
         if (weight < 0d)
         {
-            throw new GraphDataException(
+            throw CliException.Algorithm(
                 $"Edge '{edge.Source}' -> '{edge.Target}' has negative weight '{weight.ToString(CultureInfo.InvariantCulture)}' for key '{weightKey}'.");
         }
 
@@ -248,24 +245,24 @@ internal static partial class GraphCli
     {
         if (!vertexDataById.TryGetValue(vertex, out var data))
         {
-            throw new GraphDataException($"Vertex '{vertex}' is missing node data.");
+            throw CliException.Algorithm($"Vertex '{vertex}' is missing node data.");
         }
 
         if (!data.TryGetValue(heuristicKey, out var rawHeuristic))
         {
-            throw new GraphDataException(
+            throw CliException.Algorithm(
                 $"Vertex '{vertex}' is missing heuristic key '{heuristicKey}'.");
         }
 
         if (!double.TryParse(rawHeuristic, NumberStyles.Float, CultureInfo.InvariantCulture, out var heuristic))
         {
-            throw new GraphDataException(
+            throw CliException.Algorithm(
                 $"Vertex '{vertex}' has non-numeric heuristic '{rawHeuristic}' for key '{heuristicKey}'.");
         }
 
         if (double.IsNaN(heuristic) || double.IsInfinity(heuristic))
         {
-            throw new GraphDataException(
+            throw CliException.Algorithm(
                 $"Vertex '{vertex}' has non-finite heuristic '{rawHeuristic}' for key '{heuristicKey}'.");
         }
 
@@ -363,12 +360,12 @@ internal static partial class GraphCli
             .ToArray();
     }
 
-    private static async Task<int> RenderWithGraphvizAsync(
+    /// <summary>Runs Graphviz <c>dot</c> to lay out and draw <paramref name="dot"/> into <paramref name="outputPath"/>.</summary>
+    private static async Task RenderWithGraphvizAsync(
         string dot,
         string outputPath,
         string format,
         IProcessRunner processRunner,
-        IGraphToolConsole console,
         CancellationToken cancellationToken)
     {
         var tempDotPath = Path.Combine(Path.GetTempPath(), $"graph-tool-{Guid.NewGuid():N}.dot");
@@ -388,24 +385,18 @@ internal static partial class GraphCli
             }
             catch (FileNotFoundException)
             {
-                console.WriteErrorLine(
+                throw new CliException(
+                    CliErrorCode.DependencyMissing,
                     "Graphviz 'dot' executable was not found. Install Graphviz and ensure 'dot' is available on PATH.");
-                return ExitCodes.DependencyMissing;
             }
 
             if (result.ExitCode != 0)
             {
-                console.WriteErrorLine($"Graphviz failed with exit code {result.ExitCode}.");
-                if (!string.IsNullOrWhiteSpace(result.StandardError))
-                {
-                    console.WriteErrorLine(result.StandardError.Trim());
-                }
-
-                return ExitCodes.RuntimeError;
+                var message = $"Graphviz failed with exit code {result.ExitCode}.";
+                throw new CliException(
+                    CliErrorCode.RuntimeError,
+                    string.IsNullOrWhiteSpace(result.StandardError) ? message : message + Environment.NewLine + result.StandardError.Trim());
             }
-
-            console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
-            return ExitCodes.Success;
         }
         finally
         {
@@ -468,35 +459,27 @@ internal static partial class GraphCli
     {
         if (string.IsNullOrWhiteSpace(inputPath))
         {
-            throw new CliUsageException("Option '--input' must be a non-empty path.");
+            throw CliException.Usage("Option '--input' must be a non-empty path.");
         }
 
         var fullPath = Path.GetFullPath(inputPath);
         if (!File.Exists(fullPath))
         {
-            throw new CliUsageException($"Input file was not found: {fullPath}");
+            throw CliException.Usage($"Input file was not found: {fullPath}");
         }
 
         return GraphReader.Read(File.ReadAllText(fullPath), fullPath);
     }
 
-    private static Dictionary<string, string> ToOrderedDictionary(
-        IReadOnlyDictionary<string, string> values)
-    {
-        var ordered = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var pair in values.OrderBy(pair => pair.Key, StringComparer.Ordinal))
-        {
-            ordered[pair.Key] = pair.Value;
-        }
-
-        return ordered;
-    }
+    /// <summary>A map written with its keys in ordinal order, so that the JSON output is the same on every run.</summary>
+    private static ImmutableSortedDictionary<string, T> Sorted<T>(IEnumerable<KeyValuePair<string, T>> values) =>
+        values.ToImmutableSortedDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
 
     private static void WriteTextFile(string path, string content)
     {
         if (string.IsNullOrWhiteSpace(path))
         {
-            throw new CliUsageException("Option '--output' must be a non-empty path.");
+            throw CliException.Usage("Option '--output' must be a non-empty path.");
         }
 
         var fullPath = Path.GetFullPath(path);
@@ -531,38 +514,39 @@ internal static partial class GraphCli
         format.Equals("svg", StringComparison.OrdinalIgnoreCase) ||
         format.Equals("png", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The command being run, by its path such as <c>run shortest-path</c>, and whether it writes JSON.</summary>
+    internal sealed record Invocation(string Command, bool Json);
+
     internal sealed partial class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner, IBrowserLauncher browser)
     {
         private readonly IGraphToolConsole _console = console;
         private readonly IProcessRunner _processRunner = processRunner;
         private readonly IBrowserLauncher _browser = browser;
 
-        public int Inspect(string input, bool json) =>
+        public int Inspect(Invocation invocation, string input) =>
             ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
 
-                if (json)
+                if (invocation.Json)
                 {
-                    var payload = new
+                    WriteJson(invocation, new InspectPayload
                     {
-                        isDirected = graph.IsDirected,
-                        vertexCount = graph.VertexCount,
-                        edgeCount = graph.EdgeCount,
-                        dataKeys = graph.DataKeys
-                            .OrderBy(key => key.Id, StringComparer.Ordinal)
-                            .Select(key => new
-                            {
-                                id = key.Id,
-                                target = key.Target.ToString().ToLowerInvariant(),
-                                attributeName = key.AttributeName,
-                                attributeType = key.AttributeType
-                            })
-                            .ToArray(),
-                        graphData = ToOrderedDictionary(graph.GraphAttributes)
-                    };
-
-                    _console.WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
+                        IsDirected = graph.IsDirected,
+                        VertexCount = graph.VertexCount,
+                        EdgeCount = graph.EdgeCount,
+                        DataKeys =
+                        [
+                            .. graph.DataKeys
+                                .OrderBy(key => key.Id, StringComparer.Ordinal)
+                                .Select(key => new DataKeyPayload(
+                                    key.Id,
+                                    key.Target.ToString().ToLowerInvariant(),
+                                    key.AttributeName,
+                                    key.AttributeType)),
+                        ],
+                        GraphData = Sorted(graph.GraphAttributes),
+                    });
                     return ExitCodes.Success;
                 }
 
@@ -588,7 +572,7 @@ internal static partial class GraphCli
             {
                 if (!IsSupportedRenderFormat(format))
                 {
-                    throw new CliUsageException("Render format must be one of: dot, svg, png.");
+                    throw CliException.Usage("Render format must be one of: dot, svg, png.");
                 }
 
                 if (layout.Equals("msagl", StringComparison.OrdinalIgnoreCase))
@@ -598,7 +582,7 @@ internal static partial class GraphCli
 
                 if (!layout.Equals("graphviz", StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new CliUsageException($"Unknown layout '{layout}' for '--layout'. Use graphviz or msagl.");
+                    throw CliException.Usage($"Unknown layout '{layout}' for '--layout'. Use graphviz or msagl.");
                 }
 
                 var graph = LoadGraph(input);
@@ -608,25 +592,21 @@ internal static partial class GraphCli
                 if (format.Equals("dot", StringComparison.OrdinalIgnoreCase))
                 {
                     WriteTextFile(outputPath, dot);
-                    _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
-                    return ExitCodes.Success;
+                }
+                else
+                {
+                    await RenderWithGraphvizAsync(dot, outputPath, format, _processRunner, cancellationToken).ConfigureAwait(false);
                 }
 
-                return await RenderWithGraphvizAsync(
-                        dot,
-                        outputPath,
-                        format,
-                        _processRunner,
-                        _console,
-                        cancellationToken)
-                    .ConfigureAwait(false);
+                _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
+                return ExitCodes.Success;
             });
 
         private int RenderWithMsagl(string input, string format, string? output, string? vertexLabelKey, CancellationToken cancellationToken)
         {
             if (!format.Equals("svg", StringComparison.OrdinalIgnoreCase))
             {
-                throw new CliUsageException("The msagl layout writes SVG only; add '--format svg'.");
+                throw CliException.Usage("The msagl layout writes SVG only; add '--format svg'.");
             }
 
             var graph = LoadGraph(input);
@@ -655,7 +635,7 @@ internal static partial class GraphCli
                     "dot" or "gv" => (GraphFormat.Dot, "dot"),
                     "graphml" => (GraphFormat.GraphMl, "graphml"),
                     "gml" => (GraphFormat.Gml, "gml"),
-                    _ => throw new CliUsageException($"Unknown format '{to}' for '--to'. Use dot, graphml or gml."),
+                    _ => throw CliException.Usage($"Unknown format '{to}' for '--to'. Use dot, graphml or gml."),
                 };
 
                 var graph = LoadGraph(input);
@@ -670,231 +650,107 @@ internal static partial class GraphCli
             });
 
         public int RunShortestPath(
+            Invocation invocation,
             string input,
             string source,
             string target,
             string algorithm,
             string weightKey,
-            string? heuristicKey,
-            bool json)
-        {
-            try
+            string? heuristicKey) =>
+            ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 var directedGraph = AsDirectedGraph(graph);
+                RequireVertex(directedGraph.ContainsVertex(source), "Source", source);
+                RequireVertex(directedGraph.ContainsVertex(target), "Target", target);
 
-                if (!directedGraph.ContainsVertex(source))
+                var result = ComputeShortestPath(
+                    directedGraph,
+                    graph.VertexAttributes,
+                    source,
+                    target,
+                    algorithm.ToLowerInvariant(),
+                    weightKey,
+                    heuristicKey);
+
+                if (invocation.Json)
                 {
-                    _console.WriteErrorLine($"Source vertex '{source}' was not found.");
-                    return ExitCodes.AlgorithmError;
-                }
-
-                if (!directedGraph.ContainsVertex(target))
-                {
-                    _console.WriteErrorLine($"Target vertex '{target}' was not found.");
-                    return ExitCodes.AlgorithmError;
-                }
-
-                try
-                {
-                    var result = ComputeShortestPath(
-                        directedGraph,
-                        graph.VertexAttributes,
-                        source,
-                        target,
-                        algorithm.ToLowerInvariant(),
-                        weightKey,
-                        heuristicKey);
-
-                    if (json)
-                    {
-                        _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-                    }
-                    else
-                    {
-                        _console.WriteLine($"algorithm: {result.Algorithm}");
-                        _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
-                        _console.WriteLine($"source: {result.Source}");
-                        _console.WriteLine($"target: {result.Target}");
-                        _console.WriteLine($"reachable: {result.Reachable.ToString().ToLowerInvariant()}");
-                        if (result.Reachable)
-                        {
-                            _console.WriteLine($"distance: {result.Distance!.Value.ToString("R", CultureInfo.InvariantCulture)}");
-                            _console.WriteLine($"path: {string.Join(" -> ", result.Path)}");
-                        }
-
-                        if (result.HasNegativeCycle)
-                        {
-                            _console.WriteLine("hasNegativeCycle: true");
-                            _console.WriteLine($"negativeCycleVertices: {string.Join(", ", result.NegativeCycleVertices)}");
-                        }
-                    }
-
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
-                catch (GraphDataException exception)
+
+                _console.WriteLine($"algorithm: {result.Algorithm}");
+                _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"source: {result.Source}");
+                _console.WriteLine($"target: {result.Target}");
+                _console.WriteLine($"reachable: {result.Reachable.ToString().ToLowerInvariant()}");
+                if (result.Reachable)
                 {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.AlgorithmError;
+                    _console.WriteLine($"distance: {result.Distance!.Value.ToString("R", CultureInfo.InvariantCulture)}");
+                    _console.WriteLine($"path: {string.Join(" -> ", result.Path)}");
                 }
-                catch (CliUsageException exception)
+
+                if (result.HasNegativeCycle)
                 {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.UsageError;
+                    _console.WriteLine("hasNegativeCycle: true");
+                    _console.WriteLine($"negativeCycleVertices: {string.Join(", ", result.NegativeCycleVertices)}");
                 }
-                catch (ArgumentOutOfRangeException exception)
-                {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.AlgorithmError;
-                }
-                catch (ArgumentException exception)
-                {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.AlgorithmError;
-                }
-                catch (InvalidOperationException exception)
-                {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.AlgorithmError;
-                }
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-        }
+
+                return ExitCodes.Success;
+            });
 
         public int RunKShortestPaths(
+            Invocation invocation,
             string input,
             string source,
             string target,
             int k,
             string weightKey,
-            bool json,
-            CancellationToken cancellationToken)
-        {
-            try
+            CancellationToken cancellationToken) =>
+            ExecuteCommon(() =>
             {
                 if (k <= 0)
                 {
-                    throw new CliUsageException("--k must be a positive number.");
+                    throw CliException.Usage("--k must be a positive number.");
                 }
 
                 var graph = LoadGraph(input);
-                if (!graph.Vertices.Contains(source, StringComparer.Ordinal))
+                RequireVertex(graph.Vertices.Contains(source, StringComparer.Ordinal), "Source", source);
+                RequireVertex(graph.Vertices.Contains(target, StringComparer.Ordinal), "Target", target);
+
+                var paths = graph.IsDirected
+                    ? graph.DirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken)
+                    : graph.UndirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken);
+                var result = new KShortestPathsPayload
                 {
-                    _console.WriteErrorLine($"Source vertex '{source}' was not found.");
-                    return ExitCodes.AlgorithmError;
-                }
+                    Source = source,
+                    Target = target,
+                    K = k,
+                    Paths = [.. paths.Select(path => new PathPayload(path.Cost, [.. path.Vertices]))],
+                };
 
-                if (!graph.Vertices.Contains(target, StringComparer.Ordinal))
+                if (invocation.Json)
                 {
-                    _console.WriteErrorLine($"Target vertex '{target}' was not found.");
-                    return ExitCodes.AlgorithmError;
-                }
-
-                try
-                {
-                    var paths = graph.IsDirected
-                        ? graph.DirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken)
-                        : graph.UndirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken);
-                    var result = new KShortestPathsCommandResult
-                    {
-                        Source = source,
-                        Target = target,
-                        K = k,
-                        Paths = paths
-                            .Select(path => new KShortestPathsCommandResult.Entry { Distance = path.Cost, Path = path.Vertices.ToArray() })
-                            .ToArray()
-                    };
-
-                    if (json)
-                    {
-                        _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-                    }
-                    else
-                    {
-                        _console.WriteLine("algorithm: yen");
-                        _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
-                        _console.WriteLine($"source: {result.Source}");
-                        _console.WriteLine($"target: {result.Target}");
-                        _console.WriteLine($"paths: {result.Paths.Count}");
-                        for (var i = 0; i < result.Paths.Count; i++)
-                        {
-                            var entry = result.Paths[i];
-                            _console.WriteLine($"{i + 1}. {entry.Distance.ToString("R", CultureInfo.InvariantCulture)}: {string.Join(" -> ", entry.Path)}");
-                        }
-                    }
-
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
-                catch (GraphDataException exception)
-                {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.AlgorithmError;
-                }
-                catch (ArgumentException exception)
-                {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.AlgorithmError;
-                }
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-        }
 
-        public int RunTraversal(
-            string input,
-            string start,
-            string strategy,
-            bool reverse,
-            bool json)
-        {
-            try
+                _console.WriteLine("algorithm: yen");
+                _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"source: {result.Source}");
+                _console.WriteLine($"target: {result.Target}");
+                _console.WriteLine($"paths: {result.Paths.Count}");
+                for (var i = 0; i < result.Paths.Count; i++)
+                {
+                    var entry = result.Paths[i];
+                    _console.WriteLine($"{i + 1}. {entry.Distance.ToString("R", CultureInfo.InvariantCulture)}: {string.Join(" -> ", entry.Path)}");
+                }
+
+                return ExitCodes.Success;
+            });
+
+        public int RunTraversal(Invocation invocation, string input, string start, string strategy, bool reverse) =>
+            ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 var directedGraph = AsDirectedGraph(graph);
@@ -909,98 +765,46 @@ internal static partial class GraphCli
                     }
                 }
 
-                if (!directedGraph.ContainsVertex(start))
+                RequireVertex(directedGraph.ContainsVertex(start), "Start", start);
+
+                var normalizedStrategy = strategy.ToLowerInvariant();
+                IReadOnlyList<string> visitOrder = normalizedStrategy switch
                 {
-                    _console.WriteErrorLine($"Start vertex '{start}' was not found.");
-                    return ExitCodes.AlgorithmError;
-                }
+                    "bfs" => directedGraph.Algorithms().Traversal().BreadthFirst(start).VisitOrder,
+                    "dfs" => directedGraph.Algorithms().Traversal().DepthFirst(start).VisitOrder,
+                    _ => throw CliException.Usage("Traversal strategy must be one of: bfs, dfs.")
+                };
 
-                try
+                var result = new TraversalPayload
                 {
-                    var normalizedStrategy = strategy.ToLowerInvariant();
-                    IReadOnlyList<string> visitOrder = normalizedStrategy switch
-                    {
-                        "bfs" => directedGraph.Algorithms().Traversal().BreadthFirst(start).VisitOrder,
-                        "dfs" => directedGraph.Algorithms().Traversal().DepthFirst(start).VisitOrder,
-                        _ => throw new CliUsageException("Traversal strategy must be one of: bfs, dfs.")
-                    };
+                    Strategy = normalizedStrategy,
+                    Start = start,
+                    Reverse = reverse,
+                    VisitOrder = visitOrder
+                };
 
-                    var result = new TraversalCommandResult
-                    {
-                        Strategy = normalizedStrategy,
-                        Start = start,
-                        Reverse = reverse,
-                        VisitOrder = visitOrder
-                    };
-
-                    if (json)
-                    {
-                        _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-                    }
-                    else
-                    {
-                        _console.WriteLine($"strategy: {result.Strategy}");
-                        _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
-                        _console.WriteLine($"start: {result.Start}");
-                        _console.WriteLine($"reverse: {result.Reverse.ToString().ToLowerInvariant()}");
-                        _console.WriteLine($"visited: {result.VisitOrder.Count}");
-                        _console.WriteLine($"visitOrder: {string.Join(" -> ", result.VisitOrder)}");
-                    }
-
+                if (invocation.Json)
+                {
+                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
-                catch (GraphDataException exception)
-                {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.AlgorithmError;
-                }
-                catch (CliUsageException exception)
-                {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.UsageError;
-                }
-                catch (ArgumentException exception)
-                {
-                    _console.WriteErrorLine(exception.Message);
-                    return ExitCodes.AlgorithmError;
-                }
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-        }
 
-        public int RunTopologicalSort(string input, bool json)
-        {
-            try
+                _console.WriteLine($"strategy: {result.Strategy}");
+                _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"start: {result.Start}");
+                _console.WriteLine($"reverse: {result.Reverse.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"visited: {result.VisitOrder.Count}");
+                _console.WriteLine($"visitOrder: {string.Join(" -> ", result.VisitOrder)}");
+                return ExitCodes.Success;
+            });
+
+        public int RunTopologicalSort(Invocation invocation, string input) =>
+            ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 if (!graph.IsDirected)
                 {
-                    _console.WriteErrorLine("Topological sort requires a directed input graph.");
-                    return ExitCodes.AlgorithmError;
+                    throw CliException.Algorithm("Topological sort requires a directed input graph.");
                 }
 
                 var result = graph.DirectedGraph!
@@ -1008,62 +812,32 @@ internal static partial class GraphCli
                     .Structure()
                     .TopologicalSort();
 
-                var payload = new TopologicalSortCommandResult
+                var payload = new TopologicalSortPayload
                 {
                     HasCycle = result.HasCycle,
-                    Order = result.Order.ToArray(),
-                    CycleVertices = result.CycleVertices
-                        .OrderBy(vertex => vertex, StringComparer.Ordinal)
-                        .ToArray()
+                    Order = [.. result.Order],
+                    CycleVertices = [.. result.CycleVertices.Order(StringComparer.Ordinal)],
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
+                    WriteJson(invocation, payload);
+                    return ExitCodes.Success;
                 }
-                else
+
+                _console.WriteLine($"hasCycle: {payload.HasCycle.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"orderCount: {payload.Order.Count}");
+                _console.WriteLine($"order: {string.Join(" -> ", payload.Order)}");
+                if (payload.HasCycle)
                 {
-                    _console.WriteLine($"hasCycle: {payload.HasCycle.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"orderCount: {payload.Order.Count}");
-                    _console.WriteLine($"order: {string.Join(" -> ", payload.Order)}");
-                    if (payload.HasCycle)
-                    {
-                        _console.WriteLine($"cycleVertices: {string.Join(", ", payload.CycleVertices)}");
-                    }
+                    _console.WriteLine($"cycleVertices: {string.Join(", ", payload.CycleVertices)}");
                 }
 
                 return ExitCodes.Success;
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-        }
+            });
 
-        public int RunComponents(string input, string kind, bool json)
-        {
-            try
+        public int RunComponents(Invocation invocation, string input, string kind) =>
+            ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 var directedGraph = AsDirectedGraph(graph);
@@ -1083,269 +857,147 @@ internal static partial class GraphCli
                             .Structure()
                             .StronglyConnectedComponents()
                             .Components),
-                    _ => throw new CliUsageException("Component kind must be one of: weak, strong.")
+                    _ => throw CliException.Usage("Component kind must be one of: weak, strong.")
                 };
 
-                var result = new ComponentsCommandResult
+                var result = new ComponentsPayload
                 {
                     Kind = normalizedKind,
                     Components = components
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
                 }
-                else
+
+                _console.WriteLine($"kind: {result.Kind}");
+                _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"componentCount: {result.Components.Count}");
+                for (var index = 0; index < result.Components.Count; index++)
                 {
-                    _console.WriteLine($"kind: {result.Kind}");
-                    _console.WriteLine($"inputDirected: {graph.IsDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"componentCount: {result.Components.Count}");
-                    for (var index = 0; index < result.Components.Count; index++)
-                    {
-                        _console.WriteLine($"component[{index}]: {string.Join(", ", result.Components[index])}");
-                    }
+                    _console.WriteLine($"component[{index}]: {string.Join(", ", result.Components[index])}");
                 }
 
                 return ExitCodes.Success;
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-        }
+            });
 
-        public int RunCutVertices(string input, bool json)
-        {
-            try
+        public int RunCutVertices(Invocation invocation, string input) =>
+            ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 var analysis = AnalyzeUndirectedConnectivity(graph);
-                var result = new CutVerticesCommandResult
+                var result = new CutVerticesPayload
                 {
                     InputDirected = graph.IsDirected,
                     Vertices = analysis.ArticulationPoints
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-                }
-                else
-                {
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"cutVertexCount: {result.Vertices.Count}");
-                    _console.WriteLine($"cutVertices: {string.Join(", ", result.Vertices)}");
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
                 }
 
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"cutVertexCount: {result.Vertices.Count}");
+                _console.WriteLine($"cutVertices: {string.Join(", ", result.Vertices)}");
                 return ExitCodes.Success;
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-        }
+            });
 
-        public int RunBridges(string input, bool json)
-        {
-            try
+        public int RunBridges(Invocation invocation, string input) =>
+            ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 var analysis = AnalyzeUndirectedConnectivity(graph);
-                var result = new BridgesCommandResult
+                var result = new BridgesPayload
                 {
                     InputDirected = graph.IsDirected,
-                    Bridges = analysis.Bridges
-                        .Select(edge => new UndirectedEdgeCommandResult { Source = edge.Source, Target = edge.Target })
-                        .ToArray()
+                    Bridges = [.. analysis.Bridges.Select(edge => new EdgePayload(edge.Source, edge.Target))],
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-                }
-                else
-                {
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"bridgeCount: {result.Bridges.Count}");
-                    foreach (var edge in result.Bridges)
-                    {
-                        _console.WriteLine($"bridge: {edge.Source} -- {edge.Target}");
-                    }
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
                 }
 
-                return ExitCodes.Success;
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-        }
-
-        public int RunMaximalMatching(string input, bool json)
-        {
-            try
-            {
-                var graph = LoadGraph(input);
-                var matching = ComputeGreedyMaximalMatching(graph);
-                var result = new MaximalMatchingCommandResult
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"bridgeCount: {result.Bridges.Count}");
+                foreach (var edge in result.Bridges)
                 {
-                    InputDirected = graph.IsDirected,
-                    Algorithm = "greedy",
-                    Edges = matching
-                        .Select(edge => new UndirectedEdgeCommandResult { Source = edge.Source, Target = edge.Target })
-                        .ToArray()
-                };
-
-                if (json)
-                {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-                }
-                else
-                {
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"algorithm: {result.Algorithm}");
-                    _console.WriteLine($"matchingSize: {result.Edges.Count}");
-                    foreach (var edge in result.Edges)
-                    {
-                        _console.WriteLine($"match: {edge.Source} -- {edge.Target}");
-                    }
-                }
-
-                return ExitCodes.Success;
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-        }
-
-        public int RunColoring(string input, bool json)
-        {
-            return ExecuteCommon(() =>
-            {
-                var graph = LoadGraph(input);
-                var undirected = AsUndirectedGraph(graph);
-                var coloring = undirected.Algorithms().Coloring().Greedy();
-                var result = new ColoringCommandResult
-                {
-                    InputDirected = graph.IsDirected,
-                    ColorCount = coloring.ColorCount,
-                    Colors = coloring.Colors
-                        .OrderBy(entry => entry.Key, StringComparer.Ordinal)
-                        .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal)
-                };
-
-                if (json)
-                {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-                }
-                else
-                {
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"colorCount: {result.ColorCount}");
-                    foreach (var entry in result.Colors)
-                    {
-                        _console.WriteLine($"color: {entry.Key} -> {entry.Value}");
-                    }
+                    _console.WriteLine($"bridge: {edge.Source} -- {edge.Target}");
                 }
 
                 return ExitCodes.Success;
             });
-        }
 
-        public int RunResilience(string input, bool json)
-        {
-            return ExecuteCommon(() =>
+        public int RunMaximalMatching(Invocation invocation, string input) =>
+            ExecuteCommon(() =>
+            {
+                var graph = LoadGraph(input);
+                var matching = ComputeGreedyMaximalMatching(graph);
+                var result = new MaximalMatchingPayload
+                {
+                    InputDirected = graph.IsDirected,
+                    Algorithm = "greedy",
+                    Edges = [.. matching.Select(edge => new EdgePayload(edge.Source, edge.Target))],
+                };
+
+                if (invocation.Json)
+                {
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
+                }
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"algorithm: {result.Algorithm}");
+                _console.WriteLine($"matchingSize: {result.Edges.Count}");
+                foreach (var edge in result.Edges)
+                {
+                    _console.WriteLine($"match: {edge.Source} -- {edge.Target}");
+                }
+
+                return ExitCodes.Success;
+            });
+
+        public int RunColoring(Invocation invocation, string input) =>
+            ExecuteCommon(() =>
+            {
+                var graph = LoadGraph(input);
+                var undirected = AsUndirectedGraph(graph);
+                var coloring = undirected.Algorithms().Coloring().Greedy();
+                var result = new ColoringPayload
+                {
+                    InputDirected = graph.IsDirected,
+                    ColorCount = coloring.ColorCount,
+                    Colors = Sorted(coloring.Colors),
+                };
+
+                if (invocation.Json)
+                {
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
+                }
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"colorCount: {result.ColorCount}");
+                foreach (var entry in result.Colors)
+                {
+                    _console.WriteLine($"color: {entry.Key} -> {entry.Value}");
+                }
+
+                return ExitCodes.Success;
+            });
+
+        public int RunResilience(Invocation invocation, string input) =>
+            ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);
                 var resilience = undirected.Algorithms().Resilience().Connectivity();
-                var result = new ResilienceCommandResult
+                var result = new ResiliencePayload
                 {
                     InputDirected = graph.IsDirected,
                     IsConnected = resilience.IsConnected,
@@ -1353,44 +1005,35 @@ internal static partial class GraphCli
                     VertexConnectivity = resilience.VertexConnectivity
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
-                }
-                else
-                {
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"isConnected: {result.IsConnected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"edgeConnectivity: {result.EdgeConnectivity}");
-                    _console.WriteLine($"vertexConnectivity: {result.VertexConnectivity}");
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
                 }
 
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"isConnected: {result.IsConnected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"edgeConnectivity: {result.EdgeConnectivity}");
+                _console.WriteLine($"vertexConnectivity: {result.VertexConnectivity}");
                 return ExitCodes.Success;
             });
-        }
 
-        public int RunPageRank(
-            string input,
-            int maxIterations,
-            double damping,
-            double tolerance,
-            bool json)
-        {
-            return ExecuteCommon(() =>
+        public int RunPageRank(Invocation invocation, string input, int maxIterations, double damping, double tolerance) =>
+            ExecuteCommon(() =>
             {
                 if (maxIterations <= 0)
                 {
-                    throw new CliUsageException("max-iterations must be a positive integer.");
+                    throw CliException.Usage("max-iterations must be a positive integer.");
                 }
 
                 if (damping < 0d || damping > 1d)
                 {
-                    throw new CliUsageException("damping must be between 0 and 1.");
+                    throw CliException.Usage("damping must be between 0 and 1.");
                 }
 
                 if (tolerance <= 0d || double.IsNaN(tolerance) || double.IsInfinity(tolerance))
                 {
-                    throw new CliUsageException("tolerance must be a positive finite number.");
+                    throw CliException.Usage("tolerance must be a positive finite number.");
                 }
 
                 var graph = LoadGraph(input);
@@ -1404,133 +1047,116 @@ internal static partial class GraphCli
                 var pageRank = graph.IsDirected
                     ? graph.DirectedGraph!.Algorithms().Ranking().PageRank(options)
                     : graph.UndirectedGraph!.Algorithms().Ranking().PageRank(options);
-                var result = new PageRankCommandResult
+                var result = new PageRankPayload
                 {
                     InputDirected = graph.IsDirected,
                     Converged = pageRank.Converged,
                     IterationCount = pageRank.IterationCount,
-                    Scores = pageRank.Scores
-                        .OrderBy(entry => entry.Key, StringComparer.Ordinal)
-                        .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal)
+                    Scores = Sorted(pageRank.Scores),
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
                 }
-                else
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"converged: {result.Converged.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"iterationCount: {result.IterationCount}");
+                foreach (var entry in result.Scores)
                 {
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"converged: {result.Converged.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"iterationCount: {result.IterationCount}");
-                    foreach (var entry in result.Scores)
-                    {
-                        _console.WriteLine($"rank: {entry.Key} -> {entry.Value.ToString("G17", CultureInfo.InvariantCulture)}");
-                    }
+                    _console.WriteLine($"rank: {entry.Key} -> {entry.Value.ToString("G17", CultureInfo.InvariantCulture)}");
                 }
 
                 return ExitCodes.Success;
             });
-        }
 
-        public int RunCentrality(string input, bool json)
-        {
-            return ExecuteCommon(() =>
+        public int RunCentrality(Invocation invocation, string input) =>
+            ExecuteCommon(() =>
             {
                 var graph = LoadGraph(input);
                 var centrality = graph.IsDirected
                     ? graph.DirectedGraph!.Algorithms().Ranking().CentralityMetrics()
                     : graph.UndirectedGraph!.Algorithms().Ranking().CentralityMetrics();
-                var result = new CentralityCommandResult
+                var result = new CentralityPayload
                 {
                     InputDirected = graph.IsDirected,
-                    Closeness = centrality.Closeness
-                        .OrderBy(entry => entry.Key, StringComparer.Ordinal)
-                        .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal),
-                    Betweenness = centrality.Betweenness
-                        .OrderBy(entry => entry.Key, StringComparer.Ordinal)
-                        .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal)
+                    Closeness = Sorted(centrality.Closeness),
+                    Betweenness = Sorted(centrality.Betweenness),
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
                 }
-                else
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                foreach (var (vertex, closeness) in result.Closeness)
                 {
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    foreach (var vertex in result.Closeness.Keys)
-                    {
-                        var closeness = result.Closeness[vertex];
-                        var betweenness = result.Betweenness.TryGetValue(vertex, out var score) ? score : 0d;
-                        _console.WriteLine(
-                            $"centrality: {vertex} -> closeness={closeness.ToString("G17", CultureInfo.InvariantCulture)}, betweenness={betweenness.ToString("G17", CultureInfo.InvariantCulture)}");
-                    }
+                    var betweenness = result.Betweenness.GetValueOrDefault(vertex);
+                    _console.WriteLine(
+                        $"centrality: {vertex} -> closeness={closeness.ToString("G17", CultureInfo.InvariantCulture)}, betweenness={betweenness.ToString("G17", CultureInfo.InvariantCulture)}");
                 }
 
                 return ExitCodes.Success;
             });
-        }
 
-        public int RunIsomorphism(string first, string second, bool json)
-        {
-            return ExecuteCommon(() =>
+        public int RunIsomorphism(Invocation invocation, string first, string second) =>
+            ExecuteCommon(() =>
             {
                 var firstGraph = LoadGraph(first);
                 var secondGraph = LoadGraph(second);
                 if (firstGraph.IsDirected != secondGraph.IsDirected)
                 {
-                    _console.WriteErrorLine("Both graphs must be directed, or both undirected.");
-                    return ExitCodes.AlgorithmError;
+                    throw CliException.Algorithm("Both graphs must be directed, or both undirected.");
                 }
 
                 var isomorphism = firstGraph.IsDirected
                     ? firstGraph.DirectedGraph!.FindIsomorphism(secondGraph.DirectedGraph!)
                     : firstGraph.UndirectedGraph!.FindIsomorphism(secondGraph.UndirectedGraph!);
-                var result = new IsomorphismCommandResult
+                var result = new IsomorphismPayload
                 {
                     InputDirected = firstGraph.IsDirected,
                     IsIsomorphic = isomorphism.IsIsomorphic,
-                    Mapping = isomorphism.Mapping
+                    Mapping = Sorted(isomorphism.Mapping),
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
                 }
-                else
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"isIsomorphic: {result.IsIsomorphic.ToString().ToLowerInvariant()}");
+                foreach (var entry in result.Mapping)
                 {
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"isIsomorphic: {result.IsIsomorphic.ToString().ToLowerInvariant()}");
-                    foreach (var entry in result.Mapping)
-                    {
-                        _console.WriteLine($"map: {entry.Key} -> {entry.Value}");
-                    }
+                    _console.WriteLine($"map: {entry.Key} -> {entry.Value}");
                 }
 
                 return ExitCodes.Success;
             });
-        }
 
         public int RunCommunities(
+            Invocation invocation,
             string input,
             string algorithm,
             double resolution,
             int? seed,
-            string? weightKey,
-            bool json)
-        {
-            return ExecuteCommon(() =>
+            string? weightKey) =>
+            ExecuteCommon(() =>
             {
                 var name = algorithm.ToLowerInvariant();
                 if (name is not ("louvain" or "leiden" or "label-propagation"))
                 {
-                    throw new CliUsageException("Algorithm must be one of: louvain, leiden, label-propagation.");
+                    throw CliException.Usage("Algorithm must be one of: louvain, leiden, label-propagation.");
                 }
 
                 if (!double.IsFinite(resolution) || resolution < 0d)
                 {
-                    throw new CliUsageException("resolution must be a finite, non-negative number.");
+                    throw CliException.Usage("resolution must be a finite, non-negative number.");
                 }
 
                 var graph = LoadGraph(input);
@@ -1546,7 +1172,7 @@ internal static partial class GraphCli
                     "leiden" => communities.Leiden(weight, resolution, seed: seed),
                     _ => communities.LabelPropagation(weight, seed),
                 };
-                var result = new CommunitiesCommandResult
+                var result = new CommunitiesPayload
                 {
                     Algorithm = name,
                     InputDirected = graph.IsDirected,
@@ -1554,24 +1180,39 @@ internal static partial class GraphCli
                     Communities = NormalizeComponents(detected.Communities)
                 };
 
-                if (json)
+                if (invocation.Json)
                 {
-                    _console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
                 }
-                else
+
+                _console.WriteLine($"algorithm: {result.Algorithm}");
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"communityCount: {result.Communities.Count}");
+                _console.WriteLine($"modularity: {result.Modularity.ToString("G17", CultureInfo.InvariantCulture)}");
+                for (var i = 0; i < result.Communities.Count; i++)
                 {
-                    _console.WriteLine($"algorithm: {result.Algorithm}");
-                    _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
-                    _console.WriteLine($"communityCount: {result.Communities.Count}");
-                    _console.WriteLine($"modularity: {result.Modularity.ToString("G17", CultureInfo.InvariantCulture)}");
-                    for (var i = 0; i < result.Communities.Count; i++)
-                    {
-                        _console.WriteLine($"community: {i} -> {string.Join(", ", result.Communities[i])}");
-                    }
+                    _console.WriteLine($"community: {i} -> {string.Join(", ", result.Communities[i])}");
                 }
 
                 return ExitCodes.Success;
             });
+
+        /// <summary>Writes the payload as the one JSON object on standard output, stamped with the command that wrote it.</summary>
+        private void WriteJson<T>(Invocation invocation, T payload)
+            where T : CliPayload
+        {
+            var typeInfo = (JsonTypeInfo<T>)GraphCliJsonContext.Default.GetTypeInfo(typeof(T))!;
+            _console.WriteLine(JsonSerializer.Serialize((T)payload.ForCommand(invocation.Command), typeInfo));
+        }
+
+        /// <summary>Fails with an algorithm error when a vertex that an option names is not in the graph.</summary>
+        private static void RequireVertex(bool found, string role, string vertex)
+        {
+            if (!found)
+            {
+                throw CliException.Algorithm($"{role} vertex '{vertex}' was not found.");
+            }
         }
 
         private int ExecuteCommon(Func<int> execute)
@@ -1580,35 +1221,9 @@ internal static partial class GraphCli
             {
                 return execute();
             }
-            catch (GraphDataException exception)
+            catch (Exception exception) when (TryClassify(exception, out var code))
             {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.AlgorithmError;
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
+                return Fail(exception, code);
             }
         }
 
@@ -1618,196 +1233,35 @@ internal static partial class GraphCli
             {
                 return await execute().ConfigureAwait(false);
             }
-            catch (GraphDataException exception)
+            catch (Exception exception) when (TryClassify(exception, out var code))
             {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.AlgorithmError;
-            }
-            catch (CliUsageException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.UsageError;
-            }
-            catch (FormatException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (NotSupportedException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.GraphParseError;
-            }
-            catch (IOException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                _console.WriteErrorLine(exception.Message);
-                return ExitCodes.IoError;
+                return Fail(exception, code);
             }
         }
-    }
 
-    private sealed class CliUsageException(string message) : Exception(message);
-
-    /// <summary>The input file lacks data that the command needs, such as a weight on an edge.</summary>
-    private sealed class GraphDataException(string message) : Exception(message);
-
-    private sealed class ShortestPathCommandResult
-    {
-        public required string Algorithm { get; init; }
-
-        public required string Source { get; init; }
-
-        public required string Target { get; init; }
-
-        public required bool Reachable { get; init; }
-
-        public double? Distance { get; init; }
-
-        public required IReadOnlyList<string> Path { get; init; }
-
-        public bool HasNegativeCycle { get; init; }
-
-        public IReadOnlyList<string> NegativeCycleVertices { get; init; } = Array.Empty<string>();
-    }
-
-    private sealed class KShortestPathsCommandResult
-    {
-        public required string Source { get; init; }
-
-        public required string Target { get; init; }
-
-        public required int K { get; init; }
-
-        public required IReadOnlyList<Entry> Paths { get; init; }
-
-        public sealed class Entry
+        /// <summary>Reports a failure on standard error and returns its exit code.</summary>
+        private int Fail(Exception exception, CliErrorCode code)
         {
-            public required double Distance { get; init; }
-
-            public required IReadOnlyList<string> Path { get; init; }
+            _console.WriteErrorLine(exception.Message);
+            return (int)code;
         }
-    }
 
-    private sealed class TraversalCommandResult
-    {
-        public required string Strategy { get; init; }
-
-        public required string Start { get; init; }
-
-        public required bool Reverse { get; init; }
-
-        public required IReadOnlyList<string> VisitOrder { get; init; }
-    }
-
-    private sealed class TopologicalSortCommandResult
-    {
-        public required bool HasCycle { get; init; }
-
-        public required IReadOnlyList<string> Order { get; init; }
-
-        public required IReadOnlyList<string> CycleVertices { get; init; }
-    }
-
-    private sealed class ComponentsCommandResult
-    {
-        public required string Kind { get; init; }
-
-        public required IReadOnlyList<IReadOnlyList<string>> Components { get; init; }
-    }
-
-    private sealed class CutVerticesCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required IReadOnlyList<string> Vertices { get; init; }
-    }
-
-    private sealed class BridgesCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required IReadOnlyList<UndirectedEdgeCommandResult> Bridges { get; init; }
-    }
-
-    private sealed class MaximalMatchingCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required string Algorithm { get; init; }
-
-        public required IReadOnlyList<UndirectedEdgeCommandResult> Edges { get; init; }
-    }
-
-    private sealed class ColoringCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required int ColorCount { get; init; }
-
-        public required IReadOnlyDictionary<string, int> Colors { get; init; }
-    }
-
-    private sealed class ResilienceCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required bool IsConnected { get; init; }
-
-        public required int EdgeConnectivity { get; init; }
-
-        public required int VertexConnectivity { get; init; }
-    }
-
-    private sealed class PageRankCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required bool Converged { get; init; }
-
-        public required int IterationCount { get; init; }
-
-        public required IReadOnlyDictionary<string, double> Scores { get; init; }
-    }
-
-    private sealed class CommunitiesCommandResult
-    {
-        public required string Algorithm { get; init; }
-
-        public required bool InputDirected { get; init; }
-
-        public required double Modularity { get; init; }
-
-        public required IReadOnlyList<IReadOnlyList<string>> Communities { get; init; }
-    }
-
-    private sealed class CentralityCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required IReadOnlyDictionary<string, double> Closeness { get; init; }
-
-        public required IReadOnlyDictionary<string, double> Betweenness { get; init; }
-    }
-
-    private sealed class IsomorphismCommandResult
-    {
-        public required bool InputDirected { get; init; }
-
-        public required bool IsIsomorphic { get; init; }
-
-        public required IReadOnlyDictionary<string, string> Mapping { get; init; }
-    }
-
-    private sealed class UndirectedEdgeCommandResult
-    {
-        public required string Source { get; init; }
-
-        public required string Target { get; init; }
+        /// <summary>
+        /// The error code of the failures a command reports: the tool's own, unreadable or invalid input, and the
+        /// library's argument and state errors, which mean the graph does not suit the algorithm.
+        /// </summary>
+        private static bool TryClassify(Exception exception, out CliErrorCode code)
+        {
+            code = exception switch
+            {
+                CliException cli => cli.Code,
+                FormatException or NotSupportedException => CliErrorCode.GraphParseError,
+                IOException or UnauthorizedAccessException => CliErrorCode.IoError,
+                ArgumentException or InvalidOperationException => CliErrorCode.AlgorithmError,
+                _ => 0,
+            };
+            return code != 0;
+        }
     }
 
     private sealed class UndirectedConnectivityAnalysis(
@@ -1824,12 +1278,6 @@ internal static partial class GraphCli
     private static class ExitCodes
     {
         public const int Success = 0;
-        public const int UsageError = 1;
-        public const int IoError = 2;
-        public const int GraphParseError = 3;
-        public const int AlgorithmError = 4;
-        public const int DependencyMissing = 5;
-        public const int RuntimeError = 6;
         public const int HelpOrUnknownOption = 129;
     }
 }

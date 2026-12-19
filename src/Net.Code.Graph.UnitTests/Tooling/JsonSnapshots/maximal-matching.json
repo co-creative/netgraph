@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run maximal-matching",
   "inputDirected": false,
   "algorithm": "greedy",
   "edges": [

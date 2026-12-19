@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run pagerank",
   "inputDirected": true,
   "converged": true,
   "iterationCount": 28,

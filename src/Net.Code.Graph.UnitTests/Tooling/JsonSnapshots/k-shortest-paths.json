@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run k-shortest-paths",
   "source": "A",
   "target": "F",
   "k": 3,

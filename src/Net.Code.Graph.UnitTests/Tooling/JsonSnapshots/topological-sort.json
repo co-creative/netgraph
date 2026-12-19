@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run topological-sort",
   "hasCycle": false,
   "order": [
     "WebApp",

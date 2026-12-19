@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "inspect",
   "isDirected": true,
   "vertexCount": 6,
   "edgeCount": 9,

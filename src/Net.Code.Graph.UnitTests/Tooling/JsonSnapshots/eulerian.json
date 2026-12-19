@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 1,
+  "command": "run eulerian",
   "inputDirected": true,
   "hasEulerianPath": true,
   "hasEulerianCircuit": false,
