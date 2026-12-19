@@ -230,6 +230,75 @@ public sealed class CliViewOverlayTests
         Assert.Equal(0, await run.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
+    [Theory]
+    [MemberData(nameof(CliOverlayMappingTests.MappedCases), MemberType = typeof(CliOverlayMappingTests))]
+    public async Task View_works_on_every_command_with_an_overlay(string name, string commandLine)
+    {
+        _ = name;
+        using var temp = new TempDirectory();
+        var output = temp.GetPath("v.html");
+
+        var view = await Run([.. CliJsonSnapshotTests.Arguments(commandLine, temp), "--view", "--no-open", "--output", output]);
+
+        Assert.Equal(0, view.ExitCode);
+        Assert.Equal(commandLine.Split(' ')[1], Assert.Single(Overlays(output)).GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task View_of_a_graph_read_from_standard_input_needs_an_output_before_the_command_runs()
+    {
+        var view = await Run(["run", "topological-sort", "--input", "-", "--view", "--no-open", "--json"], stdin: Cyclic);
+
+        Assert.Equal(1, view.ExitCode);
+        var root = JsonDocument.Parse(view.Console.OutputText).RootElement;
+        Assert.Equal("usage-error", root.GetProperty("error").GetProperty("code").GetString());
+        Assert.Contains("'--output'", root.GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_view_that_fails_after_the_command_keeps_standard_output_to_the_one_payload()
+    {
+        using var temp = new TempDirectory();
+        var input = temp.WriteFile("g.dot", Routes);
+        var output = temp.GetPath(Path.Combine("missing", "folder", "v.html"));
+        Directory.CreateDirectory(output);
+
+        var view = await Run(["run", "shortest-path", "--input", input, "--source", "A", "--target", "F", "--view", "--no-open", "--output", output, "--json"]);
+
+        Assert.NotEqual(0, view.ExitCode);
+        Assert.Equal("run shortest-path", JsonDocument.Parse(view.Console.OutputText).RootElement.GetProperty("command").GetString());
+        Assert.NotEmpty(view.Console.ErrorText);
+    }
+
+    [Fact]
+    public async Task A_path_on_an_undirected_graph_can_walk_an_edge_against_its_written_direction()
+    {
+        using var temp = new TempDirectory();
+        var input = temp.WriteFile("g.dot", "graph g { A -- B [weight=1]; C -- B [weight=1]; A -- C [weight=5]; B -- C [weight=9]; }");
+        var output = temp.GetPath("v.html");
+
+        var view = await Run(["run", "shortest-path", "--input", input, "--source", "A", "--target", "C", "--verify", "--view", "--no-open", "--output", output]);
+
+        Assert.Equal(0, view.ExitCode);
+        var overlay = Assert.Single(Overlays(output));
+        Assert.Equal([0, 1], overlay.GetProperty("edges").EnumerateArray().Select(e => e.GetInt32()).Order());
+        Assert.Equal(3, overlay.GetProperty("labelVertices").GetArrayLength());
+        Assert.True(overlay.GetProperty("verification").GetProperty("valid").GetBoolean());
+    }
+
+    [Fact]
+    public async Task View_draws_with_the_weights_the_command_used()
+    {
+        using var temp = new TempDirectory();
+        var input = temp.WriteFile("g.dot", "digraph g { A -> B [cost=2]; B -> C [cost=3]; A -> C [cost=9]; }");
+        var output = temp.GetPath("v.html");
+
+        var view = await Run(["run", "shortest-path", "--input", input, "--source", "A", "--target", "C", "--weight-key", "cost", "--view", "--no-open", "--output", output]);
+
+        Assert.Equal(0, view.ExitCode);
+        Assert.True(GraphViewTests.Data(File.ReadAllText(output)).GetProperty("weighted").GetBoolean());
+    }
+
     private static async Task<(int ExitCode, RecordingConsole Console, RecordingBrowser Browser)> Run(string[] args, string? stdin = null)
     {
         var console = new RecordingConsole { Input = stdin is null ? TextReader.Null : new StringReader(stdin) };

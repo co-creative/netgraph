@@ -21,7 +21,13 @@ internal static partial class GraphCli
         IReadOnlyList<string> Highlights);
 
     /// <summary>The options of <c>--view</c> on <c>graph run</c> and <c>graph solve</c>.</summary>
-    internal sealed record ResultViewRequest(bool View, string? Output, bool NoOpen, bool Live);
+    /// <param name="View">Whether <c>--view</c> was given.</param>
+    /// <param name="Output">The page to write, or <see langword="null"/> for the default.</param>
+    /// <param name="NoOpen">Whether to write the page without opening it.</param>
+    /// <param name="Live">Whether to serve the page instead of writing it.</param>
+    /// <param name="Input">The command's <c>--input</c>.</param>
+    /// <param name="WeightKey">The edge attribute the command read weights or capacities from, or <see langword="null"/>.</param>
+    internal sealed record ResultViewRequest(bool View, string? Output, bool NoOpen, bool Live, string? Input, string? WeightKey);
 
     internal sealed partial class CommandRuntime
     {
@@ -90,12 +96,17 @@ internal static partial class GraphCli
             {
                 throw CliException.Usage("--output does not apply with --live: the page is served, not written to a file.");
             }
+
+            if (request.Input is { } input && IsStandardInput(input) && request.Output is null && !request.Live)
+            {
+                throw CliException.Usage("Reading the graph from standard input, name the page to write with '--output', or use '--live'.");
+            }
         }
 
         /// <summary>
         /// Runs a <c>run</c> command and, with <c>--view</c>, opens the viewer on the graph it read with its result as an
         /// overlay. With <c>--json</c>, standard output keeps only the command's payload and the view's lines go to
-        /// standard error.
+        /// standard error; a failure of the view itself is reported on standard error only, after the payload.
         /// </summary>
         public Task<int> RunWithViewAsync(Invocation invocation, ResultViewRequest request, Func<Task<int>> run, CancellationToken cancellationToken) =>
             ExecuteCommonAsync(invocation, async () =>
@@ -107,19 +118,41 @@ internal static partial class GraphCli
                     return exitCode;
                 }
 
-                var (graph, input) = _lastGraph ?? throw new InvalidOperationException("The command read no graph.");
-                var result = ResultOverlays.From(_published ?? throw new InvalidOperationException("The command wrote no result."));
-                var options = new GraphViewOptions<string, AttributedEdge>
+                try
                 {
-                    Title = IsStandardInput(input) ? "graph" : Path.GetFileNameWithoutExtension(input),
-                    EdgeWeight = ResolveViewWeight(graph, weightKey: null),
-                    Overlays = [ResultOverlays.ToOverlay(result, OverlayName(result.Command), graph)],
-                };
-
-                return request.Live
-                    ? await ServeAsync(invocation, graph, options, request.NoOpen, payload: false, cancellationToken).ConfigureAwait(false)
-                    : WritePage(invocation, graph, options, Path.GetFullPath(OutputPathFor(input, request.Output, "html")), request.NoOpen, payload: false);
+                    return await ViewResultAsync(invocation, request, cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (TryClassify(exception, out var code))
+                {
+                    _console.WriteErrorLine(exception.Message);
+                    return (int)code;
+                }
             });
+
+        private async Task<int> ViewResultAsync(Invocation invocation, ResultViewRequest request, CancellationToken cancellationToken)
+        {
+            var (graph, input) = _lastGraph ?? throw new InvalidOperationException("The command read no graph.");
+            var result = ResultOverlays.From(_published ?? throw new InvalidOperationException("The command wrote no result."));
+            var options = new GraphViewOptions<string, AttributedEdge>
+            {
+                Title = IsStandardInput(input) ? "graph" : Path.GetFileNameWithoutExtension(input),
+                EdgeWeight = ResultWeight(graph, request.WeightKey),
+                Overlays = [ResultOverlays.ToOverlay(result, OverlayName(result.Command), graph)],
+            };
+
+            return request.Live
+                ? await ServeAsync(invocation, graph, options, request.NoOpen, payload: false, cancellationToken).ConfigureAwait(false)
+                : WritePage(invocation, graph, options, Path.GetFullPath(OutputPathFor(input, request.Output, "html")), request.NoOpen, payload: false);
+        }
+
+        /// <summary>
+        /// The weights the command used, so that the page's routes and edge labels agree with the result: the command's
+        /// key when every edge has a number for it, and otherwise what <c>graph view</c> would choose.
+        /// </summary>
+        private static Func<AttributedEdge, double>? ResultWeight(GraphDocument graph, string? key) =>
+            key is not null && graph.Edges.All(edge => edge.Attributes.TryGetValue(key, out var value) && double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) && double.IsFinite(number))
+                ? edge => ReadWeight(edge, key)
+                : ResolveViewWeight(graph, weightKey: null);
 
         /// <summary>
         /// Writes the page. With <paramref name="payload"/>, <c>--json</c> writes the <see cref="ViewPayload"/>; without,

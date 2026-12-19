@@ -75,6 +75,18 @@ internal static partial class GraphCli
                 throw CliException.Usage($"'{origin}' is not a JSON payload of 'graph run' or 'graph solve': {exception.Message}");
             }
 
+            try
+            {
+                return Read(payload, origin);
+            }
+            catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException or IndexOutOfRangeException)
+            {
+                throw CliException.Usage($"'{origin}' does not match the schema of a 'graph run' or 'graph solve' result: {exception.Message}");
+            }
+        }
+
+        private static ResultSource Read(JsonObject payload, string origin)
+        {
             if (payload["schemaVersion"] is not JsonValue version || !version.TryGetValue<int>(out var number) || number != CliPayload.CurrentSchemaVersion)
             {
                 throw CliException.Usage($"'{origin}' is not a payload of schema version {CliPayload.CurrentSchemaVersion}; write it with 'graph run … --json'.");
@@ -240,7 +252,7 @@ internal static partial class GraphCli
 
             var path = payload.Path;
             var parents = certificate?.ParentEdges;
-            var chained = parents is not null && Enumerable.Range(1, path.Count - 1).All(i => parents.TryGetValue(path[i], out var parent) && parent.Source == path[i - 1]);
+            var chained = parents is not null && Enumerable.Range(1, path.Count - 1).All(i => parents.TryGetValue(path[i], out var parent) && marks.Joins(parent, path[i - 1], path[i]));
             var edges = chained
                 ? Enumerable.Range(1, path.Count - 1).Select(i => marks.Edge(parents![path[i]]))
                 : marks.Walk(path, closed: false);
@@ -295,6 +307,10 @@ internal static partial class GraphCli
                 _vertices.Contains(vertex)
                     ? vertex
                     : throw CliException.Usage($"{origin} names the vertex '{vertex}', which the graph doesn't contain; was it written for another graph?");
+
+            /// <summary>Whether the reference leads from one vertex to the other: as written, or either way round in an undirected graph.</summary>
+            public bool Joins(EdgeReference reference, string from, string to) =>
+                (reference.Source == from && reference.Target == to) || (!graph.IsDirected && reference.Source == to && reference.Target == from);
 
             /// <summary>The edge at the reference's position in the input, which must join the same vertices.</summary>
             public AttributedEdge Edge(EdgeReference reference)

@@ -261,7 +261,7 @@ public static class GraphOverlay
             name,
             GraphOverlayKind.Highlight,
             result.Violations.SelectMany(violation => violation.Vertices).Distinct(),
-            result.Violations.SelectMany(violation => violation.Edges).Distinct())
+            result.Violations.SelectMany(violation => violation.Edges))
         {
             Verification = GraphOverlayVerification<TVertex, TEdge>.From(result),
         };

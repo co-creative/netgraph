@@ -159,6 +159,19 @@ public sealed class CliOverlayMappingTests
         Assert.Contains("'Q'", Assert.ThrowsAny<Exception>(() => GraphCli.ResultOverlays.Highlight("A,Q", "h", directed)).Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("""{"schemaVersion":1,"command":42}""")]
+    [InlineData("""{"schemaVersion":1,"command":"solve","choice":{"runCommand":"graph"},"result":{}}""")]
+    [InlineData("""{"schemaVersion":1,"command":"solve","choice":{"runCommand":"graph run shortest-path"},"result":{"path":"A"}}""")]
+    [InlineData("""{"schemaVersion":1,"command":"run shortest-path","path":{"A":1}}""")]
+    public void A_malformed_payload_is_a_usage_error(string json)
+    {
+        var exception = Assert.ThrowsAny<Exception>(() => GraphCli.ResultOverlays.Parse(json, "bad.json"));
+
+        Assert.Equal("CliException", exception.GetType().Name);
+        Assert.Contains("'bad.json'", exception.Message, StringComparison.Ordinal);
+    }
+
     private static (GraphOverlay<string, AttributedEdge> Overlay, GraphDocument Graph) Map(string name, string commandLine)
     {
         using var temp = new TempDirectory();

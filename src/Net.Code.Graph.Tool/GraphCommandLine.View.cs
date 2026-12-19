@@ -90,10 +90,14 @@ internal static partial class GraphCommandLine
     {
         var options = parseResult.CommandResult.Command.Options;
         bool FlagValue(string name) => parseResult.GetValue(options.OfType<Option<bool>>().Single(option => option.Name == name));
+        string? TextValue(string name) =>
+            options.OfType<Option<string>>().FirstOrDefault(option => option.Name == name) is { } text ? parseResult.GetValue(text) : null;
         return new(
             FlagValue(ViewName),
-            parseResult.GetValue(options.OfType<Option<string>>().Single(option => option.Name == "--output")),
+            TextValue("--output"),
             FlagValue("--no-open"),
-            FlagValue("--live"));
+            FlagValue("--live"),
+            TextValue("--input"),
+            TextValue("--weight-key") ?? TextValue("--capacity-key"));
     }
 }

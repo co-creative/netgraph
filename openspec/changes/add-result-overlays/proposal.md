@@ -25,7 +25,8 @@ the edge where a verification failed. So the human ends up reading JSON.
   - The live view (`--live`) supports overlays too.
 - **Docs:** a "Checking a result visually" section in `VISUALIZATION.md`, and an example in `CHECKING_RESULTS.md`.
 
-**Public API:** additive in `Net.Code.Graph.Visualization` (`GraphOverlay`, `GraphOverlayKind`, `Overlays` option).
+**Public API:** additive in `Net.Code.Graph.Visualization` (`GraphOverlay`, `GraphOverlayKind`,
+`GraphOverlayVerification`, `GraphOverlayViolation`, `Overlays` option).
 **CLI:** `--overlay` on `view`, `--view` on `run` and `solve`. **Site:** the docs' ```dot live blocks are unchanged.
 **Playground:** no change in this change (it highlights its own answers already). **Non-breaking.**
 

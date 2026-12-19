@@ -6,7 +6,7 @@ This document defines the architecture for a modern .NET graph library
 Current baseline:
 - Runtime: `net11.0`
 - Core library: `src/Net.Code.Graph`
-- Optional packages: `src/Net.Code.Graph.Visualization` (interactive HTML view), `src/Net.Code.Graph.Msagl` (layouts computed by MSAGL, ADR 0011)
+- Optional packages: `src/Net.Code.Graph.Visualization` (interactive HTML view, with result overlays: `GraphOverlay` marks a result and its verdict on the page; the `graph` tool maps its `run` payloads to overlays in `GraphCli.Overlays.cs`), `src/Net.Code.Graph.Msagl` (layouts computed by MSAGL, ADR 0011)
 - CLI tool: `src/Net.Code.Graph.Tool`, the `graph` command, built on System.CommandLine
 - Tests: `src/Net.Code.Graph.UnitTests`
 

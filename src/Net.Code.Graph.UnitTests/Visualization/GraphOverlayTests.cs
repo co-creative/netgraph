@@ -188,7 +188,7 @@ public sealed class GraphOverlayTests
         Assert.Equal(GraphOverlayKind.Highlight, failed.Kind);
         Assert.False(failed.Verification!.IsValid);
         Assert.Equal(verification.Violations.Count, failed.Verification.Violations.Count);
-        Assert.Equal(verification.Violations.SelectMany(violation => violation.Edges).Distinct(), failed.Edges);
+        Assert.Equal(verification.Violations.SelectMany(violation => violation.Edges), failed.Edges);
         Assert.Equal(verification.Violations[0].Message, failed.Verification.Violations[0].Message);
     }
 

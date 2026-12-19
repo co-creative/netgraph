@@ -83,14 +83,21 @@ running an algorithm first.
   to standard error, so stdout stays one JSON object. `--output`, `--no-open` and `--live` without `--view` are usage
   errors. `--view` re-reads nothing: it uses the graph the command read (so `--input -` works) and the payload it
   published.
+- **A failing view after a successful command.** The command's payload is already on standard output, so a failure
+  of the view step (an unwritable `--output`, for example) is reported on standard error only, with its exit code,
+  and standard output keeps one JSON object. A graph read from standard input needs `--output` or `--live`, which is
+  checked before the command runs. The page draws with the weights the command read (`--weight-key`,
+  `--capacity-key`) when every edge has a number for them, so its routes agree with the overlay's labels.
 - **`solve --view`** passes `--view` and its options to the `run` command it runs, so the overlay comes from the full
   run payload with its certificate. The run's lines now pass straight through to the console, so a live view's address
   shows while it serves. `--view` with `--explain-only` is a usage error.
 
 ## Risks / Trade-offs
 
-- [Public API growth in the visualization package] → one type, one enum, one option and six factories, reviewed
-  against `0008-conventions-for-1.0.md`.
+- [Public API growth in the visualization package] → three types (`GraphOverlay<TVertex, TEdge>`,
+  `GraphOverlayVerification<TVertex, TEdge>`, `GraphOverlayViolation<TVertex, TEdge>`), one enum, one option and the
+  static `GraphOverlay` class with seven factories (`FromCycle` takes vertices or edges), reviewed against
+  `0008-conventions-for-1.0.md`.
 - [Payload mapping breaks when payloads gain fields] → the mapping reads only documented fields, and tests use the
   committed schemas' examples.
 - [Large overlays on WebGL graphs] → the overlay marks only what it names, and the WebGL renderer already dims
