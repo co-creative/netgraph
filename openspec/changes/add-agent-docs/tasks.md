@@ -19,7 +19,7 @@
 
 ## 3. Later sections (one per landed change)
 
-- [ ] 3.1 Guide and skill: `questions` and `solve` (after `add-problem-catalog`)
+- [x] 3.1 Guide and skill: `questions` and `solve` (after `add-problem-catalog`)
 - [x] 3.2 Guide and skill: `--verify` and certificates (after `add-result-certificates`)
 - [ ] 3.3 Guide and skill: `view --overlay` and `--view` (after `add-result-overlays`)
 - [ ] 3.4 Guide and skill: `graph mcp`, Claude Code `.mcp.json` and VS Code `.vscode/mcp.json` examples (after
