@@ -99,7 +99,7 @@ public static class MaximumFlowExtensions
             edgeFlows[e] = new EdgeFlow<TEdge>(edge, NormalizeFlow(capacities[e] - network.Residual(2 * e)));
         }
 
-        return new MaxFlowResult<TVertex, TEdge>(maxFlow, edgeFlows, minCutEdges, sourcePartition, sinkPartition);
+        return new MaxFlowResult<TVertex, TEdge>(topology.Vertices[s], topology.Vertices[t], maxFlow, edgeFlows, minCutEdges, sourcePartition, sinkPartition);
     }
 
     /// <summary>Reports a flow that rounding left within 1e-12 of zero as exactly zero.</summary>

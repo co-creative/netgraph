@@ -26,6 +26,8 @@ public sealed class ResultImmutabilityTests
 
         var negative = Graph.CreateDirected<string, Cost>([new("a", "b", 1), new("b", "a", -2)]);
         AssertReadOnly(negative.BellmanFord("a", e => e.Value).NegativeCycleVertices);
+        AssertReadOnly(negative.BellmanFord("a", e => e.Value).NegativeCycle);
+        AssertReadOnly(negative.FloydWarshall(e => e.Value).NegativeCycle);
     }
 
     [Fact]
@@ -46,6 +48,7 @@ public sealed class ResultImmutabilityTests
 
         AssertReadOnly(dag.TopologicalSort().Order);
         AssertReadOnly(cyclic.TopologicalSort().CycleVertices);
+        AssertReadOnly(cyclic.TopologicalSort().Cycle);
         var components = cyclic.StronglyConnectedComponents();
         AssertReadOnly(components.Components);
         Assert.All(components.Components, AssertReadOnly);
@@ -94,6 +97,13 @@ public sealed class ResultImmutabilityTests
         AssertReadOnly(matching.MatchedVertices);
 
         AssertReadOnly(graph.GreedyColoring().Colors);
+        AssertReadOnly(graph.HopcroftKarpMaximumBipartiteMatching(v => v == "b").VertexCover!);
+        AssertReadOnly(graph.Bipartition().Left);
+        AssertReadOnly(graph.Bipartition().Right);
+        AssertReadOnly(Graph.CreateUndirected<string>([("a", "a")]).Bipartition().OddCycle);
+        var assignment = Assignment.Hungarian(new[,] { { 1, 2 }, { 3, 4 } });
+        AssertReadOnly(assignment.RowPotentials);
+        AssertReadOnly(assignment.ColumnPotentials);
         AssertReadOnly(graph.Degrees());
 
         var relabelled = Graph.CreateUndirected<string>([("x", "y"), ("y", "z")]);

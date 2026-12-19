@@ -401,12 +401,16 @@ internal static class ShortestPathCore
         return new Tree<int>(cost, parentEdge, seen, queue, tail, found);
     }
 
-    /// <summary>Bellman-Ford over edges in insertion order; negative weights allowed.</summary>
+    /// <summary>
+    /// Bellman-Ford over edges in insertion order; negative weights allowed. When a negative cycle is reachable,
+    /// <paramref name="negativeCycle"/> receives the edge ids of one, in cycle order; otherwise it is empty.
+    /// </summary>
     public static Tree<TCost> BellmanFord<TVertex, TEdge, TCost>(
         Topology<TVertex, TEdge> topology,
         int source,
         Func<TEdge, TCost> weight,
-        out List<int> negativeCycleVertices)
+        out List<int> negativeCycleVertices,
+        out int[] negativeCycle)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost>
@@ -475,6 +479,7 @@ internal static class ShortestPathCore
         }
 
         negativeCycleVertices = cycle;
+        negativeCycle = cycle.Count > 0 ? NegativeCycleCore.FromBellmanFordState(topology, weight, cost, parentEdge, reached) : [];
         return new Tree<TCost>(cost, parentEdge, reached, [], 0, -1);
 
         void Mark(int vertex)
@@ -578,7 +583,7 @@ internal static class ShortestPathCore
 
                 if (!HasNegativeDiagonal(distance, n))
                 {
-                    return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false);
+                    return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false, negativeCycle: []);
                 }
             }
             catch (Exception exception) when (exception is OverflowException
@@ -618,7 +623,8 @@ internal static class ShortestPathCore
         }
 
         hasNegativeCycle |= HasNegativeDiagonal(distance, n);
-        return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle);
+        var negativeCycle = hasNegativeCycle ? NegativeCycleCore.Anywhere(topology, weights) : [];
+        return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle, negativeCycle);
     }
 
     private static (TCost[] Distance, bool[] Reachable, int[] Next) InitialMatrices<TVertex, TEdge, TCost>(
@@ -764,7 +770,7 @@ internal static class ShortestPathCore
                         return firstEdge;
                     },
                     _ => { });
-                return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false);
+                return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false, negativeCycle: []);
             }
             catch (AggregateException)
             {
@@ -781,7 +787,7 @@ internal static class ShortestPathCore
                 JohnsonRow(topology, reweightedEdges, potential, s, firstEdge, distance, reachable, next);
             }
 
-            return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false);
+            return AllPairsResult.Create(topology, distance, reachable, next, hasNegativeCycle: false, negativeCycle: []);
         }
     }
 

@@ -19,7 +19,9 @@ public static class Assignment
     /// Kuhn and Munkres's method) and adds one row at a time along a cheapest augmenting path, in
     /// O(n² · m) for <c>n</c> rows and <c>m</c> columns with <c>n ≤ m</c>, which is O(n³) for a square matrix. The
     /// arithmetic is checked, so an overflow throws. Among assignments of equal cost, the one found first in row and
-    /// column order is returned, the same on every run.
+    /// column order is returned, the same on every run. The result keeps the final potentials
+    /// (<see cref="AssignmentResult{TCost}.RowPotentials"/> and <see cref="AssignmentResult{TCost}.ColumnPotentials"/>),
+    /// which prove the assignment optimal.
     /// </remarks>
     /// <typeparam name="TCost">The cost type, such as <see cref="int"/>, <see cref="long"/>, <see cref="double"/> or <see cref="decimal"/>.</typeparam>
     /// <param name="costs">The cost of assigning each row (first index) to each column (second index).</param>
@@ -45,8 +47,8 @@ public static class Assignment
         var columns = costs.GetLength(1);
         var transposed = rows > columns;
         var assigned = transposed
-            ? AssignmentCore.Hungarian(columns, rows, (r, c) => costs[c, r], cancellationToken)
-            : AssignmentCore.Hungarian(rows, columns, (r, c) => costs[r, c], cancellationToken);
+            ? AssignmentCore.Hungarian(columns, rows, (r, c) => costs[c, r], cancellationToken, out var columnPotentials, out var rowPotentials)
+            : AssignmentCore.Hungarian(rows, columns, (r, c) => costs[r, c], cancellationToken, out rowPotentials, out columnPotentials);
 
         var columnOfRow = new int[rows];
         var rowOfColumn = new int[columns];
@@ -61,6 +63,6 @@ public static class Assignment
             total = checked(total + costs[row, column]);
         }
 
-        return new AssignmentResult<TCost>(columnOfRow, rowOfColumn, assigned.Length, total);
+        return new AssignmentResult<TCost>(columnOfRow, rowOfColumn, assigned.Length, total, rowPotentials, columnPotentials);
     }
 }

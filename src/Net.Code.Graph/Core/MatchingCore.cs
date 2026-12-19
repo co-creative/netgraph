@@ -192,4 +192,74 @@ internal static class MatchingCore
             }
         }
     }
+
+    /// <summary>
+    /// König's theorem: from a maximum bipartite matching, builds a vertex cover of the same size in O(V + E). Z is the
+    /// set of vertices reachable from the free left vertices along alternating paths (left to right over any edge, right
+    /// to left over the matching edge); the cover is the left vertices outside Z and the right vertices inside it.
+    /// </summary>
+    /// <param name="topology">The graph; every edge crosses the partition.</param>
+    /// <param name="isLeft">Partition of every vertex id.</param>
+    /// <param name="pairEdge">The matched edge id of every left vertex, or -1, as returned by <see cref="HopcroftKarp"/>.</param>
+    /// <returns>The cover's vertex ids in id order.</returns>
+    public static int[] KonigCover<TVertex, TEdge>(Topology<TVertex, TEdge> topology, bool[] isLeft, int[] pairEdge)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var n = topology.VertexCount;
+        var partnerOfRight = new int[n];
+        partnerOfRight.AsSpan().Fill(Unmatched);
+        var reached = new bool[n];
+        var queue = new int[n];
+        int head = 0, tail = 0;
+        for (var v = 0; v < n; v++)
+        {
+            if (!isLeft[v])
+            {
+                continue;
+            }
+
+            if (pairEdge[v] == Unmatched)
+            {
+                reached[v] = true;
+                queue[tail++] = v;
+            }
+            else
+            {
+                partnerOfRight[topology.Opposite(pairEdge[v], v)] = v;
+            }
+        }
+
+        while (head < tail)
+        {
+            var left = queue[head++];
+            for (var slot = topology.Offsets[left]; slot < topology.Offsets[left + 1]; slot++)
+            {
+                var right = topology.Neighbors[slot];
+                if (reached[right])
+                {
+                    continue;
+                }
+
+                reached[right] = true;
+                var partner = partnerOfRight[right];
+                if (partner != Unmatched && !reached[partner])
+                {
+                    reached[partner] = true;
+                    queue[tail++] = partner;
+                }
+            }
+        }
+
+        var cover = new List<int>();
+        for (var v = 0; v < n; v++)
+        {
+            if (isLeft[v] != reached[v])
+            {
+                cover.Add(v);
+            }
+        }
+
+        return [.. cover];
+    }
 }

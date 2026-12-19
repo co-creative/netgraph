@@ -10,7 +10,14 @@ internal static class AssignmentCore
     /// (<c>rows ≤ columns</c>) at minimum total cost, adding one row at a time along a shortest augmenting path over
     /// reduced costs. Returns the column of every row.
     /// </summary>
-    public static int[] Hungarian<TCost>(int rows, int columns, Func<int, int, TCost> cost, CancellationToken cancellationToken)
+    /// <summary>
+    /// Hungarian algorithm for <paramref name="rows"/> &lt;= <paramref name="columns"/>. Returns the column of every row
+    /// and the dual potentials, with u[i] + v[j] &lt;= cost(i, j) everywhere, equality on assigned cells, v[j] &lt;= 0 for
+    /// every column, and v[j] = 0 for every unassigned column (a column only gets a negative potential once a search
+    /// visits it, and a visited column stays assigned).
+    /// </summary>
+    public static int[] Hungarian<TCost>(
+        int rows, int columns, Func<int, int, TCost> cost, CancellationToken cancellationToken, out TCost[] rowPotentials, out TCost[] columnPotentials)
         where TCost : INumber<TCost>
     {
         // Index 0 is a virtual column that holds the row being added; real rows and columns are numbered from 1.
@@ -95,6 +102,8 @@ internal static class AssignmentCore
             }
         }
 
+        rowPotentials = rowPotential[1..];
+        columnPotentials = columnPotential[1..];
         return columnOfRow;
     }
 }
