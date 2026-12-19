@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Net.Code.Graph.Site;
 using Net.Code.Graph.Tool;
 using Net.Code.Graph.Tool.Json;
 
@@ -40,6 +41,19 @@ public sealed class CliJsonSchemaTests
             generated.Keys.Order(StringComparer.Ordinal),
             Directory.GetFiles(SchemaFolder, "*.json").Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.All(generated, pair => Assert.Equal(pair.Value, File.ReadAllText(Path.Combine(SchemaFolder, pair.Key)).ReplaceLineEndings("\n")));
+    }
+
+    [Fact]
+    public void The_built_site_publishes_every_schema()
+    {
+        using var site = new Site.TemporarySite();
+
+        var result = SiteBuilder.Build(Site.LlmsTxtTests.FindDocs(), site.Output);
+
+        Assert.Empty(result.Errors);
+        Assert.All(
+            Directory.GetFiles(SchemaFolder, "*.json"),
+            file => Assert.Equal(File.ReadAllText(file).ReplaceLineEndings("\n"), site.Read(Path.Combine("schemas", "v1", Path.GetFileName(file)))));
     }
 
     [Fact]

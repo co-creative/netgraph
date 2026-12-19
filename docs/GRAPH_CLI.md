@@ -18,8 +18,9 @@ graph view route-map.dot
 | `graph convert` | Converts the graph to GraphML, DOT or GML, keeping its attributes. |
 | `graph generate <family>` | Writes a standard or random graph, such as a grid or an Erdős–Rényi graph, as DOT. |
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
+| `graph schema <command>` | Prints the JSON Schema of a command's `--json` output. |
 
-Every command except `generate` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `inspect` and every `run` command print JSON instead of text with `--json`. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+Every command except `generate` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
 Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, and `communities` uses `weight` when every edge has a number for it.
 
@@ -147,12 +148,62 @@ graph run topological-sort --input dependency-dag.dot --json | jq -e '.hasCycle 
 
 The tool also exits with a non-zero code when it cannot read a file or a command fails, so a malformed graph stops the pipeline too.
 
+## JSON output
+
+With `--json`, every command writes exactly one JSON object to standard output and nothing else; progress messages, such as those of a live view, go to standard error. The object starts with two fields that every command writes: `schemaVersion`, the version of the output contract, which is `1`, and `command`, the command that wrote it, such as `"run shortest-path"`. The fields after them are the command's answer. `inspect` and the `run` commands keep the fields they had in 1.0.0, so a script that reads `.hasCycle` keeps working. `generate` and `convert` return the graph text with its `format`, `vertexCount`, `edgeCount` and the `outputPath` they wrote, or `null` when they wrote no file. `render` returns the `outputPath` it wrote, and `view` the `outputPath` of the page, or the `url` of a live view.
+
+```bash
+graph run topological-sort --input dependency-dag.dot --json
+```
+
+```json
+{
+  "schemaVersion": 1,
+  "command": "run topological-sort",
+  "hasCycle": false,
+  "order": ["WebApp", "Api", "Auth", "Domain", "Persistence"],
+  "cycleVertices": []
+}
+```
+
+The output is deterministic: the same input and options give byte-identical output on every run. Lists keep the order of the algorithm, which the library fixes, and maps, such as the scores of `pagerank`, are written with their keys sorted. A field that refers to one edge of the input and was added after 1.0.0 writes it as `{ "source": "a", "target": "b", "index": 1 }`, where `index` is the edge's position in the input file, counted from 0, so that two parallel edges stay apart.
+
+Each command's output has a JSON Schema (draft 2020-12), published with this site under [schemas/v1](schemas/v1/run-shortest-path.json), one file per command, such as `run-shortest-path.json`, and `error.json` for failures. `graph schema` prints the same schemas:
+
+```bash
+graph schema run shortest-path
+graph schema --list
+```
+
+Within version 1, which covers every 1.x release of the tool, fields are only added. A field is never removed, renamed, retyped or given another meaning without a new `schemaVersion`, and the schemas allow fields they don't list, so a consumer must ignore fields it does not know. A version 2 would come only with a major version of the tool, which would still answer in version 1 for one more major version.
+
+When a command fails with `--json`, the object holds `error` instead of the answer: its `code`, one of `usage-error`, `io-error`, `graph-parse-error`, `algorithm-error`, `dependency-missing` and `runtime-error`; the `exitCode` the process exits with; the `message`, which also goes to standard error as without `--json`; and a `hint` that names the next step, or `null` where the tool knows none. A parse error adds a `location` with the `line`, and the `column` where the reader knows it.
+
+```json
+{
+  "schemaVersion": 1,
+  "command": "run shortest-path",
+  "error": {
+    "code": "algorithm-error",
+    "exitCode": 4,
+    "message": "Target vertex 'Z' was not found.",
+    "hint": "Vertex ids are case-sensitive and must match the input exactly; 'graph convert --input route-map.dot --to dot --json' prints the graph with every vertex id."
+  }
+}
+```
+
+A graph that a script builds in memory needs no temporary file: `--input -` reads it from standard input. The format is detected from the content, and `--input-format graphml`, `dot` or `gml` names it where detection fails, which is then a usage error with that hint. Reading standard input, `convert` without `--output` prints the converted graph, and `render` and `view` need `--output`, since there is no input file name to derive one from.
+
+```bash
+echo "digraph { a -> b }" | graph run topological-sort --input - --json
+```
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | 0 | Success. |
-| 1 | The command is unknown, a required option is missing or has an invalid value, or the input file does not exist. |
+| 1 | The command is unknown, a required option is missing or has an invalid value, the input file does not exist, or the format of standard input cannot be detected. |
 | 2 | A file exists but cannot be read, or the output cannot be written. |
 | 3 | The input cannot be parsed, or uses a feature the reader does not support. |
 | 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight, or the graph is of the wrong kind, such as an undirected file for `topological-sort`, or a directed and an undirected file for `isomorphism`. |

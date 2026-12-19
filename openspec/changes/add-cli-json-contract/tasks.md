@@ -33,7 +33,7 @@
 
 ## 6. Docs and finish
 
-- [ ] 6.1 `docs/GRAPH_CLI.md`: JSON contract section (fields, versioning promise, errors, stdin), `schema` command;
+- [x] 6.1 `docs/GRAPH_CLI.md`: JSON contract section (fields, versioning promise, errors, stdin), `schema` command;
   a test that the built site contains `schemas/v1/`;
   release notes; `docs/ROADMAP.md` drops the sentences on versioned JSON, errors and standard input
-- [ ] 6.2 `dotnet build` and `dotnet test` green
+- [x] 6.2 `dotnet build` and `dotnet test` green
