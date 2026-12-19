@@ -164,6 +164,54 @@ M:Method:System.Boolean TryGetAncestor(System.Int32 pairIndex, out TVertex ances
 M:Method:System.Boolean TryGetAncestor(TVertex first, TVertex second, out TVertex ancestor)
 M:Property:System.Int32 Count
 M:Property:TVertex Root
+T:Net.Code.Graph.Algorithms.Verification.CertificateClaim
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateClaim Feasible
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateClaim Optimal
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateClaim Unverifiable
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateClaim Witnessed
+M:Field:System.Int32 value__
+T:Net.Code.Graph.Algorithms.Verification.CertificateViolation<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Algorithms.Verification.CertificateViolation<TVertex, TEdge>(Net.Code.Graph.Algorithms.Verification.CertificateViolationKind kind, System.String message, System.Collections.Generic.IReadOnlyList<TVertex> vertices, System.Collections.Generic.IReadOnlyList<TEdge> edges)
+M:Method:System.String ToString()
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Kind
+M:Property:System.String Message
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
+T:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind BackwardEdge
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Capacity
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Coloring
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Conservation
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Cover
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind CycleProperty
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind CycleRule
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind DetachedParent
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind EdgeConstraint
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Frontier
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Mapping
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind MissingEdge
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind MissingParent
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind NegativeWeight
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind NoCertificate
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind NotACycle
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind NotAForest
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind NotConnected
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind NotMaximal
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Overflow
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind ParentNotTight
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Partition
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Potential
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind SameSide
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind SharedVertex
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind SourceDistance
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Value
+M:Field:System.Int32 value__
+T:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge>
+M:Constructor:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge>(Net.Code.Graph.Algorithms.Verification.CertificateClaim claim, System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Algorithms.Verification.CertificateViolation<TVertex, TEdge>> violations)
+M:Method:System.String ToString()
+M:Property:Net.Code.Graph.Algorithms.Verification.CertificateClaim Claim
+M:Property:System.Boolean IsValid
+M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Algorithms.Verification.CertificateViolation<TVertex, TEdge>> Violations
 T:Net.Code.Graph.Assignment
 M:Method:Net.Code.Graph.Algorithms.Matching.AssignmentResult<TCost> Hungarian<TCost>(TCost[] costs, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.CliqueExtensions

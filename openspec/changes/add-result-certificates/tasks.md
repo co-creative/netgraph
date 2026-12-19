@@ -1,6 +1,6 @@
 ## 1. Foundation
 
-- [ ] 1.1 `VerificationResult`, `CertificateClaim`, `CertificateViolation`, tolerance helper; tests for exact and
+- [x] 1.1 `VerificationResult`, `CertificateClaim`, `CertificateViolation`, tolerance helper; tests for exact and
   relative comparison on int, decimal and double (`CostToleranceTests`)
 
 ## 2. Witnesses
