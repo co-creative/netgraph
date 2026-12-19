@@ -1,0 +1,29 @@
+{
+  "graph": {
+    "label": "Office network, link latency in milliseconds",
+    "directed": false,
+    "nodes": {
+      "Internet": {},
+      "Firewall": { "metadata": { "room": "server room" } },
+      "Core": { "label": "Core switch", "metadata": { "room": "server room" } },
+      "Floor1": { "label": "Switch, first floor", "metadata": { "room": "first floor" } },
+      "Floor2": { "label": "Switch, second floor", "metadata": { "room": "second floor" } },
+      "Server": { "metadata": { "room": "server room" } },
+      "Storage": { "metadata": { "room": "server room" } },
+      "Printer": { "metadata": { "room": "second floor" } },
+      "Laptop": { "metadata": { "room": "first floor" } }
+    },
+    "edges": [
+      { "source": "Internet", "target": "Firewall", "metadata": { "weight": 12 } },
+      { "source": "Firewall", "target": "Core", "metadata": { "weight": 1 } },
+      { "source": "Core", "target": "Floor1", "metadata": { "weight": 1 } },
+      { "source": "Core", "target": "Floor2", "metadata": { "weight": 1 } },
+      { "source": "Floor1", "target": "Floor2", "metadata": { "weight": 2 } },
+      { "source": "Core", "target": "Server", "metadata": { "weight": 1 } },
+      { "source": "Core", "target": "Storage", "metadata": { "weight": 1 } },
+      { "source": "Server", "target": "Storage", "metadata": { "weight": 3 } },
+      { "source": "Floor2", "target": "Printer", "metadata": { "weight": 2 } },
+      { "source": "Floor1", "target": "Laptop", "metadata": { "weight": 3 } }
+    ]
+  }
+}

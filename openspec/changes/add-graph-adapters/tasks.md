@@ -30,7 +30,9 @@
 
 ## 4. Playground, docs, finish
 
-- [ ] 4.1 Playground: detection of pasted JGF and edge lists, two samples, tests in the playground logic classes
+- [x] 4.1 Playground: detection of pasted JGF and edge lists, two samples, tests in the playground logic classes
+  (`GraphPlaygroundTests`: pasted JGF is `graph.json` and pasted edge lists `graph.csv` or `graph.tsv` in downloads
+  and commands, instead of `graph.dot`; `LlmsTxtTests`: samples of every format)
 - [ ] 4.2 `FILES.md` (both formats, with runnable C#), `GRAPH_CLI.md` ("Graphs from .NET solutions", with the
   evaluation-limits table and the build-order explanation), versioned `.json` and `.csv` samples, `PROBLEMS.md` row
   for project build order, release notes, `docs/ROADMAP.md`

@@ -75,8 +75,13 @@ public sealed class GraphPlaygroundTests
     }
 
     [Fact]
-    public void Alternative_routes_say_when_there_is_none() =>
-        Assert.Equal("There is no path from B to A along the edge directions.", Ask("digraph G { A -> B; }", "routes", "B", "A").Answer);
+    public void Alternative_routes_say_when_there_is_none()
+    {
+        var result = Ask("digraph G { A -> B; }", "routes", "B", "A");
+
+        Assert.Equal("There is no path from B to A along the edge directions.", result.Answer);
+        Assert.Contains("Console.WriteLine(\"No path\");", result.CSharp, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Shortest_path_counts_steps_in_an_unweighted_graph() =>
@@ -348,5 +353,61 @@ public sealed class GraphPlaygroundTests
         Assert.Same(Analyses.All[3], Analyses.Find(Analyses.All[3].Key));
         Assert.Null(Analyses.Find("nope"));
         Assert.Null(Analyses.Find(null));
+    }
+
+    private const string PastedJsonGraph = """
+        {
+          "graph": {
+            "label": "Roads",
+            "directed": true,
+            "nodes": { "A": {}, "B": { "label": "Bridge" }, "C": {} },
+            "edges": [
+              { "source": "A", "target": "B", "metadata": { "weight": 2 } },
+              { "source": "B", "target": "C", "metadata": { "weight": 2.5 } },
+              { "source": "A", "target": "C", "metadata": { "weight": 9 } }
+            ]
+          }
+        }
+        """;
+
+    [Fact]
+    public void Pasted_json_graph_format_is_read_and_named_graph_json_in_commands()
+    {
+        var graph = GraphPlayground.Load(PastedJsonGraph);
+        var result = Analyses.Run(Analyses.Find("path")!, graph, "A", "C");
+
+        Assert.Null(graph.Error);
+        Assert.Equal("graph.json", graph.FileName);
+        Assert.Equal("weight", graph.WeightKey);
+        Assert.Equal("A -> B -> C (cost 4.5)", result.Answer);
+        Assert.Equal("graph run shortest-path --input graph.json --source A --target C", result.Cli);
+    }
+
+    [Theory]
+    [InlineData("source,target,weight\nA,B,2\nB,C,2.5\nA,C,9\n", "graph.csv")]
+    [InlineData("source\ttarget\tweight\nA\tB\t2\nB\tC\t2.5\nA\tC\t9\n", "graph.tsv")]
+    public void Pasted_edge_lists_are_read_as_directed_and_named_by_their_delimiter(string text, string fileName)
+    {
+        var graph = GraphPlayground.Load(text);
+        var result = Analyses.Run(Analyses.Find("path")!, graph, "A", "C");
+
+        Assert.Null(graph.Error);
+        Assert.Equal(fileName, graph.FileName);
+        Assert.True(graph.Document!.IsDirected);
+        Assert.Equal(["A", "B", "C"], graph.Vertices);
+        Assert.Equal("A -> B -> C (cost 4.5)", result.Answer);
+        Assert.Equal($"graph run shortest-path --input {fileName} --source A --target C", result.Cli);
+    }
+
+    [Theory]
+    [InlineData("office-network", "graph.json")]
+    [InlineData("project-references", "graph.csv")]
+    public void Samples_include_a_json_graph_format_graph_and_an_edge_list(string name, string fileName)
+    {
+        var graph = GraphPlayground.Load(Samples.Read(name));
+
+        Assert.Contains(name, Samples.Names);
+        Assert.Null(graph.Error);
+        Assert.Equal(fileName, graph.FileName);
     }
 }

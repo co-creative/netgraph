@@ -48,6 +48,35 @@ public sealed partial class LlmsTxtTests : IDisposable
     }
 
     [Fact]
+    public void Llms_txt_lists_the_sample_graphs_of_every_format_with_their_extension_and_a_description()
+    {
+        _site.Write(Sections, """ "sampleFolder": "samples", """,
+            ("index.md", "# Home\n\nThe home page.\n"),
+            ("INSTALL.md", "# Install\n\nInstall the tool.\n"),
+            ("learn/README.md", "# Learn\n\nStart here.\n"),
+            ("learn/one.md", "# One\n\nThe first chapter.\n"),
+            ("samples/roads.dot", "// Directed: roads.\ndigraph { a -> b }\n"),
+            ("samples/office.json", "{ \"graph\": { \"label\": \"Office network\", \"nodes\": { \"a\": {} } } }\n"),
+            ("samples/projects.csv", "source,target,kind\na,b,project\n"),
+            ("samples/notes.txt", "Not a sample.\n"));
+
+        Assert.Empty(_site.Build().Errors);
+        var llms = _site.Read("llms.txt");
+
+        Assert.EndsWith(
+            """
+            ## Optional
+
+            - [office.json](https://example.github.io/test/samples/office.json): Office network
+            - [projects.csv](https://example.github.io/test/samples/projects.csv): Edge list with the columns source, target, kind.
+            - [roads.dot](https://example.github.io/test/samples/roads.dot): Directed: roads.
+
+            """.ReplaceLineEndings("\n"),
+            llms,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_summary_is_the_plain_text_of_the_first_paragraph()
     {
         _site.Write(Sections, string.Empty,

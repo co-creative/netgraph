@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="..\..\docs\graph-theory\dot\*.dot" LogicalName="samples/%(Filename)%(Extension)" Link="Samples\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\docs\graph-theory\dot\*.dot;..\..\docs\graph-theory\dot\*.json;..\..\docs\graph-theory\dot\*.csv" LogicalName="samples/%(Filename)%(Extension)" Link="Samples\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Markdig.Extensions.Yaml;
 using Markdig.Syntax;
 
@@ -19,7 +20,7 @@ internal static class LlmsTxtWriter
     /// Markdown copy of each listed page, then an <c>Optional</c> section with the sample graphs.
     /// </summary>
     /// <param name="navigation">The resolved navigation.</param>
-    /// <param name="samples">The sample graphs by name, without extension, with their text.</param>
+    /// <param name="samples">The sample graphs by file name, such as <c>city-routes.dot</c>, with their text.</param>
     public static string Index(SiteNavigation navigation, IReadOnlyDictionary<string, string> samples)
     {
         var config = navigation.Config;
@@ -39,10 +40,9 @@ internal static class LlmsTxtWriter
         if (config.SampleFolder is { } folder && samples.Count > 0)
         {
             text.Append("\n## Optional\n\n");
-            foreach (var (name, content) in samples.OrderBy(sample => sample.Key, StringComparer.Ordinal))
+            foreach (var (file, content) in samples.OrderBy(sample => sample.Key, StringComparer.Ordinal))
             {
-                var file = name + ".dot";
-                text.Append($"- [{file}]({config.SiteUrl}{folder.TrimEnd('/')}/{file}): {LeadingComment(content) ?? file}\n");
+                text.Append($"- [{file}]({config.SiteUrl}{folder.TrimEnd('/')}/{file}): {SampleDescription(file, content) ?? file}\n");
             }
         }
 
@@ -109,6 +109,36 @@ internal static class LlmsTxtWriter
         }
 
         return text.ToString();
+    }
+
+    /// <summary>
+    /// What a sample holds: the comment a DOT file opens with, the <c>label</c> of a JSON Graph Format graph, or the
+    /// columns of an edge list; <see langword="null"/> when the file has none of these.
+    /// </summary>
+    private static string? SampleDescription(string file, string content) => Path.GetExtension(file).ToLowerInvariant() switch
+    {
+        ".json" => JsonGraphLabel(content),
+        ".csv" => content.ReplaceLineEndings("\n").Split('\n')[0].Trim().TrimStart('\uFEFF') is { Length: > 0 } header
+            ? $"Edge list with the columns {string.Join(", ", header.Split(',').Select(column => column.Trim()))}."
+            : null,
+        _ => LeadingComment(content),
+    };
+
+    private static string? JsonGraphLabel(string content)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(content);
+            return json.RootElement.TryGetProperty("graph", out var graph) &&
+                graph.TryGetProperty("label", out var label) &&
+                label.ValueKind == JsonValueKind.String
+                ? label.GetString()
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The text of the <c>//</c> comment lines a file opens with, joined into one line, or <see langword="null"/>.</summary>

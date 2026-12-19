@@ -253,6 +253,11 @@ internal static class Analyses
         var weight = key is null ? string.Empty : ", link => link.Weight";
         var code = context.Code(CodeShape.AsRead, $$"""
             var routes = graph.KShortestPaths({{Literal(from)}}, {{Literal(to)}}, {{RouteCount.ToString(CultureInfo.InvariantCulture)}}{{weight}});
+            if (routes.Count == 0)
+            {
+                Console.WriteLine("No path");
+            }
+
             foreach (var route in routes)
             {
                 Console.WriteLine(route);
