@@ -101,7 +101,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Progress is tracked in the active OpenSpec change's `tasks.md`. `dev/IMPLEMENTATION_CHECKLIST.json` and `dev/POST_MVP_PLAN.md` are frozen history (see the OpenSpec section below).
 - Track the `graph` .NET console tool plan in `dev/GRAPH_TOOL_PLAN.md` with implementation phase `P16`.
 - Include algorithm execution scenarios in `P16` (starting with `graph run shortest-path` on input GraphML files).
-- Keep CLI input format support for GraphML, DOT, and GML syntax (including algorithm scenarios).
+- Keep CLI input format support for GraphML, DOT, GML, JSON Graph Format and CSV/TSV edge lists (including algorithm scenarios).
 - Implement and maintain the `graph` tool command surface using System.CommandLine (earlier: Cocona; see the 2026-12-19 CLI override).
 - Phase `P16` (`graph` console tooling + algorithm scenarios) is implemented and tracked as completed.
 - Phase `P17` (graph-theory coverage in core APIs) is completed; execution focus returns to remaining Phase `P15` release automation/adoption work unless explicitly reprioritized.
@@ -136,7 +136,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 
 ## User Workflow Overrides (2026-12-13, website)
 - Publish documentation as a GitHub Pages site built from `docs/` by the .NET site builder `src/Net.Code.Graph.Site` (not Jekyll, not the GitHub wiki), deployed by `.github/workflows/pages.yml` (Pages source: GitHub Actions). Navigation lives in `docs/site.json`; every page must be listed there or marked unlisted, and the build fails on any broken link or anchor.
-- The site's live demo is a Blazor WebAssembly playground (`src/Net.Code.Graph.Playground`, served at `/playground/`); keep its logic in plain, unit-tested classes and keep it reading files through the same internal readers (`src/Net.Code.Graph.Formats`) as the `graph` tool. `docs/index.md` is the landing page and must serve both as an introduction to graph theory and as library documentation; `docs/README.md` stays the documentation index.
+- The site's live demo is a Blazor WebAssembly playground (`src/Net.Code.Graph.Playground`, served at `/playground/`); keep its logic in plain, unit-tested classes and keep it reading files through the same readers (`src/Net.Code.Graph/Serialization`) as the `graph` tool. `docs/index.md` is the landing page and must serve both as an introduction to graph theory and as library documentation; `docs/README.md` stays the documentation index.
 - The landing page carries the CLI install path (`docs/install.ps1`, `docs/install.sh`, wrapping `dotnet tool install --global Net.Code.Graph.Tool`) and links to the NuGet packages. Track the site as checklist item `P15.5`.
 
 ## User Workflow Overrides (2026-12-13, documentation)
@@ -160,3 +160,4 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 
 ## User Workflow Overrides (2026-12-19, CLI framework)
 - The `graph` tool uses System.CommandLine (3.0.0, the same version as netpdf), not Cocona. The command tree is built in one place (`GraphCommandLine`) and is the single source for help, completion, JSON schemas, the question catalogue checks and the MCP tool list. The switch keeps the 1.0.0 command surface and exit codes (including 129), and is the first OpenSpec change (`migrate-cli-to-system-commandline`). Don't add new Cocona code.
+- The frozen 1.0.0 surface (`CliSurface.1.0.0.json`, never regenerated) pins command and option names, aliases, arguments, types, defaults and required-ness. Help descriptions are not part of it and may change (user decision, 2026-12-19). New commands and new optional options are allowed.
