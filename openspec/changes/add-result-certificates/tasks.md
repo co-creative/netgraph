@@ -25,7 +25,7 @@
 
 ## 4. Assignment
 
-- [ ] 4.0 Tests: potentials exposed and normalised, square and rectangular matrices, negative costs, a changed matrix
+- [x] 4.0 Tests: potentials exposed and normalised, square and rectangular matrices, negative costs, a changed matrix
   detected (`AssignmentVerificationTests`); expose `RowPotentials` and `ColumnPotentials`, implement `Verify`
 
 ## 4b. Bipartiteness

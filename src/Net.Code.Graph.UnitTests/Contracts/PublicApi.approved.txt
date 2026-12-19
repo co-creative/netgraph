@@ -43,10 +43,22 @@ M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdg
 M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other)
 M:Property:System.Boolean IsIsomorphic
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex> Mapping
+T:Net.Code.Graph.Algorithms.Matching.AssignmentCell
+M:Constructor:Net.Code.Graph.Algorithms.Matching.AssignmentCell(System.Int32 Row, System.Int32 Column)
+M:Method:System.Void Deconstruct(out System.Int32 Row, out System.Int32 Column)
+M:Method:System.Boolean Equals(Net.Code.Graph.Algorithms.Matching.AssignmentCell other)
+M:Method:System.Boolean Equals(System.Object obj)
+M:Method:System.Int32 GetHashCode()
+M:Method:System.String ToString()
+M:Property:System.Int32 Column
+M:Property:System.Int32 Row
 T:Net.Code.Graph.Algorithms.Matching.AssignmentResult<TCost>
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<System.Int32, Net.Code.Graph.Algorithms.Matching.AssignmentCell> Verify(TCost[] costs, System.Double tolerance)
 M:Property:System.Collections.Generic.IReadOnlyList<System.Int32> ColumnOfRow
+M:Property:System.Collections.Generic.IReadOnlyList<TCost> ColumnPotentials
 M:Property:System.Int32 Count
 M:Property:System.Collections.Generic.IReadOnlyList<System.Int32> RowOfColumn
+M:Property:System.Collections.Generic.IReadOnlyList<TCost> RowPotentials
 M:Property:TCost TotalCost
 T:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge>
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges

@@ -35,6 +35,23 @@ public sealed class CertificateDifferentialTests
     [MemberData(nameof(SeedData))]
     public void Class_vertices_with_comparer_verify(int seed) => AssertAllVerify(seed, VertexKinds.Class);
 
+    [Theory]
+    [MemberData(nameof(SeedData))]
+    public void Assignments_verify(int seed)
+    {
+        var random = new Random(seed);
+        var costs = new int[random.Next(0, 8), random.Next(0, 8)];
+        for (var i = 0; i < costs.GetLength(0); i++)
+        {
+            for (var j = 0; j < costs.GetLength(1); j++)
+            {
+                costs[i, j] = random.Next(-9, 10);
+            }
+        }
+
+        Expect(CertificateClaim.Optimal, Assignment.Hungarian(costs).Verify(costs));
+    }
+
     private static void AssertAllVerify<TVertex>(int seed, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
