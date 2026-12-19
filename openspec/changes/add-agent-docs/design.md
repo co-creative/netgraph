@@ -70,6 +70,16 @@ fetched on demand.
   command and, under `run` and `generate`, the next word a subcommand, so `graph solve` and `graph run max-flow` fail
   until they exist.
 
+### Settled while adding certificates
+- The skill's loop adds `--verify` where the command supports it and a separate step that checks
+  `verification.valid`, because a failed certificate leaves the exit code at 0. The skill lists the supported commands, and
+  because the usage error that `--verify` gives on other `run` commands names them too, it tells the agent to drop
+  the option and run again when the list falls behind. `solve` still replaces the "choose the command" step when task 3.1 lands.
+- The guide's example of an invalid certificate is an A* run with an overestimating heuristic, the one case the tool
+  can produce from a real input: a `path-cost` violation with exit code 0.
+- The shipped formats options (`--undirected`, `--vertices`, `--input-format json|edge-list`) and `graph import
+  dotnet` are named in both files in one sentence each.
+
 ## Risks / Trade-offs
 
 - [The first paragraph of some page is a poor summary] → the test lists the generated summaries in a snapshot, so a
