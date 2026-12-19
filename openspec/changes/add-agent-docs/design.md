@@ -1,0 +1,54 @@
+## Context
+
+`src/Net.Code.Graph.Site` builds `docs/` into HTML with Markdig. It writes pages, `views/*.html`, assets,
+`search.json`, `404.html` and `.nojekyll`. Navigation comes from `docs/site.json` (sections of pages plus unlisted
+patterns), and the build fails on unlisted pages and broken links or anchors. `DocumentationSnippetTests` compiles
+every ```csharp block.
+
+## Goals / Non-Goals
+
+**Goals:** make the docs fetchable as clean text; give agents and the people who configure them one guide; ship a
+reusable skill.
+
+**Non-Goals:** search APIs, embeddings, a docs MCP server.
+
+## Decisions
+
+### Follow the llms.txt convention
+The format (H1 title, blockquote summary, H2 sections of `- [title](url): note` links) is what agent tools look for.
+Generating it from `site.json` keeps it in step with navigation automatically. Alternative: a hand-written
+`docs/llms.txt`. Rejected because it would drift.
+
+### Markdown copies instead of an API
+Static `.md` files next to the HTML are the cheapest clean-text source and work with any fetch tool. Links in the
+copies are rewritten to `.md` copies so an agent can follow them. The existing link checker runs over them.
+
+### Summaries from the first paragraph
+`AGENTS.md` requires every page to open with a direct introduction (paragraph-first style), so the first paragraph
+is a good summary. Truncating at 200 characters keeps `llms.txt` scannable.
+
+### The guide grows with the features
+The guide must never describe a command that doesn't exist. Each later agent-support change adds its section, and
+the skill test and snippet tests fail on stale commands. Until a feature ships, `ROADMAP.md` carries it in plain
+language.
+
+### Skill as a docs file, not a package
+A single `SKILL.md` works in Claude Code, Copilot and Codex skill folders. Packaging it (for example as an APM
+package) can follow if there is demand.
+
+Complexity: one pass over the listed pages. `llms-full.txt` is O(total Markdown size).
+
+## Risks / Trade-offs
+
+- [The first paragraph of some page is a poor summary] → the test lists the generated summaries in a snapshot, so a
+  reviewer sees them, and pages can be improved where needed.
+- [Duplicate content harming search engines] → the `.md` copies get no HTML and aren't linked from the HTML pages
+  except through `llms.txt`.
+
+## Migration Plan
+
+Additive.
+
+## Open Questions
+
+- Should `llms.txt` list the C# sample programs or only pages? Proposed: only pages; the pages link the samples.

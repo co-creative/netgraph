@@ -1,0 +1,58 @@
+## Context
+
+`Net.Code.Graph.Visualization` produces a self-contained HTML page (`GraphView.ToHtml`/`Save`) or serves it live
+(`GraphViewServer`). `ViewModelBuilder` indexes the graph, precomputes analyses into an internal `ViewModel.Analysis`,
+and embeds the JSON in `Assets/viewer.html`. The page has lenses and a deep link
+`#view=<lens>&from=<label>&to=<label>`. The public options are Title, VertexLabel, EdgeWeight, RouteVertexLimit
+and Renderer.
+
+## Goals / Non-Goals
+
+**Goals:** show any result or certificate on the graph it came from; a one-command path from the CLI; a small,
+typed public API.
+
+**Non-Goals:** playground overlays; animation; editing.
+
+## Decisions
+
+### Overlays reference indices in the model
+The builder maps overlay vertices and edges to the indices it already assigns. The page never matches by label, so
+duplicate labels and parallel edges stay unambiguous. Edges in an overlay are matched by reference equality with the
+graph's edges, which is the library's own identity, and by `(source, target)` for payload overlays from the CLI. With
+parallel edges, a CLI overlay marks all edges between the pair. This limitation is documented, and the payloads only
+carry endpoints.
+
+### Factories live with the overlay type
+`GraphOverlay.FromMaxFlow(result)` and the others sit next to the model, so the visualization package depends on
+result types from the core package, which it already references. No result type learns about visualization.
+
+### Payload mapping in the tool, not the package
+The package knows result types, and the tool knows JSON payloads. The mapping from `command` to overlay (path →
+`Path`, cycle and negative cycle → `Cycle`, min cut → `Cut`, components, bipartition and communities → `Partition`,
+forest → `Highlight`, verification violations → `Highlight`) lives in the tool, one function per payload record, and
+reuses the source-generated payload types.
+
+### Verification shown, not recomputed
+The page shows the verification it is given. Re-running checkers in JavaScript would duplicate them. The CLI's
+`--view` passes the verification the command already computed.
+
+Size and cost: the overlay data is O(marked elements). Lens rendering reuses the existing highlight path in
+`viewer.html`, so there are no new layout passes.
+
+## Risks / Trade-offs
+
+- [Public API growth in the visualization package] → one type, one enum, one option and six factories, reviewed
+  against `0008-conventions-for-1.0.md`.
+- [Payload mapping breaks when payloads gain fields] → the mapping reads only documented fields, and tests use the
+  committed schemas' examples.
+- [Large overlays on WebGL graphs] → the overlay marks only what it names, and the WebGL renderer already dims
+  unmarked elements.
+
+## Migration Plan
+
+Additive.
+
+## Open Questions
+
+- Should `graph view` also accept `--overlay` with a hand-written list (`--highlight A,B,C`)? Proposed: yes, as
+  `Highlight`, because it costs little and helps humans too. Left out of the spec until confirmed.

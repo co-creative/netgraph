@@ -1,0 +1,64 @@
+## Context
+
+`GraphCli.cs` registers every command with Cocona lambdas. The JSON commands serialize private `*CommandResult`
+classes (and one anonymous object in `inspect`) with a shared reflection-based `JsonOptions` (camelCase, indented).
+`ExecuteCommon` maps exception types to exit codes 0–6 and writes plain messages to stderr. Some commands repeat
+that try/catch inline. `docs/GRAPH_CLI.md` already presents `--json | jq` as a pipeline building block, so current
+payloads are part of the 1.0 surface.
+
+## Goals / Non-Goals
+
+**Goals:** one output path for every command; a version and a published shape for every payload; machine-readable
+errors with a next step; graph input from stdin; no break for 1.0 consumers.
+
+**Non-Goals:** a response envelope; streaming; new input formats; changing exit codes or human-readable output.
+
+## Decisions
+
+### Additive fields instead of an envelope
+An envelope (`{ schemaVersion, result: {...} }`) reads cleaner, but it moves every field and breaks every existing
+`jq` filter, which needs a major version. Adding `schemaVersion` and `command` next to the existing fields is
+additive. Later changes add their fields (`verification`, `explanation`) at the top level too. A future 2.0 can move
+to an envelope with `schemaVersion: 2`.
+
+### Schemas generated from types, committed, drift-tested
+`JsonSchemaExporter.GetJsonSchemaAsNode` (in the framework) produces the schema from the source-generated
+`JsonTypeInfo`. The committed files are the reviewable contract. A test regenerates them and compares, and an
+environment variable lets a maintainer rewrite them on purpose. Alternative: hand-written schemas. Rejected because
+they drift without anyone noticing.
+
+### Source-generated serialization
+One `GraphCliJsonContext : JsonSerializerContext` with camelCase and indented output. It removes reflection, keeps
+the tool trimmable, and is the input for schema generation. Payload classes become `internal sealed record`s under
+`Json/`, with field names unchanged.
+
+### Errors as data with a hint
+The two private exception types, plus the library's argument and invalid-operation exceptions, map to `code` and
+`exitCode`. Hints are written where the tool knows the fix: unknown vertex → `graph inspect`, negative weight with
+Dijkstra → `--algorithm bellman-ford`, cycle in a DAG-only algorithm → `graph run topological-sort` to find it,
+undetectable stdin → `--input-format`. Unknown failures get `hint: null` rather than a guess.
+
+### stdin and format
+`LoadGraph` treats `-` as stdin and reads it to the end (graphs are small enough to buffer; the readers need the
+whole text). `--input-format` (named so it does not clash with `render --format`) maps to `GraphFormat` and calls `GraphReader.Read(text, format)`. The extension-then-content
+detection stays as the default for files.
+
+Complexity: output is O(size of payload). Maps are sorted once at serialization, O(k log k) for k keys.
+
+## Risks / Trade-offs
+
+- [Accidental field change while moving payload classes] → snapshot tests on current output for every command,
+  written before the move (task 1.1).
+- [Schema exporter output changes between framework versions] → schemas are regenerated with the pinned SDK, and
+  drift fails CI where it can be reviewed.
+- [Hints go stale] → each hint has a test that asserts the hinted command actually exists.
+
+## Migration Plan
+
+Additive. Release notes describe the new fields and commands, and `GRAPH_CLI.md` documents the contract and the
+promise that 1.x only adds fields.
+
+## Open Questions
+
+- Should `schemaVersion` move when a command gains fields? Proposed: no. It changes only on a breaking change, and
+  added fields are allowed within a version (the schemas don't set `additionalProperties: false`).
