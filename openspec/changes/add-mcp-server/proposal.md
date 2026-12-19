@@ -68,6 +68,5 @@ the whole engine.
 
 ## Order
 
-Depends on `add-cli-json-contract` and `add-problem-catalog`. It uses `add-result-certificates` (`verify`, the
-`verify` option), `add-cli-algorithm-coverage` (more algorithms for `run`) and `add-result-overlays` (`view` with
-overlays). Tools for changes that haven't landed yet are left out until they do.
+Last of the engine changes. Depends on `add-cli-json-contract`, `add-result-certificates`,
+`add-cli-algorithm-coverage`, `add-problem-catalog` and `add-result-overlays`, because its tools wrap all of them.

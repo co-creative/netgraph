@@ -76,6 +76,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | GraphML | An XML format for graphs. |
 | JSON | JavaScript Object Notation. |
 | LCA | Lowest common ancestor. |
+| MCP | Model Context Protocol, the protocol coding agents use to call local tools. |
 | MDS | Multidimensional scaling: placing points so that their distances follow given distances. |
 | MSAGL | Microsoft Automatic Graph Layout, a graph layout library; see [Layout with MSAGL](MSAGL.md). |
 | SSSP | Single-source shortest paths: the shortest paths from one vertex to all others. |

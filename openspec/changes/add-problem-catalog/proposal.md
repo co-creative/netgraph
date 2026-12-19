@@ -66,10 +66,10 @@ benchmarking at runtime; a public library API for algorithm selection (it may fo
   `questions` and `solve` commands, payloads and schemas.
 - `src/Net.Code.Graph.Playground`: `Analyses` reads keys and titles from the catalogue and shows the advisor's reason.
   The advisor source file is linked into the playground so both use one implementation.
-- Docs: `GRAPH_CLI.md`, `PROBLEMS.md` intro, `docs/site.json` (publish `questions.json`), release notes.
+- Docs: `GRAPH_CLI.md`, `PROBLEMS.md` intro, release notes. The site builder already copies non-Markdown files, so
+  `questions.json` is published without builder changes.
 
 ## Order
 
-Depends on `add-cli-json-contract`. It uses `add-result-certificates` (verification in `solve`) and
-`add-cli-algorithm-coverage` (flow, MST, matching and all-pairs candidates). Questions whose command doesn't exist yet
-are listed without a runnable candidate until it does.
+Depends on `add-cli-json-contract`, `add-result-certificates` (verification in `solve`) and
+`add-cli-algorithm-coverage` (flow, MST, matching and all-pairs candidates), in that order.

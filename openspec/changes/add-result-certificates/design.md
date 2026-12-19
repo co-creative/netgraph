@@ -25,8 +25,20 @@ Alternative: a static `Certificates.Verify(...)` class. Rejected because it is h
 `Algorithms/Verification/` works on the public graph interfaces and dictionaries, not on `Topology` or the id
 arrays. That costs some speed (hash lookups instead of arrays), and that is acceptable for an opt-in check. It also
 means a bug in the core can't hide in the checker. The shortest-path checker needs the parent edges, which are
-private today. It gets them through `TryGetPath` per vertex or through a new `ParentEdge(vertex)` accessor. The
-accessor is O(1) and it is public API, so its name follows the conventions of `TryGetPath`.
+private today. Rebuilding them with `TryGetPath` per vertex would be O(V²), so the result gets a public
+`ParentEdge(vertex)` accessor that is O(1).
+
+### Early-stopped searches
+`ShortestPathResult` marks finalized vertices (`_final`). A point-to-point run stops once the target is final, so
+the other vertices have only tentative distances. With non-negative weights, any path to a finalized vertex x that
+leaves F crosses some edge u→v with u in F, and costs at least d(u) + w ≥ max over F of d ≥ d(x). The frontier check
+therefore proves the finalized distances optimal without a full run. With negative weights an early stop proves
+nothing, and Dijkstra already rejects them.
+
+### Producing certificates for path-only algorithms
+A* and bidirectional search return a `GraphPath`, not a result with distances. For `--verify` the CLI computes a
+certificate with a single-source run and checks the reported path against it. The run that produces the certificate
+may use the library's algorithms. Only the checker must be independent of them.
 
 ### Witness extraction only on failure
 Bellman–Ford: after detecting a relaxable edge, walk the parent pointers |V| steps to land on the cycle, then collect it.
@@ -52,12 +64,16 @@ specialised by type) and apply the relative ε only for floating types. Integer 
 ### Claims
 `Optimal`: the certificate proves the answer is best (or the order or partition is correct).
 `Feasible`: the answer satisfies the constraints, with no claim about optimality.
-`Witnessed`: a "no" or "impossible" answer comes with evidence. Heuristic results get no `Verify` method, so nothing
+`Witnessed`: a "no" or "impossible" answer comes with evidence.
+`Unverifiable`: a "no" without a short proof (isomorphism). It is reported as not valid, with a `NoCertificate`
+violation, so tools and people never read it as verified. Heuristic results get no `Verify` method, so nothing
 can claim more than the algorithm proves.
 
 ### CLI
 `--verify` calls `Verify` with the same graph and selector the command used. Because of the additive JSON contract,
-`verification` is a top-level field, present only when `--verify` is given.
+`certificate` and `verification` are top-level fields, present only when `--verify` is given. `certificate` carries
+the evidence with edge references, so the MCP `verify` tool and the viewer's overlays can use it without re-running
+anything.
 
 ## Risks / Trade-offs
 

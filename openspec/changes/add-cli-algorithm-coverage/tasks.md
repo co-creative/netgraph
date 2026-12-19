@@ -13,5 +13,6 @@
 ## 3. Docs and finish
 
 - [ ] 3.1 `GRAPH_CLI.md` rows, `ALGORITHMS.md`, graph-theory chapters on flows, spanning trees and matchings with
-  CLI walkthroughs and versioned DOT inputs, `PROBLEMS.md` rows, release notes
+  CLI walkthroughs and versioned DOT inputs, `PROBLEMS.md` rows, release notes; `docs/ROADMAP.md` drops the
+  sentence on the new commands
 - [ ] 3.2 `dotnet build` and `dotnet test` green

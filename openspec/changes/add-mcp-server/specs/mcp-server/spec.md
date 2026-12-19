@@ -28,7 +28,8 @@ SHALL be returned as a tool result with `isError` true and the CLI's JSON error 
 
 ### Requirement: Independent verify tool
 The `verify` tool SHALL take a graph and a result payload previously returned by `run` or `solve` (with its options),
-rebuild the result's certificate from the payload, check it against the graph with the library's checkers, and return
+rebuild the certificate from the payload's `certificate` field (present when the payload
+was produced with `verify`), ignoring the payload's own `verification`, check it against the graph with the library's checkers, and return
 the `verification` object. A payload without a checker SHALL be an input error that lists the supported commands.
 
 #### Scenario: Second agent checks the first

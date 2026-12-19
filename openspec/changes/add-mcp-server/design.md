@@ -34,9 +34,9 @@ Preferred: the official `ModelContextProtocol` SDK, pinned, if it is permissivel
 implement the small protocol subset over `System.Text.Json`. Task 1.1 decides, and the decision is recorded here.
 
 ### `verify` rebuilds from payloads
-The payload contains what a certificate needs: distances and the path (and, after `add-result-certificates`, parent
-edges), order or cycle, flow and cut, forest edges, matching and cover, coloring, mapping, bipartition. `verify` maps
-the payload back to the checker inputs. It does not trust the payload's own `verification` field. This is the piece
+A payload produced with `verify` carries a `certificate` field with the evidence (distances and parent edges, order
+or cycle, flow and cut, forest edges, matching and cover, coloring, mapping, bipartition), with edge references that
+keep parallel edges distinct. `verify` maps that field back to the checker inputs. It does not trust the payload's own `verification` field. This is the piece
 that lets one agent check another without re-running the algorithm.
 
 ### Limits

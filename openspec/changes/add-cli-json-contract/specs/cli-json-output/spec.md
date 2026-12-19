@@ -66,6 +66,15 @@ content.
 - **WHEN** stdin holds text whose format can't be detected and `--input-format` is not given
 - **THEN** the command fails with `usage-error` and a hint to pass `--input-format`
 
+### Requirement: Edge references
+A payload field added after 1.0.0 that refers to an edge SHALL use an object with `source`, `target` and `index`,
+where `index` is the edge's zero-based position in the input file's edge list. This keeps parallel edges distinct.
+Fields that existed in 1.0.0 SHALL keep their shape.
+
+#### Scenario: Parallel edges
+- **WHEN** the input has two edges from a to b and a new payload field refers to the second one
+- **THEN** the reference is `{ "source": "a", "target": "b", "index": 1 }`
+
 ### Requirement: Deterministic JSON
 For the same input and options, a command's JSON payload SHALL be byte-identical between runs. Maps SHALL be written
 with keys sorted by ordinal comparison, and arrays SHALL keep the library's deterministic order.

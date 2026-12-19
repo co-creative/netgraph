@@ -16,7 +16,7 @@ Kahn's algorithm. Neither is a cycle. There is also no bipartiteness test.
 - **`Verify` on result types:** the shortest-path, Bellman-Ford, all-pairs, topological sort, connected components,
   maximum flow, minimum spanning forest, matching, coloring and isomorphism results get a `Verify` method. It takes the
   caller's graph (and weight or capacity selector) and returns a `VerificationResult`: `IsValid`, `Claim` (what was
-  proved: `Optimal`, `Feasible` or `Witnessed`) and a list of `CertificateViolation`s.
+  proved: `Optimal`, `Feasible`, `Witnessed`, or `Unverifiable` for a "no" without a short proof) and a list of `CertificateViolation`s.
 - **Real witnesses, added next to the existing members:**
   - `BellmanFordResult.NegativeCycle` and `AllPairsShortestPathResult.NegativeCycle`: the edges of one negative cycle,
     in order.
@@ -26,8 +26,8 @@ Kahn's algorithm. Neither is a cycle. There is also no bipartiteness test.
   The existing `NegativeCycleVertices` and `CycleVertices` keep their meaning, and their docs point to the new members.
 - **Bipartiteness:** `Bipartition()` on undirected graphs returns a `BipartitionResult<TVertex>` with `IsBipartite`,
   `Left` and `Right`, or an `OddCycle` as the witness. It is verifiable like the other results.
-- **CLI:** `--verify` on the `run` commands for these results adds a `verification` object (`valid`, `claim`,
-  `violations`) to the JSON payload and a one-line summary to text output. A new `run bipartite` command is added.
+- **CLI:** `--verify` on the `run` commands for these results adds a `certificate` object (the evidence, with edge
+  references) and a `verification` object (`valid`, `claim`, `violations`) to the JSON payload and a one-line summary to text output. A new `run bipartite` command is added.
 - **Scope of the claim:** heuristics and approximations (tours, bisection, greedy coloring, approximate vertex cover,
   communities, PageRank) get no certificate, or a feasibility check only. They never claim optimality.
 

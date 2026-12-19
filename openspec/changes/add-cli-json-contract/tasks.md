@@ -8,7 +8,9 @@
 - [ ] 2.1 Test: every payload has `schemaVersion` 1 and `command` (`CliJsonContractTests.EveryPayloadIsVersioned`);
   then move payloads to `Json/` as records, add `GraphCliJsonContext` and one `WriteJson` helper; snapshot tests
   stay green apart from the two new fields
-- [ ] 2.2 Test: map keys sorted, byte-identical repeated runs (`CliJsonContractTests.OutputIsDeterministic`);
+- [ ] 2.2 Test: edge references carry `index` and keep parallel edges distinct (`CliJsonContractTests.EdgeReferences`);
+  implement the shared edge-reference record
+- [ ] 2.3 Test: map keys sorted, byte-identical repeated runs (`CliJsonContractTests.OutputIsDeterministic`);
   implement sorted map serialization
 
 ## 3. Errors
@@ -27,10 +29,11 @@
 
 - [ ] 5.1 Test: committed schemas equal generated ones, and every payload validates against its schema
   (`CliJsonSchemaTests`); implement generation, commit `docs/schemas/v1/*.json`
-- [ ] 5.2 `graph schema <command>` and `--list`, with tests
+- [ ] 5.2 Tests: `graph schema <command>`, `--list`, unknown command (`CliSchemaCommandTests`); implement
 
 ## 6. Docs and finish
 
 - [ ] 6.1 `docs/GRAPH_CLI.md`: JSON contract section (fields, versioning promise, errors, stdin), `schema` command;
-  `docs/site.json` publishes `schemas/`; release notes
+  a test that the built site contains `schemas/v1/`;
+  release notes; `docs/ROADMAP.md` drops the sentences on versioned JSON, errors and standard input
 - [ ] 6.2 `dotnet build` and `dotnet test` green

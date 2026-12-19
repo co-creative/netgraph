@@ -18,9 +18,9 @@ typed public API.
 ### Overlays reference indices in the model
 The builder maps overlay vertices and edges to the indices it already assigns. The page never matches by label, so
 duplicate labels and parallel edges stay unambiguous. Edges in an overlay are matched by reference equality with the
-graph's edges, which is the library's own identity, and by `(source, target)` for payload overlays from the CLI. With
-parallel edges, a CLI overlay marks all edges between the pair. This limitation is documented, and the payloads only
-carry endpoints.
+graph's edges, which is the library's own identity. Payload overlays from the CLI use the edge references' `index`
+(the edge's position in the input file), so parallel edges stay distinct. Fields from 1.0 that carry only endpoints
+mark every edge between the pair, and this limitation is documented.
 
 ### Factories live with the overlay type
 `GraphOverlay.FromMaxFlow(result)` and the others sit next to the model, so the visualization package depends on
@@ -30,7 +30,8 @@ result types from the core package, which it already references. No result type 
 The package knows result types, and the tool knows JSON payloads. The mapping from `command` to overlay (path →
 `Path`, cycle and negative cycle → `Cycle`, min cut → `Cut`, components, bipartition and communities → `Partition`,
 forest → `Highlight`, verification violations → `Highlight`) lives in the tool, one function per payload record, and
-reuses the source-generated payload types.
+reuses the source-generated payload types. When a payload has a `certificate`, the overlay uses it (for example
+distances as vertex labels, the cut sides as groups).
 
 ### Verification shown, not recomputed
 The page shows the verification it is given. Re-running checkers in JavaScript would duplicate them. The CLI's

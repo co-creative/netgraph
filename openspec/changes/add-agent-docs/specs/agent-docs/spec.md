@@ -21,7 +21,7 @@ by a line `# <page title>` and a line with its URL, with relative links rewritte
 - **THEN** the bundle contains the absolute URL of that page with the `#dijkstra` anchor
 
 ### Requirement: Markdown copies
-For every listed page the site SHALL publish its Markdown source next to its HTML, with relative links rewritten to
+For every page, listed or unlisted, the site SHALL publish its Markdown source next to its HTML, with relative links rewritten to
 the published Markdown copies. The site's broken-link check SHALL cover these links.
 
 #### Scenario: Fetch clean text
@@ -40,7 +40,10 @@ exist.
 - **THEN** it contains no `graph mcp` instructions, and `docs/ROADMAP.md` describes the server as planned
 
 ### Requirement: Agent skill file
-`docs/agent-skill/SKILL.md` SHALL be published as a downloadable file. It SHALL start with YAML front matter holding
+`docs/agent-skill/SKILL.md` SHALL be published as a downloadable file through the Markdown copies. It SHALL match
+an `unlisted` pattern in `docs/site.json` (`agent-skill/*`), so that it is neither in the navigation nor in
+`llms.txt`, and it SHALL contain no ```csharp blocks, so that `DocumentationSnippetTests` has nothing to compile in
+it. It SHALL start with YAML front matter holding
 `name` and `description`, then state the loop (choose a question, solve or run with `--json`, check `verification`,
 offer a view) and the commands it uses. A test SHALL check that every `graph` command named in it exists.
 

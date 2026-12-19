@@ -1,7 +1,8 @@
 ## ADDED Requirements
 
 ### Requirement: Verification result
-`Verify` SHALL return a `VerificationResult` with `IsValid`, `Claim` (`Optimal`, `Feasible` or `Witnessed`) and
+`Verify` SHALL return a `VerificationResult` with `IsValid`, `Claim` (`Optimal`, `Feasible`, `Witnessed` or
+`Unverifiable`) and
 `Violations`, a read-only list of `CertificateViolation` (a kind, a message, and the vertices or edges involved).
 `IsValid` SHALL be true exactly when `Violations` is empty. `Verify` SHALL NOT throw for an invalid certificate. It
 SHALL throw `ArgumentNullException` for null arguments, and `ArgumentException` when the given graph doesn't contain
@@ -26,13 +27,28 @@ requirement states otherwise.
 - **THEN** the checker reports the violated edge constraint for that vertex
 
 ### Requirement: Shortest-path optimality
-`ShortestPathResult.Verify(graph, weight)` SHALL check that the source distance is zero, that every parent edge is
-tight (d(v) = d(u) + w), and that every edge leaving a reached vertex satisfies d(v) ≤ d(u) + w. On success it SHALL
-claim `Optimal`. `BellmanFordResult.Verify` SHALL do the same when there is no negative cycle.
+`ShortestPathResult` SHALL expose `ParentEdge(vertex)` (the edge through which a finalized vertex was reached, or
+none for the source and unreached vertices) in O(1). `ShortestPathResult.Verify(graph, weight)` SHALL check, over the
+finalized vertices F:
+- the source distance is zero;
+- every finalized vertex other than the source has a parent edge from a finalized vertex, and following parent edges
+  from any finalized vertex reaches the source (no detached parent cycles);
+- every parent edge is tight, d(v) = d(u) + w;
+- every edge between finalized vertices satisfies d(v) ≤ d(u) + w.
+
+When F holds every vertex reachable from the source, it SHALL claim `Optimal`. When the search stopped early (a
+point-to-point run), it SHALL additionally check that all weights are non-negative and that every edge from a
+finalized vertex u to a non-finalized vertex has d(u) + w ≥ max over F of d. It SHALL then claim `Optimal` for the
+finalized vertices. `BellmanFordResult.Verify` SHALL apply the full-run checks when there is no negative cycle.
 
 #### Scenario: Dijkstra result proved optimal
 - **WHEN** Dijkstra runs on a weighted graph and its result is verified
 - **THEN** the claim is `Optimal`
+
+#### Scenario: Detached zero-weight parent cycle
+- **WHEN** a tampered result gives vertices x and y each other as parents over zero-weight edges, with distances that
+  satisfy every edge constraint
+- **THEN** `Verify` reports that x and y don't reach the source through their parent edges
 
 ### Requirement: Negative-cycle witness
 When a negative cycle is reachable, `BellmanFordResult.NegativeCycle` SHALL hold the edges of one such cycle in order,
@@ -58,8 +74,8 @@ keep its 1.0.0 meaning.
 
 ### Requirement: Maximum flow and minimum cut
 `MaxFlowResult.Verify(graph, capacity)` SHALL check capacity bounds and flow conservation, that source and sink are on
-different sides of the partition, that every cut edge is saturated, and that `MaxFlow` equals the cut capacity within
-the cost tolerance. On success it SHALL claim `Optimal`.
+different sides of the partition, that every cut edge is saturated, that `MaxFlow` equals the net flow out of the
+source, and that it equals the cut capacity within the cost tolerance. On success it SHALL claim `Optimal`.
 
 #### Scenario: Flow equals cut
 - **WHEN** Edmonds–Karp runs on a network and its result is verified
@@ -79,12 +95,13 @@ property). On success it SHALL claim `Optimal`. The check SHALL run in O(E log V
   is set it SHALL also check that the cover touches every edge and has as many vertices as the matching has edges
   (claim `Optimal`). Hopcroft–Karp SHALL set `VertexCover`, and other matching algorithms SHALL leave it null.
 - `GraphColoringResult.Verify` SHALL check that adjacent vertices have different colors (claim `Feasible`).
-- `ConnectedComponentsResult.Verify` SHALL check that the components partition the vertices, that each one is
+- `ConnectedComponentsResult.Verify(graph, kind)`, with `kind` weak or strong, SHALL check that the components partition the vertices, that each one is
   connected, and that no edge joins two of them (claim `Optimal`). For strong components it SHALL check mutual
   reachability within each component, and that the condensation is acyclic.
 - `IsomorphismResult.Verify` SHALL check, when `IsIsomorphic` is true, that `Mapping` is a bijection that preserves
-  edges in both directions (claim `Witnessed`). When `IsIsomorphic` is false it SHALL return valid with claim
-  `Feasible` and a message that no certificate exists for "not isomorphic".
+  edges in both directions (claim `Witnessed`). When `IsIsomorphic` is false it SHALL return claim `Unverifiable`, `IsValid` false and one violation of
+  kind `NoCertificate` stating that no short certificate exists for "not isomorphic", so that an unproved answer
+  never reads as verified.
 
 #### Scenario: Greedy coloring is only feasible
 - **WHEN** a greedy coloring is verified
@@ -104,9 +121,13 @@ tolerance argument.
 - **THEN** `Verify` is valid with the default tolerance
 
 ### Requirement: Verification in the CLI
-`graph run <algorithm> --verify` SHALL, for algorithms with a checker, add to the JSON payload a `verification` object
-with `valid`, `claim` (lower-case) and `violations` (`kind`, `message`, `vertices`, `edges`), and SHALL print one
-summary line in text output. For an algorithm without a checker, `--verify` SHALL fail with `usage-error` and a hint
+`graph run <algorithm> --verify` SHALL, for algorithms with a checker, add to the JSON payload a `certificate` object
+holding the data the checker used (for example distances and parent edges, the order or the cycle, flow per edge and
+the cut, forest edges, matching and cover, colors, mapping, sides or odd cycle), with edges as edge references, and a
+`verification` object with `valid`, `claim` (lower-case) and `violations` (`kind`, `message`, `vertices`, `edges`).
+It SHALL print one summary line in text output. For `shortest-path` with `--algorithm astar` or `bidirectional`, which
+return only a path, `--verify` SHALL produce the certificate with a single-source run from the source, and SHALL also
+check that the reported path's cost equals the certified distance to the target. For an algorithm without a checker, `--verify` SHALL fail with `usage-error` and a hint
 that lists the algorithms that have one.
 
 #### Scenario: Verified shortest path

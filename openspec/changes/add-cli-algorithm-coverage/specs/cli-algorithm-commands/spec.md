@@ -4,7 +4,8 @@
 `graph run max-flow --input <file> --source <s> --target <t>` SHALL compute a maximum flow with the library's
 Edmonds–Karp algorithm, reading capacities from the edge attribute named by `--capacity-key` (default `capacity`).
 It SHALL print the flow value and the minimum cut. With `--json` the payload SHALL hold `maxFlow`, `edgeFlows`
-(source, target, flow; edges with zero flow left out) and `minCut` with `sourceSide`, `sinkSide` and `edges`. An edge
+(an edge reference and its flow; edges with zero flow left out) and `minCut` with `sourceSide`, `sinkSide` and
+`edges` (edge references). An edge
 without a numeric capacity SHALL be a graph-data error naming the edge. Source equal to target SHALL be a usage error.
 
 #### Scenario: Flow with cut
@@ -19,7 +20,7 @@ without a numeric capacity SHALL be a graph-data error naming the edge. Source e
 ### Requirement: Spanning-tree command
 `graph run spanning-tree --input <file>` SHALL compute a minimum spanning forest of the undirected projection with
 `--algorithm kruskal` (default) or `prim`, using `--weight-key` (default `weight`; every edge 1 when absent). The
-JSON payload SHALL hold `edges`, `totalWeight`, `componentCount` and `isSpanningTree`.
+JSON payload SHALL hold `edges` (edge references), `totalWeight`, `componentCount` and `isSpanningTree`.
 
 #### Scenario: Disconnected input
 - **WHEN** the input has two components
@@ -29,7 +30,7 @@ JSON payload SHALL hold `edges`, `totalWeight`, `componentCount` and `isSpanning
 `graph run bipartite-matching --input <file>` SHALL compute a maximum matching with Hopcroft–Karp. With
 `--left-key <attribute>`, vertices whose attribute is `true` (or `1`) SHALL form the left side. Without it, the
 sides SHALL come from the bipartition test, and a graph that is not bipartite SHALL be an algorithm error (exit code 4)
-whose hint lists the odd cycle. The JSON payload SHALL hold `edges`, `size` and `vertexCover`.
+whose hint lists the odd cycle. The JSON payload SHALL hold `edges` (edge references), `size` and `vertexCover`.
 
 #### Scenario: Cover equals matching size
 - **WHEN** the command runs on a bipartite graph with `--json`
@@ -42,8 +43,8 @@ whose hint lists the odd cycle. The JSON payload SHALL hold `edges`, `size` and 
 ### Requirement: All-pairs command
 `graph run all-pairs --input <file>` SHALL compute all-pairs shortest distances with `--algorithm floyd-warshall`
 (default) or `johnson`, using `--weight-key` (default `weight`). The JSON payload SHALL hold `vertices` (in graph
-order), `distances` (a row per vertex, with `null` for unreachable) and `negativeCycle` (edges, empty when there is
-none). An input with more vertices than `--max-vertices` (default 500) SHALL be a usage error whose hint names
+order), `distances` (a row per vertex, with `null` for unreachable) and `negativeCycle` (edge references, empty when
+there is none). An input with more vertices than `--max-vertices` (default 500) SHALL be a usage error whose hint names
 `--max-vertices` and `shortest-path`.
 
 #### Scenario: Size cap

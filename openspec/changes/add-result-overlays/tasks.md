@@ -20,5 +20,5 @@
 ## 4. Docs and finish
 
 - [ ] 4.1 `VISUALIZATION.md` section with a runnable C# example, `CHECKING_RESULTS.md` example, `GRAPH_CLI.md`,
-  release notes
+  release notes, `docs/ROADMAP.md` drops the viewer sentence
 - [ ] 4.2 `dotnet build` and `dotnet test` green

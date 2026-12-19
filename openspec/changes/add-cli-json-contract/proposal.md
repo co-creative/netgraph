@@ -22,6 +22,9 @@ and documented output shape, so this change comes first.
   `render` and `view` return the written path, or the URL for a live view.
 - **stdin input.** `--input -` reads the graph from stdin. A new `--input-format graphml|dot|gml` option forces
   the format wherever content detection is not enough.
+- **Edge references.** New fields that refer to an edge use `{ source, target, index }`, where `index` is the
+  edge's position in the input file, so that parallel edges stay distinct. Later changes rely on this for overlays
+  and certificates.
 - **Deterministic output.** Arrays keep the library's deterministic order, and maps are written sorted by key
   (ordinal).
 
@@ -52,8 +55,8 @@ added to `generate`, `convert`, `render` and `view`, and new fields in existing 
   - `ExecuteCommon` writes JSON errors, and the inline try/catch blocks fold into it;
   - `LoadGraph` accepts `-` and `--input-format`.
 - `src/Net.Code.Graph/Serialization`: none (`GraphReader.Read(text, GraphFormat)` already exists).
-- Docs: `docs/GRAPH_CLI.md` (JSON contract section, stdin, `schema`), `docs/schemas/v1/*.json`, `docs/site.json`
-  (schemas published as files, the reference page listed), release notes.
+- Docs: `docs/GRAPH_CLI.md` (JSON contract section, stdin, `schema`), `docs/schemas/v1/*.json`, the site builder already copies non-Markdown files
+  under `docs/`, so the schemas are published without changes to the builder, release notes.
 - Site and playground: none besides publishing the schema files.
 - Dependencies: none (`System.Text.Json.Schema.JsonSchemaExporter` is in the framework).
 

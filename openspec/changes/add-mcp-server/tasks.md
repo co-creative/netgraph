@@ -17,10 +17,12 @@
 
 ## 3. Resources and prompt
 
-- [ ] 3.1 Resources (CLI reference, catalogue, schemas, checking results) and the `analyze-graph` prompt, with tests
+- [ ] 3.1 Tests: resources list and read, prompt text (`McpResourcesTests`); implement the resources (CLI reference,
+  catalogue, schemas, checking results) and the `analyze-graph` prompt
 
 ## 4. Docs and finish
 
-- [ ] 4.1 `GRAPH_CLI.md` (`mcp` and its options), release notes. The agent guide is in `add-agent-docs`
+- [ ] 4.1 `GRAPH_CLI.md` (`mcp` and its options), release notes, `docs/ROADMAP.md` drops the MCP sentence. The agent
+  guide is in `add-agent-docs`
 - [ ] 4.2 Pack and install dry run: `graph mcp` starts from the installed tool
 - [ ] 4.3 `dotnet build` and `dotnet test` green

@@ -22,7 +22,8 @@ build the capabilities; this one makes them findable.
   - `view --overlay` for the human check;
   - registering `graph mcp` in Claude Code (`.mcp.json`) and VS Code (`.vscode/mcp.json`);
   - a short prompt that sets the loop.
-- **Agent skill:** `docs/agent-skill/SKILL.md`, a downloadable skill (front matter with name and description, then the
+- **Agent skill:** `docs/agent-skill/SKILL.md` (unlisted in `site.json`, published raw through the Markdown
+  copies), a downloadable skill (front matter with name and description, then the
   loop and the commands) that people can drop into `.claude/skills/` or `.github/skills/`. The guide links it.
 - **Package READMEs:** the tool's package README gets a short "For coding agents" section that links the guide.
 - **Landing page:** one line under the CLI install path that links the guide.

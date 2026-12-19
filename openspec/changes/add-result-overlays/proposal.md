@@ -56,5 +56,5 @@ idea); image export of overlays beyond what `render` already does.
 
 ## Order
 
-Depends on `add-cli-json-contract` (versioned payloads to read). Uses `add-result-certificates` (verification badge
-and violations). `add-problem-catalog` adds `solve`, whose `--view` option is wired up when both changes have landed.
+Depends on `add-cli-json-contract` (versioned payloads and edge references), `add-result-certificates`
+(`VerificationResult`, the `certificate` payload field) and `add-problem-catalog` (`solve`, which gets `--view`).
