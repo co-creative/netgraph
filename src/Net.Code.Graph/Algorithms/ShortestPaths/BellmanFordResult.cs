@@ -19,10 +19,12 @@ public sealed class BellmanFordResult<TVertex, TEdge, TCost>
     where TEdge : IEdge<TVertex>
     where TCost : struct, INumber<TCost>
 {
-    internal BellmanFordResult(ShortestPathResult<TVertex, TEdge, TCost> paths, IReadOnlyList<TVertex> negativeCycleVertices)
+    internal BellmanFordResult(
+        ShortestPathResult<TVertex, TEdge, TCost> paths, IReadOnlyList<TVertex> negativeCycleVertices, TEdge[] negativeCycle)
     {
         Paths = paths;
         NegativeCycleVertices = ReadOnlyResults.List(negativeCycleVertices);
+        NegativeCycle = ReadOnlyResults.List(negativeCycle);
     }
 
     /// <summary>Gets the shortest paths found.</summary>
@@ -32,7 +34,22 @@ public sealed class BellmanFordResult<TVertex, TEdge, TCost>
     public bool HasNegativeCycle => NegativeCycleVertices.Count > 0;
 
     /// <summary>Gets the endpoints of the edges that could still be relaxed after |V| - 1 rounds, in edge order.</summary>
+    /// <remarks>
+    /// These vertices are not a cycle: they include vertices behind a negative cycle. Use <see cref="NegativeCycle"/>
+    /// for the edges of one negative cycle, in order.
+    /// </remarks>
     public IReadOnlyList<TVertex> NegativeCycleVertices { get; }
+
+    /// <summary>
+    /// Gets the edges of one negative cycle reachable from the source, in cycle order: each edge's target is the next
+    /// edge's source, and the last edge's target is the first edge's source. Empty when
+    /// <see cref="HasNegativeCycle"/> is <see langword="false"/>.
+    /// </summary>
+    /// <remarks>
+    /// This is the witness that the shortest paths are undefined. It is extracted only when a negative cycle is
+    /// detected, in O(V * E).
+    /// </remarks>
+    public IReadOnlyList<TEdge> NegativeCycle { get; }
 
     /// <summary>Gets the source vertex.</summary>
     public TVertex Source => Paths.Source;

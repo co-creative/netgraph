@@ -37,7 +37,7 @@ public static class MatchingExtensions
             vertices[i] = topology.Vertices[vertexIds[i]];
         }
 
-        return new MatchingResult<TVertex, TEdge>(edges, vertices);
+        return new MatchingResult<TVertex, TEdge>(edges, vertices, vertexCover: null);
     }
 
     /// <summary>
@@ -90,6 +90,7 @@ public static class MatchingExtensions
             vertices.Add(topology.Vertices[topology.Opposite(e, v)]);
         }
 
-        return new MatchingResult<TVertex, TEdge>(edges, vertices);
+        var cover = MatchingCore.KonigCover(topology, isLeft, pairEdge);
+        return new MatchingResult<TVertex, TEdge>(edges, vertices, StructureCore.ToVertices(topology, cover, cover.Length));
     }
 }

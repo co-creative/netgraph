@@ -89,6 +89,58 @@ internal static class StructureCore
     }
 
     /// <summary>
+    /// Finds one directed cycle among the vertices that Kahn's algorithm left over (remaining in-degree above zero),
+    /// in O(V + E). Every leftover vertex has an incoming edge from another leftover vertex, so walking those edges
+    /// backwards from the first leftover vertex must repeat a vertex; the repeated stretch is the cycle.
+    /// </summary>
+    /// <returns>The vertex ids of the cycle in forward order, or an empty array when nothing is left over.</returns>
+    public static int[] LeftoverCycle<TVertex, TEdge>(Topology<TVertex, TEdge> topology, int[] inDegree)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var n = topology.VertexCount;
+        var predecessor = new int[n];
+        predecessor.AsSpan().Fill(-1);
+        var start = -1;
+        for (var e = 0; e < topology.EdgeCount; e++)
+        {
+            var (s, t) = (topology.Sources[e], topology.Targets[e]);
+            if (inDegree[s] > 0 && inDegree[t] > 0 && predecessor[t] < 0)
+            {
+                predecessor[t] = s;
+            }
+        }
+
+        for (var v = 0; v < n && start < 0; v++)
+        {
+            if (inDegree[v] > 0)
+            {
+                start = v;
+            }
+        }
+
+        if (start < 0)
+        {
+            return [];
+        }
+
+        var step = new int[n];
+        step.AsSpan().Fill(-1);
+        var walk = new List<int>();
+        var current = start;
+        while (step[current] < 0)
+        {
+            step[current] = walk.Count;
+            walk.Add(current);
+            current = predecessor[current];
+        }
+
+        var cycle = walk.GetRange(step[current], walk.Count - step[current]);
+        cycle.Reverse();
+        return [.. cycle];
+    }
+
+    /// <summary>
     /// Kosaraju's algorithm: finish order on the graph, then components on the reverse graph in reverse finish
     /// order. Components and the vertices inside them come out in the same order as the classic recursive form.
     /// </summary>

@@ -5,12 +5,12 @@
 
 ## 2. Witnesses
 
-- [ ] 2.1 Tests: `BellmanFordResult.NegativeCycle` is an ordered negative cycle (`NegativeCycleWitnessTests`);
+- [x] 2.1 Tests: `BellmanFordResult.NegativeCycle` is an ordered negative cycle (`NegativeCycleWitnessTests`);
   extract the cycle from the parent pointers
-- [ ] 2.2 Tests: `AllPairsShortestPathResult.NegativeCycle` for Floyd–Warshall and Johnson; implement
-- [ ] 2.3 Tests: `TopologicalSortResult.Cycle` is a directed cycle, `CycleVertices` is unchanged
+- [x] 2.2 Tests: `AllPairsShortestPathResult.NegativeCycle` for Floyd–Warshall and Johnson; implement
+- [x] 2.3 Tests: `TopologicalSortResult.Cycle` is a directed cycle, `CycleVertices` is unchanged
   (`TopologicalCycleWitnessTests`); implement in the Kahn path
-- [ ] 2.4 Tests: `MatchingResult.VertexCover` is a König cover from Hopcroft–Karp and null elsewhere; implement
+- [x] 2.4 Tests: `MatchingResult.VertexCover` is a König cover from Hopcroft–Karp and null elsewhere; implement
 
 ## 3. Checkers (each test-first, with a tampered-certificate test and randomized graphs)
 

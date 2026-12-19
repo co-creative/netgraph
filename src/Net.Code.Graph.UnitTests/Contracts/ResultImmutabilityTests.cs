@@ -26,6 +26,8 @@ public sealed class ResultImmutabilityTests
 
         var negative = Graph.CreateDirected<string, Cost>([new("a", "b", 1), new("b", "a", -2)]);
         AssertReadOnly(negative.BellmanFord("a", e => e.Value).NegativeCycleVertices);
+        AssertReadOnly(negative.BellmanFord("a", e => e.Value).NegativeCycle);
+        AssertReadOnly(negative.FloydWarshall(e => e.Value).NegativeCycle);
     }
 
     [Fact]
@@ -46,6 +48,7 @@ public sealed class ResultImmutabilityTests
 
         AssertReadOnly(dag.TopologicalSort().Order);
         AssertReadOnly(cyclic.TopologicalSort().CycleVertices);
+        AssertReadOnly(cyclic.TopologicalSort().Cycle);
         var components = cyclic.StronglyConnectedComponents();
         AssertReadOnly(components.Components);
         Assert.All(components.Components, AssertReadOnly);

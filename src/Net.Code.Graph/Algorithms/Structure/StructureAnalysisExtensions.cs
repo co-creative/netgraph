@@ -14,7 +14,8 @@ public static class StructureAnalysisExtensions
     /// <remarks>
     /// Among vertices that are ready at the same time, the one added to the graph first comes first, so the order is
     /// deterministic. When the graph has a cycle, the order covers only the vertices before it, and
-    /// <see cref="TopologicalSortResult{TVertex}.CycleVertices"/> lists the vertices on or behind a cycle.
+    /// <see cref="TopologicalSortResult{TVertex}.CycleVertices"/> lists the vertices on or behind a cycle, and
+    /// <see cref="TopologicalSortResult{TVertex}.Cycle"/> one directed cycle, in order.
     /// </remarks>
     /// <typeparam name="TVertex">The vertex type.</typeparam>
     /// <typeparam name="TEdge">The edge type.</typeparam>
@@ -30,7 +31,7 @@ public static class StructureAnalysisExtensions
         var vertices = StructureCore.ToVertices(topology, order, count);
         if (count == topology.VertexCount)
         {
-            return new TopologicalSortResult<TVertex>(vertices, []);
+            return new TopologicalSortResult<TVertex>(vertices, [], []);
         }
 
         var cycle = new List<TVertex>(topology.VertexCount - count);
@@ -42,7 +43,8 @@ public static class StructureAnalysisExtensions
             }
         }
 
-        return new TopologicalSortResult<TVertex>(vertices, cycle);
+        var directedCycle = StructureCore.LeftoverCycle(topology, inDegree);
+        return new TopologicalSortResult<TVertex>(vertices, cycle, StructureCore.ToVertices(topology, directedCycle, directedCycle.Length));
     }
 
     /// <summary>

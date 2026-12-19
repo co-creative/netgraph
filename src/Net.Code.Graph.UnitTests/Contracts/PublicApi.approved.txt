@@ -46,6 +46,7 @@ T:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge>
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> MatchedVertices
 M:Property:System.Int32 Size
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> VertexCover
 T:Net.Code.Graph.Algorithms.Measurements.DistanceMetricsResult<TVertex>
 M:Method:System.Double GetEccentricity(TVertex vertex)
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Centers
@@ -88,6 +89,7 @@ M:Method:System.Boolean TryGetDistance(TVertex source, TVertex target, out TCost
 M:Method:System.Boolean TryGetPath(TVertex source, TVertex target, out Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> path)
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Collections.Generic.IReadOnlyDictionary<TVertex, TCost>> Distances
 M:Property:System.Boolean HasNegativeCycle
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> NegativeCycle
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
 T:Net.Code.Graph.Algorithms.ShortestPaths.BellmanFordResult<TVertex, TEdge, TCost>
 M:Method:System.Nullable<TCost> DistanceTo(TVertex vertex)
@@ -97,6 +99,7 @@ M:Method:System.Boolean TryGetDistance(TVertex vertex, out TCost distance)
 M:Method:System.Boolean TryGetPath(TVertex target, out Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> path)
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, TCost> Distances
 M:Property:System.Boolean HasNegativeCycle
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> NegativeCycle
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> NegativeCycleVertices
 M:Property:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, TEdge, TCost> Paths
 M:Property:TVertex Source
@@ -135,6 +138,7 @@ M:Property:System.Boolean HasEulerianCircuit
 M:Property:System.Boolean HasEulerianPath
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> VertexPath
 T:Net.Code.Graph.Algorithms.Structure.TopologicalSortResult<TVertex>
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Cycle
 M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> CycleVertices
 M:Property:System.Boolean HasCycle
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Order

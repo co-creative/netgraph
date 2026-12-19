@@ -42,7 +42,8 @@ public sealed class AllPairsShortestPathResult<TVertex, TEdge, TCost>
         TCost[] distance,
         bool[] reachable,
         int[] next,
-        bool hasNegativeCycle)
+        bool hasNegativeCycle,
+        TEdge[] negativeCycle)
     {
         _indexOf = indexOf;
         _comparer = comparer;
@@ -55,6 +56,7 @@ public sealed class AllPairsShortestPathResult<TVertex, TEdge, TCost>
         _reachable = reachable;
         _next = next;
         HasNegativeCycle = hasNegativeCycle;
+        NegativeCycle = ReadOnlyResults.List(negativeCycle);
     }
 
     /// <summary>Gets the vertices, in insertion order.</summary>
@@ -62,6 +64,16 @@ public sealed class AllPairsShortestPathResult<TVertex, TEdge, TCost>
 
     /// <summary>Gets a value indicating whether the graph contains a negative cycle (only Floyd-Warshall reports one).</summary>
     public bool HasNegativeCycle { get; }
+
+    /// <summary>
+    /// Gets the edges of one negative cycle, in cycle order: each edge's target is the next edge's source, and the last
+    /// edge's target is the first edge's source. Empty when <see cref="HasNegativeCycle"/> is <see langword="false"/>.
+    /// </summary>
+    /// <remarks>
+    /// This is the witness that the distances are undefined. Floyd-Warshall extracts it only when it detects a negative
+    /// cycle, in O(V * E); Johnson's algorithm throws on a negative cycle, so its results always have an empty witness.
+    /// </remarks>
+    public IReadOnlyList<TEdge> NegativeCycle { get; }
 
     /// <summary>Gets the distances as nested read-only dictionaries: <c>Distances[source][target]</c>, reachable pairs only.</summary>
     public IReadOnlyDictionary<TVertex, IReadOnlyDictionary<TVertex, TCost>> Distances => _distances ??= BuildDistances();
@@ -208,7 +220,7 @@ public sealed class AllPairsShortestPathResult<TVertex, TEdge, TCost>
 internal static class AllPairsResult
 {
     public static AllPairsShortestPathResult<TVertex, TEdge, TCost> Create<TVertex, TEdge, TCost>(
-        Topology<TVertex, TEdge> topology, TCost[] distance, bool[] reachable, int[] next, bool hasNegativeCycle)
+        Topology<TVertex, TEdge> topology, TCost[] distance, bool[] reachable, int[] next, bool hasNegativeCycle, int[] negativeCycle)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost>
@@ -224,6 +236,7 @@ internal static class AllPairsResult
             distance,
             reachable,
             next,
-            hasNegativeCycle);
+            hasNegativeCycle,
+            [.. negativeCycle.Select(edge => edges[edge])]);
     }
 }

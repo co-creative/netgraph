@@ -332,9 +332,10 @@ public static class ShortestPathExtensions
         var topology = Topology<TVertex, TEdge>.Of(graph);
         var s = topology.GetRequiredId(source, nameof(source), "source vertex");
         ArgumentNullException.ThrowIfNull(weight);
-        var tree = ShortestPathCore.BellmanFord(topology, s, weight, out var cycle);
+        var tree = ShortestPathCore.BellmanFord(topology, s, weight, out var cycle, out var negativeCycle);
         var paths = new ShortestPathResult<TVertex, TEdge, TCost>(topology, s, tree.Cost, tree.ParentEdge, tree.Final);
-        return new BellmanFordResult<TVertex, TEdge, TCost>(paths, StructureCore.ToVertices(topology, [.. cycle], cycle.Count));
+        return new BellmanFordResult<TVertex, TEdge, TCost>(
+            paths, StructureCore.ToVertices(topology, [.. cycle], cycle.Count), EdgesOf(topology, negativeCycle));
     }
 
     /// <summary>
@@ -408,6 +409,19 @@ public static class ShortestPathExtensions
         var topology = Topology<TVertex, TEdge>.Of(graph);
         ArgumentNullException.ThrowIfNull(weight);
         return ShortestPathCore.Johnson(topology, weight, cancellationToken);
+    }
+
+    private static TEdge[] EdgesOf<TVertex, TEdge>(Topology<TVertex, TEdge> topology, int[] edgeIds)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var edges = new TEdge[edgeIds.Length];
+        for (var i = 0; i < edges.Length; i++)
+        {
+            edges[i] = topology.Edges[edgeIds[i]];
+        }
+
+        return edges;
     }
 
     private static ShortestPathResult<TVertex, TEdge, TCost> Search<TVertex, TEdge, TCost>(
