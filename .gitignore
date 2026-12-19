@@ -19,3 +19,6 @@ Benchmarks/
 artifacts/
 artifacts-*.log
 .claude/worktrees/
+
+# APM dependencies
+apm_modules/
