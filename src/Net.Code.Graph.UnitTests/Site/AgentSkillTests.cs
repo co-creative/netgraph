@@ -45,7 +45,7 @@ public sealed partial class AgentSkillTests : IDisposable
         var lines = GraphCommandLines(ReadDocs(page));
 
         Assert.True(lines.Count >= atLeast, $"{page} names {lines.Count} graph command lines; expected at least {atLeast}.");
-        Assert.Empty(lines.Where(line => !Exists(CreateTree(), line)));
+        Assert.DoesNotContain(lines, line => !Exists(CreateTree(), line));
     }
 
     [Theory]
