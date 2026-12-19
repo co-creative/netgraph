@@ -1,25 +1,10 @@
 using System.Text.Json;
-using Cocona;
-using Cocona.Builder;
 
 namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
 {
-    private static void AddCliqueCommands(ICoconaCommandsBuilder run, CommandRuntime runtime, CancellationToken cancellationToken)
-    {
-        run.AddCommand(
-                "cliques",
-                (string input, bool maximum = false, bool json = false) => runtime.RunCliques(input, maximum, json, cancellationToken))
-            .WithDescription("List the maximal cliques of the undirected projection, largest first, or with --maximum only a largest one.");
-
-        run.AddCommand(
-                "vertex-cover",
-                (string input, bool json = false) => runtime.RunVertexCover(input, json))
-            .WithDescription("Find a vertex cover of the undirected projection, at most twice the size of the smallest.");
-    }
-
-    private sealed partial class CommandRuntime
+    internal sealed partial class CommandRuntime
     {
         public int RunCliques(string input, bool maximum, bool json, CancellationToken cancellationToken) =>
             ExecuteCommon(() =>

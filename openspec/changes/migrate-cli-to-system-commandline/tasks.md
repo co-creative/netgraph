@@ -2,16 +2,16 @@
 
 - [x] 1.1 Test-only dump of the Cocona command surface (commands, options, aliases, arguments, defaults); commit
   `CliSurface.1.0.0.json` (`CliSurfaceTests`, green on Cocona)
-- [x] 1.2 Tests for exit code 129 on help, unknown command and unknown option, and for Ctrl+C cancellation of
-  `view --live` (`CliCompatibilityTests`, green on Cocona)
+- [x] 1.2 Tests for the 1.0.0 exit codes of help and unknown options (129) and unknown commands (1), and for Ctrl+C
+  cancellation of `view --live` (`CliCompatibilityTests`, green on Cocona)
 
 ## 2. Switch
 
-- [ ] 2.1 `GraphCommandLine` with one builder per group, `System.CommandLine` 3.0.0, Cocona removed; `CliSurfaceTests`
+- [x] 2.1 `GraphCommandLine` with one builder per group, `System.CommandLine` 3.0.0, Cocona removed; `CliSurfaceTests`
   now reads the new tree and matches the snapshot; all existing CLI tests green
-- [ ] 2.2 Exit code mapping for parse errors and help (129), and action tokens linked with the caller's token;
+- [x] 2.2 Exit code mapping for parse errors and help (129), and action tokens linked with the caller's token;
   `CliCompatibilityTests` green
-- [ ] 2.3 Tests: response file and boolean, repeated and `--`-separated options (`CliParsingTests`)
+- [x] 2.3 Tests: response file and boolean, repeated and `--`-separated options (`CliParsingTests`)
 
 ## 3. Docs and finish
 

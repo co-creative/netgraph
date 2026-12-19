@@ -22,6 +22,11 @@ Cocona's command provider in a test-only helper, and commits it as `CliSurface.1
 dump comes from `GraphCommandLine`'s tree and must match. This catches a renamed option or a changed default, which
 the behaviour tests could miss on a rarely used option.
 
+The snapshot stays frozen: later changes add commands and options without editing it. The test therefore checks that
+every command, option, alias and argument of the snapshot still exists with the same type, default, required flag and
+description, and that no 1.0.0 command gained a required option or argument. New commands and new optional options
+pass, because they break no invocation that worked with 1.0.0.
+
 ### Builder per command group
 `GraphCommandLine` builds the root from one static method per group, mirroring today's partials (`Generate`,
 `Reachability`, `Trees`, `Cliques`, `Heuristics`, `View`). Each option is an `Option<T>` field with an explicit name
@@ -29,10 +34,14 @@ the behaviour tests could miss on a rarely used option.
 methods. Alternative: a source generator or attributes over methods. Rejected because it brings Cocona's indirection
 back.
 
-### Exit code 129 for parse errors and help
-System.CommandLine returns 1 for parse errors and 0 for help by default. 1 already means "missing option or file"
-in the tool's own table, and scripts may compare against 129. The invocation configuration maps parse errors and help
-to 129. Changing help to 0 is reasonable for a 2.0, but not for a minor version.
+### Exit codes of 1.0.0 for command-line errors
+Measured on the Cocona build, 1.0.0 exits with 129 for help (`--help`, `-h`) and for an unknown option, and with 1 for
+an unknown command, a missing required option or argument, a missing option value and a value of the wrong type.
+Typed without a command, the tool and its groups list their commands and exit with 0. System.CommandLine returns 0
+for help and 1 for every parse error, and has no error kinds, so `GraphCli.RunAsync` maps the result itself: help
+gives 129; a parse error gives 129 when an unmatched word before `--` starts with `-`, and 1 otherwise. Help typed
+after an unknown command (`graph frob --help`) reports the command and exits with 1, as before. Changing help to 0
+is reasonable for a 2.0, but not for a minor version.
 
 ### Cancellation via the action token
 `SetAction(async (parseResult, token) => …)` receives a token that the parser cancels on SIGINT and SIGTERM.
@@ -48,7 +57,18 @@ parses on every machine.
 - [Help text layout changes] → help isn't part of the contract. Docs that quote help output are checked by the
   snippet and docs tests.
 - [Option parsing differences (`--flag=true`, repeated options, `--` separator)] → the surface dump covers the shape,
-  and tests for boolean flags and repeated options cover the parsing.
+  and tests for boolean flags and repeated options cover the parsing. A repeated option keeps its last value, as in
+  1.0.0, through a custom parser on every valued option.
+
+## Divergences from 1.0.0
+
+These invocations behave differently after the switch. Each was a mistake on the command line that 1.0.0 accepted
+silently.
+- A word that no command or option takes, such as `graph run topological-sort --input g.dot extra` or a word after
+  `--`, is an error with exit code 1. 1.0.0 ignored it and exited with 0.
+- `--flag false` sets the flag to false. 1.0.0 set it to true and ignored the word `false`. `--flag=false` was and is
+  false.
+- Error messages, help layout and `--version` output (now the version alone) follow System.CommandLine.
 - [System.CommandLine 3.0 API changes in later versions] → pinned version, and the same pin as netpdf.
 
 ## Migration Plan

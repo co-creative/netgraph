@@ -1,12 +1,12 @@
+using System.CommandLine;
 using System.Globalization;
 using System.Text.Json;
-using Cocona.Command;
 
 namespace Net.Code.Graph.UnitTests.Tooling;
 
 /// <summary>
 /// The commands of the <c>graph</c> tool with their options, arguments and defaults, in a form that does not depend on
-/// the command-line parser, so the surface of one parser can be compared with that of another.
+/// the command-line parser. <c>CliSurface.1.0.0.json</c> holds this form of the 1.0.0 tool, taken from its Cocona build.
 /// </summary>
 internal sealed record CliSurface(IReadOnlyList<CliSurfaceCommand> Commands)
 {
@@ -24,48 +24,122 @@ internal sealed record CliSurface(IReadOnlyList<CliSurfaceCommand> Commands)
         JsonSerializer.Deserialize<CliSurface>(json, JsonOptions)
         ?? throw new InvalidDataException("The surface file is empty.");
 
-    public static CliSurface FromCocona(CommandCollection root)
+    public static CliSurface FromCommandLine(RootCommand root)
     {
         var commands = new List<CliSurfaceCommand>();
-        AddCocona(root, prefix: null, commands);
+        Add(root, prefix: null, commands);
         return new CliSurface([.. commands.OrderBy(command => command.Path, StringComparer.Ordinal)]);
     }
 
-    private static void AddCocona(CommandCollection collection, string? prefix, List<CliSurfaceCommand> commands)
+    /// <summary>
+    /// Lists what <paramref name="current"/> breaks of <paramref name="baseline"/>: a command, option, alias or argument
+    /// that is missing or has another type, default or description, and a new required option or argument on an existing
+    /// command. New commands, and new optional options and arguments, are additions and break nothing.
+    /// </summary>
+    public static IReadOnlyList<string> BreakingChanges(CliSurface baseline, CliSurface current)
     {
-        // Cocona adds a hidden primary command to each group that prints its help; it is not part of the surface.
-        foreach (var command in collection.All.Where(command => !command.IsHidden && !command.IsPrimaryCommand))
+        var problems = new List<string>();
+        var commands = current.Commands.ToDictionary(command => command.Path, StringComparer.Ordinal);
+        foreach (var expected in baseline.Commands)
+        {
+            if (!commands.TryGetValue(expected.Path, out var actual))
+            {
+                problems.Add($"'{expected.Path}' is missing.");
+                continue;
+            }
+
+            if (expected.Description != actual.Description)
+            {
+                problems.Add($"'{expected.Path}' has description '{actual.Description}' instead of '{expected.Description}'.");
+            }
+
+            problems.AddRange(expected.Aliases.Except(actual.Aliases, StringComparer.Ordinal)
+                .Select(alias => $"'{expected.Path}' lost its alias '{alias}'."));
+
+            for (var i = 0; i < Math.Max(expected.Arguments.Count, actual.Arguments.Count); i++)
+            {
+                if (i >= actual.Arguments.Count)
+                {
+                    problems.Add($"'{expected.Path}' lost its argument '{expected.Arguments[i].Name}'.");
+                }
+                else if (i >= expected.Arguments.Count)
+                {
+                    if (actual.Arguments[i].Required)
+                    {
+                        problems.Add($"'{expected.Path}' has a new required argument '{actual.Arguments[i].Name}'.");
+                    }
+                }
+                else if (expected.Arguments[i] != actual.Arguments[i])
+                {
+                    problems.Add($"'{expected.Path}' has argument {actual.Arguments[i]} instead of {expected.Arguments[i]}.");
+                }
+            }
+
+            var options = actual.Options.ToDictionary(option => option.Name, StringComparer.Ordinal);
+            foreach (var option in expected.Options)
+            {
+                if (!options.TryGetValue(option.Name, out var found))
+                {
+                    problems.Add($"'{expected.Path}' lost its option '{option.Name}'.");
+                    continue;
+                }
+
+                if (option.Type != found.Type || option.Required != found.Required || option.Default != found.Default ||
+                    (option.Description is not null && option.Description != found.Description) ||
+                    option.Aliases.Except(found.Aliases, StringComparer.Ordinal).Any())
+                {
+                    problems.Add($"'{expected.Path}' has option {Describe(found)} instead of {Describe(option)}.");
+                }
+            }
+
+            problems.AddRange(actual.Options
+                .Where(option => option.Required && expected.Options.All(known => known.Name != option.Name))
+                .Select(option => $"'{expected.Path}' has a new required option '{option.Name}'."));
+        }
+
+        return problems;
+    }
+
+    private static string Describe(CliSurfaceOption option) =>
+        $"'{option.Name}' ({option.Type}, {(option.Required ? "required" : $"default '{option.Default}'")}, aliases [{string.Join(", ", option.Aliases)}], description '{option.Description}')";
+
+    private static void Add(Command parent, string? prefix, List<CliSurfaceCommand> commands)
+    {
+        foreach (var command in parent.Subcommands.Where(command => !command.Hidden))
         {
             var path = prefix is null ? command.Name : $"{prefix} {command.Name}";
             commands.Add(new CliSurfaceCommand(
                 path,
                 Text(command.Description),
                 [.. command.Aliases.Order(StringComparer.Ordinal)],
-                [.. command.Arguments
-                    .OrderBy(argument => argument.Order)
-                    .Select(argument => new CliSurfaceArgument(
+                [.. command.Arguments.Select(argument =>
+                {
+                    var required = argument.Arity.MinimumNumberOfValues > 0;
+                    return new CliSurfaceArgument(
                         argument.Name,
-                        TypeName(argument.ArgumentType),
-                        argument.IsRequired,
-                        argument.DefaultValue.HasValue ? FormatDefault(argument.DefaultValue.Value) : null,
-                        Text(argument.Description)))],
+                        TypeName(argument.ValueType),
+                        required,
+                        argument.HasDefaultValue ? FormatDefault(argument.GetDefaultValue()) : required ? null : FormatDefault(DefaultOf(argument.ValueType)),
+                        Text(argument.Description));
+                })],
                 [.. command.Options
-                    .Where(option => !option.IsHidden && !BuiltInOptions.Contains("--" + option.Name, StringComparer.Ordinal))
+                    .Where(option => !option.Hidden && !BuiltInOptions.Contains(option.Name, StringComparer.Ordinal))
                     .Select(option => new CliSurfaceOption(
-                        "--" + option.Name,
-                        [.. option.ShortName.Select(name => "-" + name).Order(StringComparer.Ordinal)],
-                        TypeName(option.OptionType),
-                        option.IsRequired,
-                        option.DefaultValue.HasValue ? FormatDefault(option.DefaultValue.Value) : null,
+                        option.Name,
+                        [.. option.Aliases.Order(StringComparer.Ordinal)],
+                        TypeName(option.ValueType),
+                        option.Required,
+                        option.HasDefaultValue ? FormatDefault(option.GetDefaultValue()) : option.Required ? null : FormatDefault(DefaultOf(option.ValueType)),
                         Text(option.Description)))
                     .OrderBy(option => option.Name, StringComparer.Ordinal)]));
 
-            if (command.SubCommands is not null)
-            {
-                AddCocona(command.SubCommands, path, commands);
-            }
+            Add(command, path, commands);
         }
     }
+
+    /// <summary>The value an option or argument without a default takes when it is left out.</summary>
+    private static object? DefaultOf(Type type) =>
+        type.IsValueType && Nullable.GetUnderlyingType(type) is null ? Activator.CreateInstance(type) : null;
 
     private static string? Text(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 

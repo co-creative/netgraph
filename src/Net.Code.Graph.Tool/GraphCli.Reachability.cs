@@ -1,36 +1,11 @@
 using System.Text.Json;
-using Cocona;
-using Cocona.Builder;
 using Net.Code.Graph.Serialization;
 
 namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
 {
-    private static void AddReachabilityCommands(ICoconaCommandsBuilder run, CommandRuntime runtime)
-    {
-        run.AddCommand(
-                "condensation",
-                (string input, bool json = false) => runtime.RunCondensation(input, json))
-            .WithDescription("Condense every strongly connected component into one vertex and list the edges between components.");
-
-        run.AddCommand(
-                "transitive-closure",
-                (string input, bool json = false) => runtime.RunTransitiveClosure(input, json))
-            .WithDescription("List an edge for every pair of vertices joined by a path, marking the edges the graph does not have.");
-
-        run.AddCommand(
-                "transitive-reduction",
-                (string input, bool json = false) => runtime.RunTransitiveReduction(input, json))
-            .WithDescription("Keep the fewest edges of a directed acyclic graph that preserve reachability, and list the edges left out.");
-
-        run.AddCommand(
-                "eulerian",
-                (string input, bool json = false) => runtime.RunEulerian(input, json))
-            .WithDescription("Find a walk that uses every edge exactly once, along the arrows on a directed graph.");
-    }
-
-    private sealed partial class CommandRuntime
+    internal sealed partial class CommandRuntime
     {
         public int RunEulerian(string input, bool json) =>
             ExecuteCommon(() =>

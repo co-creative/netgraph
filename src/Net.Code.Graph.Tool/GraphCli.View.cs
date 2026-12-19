@@ -6,7 +6,7 @@ namespace Net.Code.Graph.Tool;
 internal static partial class GraphCli
 {
     /// <summary>The options of <c>graph view</c>.</summary>
-    private sealed record ViewRequest(
+    internal sealed record ViewRequest(
         string? File,
         string? Input,
         string? Output,
@@ -17,7 +17,7 @@ internal static partial class GraphCli
         bool Live,
         string Renderer);
 
-    private sealed partial class CommandRuntime
+    internal sealed partial class CommandRuntime
     {
         public Task<int> ViewAsync(ViewRequest request, CancellationToken cancellationToken) =>
             ExecuteCommonAsync(async () =>

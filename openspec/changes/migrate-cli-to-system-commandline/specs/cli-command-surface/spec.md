@@ -7,7 +7,8 @@ before the switch, SHALL be committed, and a test SHALL compare the new command 
 
 #### Scenario: Same surface
 - **WHEN** the surface test lists every command with its options, arguments and defaults
-- **THEN** the list equals the committed 1.0.0 snapshot, apart from entries the snapshot marks as added later
+- **THEN** every command, option, alias and argument of the committed 1.0.0 snapshot is listed with the same type,
+  default and description, and no 1.0.0 command has a new required option or argument
 
 #### Scenario: Existing invocation
 - **WHEN** `graph run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h`
@@ -15,8 +16,9 @@ before the switch, SHALL be committed, and a test SHALL compare the new command 
 - **THEN** the output and exit code equal those of 1.0.0
 
 ### Requirement: Exit codes kept
-The exit codes 0–6 SHALL keep their 1.0.0 meaning. Showing help, an unknown command or option, and a missing required
-option value detected by the parser SHALL exit with 129, as in 1.0.0.
+The exit codes 0–6 SHALL keep their 1.0.0 meaning. Showing help and an unknown option SHALL exit with 129, and an
+unknown command, a missing required option or argument, a missing option value and a value of the wrong type SHALL
+exit with 1, as in 1.0.0. The tool or a command group typed without a command SHALL list its commands and exit with 0.
 
 #### Scenario: Unknown option
 - **WHEN** `graph inspect --input g.dot --colour` runs
@@ -25,6 +27,10 @@ option value detected by the parser SHALL exit with 129, as in 1.0.0.
 #### Scenario: Help
 - **WHEN** `graph run --help` runs
 - **THEN** the subcommands are listed and the exit code is 129
+
+#### Scenario: Unknown command
+- **WHEN** `graph frobnicate` runs
+- **THEN** the tool prints the parse error to stderr and exits with 1
 
 ### Requirement: Command tree as data
 `GraphCommandLine` SHALL build the `RootCommand` once and SHALL expose the tree, so that tests and later features can

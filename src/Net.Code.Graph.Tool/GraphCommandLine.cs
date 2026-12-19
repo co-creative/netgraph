@@ -1,0 +1,315 @@
+using System.CommandLine;
+using System.CommandLine.Help;
+using System.CommandLine.Parsing;
+using System.Globalization;
+using Net.Code.Graph.Tool.Infrastructure;
+
+namespace Net.Code.Graph.Tool;
+
+/// <summary>
+/// Builds the command tree of the <c>graph</c> tool: every command with its options, arguments, defaults and
+/// descriptions. Help, completion and every check of the command surface read this tree.
+/// </summary>
+internal static partial class GraphCommandLine
+{
+    /// <summary>Builds the command tree, with actions that run on the given console, process runner and browser.</summary>
+    public static RootCommand Create(IGraphToolConsole console, IProcessRunner processRunner, IBrowserLauncher browser)
+    {
+        ArgumentNullException.ThrowIfNull(console);
+        ArgumentNullException.ThrowIfNull(processRunner);
+        ArgumentNullException.ThrowIfNull(browser);
+
+        var runtime = new GraphCli.CommandRuntime(console, processRunner, browser);
+        var root = new RootCommand("View, inspect, render, convert and generate graphs, and run graph algorithms on GraphML, DOT and GML files.")
+        {
+            Inspect(runtime),
+            Render(runtime),
+            View(runtime),
+            Convert(runtime),
+            Generate(runtime),
+            Run(runtime),
+        };
+        ShowHelpWhenCalledAlone(root);
+        return root;
+    }
+
+    private static Command Inspect(GraphCli.CommandRuntime runtime) =>
+        InputCommand("inspect", "Summarize graph structure and metadata.", runtime.Inspect);
+
+    private static Command Render(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var format = WithDefault("--format", "dot");
+        var output = Optional<string>("--output");
+        var graphName = WithDefault("--graph-name", "G");
+        var vertexLabelKey = Optional<string>("--vertex-label-key");
+        var edgeLabelKey = Optional<string>("--edge-label-key");
+        var layout = WithDefault("--layout", "graphviz");
+        var command = new Command("render", "Render graph input to DOT, SVG, or PNG; with --layout msagl, to SVG without Graphviz.")
+        {
+            input, format, output, graphName, vertexLabelKey, edgeLabelKey, layout,
+        };
+        command.SetAction((parseResult, cancellationToken) => runtime.RenderAsync(
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(format),
+            parseResult.GetValue(output),
+            parseResult.GetRequiredValue(graphName),
+            parseResult.GetValue(vertexLabelKey),
+            parseResult.GetValue(edgeLabelKey),
+            parseResult.GetRequiredValue(layout),
+            cancellationToken));
+        return command;
+    }
+
+    private static Command Convert(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var to = WithDefault("--to", "dot");
+        var output = Optional<string>("--output");
+        var graphName = WithDefault("--graph-name", "G");
+        var vertexLabelKey = Optional<string>("--vertex-label-key");
+        var edgeLabelKey = Optional<string>("--edge-label-key");
+        var command = new Command("convert", "Convert a graph between GraphML, DOT and GML, keeping its attributes.")
+        {
+            input, to, output, graphName, vertexLabelKey, edgeLabelKey,
+        };
+        command.SetAction(parseResult => runtime.Convert(
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(to),
+            parseResult.GetValue(output),
+            parseResult.GetRequiredValue(graphName),
+            parseResult.GetValue(vertexLabelKey),
+            parseResult.GetValue(edgeLabelKey)));
+        return command;
+    }
+
+    private static Command Run(GraphCli.CommandRuntime runtime)
+    {
+        var run = new Command("run", "Run algorithm scenarios.")
+        {
+            ShortestPath(runtime),
+            KShortestPaths(runtime),
+            Traversal(runtime),
+            InputCommand("topological-sort", "Run topological sort on a directed graph.", runtime.RunTopologicalSort),
+            Components(runtime),
+            InputCommand("cut-vertices", "Detect articulation points on the undirected projection.", runtime.RunCutVertices),
+            InputCommand("bridges", "Detect bridges on the undirected projection.", runtime.RunBridges),
+            InputCommand("maximal-matching", "Compute a greedy maximal matching on the undirected projection.", runtime.RunMaximalMatching),
+            InputCommand("coloring", "Compute deterministic greedy coloring on the undirected projection.", runtime.RunColoring),
+            InputCommand("resilience", "Compute edge/vertex connectivity resilience on the undirected projection.", runtime.RunResilience),
+            PageRank(runtime),
+            Communities(runtime),
+            InputCommand("centrality", "Compute closeness and betweenness centrality.", runtime.RunCentrality),
+            Isomorphism(runtime),
+        };
+
+        foreach (var command in Reachability(runtime).Concat(Cliques(runtime)).Concat(Trees(runtime)).Concat(Heuristics(runtime)))
+        {
+            run.Add(command);
+        }
+
+        ShowHelpWhenCalledAlone(run);
+        return run;
+    }
+
+    private static Command ShortestPath(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var source = Required<string>("--source");
+        var target = Required<string>("--target");
+        var algorithm = WithDefault("--algorithm", "dijkstra");
+        var weightKey = WithDefault("--weight-key", "weight");
+        var heuristicKey = Optional<string>("--heuristic-key");
+        var json = Flag("--json");
+        var command = new Command("shortest-path", "Run shortest-path scenario on graph input.")
+        {
+            input, source, target, algorithm, weightKey, heuristicKey, json,
+        };
+        command.SetAction(parseResult => runtime.RunShortestPath(
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(source),
+            parseResult.GetRequiredValue(target),
+            parseResult.GetRequiredValue(algorithm),
+            parseResult.GetRequiredValue(weightKey),
+            parseResult.GetValue(heuristicKey),
+            parseResult.GetValue(json)));
+        return command;
+    }
+
+    private static Command KShortestPaths(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var source = Required<string>("--source");
+        var target = Required<string>("--target");
+        var k = WithDefault("--k", 3);
+        var weightKey = WithDefault("--weight-key", "weight");
+        var json = Flag("--json");
+        var command = new Command("k-shortest-paths", "List the k cheapest loopless paths between two vertices (Yen).")
+        {
+            input, source, target, k, weightKey, json,
+        };
+        command.SetAction((parseResult, cancellationToken) => Task.FromResult(runtime.RunKShortestPaths(
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(source),
+            parseResult.GetRequiredValue(target),
+            parseResult.GetRequiredValue(k),
+            parseResult.GetRequiredValue(weightKey),
+            parseResult.GetValue(json),
+            cancellationToken)));
+        return command;
+    }
+
+    private static Command Traversal(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var start = Required<string>("--start");
+        var strategy = WithDefault("--strategy", "bfs");
+        var reverse = Flag("--reverse");
+        var json = Flag("--json");
+        var command = new Command("traversal", "Run BFS or DFS traversal from a start vertex; --reverse follows edges backwards.")
+        {
+            input, start, strategy, reverse, json,
+        };
+        command.SetAction(parseResult => runtime.RunTraversal(
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(start),
+            parseResult.GetRequiredValue(strategy),
+            parseResult.GetValue(reverse),
+            parseResult.GetValue(json)));
+        return command;
+    }
+
+    private static Command Components(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var kind = WithDefault("--kind", "weak");
+        var json = Flag("--json");
+        var command = new Command("components", "Compute weakly or strongly connected components.") { input, kind, json };
+        command.SetAction(parseResult => runtime.RunComponents(
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(kind),
+            parseResult.GetValue(json)));
+        return command;
+    }
+
+    private static Command PageRank(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var maxIterations = WithDefault("--max-iterations", 1000);
+        var damping = WithDefault("--damping", 0.85);
+        var tolerance = WithDefault("--tolerance", 1e-8);
+        var json = Flag("--json");
+        var command = new Command("pagerank", "Compute PageRank scores.") { input, maxIterations, damping, tolerance, json };
+        command.SetAction(parseResult => runtime.RunPageRank(
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(maxIterations),
+            parseResult.GetRequiredValue(damping),
+            parseResult.GetRequiredValue(tolerance),
+            parseResult.GetValue(json)));
+        return command;
+    }
+
+    private static Command Communities(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var algorithm = WithDefault("--algorithm", "louvain");
+        var resolution = WithDefault("--resolution", 1d);
+        var seed = Optional<int?>("--seed");
+        var weightKey = Optional<string>("--weight-key");
+        var json = Flag("--json");
+        var command = new Command("communities", "Find communities (louvain, leiden or label-propagation) on the undirected projection.")
+        {
+            input, algorithm, resolution, seed, weightKey, json,
+        };
+        command.SetAction(parseResult => runtime.RunCommunities(
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(algorithm),
+            parseResult.GetRequiredValue(resolution),
+            parseResult.GetValue(seed),
+            parseResult.GetValue(weightKey),
+            parseResult.GetValue(json)));
+        return command;
+    }
+
+    private static Command Isomorphism(GraphCli.CommandRuntime runtime)
+    {
+        var first = new Argument<string>("first") { Description = "First graph file: GraphML, DOT or GML" };
+        var second = new Argument<string>("second") { Description = "Second graph file, of the same kind (directed or undirected)" };
+        var json = Flag("--json");
+        var command = new Command("isomorphism", "Test whether two graphs are isomorphic and print a vertex mapping.") { first, second, json };
+        command.SetAction(parseResult => runtime.RunIsomorphism(
+            parseResult.GetRequiredValue(first),
+            parseResult.GetRequiredValue(second),
+            parseResult.GetValue(json)));
+        return command;
+    }
+
+    /// <summary>A command with only <c>--input</c> and <c>--json</c>, which most algorithm commands are.</summary>
+    private static Command InputCommand(string name, string description, Func<string, bool, int> run)
+    {
+        var input = Required<string>("--input");
+        var json = Flag("--json");
+        var command = new Command(name, description) { input, json };
+        command.SetAction(parseResult => run(parseResult.GetRequiredValue(input), parseResult.GetValue(json)));
+        return command;
+    }
+
+    /// <summary>A group such as <c>run</c>, typed without a command, lists its commands and exits with 0, as in 1.0.0.</summary>
+    private static void ShowHelpWhenCalledAlone(Command group) =>
+        group.SetAction(parseResult => new HelpAction().Invoke(parseResult));
+
+    private static Option<bool> Flag(string name, string? description = null) => new(name) { Description = description };
+
+    private static Option<T> Required<T>(string name, string? description = null)
+    {
+        var option = LastValueWins<T>(name, description);
+        option.Required = true;
+        return option;
+    }
+
+    private static Option<T> Optional<T>(string name, string? description = null) => LastValueWins<T>(name, description);
+
+    private static Option<T> WithDefault<T>(string name, T defaultValue, string? description = null)
+    {
+        var option = LastValueWins<T>(name, description);
+        option.DefaultValueFactory = _ => defaultValue;
+        return option;
+    }
+
+    /// <summary>
+    /// An option that takes one value and, when it is given more than once, keeps the last one, as 1.0.0 did.
+    /// </summary>
+    private static Option<T> LastValueWins<T>(string name, string? description) => new(name)
+    {
+        Description = description,
+        Arity = ArgumentArity.OneOrMore,
+        CustomParser = result => Parse<T>(result, name),
+    };
+
+    private static T? Parse<T>(ArgumentResult result, string name)
+    {
+        var token = result.Tokens[^1].Value;
+        var type = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+        object? value = null;
+        if (type == typeof(string))
+        {
+            value = token;
+        }
+        else if (type == typeof(int) && int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer))
+        {
+            value = integer;
+        }
+        else if (type == typeof(double) && double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+        {
+            value = number;
+        }
+
+        if (value is null)
+        {
+            result.AddError($"Cannot parse argument '{token}' for option '{name}' as expected type '{type.Name}'.");
+            return default;
+        }
+
+        return (T)value;
+    }
+}

@@ -1,7 +1,9 @@
+using System.CommandLine;
+using System.CommandLine.Help;
+using System.CommandLine.Invocation;
+using System.CommandLine.Parsing;
 using System.Globalization;
 using System.Text.Json;
-using Cocona;
-using Cocona.Application;
 using Net.Code.Graph.Algorithms.Ranking;
 using Net.Code.Graph.Algorithms.ShortestPaths;
 using Net.Code.Graph.Msagl;
@@ -20,6 +22,10 @@ internal static partial class GraphCli
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
+    /// <summary>
+    /// Runs the <c>graph</c> command line and returns its exit code. Help, parse errors and command output go to
+    /// <paramref name="console"/>; Ctrl+C and <paramref name="cancellationToken"/> both cancel the running command.
+    /// </summary>
     public static async Task<int> RunAsync(
         string[] args,
         IGraphToolConsole? console = null,
@@ -32,150 +38,61 @@ internal static partial class GraphCli
         // Options such as --damping 0.85 are written with a dot on every machine. The change stays inside this call.
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-        var app = CreateApp(
-            args,
-            console ?? SystemGraphToolConsole.Instance,
+        var toolConsole = console ?? SystemGraphToolConsole.Instance;
+        var root = GraphCommandLine.Create(
+            toolConsole,
             processRunner ?? new SystemProcessRunner(),
-            browser ?? SystemBrowserLauncher.Instance,
-            cancellationToken);
+            browser ?? SystemBrowserLauncher.Instance);
 
-        Environment.ExitCode = ExitCodes.Success;
-        await app.RunAsync(cancellationToken).ConfigureAwait(false);
-        return Environment.ExitCode;
+        using var output = new ConsoleLineWriter(toolConsole.WriteLine);
+        using var error = new ConsoleLineWriter(toolConsole.WriteErrorLine);
+        var configuration = new InvocationConfiguration { Output = output, Error = error };
+        return await InvokeAsync(root.Parse(args), configuration, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Builds the application with every command, without running it.</summary>
-    internal static CoconaApp CreateApp(
-        string[] args,
-        IGraphToolConsole console,
-        IProcessRunner processRunner,
-        IBrowserLauncher browser,
+    /// <summary>
+    /// Runs the parsed command with the exit codes of 1.0.0: 129 for help and for an unknown option, 1 for any other
+    /// command-line error, such as an unknown command or a missing or invalid option value.
+    /// </summary>
+    private static async Task<int> InvokeAsync(
+        ParseResult parseResult,
+        InvocationConfiguration configuration,
         CancellationToken cancellationToken)
     {
-        var runtime = new CommandRuntime(console, processRunner, browser);
+        var beforeSeparator = parseResult.Tokens
+            .TakeWhile(token => token.Type != TokenType.DoubleDash)
+            .Select(token => token.Value)
+            .ToHashSet(StringComparer.Ordinal);
+        var hasUnknownOption = parseResult.UnmatchedTokens.Any(token => token.StartsWith('-') && beforeSeparator.Contains(token));
+        var commandLineError = hasUnknownOption ? ExitCodes.HelpOrUnknownOption : ExitCodes.UsageError;
 
-        var builder = CoconaApp.CreateBuilder(args);
-        var app = builder.Build();
+        switch (parseResult.Action)
+        {
+            case HelpAction when parseResult.UnmatchedTokens.Count == 0:
+                await parseResult.InvokeAsync(configuration, cancellationToken).ConfigureAwait(false);
+                return ExitCodes.HelpOrUnknownOption;
 
-        app.AddCommand(
-                "inspect",
-                (string input, bool json = false) => runtime.Inspect(input, json))
-            .WithDescription("Summarize graph structure and metadata.");
-
-        app.AddCommand(
-                "render",
-                (string input, string format = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null, string layout = "graphviz") =>
-                    runtime.RenderAsync(input, format, output, graphName, vertexLabelKey, edgeLabelKey, layout, cancellationToken))
-            .WithDescription("Render graph input to DOT, SVG, or PNG; with --layout msagl, to SVG without Graphviz.");
-
-        app.AddCommand(
-                "view",
-                async ([FromService] ICoconaAppContextAccessor context, [Argument("file", Description = "Graph file: GraphML, DOT or GML; or use --input")] string? file = null, [Option(Description = "Graph file, as for the other commands")] string? input = null, string? output = null, bool noOpen = false, string? title = null, string? weightKey = null, string? vertexLabelKey = null, [Option(Description = "Serve the page from this machine and compute routes on demand, at any size, until Ctrl+C")] bool live = false, [Option(Description = "auto, canvas or webgl")] string renderer = "auto") =>
+            case HelpAction:
+                // Help clears the parse errors, but 1.0.0 reported an unknown command instead of showing help.
+                foreach (var token in parseResult.UnmatchedTokens)
                 {
-                    // Ctrl+C cancels Cocona's token; tests cancel the token passed to RunAsync.
-                    using var stop = CancellationTokenSource.CreateLinkedTokenSource(context.Current?.CancellationToken ?? default, cancellationToken);
-                    return await runtime.ViewAsync(new ViewRequest(file, input, output, noOpen, title, weightKey, vertexLabelKey, live, renderer), stop.Token).ConfigureAwait(false);
-                })
-            .WithDescription("Open an interactive view of the graph in the browser: layout, routes, components, influence and more.");
+                    await configuration.Error.WriteLineAsync($"Unrecognized command or argument '{token}'.").ConfigureAwait(false);
+                }
 
-        app.AddCommand(
-                "convert",
-                (string input, string to = "dot", string? output = null, string graphName = "G", string? vertexLabelKey = null, string? edgeLabelKey = null) =>
-                    runtime.Convert(input, to, output, graphName, vertexLabelKey, edgeLabelKey))
-            .WithDescription("Convert a graph between GraphML, DOT and GML, keeping its attributes.");
+                return commandLineError;
 
-        app.AddSubCommand("generate", generate => AddGenerateCommands(generate, runtime))
-            .WithDescription("Generate a standard or random graph as DOT.");
+            case ParseErrorAction parseError:
+                // The error and its suggestions go to standard error, so they never mix with output such as --json.
+                parseError.ShowHelp = false;
+                await parseResult.InvokeAsync(
+                        new InvocationConfiguration { Output = configuration.Error, Error = configuration.Error },
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return commandLineError;
 
-        app.AddSubCommand(
-            "run",
-            run =>
-            {
-                run.AddCommand(
-                        "shortest-path",
-                        (string input, string source, string target, string algorithm = "dijkstra", string weightKey = "weight", string? heuristicKey = null, bool json = false) =>
-                            runtime.RunShortestPath(input, source, target, algorithm, weightKey, heuristicKey, json))
-                    .WithDescription("Run shortest-path scenario on graph input.");
-
-                run.AddCommand(
-                        "k-shortest-paths",
-                        (string input, string source, string target, int k = 3, string weightKey = "weight", bool json = false) =>
-                            runtime.RunKShortestPaths(input, source, target, k, weightKey, json, cancellationToken))
-                    .WithDescription("List the k cheapest loopless paths between two vertices (Yen).");
-
-                run.AddCommand(
-                        "traversal",
-                        (string input, string start, string strategy = "bfs", bool reverse = false, bool json = false) =>
-                            runtime.RunTraversal(input, start, strategy, reverse, json))
-                    .WithDescription("Run BFS or DFS traversal from a start vertex; --reverse follows edges backwards.");
-
-                run.AddCommand(
-                        "topological-sort",
-                        (string input, bool json = false) => runtime.RunTopologicalSort(input, json))
-                    .WithDescription("Run topological sort on a directed graph.");
-
-                run.AddCommand(
-                        "components",
-                        (string input, string kind = "weak", bool json = false) =>
-                            runtime.RunComponents(input, kind, json))
-                    .WithDescription("Compute weakly or strongly connected components.");
-
-                run.AddCommand(
-                        "cut-vertices",
-                        (string input, bool json = false) => runtime.RunCutVertices(input, json))
-                    .WithDescription("Detect articulation points on the undirected projection.");
-
-                run.AddCommand(
-                        "bridges",
-                        (string input, bool json = false) => runtime.RunBridges(input, json))
-                    .WithDescription("Detect bridges on the undirected projection.");
-
-                run.AddCommand(
-                        "maximal-matching",
-                        (string input, bool json = false) => runtime.RunMaximalMatching(input, json))
-                    .WithDescription("Compute a greedy maximal matching on the undirected projection.");
-
-                run.AddCommand(
-                        "coloring",
-                        (string input, bool json = false) => runtime.RunColoring(input, json))
-                    .WithDescription("Compute deterministic greedy coloring on the undirected projection.");
-
-                run.AddCommand(
-                        "resilience",
-                        (string input, bool json = false) => runtime.RunResilience(input, json))
-                    .WithDescription("Compute edge/vertex connectivity resilience on the undirected projection.");
-
-                run.AddCommand(
-                        "pagerank",
-                        (string input, int maxIterations = 1000, double damping = 0.85, double tolerance = 1e-8, bool json = false) =>
-                            runtime.RunPageRank(input, maxIterations, damping, tolerance, json))
-                    .WithDescription("Compute PageRank scores.");
-
-                run.AddCommand(
-                        "communities",
-                        (string input, string algorithm = "louvain", double resolution = 1d, int? seed = null, string? weightKey = null, bool json = false) =>
-                            runtime.RunCommunities(input, algorithm, resolution, seed, weightKey, json))
-                    .WithDescription("Find communities (louvain, leiden or label-propagation) on the undirected projection.");
-
-                run.AddCommand(
-                        "centrality",
-                        (string input, bool json = false) => runtime.RunCentrality(input, json))
-                    .WithDescription("Compute closeness and betweenness centrality.");
-
-                run.AddCommand(
-                        "isomorphism",
-                        ([Argument("first", Description = "First graph file: GraphML, DOT or GML")] string first, [Argument("second", Description = "Second graph file, of the same kind (directed or undirected)")] string second, bool json = false) =>
-                            runtime.RunIsomorphism(first, second, json))
-                    .WithDescription("Test whether two graphs are isomorphic and print a vertex mapping.");
-
-                AddReachabilityCommands(run, runtime);
-                AddCliqueCommands(run, runtime, cancellationToken);
-                AddTreeCommands(run, runtime);
-                AddHeuristicCommands(run, runtime, cancellationToken);
-            })
-            .WithDescription("Run algorithm scenarios.");
-
-        return app;
+            default:
+                return await parseResult.InvokeAsync(configuration, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private static ShortestPathCommandResult ComputeShortestPath(
@@ -589,7 +506,7 @@ internal static partial class GraphCli
         format.Equals("svg", StringComparison.OrdinalIgnoreCase) ||
         format.Equals("png", StringComparison.OrdinalIgnoreCase);
 
-    private sealed partial class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner, IBrowserLauncher browser)
+    internal sealed partial class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner, IBrowserLauncher browser)
     {
         private readonly IGraphToolConsole _console = console;
         private readonly IProcessRunner _processRunner = processRunner;
@@ -1888,5 +1805,6 @@ internal static partial class GraphCli
         public const int AlgorithmError = 4;
         public const int DependencyMissing = 5;
         public const int RuntimeError = 6;
+        public const int HelpOrUnknownOption = 129;
     }
 }

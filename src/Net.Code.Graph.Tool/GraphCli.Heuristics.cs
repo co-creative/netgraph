@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text.Json;
-using Cocona;
-using Cocona.Builder;
 using Net.Code.Graph.Algorithms.Tours;
 using Net.Code.Graph.Serialization;
 
@@ -9,22 +7,7 @@ namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
 {
-    private static void AddHeuristicCommands(ICoconaCommandsBuilder run, CommandRuntime runtime, CancellationToken cancellationToken)
-    {
-        run.AddCommand(
-                "tour",
-                (string input, string? start = null, string? weightKey = null, bool json = false) =>
-                    runtime.RunTour(input, start, weightKey, json, cancellationToken))
-            .WithDescription("Find a short closed tour through every vertex of the undirected projection (traveling salesman heuristic).");
-
-        run.AddCommand(
-                "bisection",
-                (string input, int? seed = null, string? weightKey = null, bool json = false) =>
-                    runtime.RunBisection(input, seed, weightKey, json, cancellationToken))
-            .WithDescription("Split the vertices of the undirected projection into two halves with few edges between them (Kernighan-Lin).");
-    }
-
-    private sealed partial class CommandRuntime
+    internal sealed partial class CommandRuntime
     {
         public int RunTour(string input, string? start, string? weightKey, bool json, CancellationToken cancellationToken) =>
             ExecuteCommon(() =>

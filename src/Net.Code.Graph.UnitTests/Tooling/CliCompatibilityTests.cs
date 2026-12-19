@@ -3,7 +3,6 @@ using Net.Code.Graph.Tool;
 namespace Net.Code.Graph.UnitTests.Tooling;
 
 /// <summary>Exit codes and cancellation of the command line itself, as the <c>graph</c> tool 1.0.0 has them.</summary>
-[Collection(nameof(GraphCliTests))]
 public sealed class CliCompatibilityTests
 {
     private const string Graph = """
@@ -40,6 +39,45 @@ public sealed class CliCompatibilityTests
         var exitCode = await GraphCli.RunAsync(args, new RecordingConsole(), new FakeProcessRunner(), browser: new RecordingBrowser());
 
         Assert.Equal(expected, exitCode);
+    }
+
+    [Fact]
+    public async Task Unknown_option_prints_the_error_and_suggestions_to_standard_error_only()
+    {
+        using var temp = new TempDirectory();
+        var input = temp.WriteFile("g.dot", Graph);
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["inspect", "--input", input, "--jsn"], console, new FakeProcessRunner());
+
+        Assert.Equal(129, exitCode);
+        Assert.Contains("--jsn", console.ErrorText, StringComparison.Ordinal);
+        Assert.Contains("--json", console.ErrorText, StringComparison.Ordinal);
+        Assert.All(console.OutputLines, line => Assert.True(string.IsNullOrWhiteSpace(line), line));
+    }
+
+    [Fact]
+    public async Task Unknown_command_with_help_reports_the_command()
+    {
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["frobnicate", "--help"], console, new FakeProcessRunner());
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("'frobnicate'", console.ErrorText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Help_for_run_lists_its_commands()
+    {
+        var console = new RecordingConsole();
+
+        var exitCode = await GraphCli.RunAsync(["run", "--help"], console, new FakeProcessRunner());
+
+        Assert.Equal(129, exitCode);
+        Assert.Contains("shortest-path", console.OutputText, StringComparison.Ordinal);
+        Assert.Contains("topological-sort", console.OutputText, StringComparison.Ordinal);
+        Assert.Empty(console.ErrorLines);
     }
 
     [Fact]

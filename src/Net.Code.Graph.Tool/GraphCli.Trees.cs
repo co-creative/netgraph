@@ -1,27 +1,10 @@
 using System.Text.Json;
-using Cocona;
-using Cocona.Builder;
 
 namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
 {
-    private static void AddTreeCommands(ICoconaCommandsBuilder run, CommandRuntime runtime)
-    {
-        run.AddCommand(
-                "lowest-common-ancestor",
-                (string input, string root, string first, string second, bool json = false) =>
-                    runtime.RunLowestCommonAncestor(input, root, first, second, json))
-            .WithDescription("Find the deepest vertex that has two given vertices below it, in the tree below a root.");
-
-        run.AddCommand(
-                "random-walk",
-                (string input, string start, int steps = 10, int? seed = null, string? weightKey = null, bool json = false) =>
-                    runtime.RunRandomWalk(input, start, steps, seed, weightKey, json))
-            .WithDescription("Walk from a vertex along randomly chosen edges, optionally in proportion to an edge weight.");
-    }
-
-    private sealed partial class CommandRuntime
+    internal sealed partial class CommandRuntime
     {
         public int RunRandomWalk(string input, string start, int steps, int? seed, string? weightKey, bool json) =>
             ExecuteCommon(() =>

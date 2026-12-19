@@ -4,7 +4,6 @@ using Net.Code.Graph.Tool.Infrastructure;
 
 namespace Net.Code.Graph.UnitTests.Tooling;
 
-[Collection(nameof(GraphCliTests))]
 public sealed partial class GraphCliTests
 {
     [Fact]
