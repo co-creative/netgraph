@@ -1,6 +1,6 @@
 # Decisions
 
-This folder stores short architecture decision records (ADRs).
+This folder stores the architecture decision records (ADRs) made up to 1.0.0. It is frozen history: new decisions are recorded in OpenSpec changes (`openspec/changes/<name>/design.md`, see `AGENTS.md`), and these records are kept so existing links keep working.
 
 Use one file per decision with a sortable name (`NNNN-short-title.md`). Recorded decisions:
 - [0001: Initial QuikGraph parity divergences](0001-initial-quikgraph-parity-divergences.md)

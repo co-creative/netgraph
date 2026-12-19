@@ -1,0 +1,22 @@
+schema: spec-driven
+
+# Project context, shown to agents when they create change artifacts.
+context: |
+  Net.Code.Graph: a modern .NET graph library (net11.0, C# latest, nullable), released as 1.0.0 on nuget.org.
+  Packages: Net.Code.Graph (core graph types, algorithms, GraphML/DOT/GML formats), Net.Code.Graph.Visualization,
+  Net.Code.Graph.Msagl, and the `graph` .NET tool (Cocona). Docs site built from docs/ by src/Net.Code.Graph.Site,
+  with a Blazor WebAssembly playground (src/Net.Code.Graph.Playground). Tests: xUnit in src/Net.Code.Graph.UnitTests,
+  benchmarks in src/Net.Code.Graph.Benchmarks. QuikGraph is a behavioural reference and test oracle, not a template.
+  Rules: see AGENTS.md. Earlier decisions are in dev/decisions/ (history, read only; new decisions are OpenSpec changes).
+
+rules:
+  proposal:
+    - State the impact on the public API (breaking or not; from 1.0.0 on a break needs a major version), on the `graph` CLI, on docs, site and playground, and the non-goals.
+    - Name every behavioural divergence from QuikGraph and why.
+    - No speed claim without a BenchmarkDotNet result published in docs/.
+  design:
+    - State the algorithmic complexity and the allocation behaviour in hot paths.
+    - Follow the conventions fixed for 1.0 in dev/decisions/0008-conventions-for-1.0.md (cancellation tokens, deterministic parallelism, views, seeds) or say why not.
+  tasks:
+    - Test first (red, green, refactor); each task names its tests.
+    - Include the docs, ROADMAP, site navigation and playground tasks the change needs, and a final `dotnet build` and `dotnet test` task.
