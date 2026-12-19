@@ -326,7 +326,7 @@ internal static class EdgeListSerializer
                 _position = 1;
             }
 
-            var firstLine = _text[_position..];
+            var firstLine = _text[_position..].TrimStart("\r\n");
             var end = firstLine.IndexOfAny('\r', '\n');
             if (end >= 0)
             {

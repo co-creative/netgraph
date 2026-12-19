@@ -51,6 +51,15 @@ public sealed class EdgeListReaderTests
     }
 
     [Fact]
+    public void The_delimiter_comes_from_the_header_after_leading_blank_lines()
+    {
+        var document = GraphReader.ReadEdgeList("\n\r\nsource\ttarget\na\tb\n");
+
+        Assert.Equal(("a", "b"), (document.Edges[0].Source, document.Edges[0].Target));
+        Assert.Equal(GraphFormat.EdgeList, GraphReader.DetectFormat("\nsource\ttarget\na\tb\n"));
+    }
+
+    [Fact]
     public void Empty_cells_are_left_out_and_blank_lines_and_a_byte_order_mark_are_ignored()
     {
         var document = GraphReader.ReadEdgeList("\uFEFFsource,target,weight,color\n\na,b,,red\n\nb,c,1,\n\n");
