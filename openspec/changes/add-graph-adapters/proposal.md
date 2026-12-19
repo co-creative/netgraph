@@ -33,7 +33,8 @@ projects build" directly.
 
 **Public API:** additive (`GraphFormat.Json`, `GraphFormat.EdgeList`, reader overloads for edge lists with a vertex
 table and a directed flag, and writer support). Adding enum members is additive. Code with an exhaustive `switch` over
-`GraphFormat` gets a compiler warning, not a break. **CLI:** additive (`import dotnet`, new input and output formats).
+`GraphFormat` gets a compiler warning, not a break. **CLI:** additive (`import dotnet`, new input and output formats). The help descriptions of `graph`, `convert`,
+`view` and `run isomorphism` name the new formats; descriptions are not part of the frozen 1.0.0 surface.
 **Docs/site/playground:** `FILES.md` (both formats), a new "Graphs from .NET solutions" section in `GRAPH_CLI.md`,
 samples, playground samples. **Non-breaking.**
 
@@ -56,7 +57,9 @@ samples, playground samples. **Non-breaking.**
 
 ### Modified Capabilities
 
-(none)
+- `cli-command-surface`: help descriptions are no longer part of the frozen 1.0.0 surface, so `graph` and `convert`
+  can name the new formats; names, aliases, types, defaults, required-ness and arguments stay frozen.
+- `cli-json-output`: `--input-format` also takes `json` and `edge-list`.
 
 ## Impact
 

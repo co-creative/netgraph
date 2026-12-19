@@ -8,7 +8,7 @@
 
     <PackageId>Net.Code.Graph.Tool</PackageId>
     <Authors>Net.Code.Graph Contributors</Authors>
-    <Description>CLI tooling for Net.Code.Graph: view graphs interactively in the browser, inspect, render, convert, and run algorithms on GraphML, DOT and GML files.</Description>
+    <Description>CLI tooling for Net.Code.Graph: view graphs interactively in the browser, inspect, render, convert, and run algorithms on GraphML, DOT, GML, JSON Graph Format and CSV or TSV edge-list files; import .NET solutions as graphs.</Description>
     <PackageTags>graph;graphml;graphviz;dotnet-tool</PackageTags>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>

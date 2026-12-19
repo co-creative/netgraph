@@ -23,6 +23,10 @@
   versions, unresolved property, missing project) and on this repository's `Net.Code.Graph.slnx`
   (`CliImportDotnetTests`); implement the solution and project readers
 - [x] 3.3 `import dotnet --json` payload and schema; `--to` formats
+- [x] 3.4 Tests: a changed description passes the 1.0.0 surface comparison, a changed default, type, required-ness,
+  alias or argument still fails (`CliSurfaceTests`); drop descriptions from the comparison, name the new formats in the
+  descriptions of `graph`, `convert`, `view` and `run isomorphism`, and the `cli-command-surface` and
+  `cli-json-output` delta specs
 
 ## 4. Playground, docs, finish
 
