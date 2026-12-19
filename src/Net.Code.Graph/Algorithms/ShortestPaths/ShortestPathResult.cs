@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Net.Code.Graph.Algorithms.Verification;
 using Net.Code.Graph.Core;
 
 namespace Net.Code.Graph.Algorithms.ShortestPaths;
@@ -84,6 +85,60 @@ public sealed class ShortestPathResult<TVertex, TEdge, TCost>
         path = PathTo(target);
         return path is not null;
     }
+
+    /// <summary>Gets the edge through which the search reached <paramref name="vertex"/>, in O(1).</summary>
+    /// <param name="vertex">The vertex.</param>
+    /// <param name="edge">The last edge of a shortest path to the vertex, when it was reached and is not the source.</param>
+    /// <returns>
+    /// <see langword="true"/> when the vertex was reached and is not the source; <see langword="false"/> for the source
+    /// and for vertices that were not reached.
+    /// </returns>
+    /// <remarks>
+    /// The parent edges form the shortest-path tree; together with <see cref="Distances"/> they are the certificate that
+    /// <see cref="Verify(IReadOnlyDirectedGraph{TVertex, TEdge}, Func{TEdge, TCost}, double)"/> checks.
+    /// </remarks>
+    public bool TryGetParentEdge(TVertex vertex, [MaybeNullWhen(false)] out TEdge edge)
+    {
+        if (TryGetIndex(vertex, out var id) && id != _source && _parentEdge[id] >= 0)
+        {
+            edge = _topology.Edges[_parentEdge[id]];
+            return true;
+        }
+
+        edge = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Checks this result against <paramref name="graph"/> and proves the reported distances optimal, in O(V + E).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The checker uses only the public data of this result (<see cref="Distances"/> and the parent edges) and the
+    /// graph passed in, which may differ from the one the search ran on. Over the reached vertices it checks that the
+    /// source distance is zero, that every other reached vertex has a tight parent edge from a reached vertex and a
+    /// parent chain that leads to the source, and that no edge between reached vertices offers a shorter distance.
+    /// </para>
+    /// <para>
+    /// When the search stopped early (a point-to-point search), it also checks that all weights are non-negative and
+    /// that every edge leaving the reached vertices costs at least the farthest reached distance, which proves the
+    /// reached distances optimal without a full run. An A* search with an informative heuristic settles vertices out of
+    /// distance order, so a correct A* result can fail that check; verify a full Dijkstra run instead.
+    /// </para>
+    /// </remarks>
+    /// <param name="graph">The graph to check against.</param>
+    /// <param name="weight">Gets the cost of an edge; use the selector the search used.</param>
+    /// <param name="tolerance">The relative tolerance for floating-point costs; integer and decimal costs compare exactly.</param>
+    /// <returns>The verification result; its claim is <see cref="CertificateClaim.Optimal"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="graph"/> or <paramref name="weight"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="graph"/> does not contain a vertex of this result.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is negative or not finite.</exception>
+    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, double tolerance = 1e-9) =>
+        ShortestPathChecker.Check(this, CheckGraph<TVertex, TEdge>.Of(graph), weight, tolerance, allowEarlyStop: true);
+
+    /// <inheritdoc cref="Verify(IReadOnlyDirectedGraph{TVertex, TEdge}, Func{TEdge, TCost}, double)"/>
+    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, double tolerance = 1e-9) =>
+        ShortestPathChecker.Check(this, CheckGraph<TVertex, TEdge>.Of(graph), weight, tolerance, allowEarlyStop: true);
 
     private bool TryGetIndex(TVertex vertex, out int id)
     {

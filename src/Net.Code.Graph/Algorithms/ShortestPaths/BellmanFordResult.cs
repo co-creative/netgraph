@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Net.Code.Graph.Algorithms.Verification;
 
 namespace Net.Code.Graph.Algorithms.ShortestPaths;
 
@@ -72,4 +73,30 @@ public sealed class BellmanFordResult<TVertex, TEdge, TCost>
     /// <inheritdoc cref="ShortestPathResult{TVertex, TEdge, TCost}.TryGetPath(TVertex, out GraphPath{TVertex, TEdge, TCost})"/>
     public bool TryGetPath(TVertex target, [NotNullWhen(true)] out GraphPath<TVertex, TEdge, TCost>? path) =>
         Paths.TryGetPath(target, out path);
+
+    /// <summary>
+    /// Checks this result against <paramref name="graph"/>: proves the distances optimal, or the negative cycle real.
+    /// </summary>
+    /// <remarks>
+    /// Without a negative cycle, it applies the full-run checks of
+    /// <see cref="ShortestPathResult{TVertex, TEdge, TCost}.Verify(IReadOnlyDirectedGraph{TVertex, TEdge}, Func{TEdge, TCost}, double)"/>
+    /// (negative weights allowed, and every edge from a reached vertex must lead to a reached vertex), in O(V + E), and
+    /// claims <see cref="CertificateClaim.Optimal"/>. With a negative cycle, it checks that <see cref="NegativeCycle"/>
+    /// is a closed walk along edges of the graph with negative total weight, in O(length of the cycle), and claims
+    /// <see cref="CertificateClaim.Witnessed"/>.
+    /// </remarks>
+    /// <param name="graph">The graph to check against.</param>
+    /// <param name="weight">Gets the cost of an edge; use the selector the search used.</param>
+    /// <param name="tolerance">The relative tolerance for floating-point costs; integer and decimal costs compare exactly.</param>
+    /// <returns>The verification result.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="graph"/> or <paramref name="weight"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="graph"/> does not contain a vertex of this result.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is negative or not finite.</exception>
+    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, double tolerance = 1e-9)
+    {
+        var checkGraph = CheckGraph<TVertex, TEdge>.Of(graph);
+        return HasNegativeCycle
+            ? ShortestPathChecker.CheckNegativeCycle(NegativeCycle, checkGraph, weight, tolerance)
+            : ShortestPathChecker.Check(Paths, checkGraph, weight, tolerance, allowEarlyStop: false);
+    }
 }

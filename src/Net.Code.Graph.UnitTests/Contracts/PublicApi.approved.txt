@@ -1,5 +1,6 @@
 T:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex>
 M:Method:System.Int32 GetColor(TVertex vertex)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Property:System.Int32 ColorCount
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Colors
 T:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex>
@@ -29,12 +30,17 @@ M:Method:System.String ToString()
 M:Property:TEdge Edge
 M:Property:System.Double Flow
 T:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge>
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> capacity, System.Double tolerance)
 M:Property:System.Collections.Generic.IReadOnlyList<Net.Code.Graph.Algorithms.Flow.EdgeFlow<TEdge>> EdgeFlows
 M:Property:System.Double MaxFlow
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> MinCutEdges
+M:Property:TVertex Sink
 M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> SinkPartition
+M:Property:TVertex Source
 M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> SourcePartition
 T:Net.Code.Graph.Algorithms.Isomorphism.IsomorphismResult<TVertex>
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TOtherEdge> other)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge, TOtherEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TOtherEdge> other)
 M:Property:System.Boolean IsIsomorphic
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, TVertex> Mapping
 T:Net.Code.Graph.Algorithms.Matching.AssignmentResult<TCost>
@@ -87,6 +93,7 @@ M:Method:System.Nullable<TCost> DistanceBetween(TVertex source, TVertex target)
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> PathBetween(TVertex source, TVertex target)
 M:Method:System.Boolean TryGetDistance(TVertex source, TVertex target, out TCost distance)
 M:Method:System.Boolean TryGetPath(TVertex source, TVertex target, out Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> path)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight, System.Double tolerance)
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Collections.Generic.IReadOnlyDictionary<TVertex, TCost>> Distances
 M:Property:System.Boolean HasNegativeCycle
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> NegativeCycle
@@ -97,6 +104,7 @@ M:Method:System.Boolean IsReachable(TVertex vertex)
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> PathTo(TVertex target)
 M:Method:System.Boolean TryGetDistance(TVertex vertex, out TCost distance)
 M:Method:System.Boolean TryGetPath(TVertex target, out Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> path)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight, System.Double tolerance)
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, TCost> Distances
 M:Property:System.Boolean HasNegativeCycle
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> NegativeCycle
@@ -118,18 +126,28 @@ M:Method:System.Nullable<TCost> DistanceTo(TVertex vertex)
 M:Method:System.Boolean IsReachable(TVertex vertex)
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> PathTo(TVertex target)
 M:Method:System.Boolean TryGetDistance(TVertex vertex, out TCost distance)
+M:Method:System.Boolean TryGetParentEdge(TVertex vertex, out TEdge edge)
 M:Method:System.Boolean TryGetPath(TVertex target, out Net.Code.Graph.Algorithms.ShortestPaths.GraphPath<TVertex, TEdge, TCost> path)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight, System.Double tolerance)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight, System.Double tolerance)
 M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, TCost> Distances
 M:Property:TVertex Source
 T:Net.Code.Graph.Algorithms.SpanningTrees.MinimumSpanningForestResult<TVertex, TEdge, TCost>
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, TCost> weight, System.Double tolerance)
 M:Property:System.Int32 ComponentCount
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Boolean IsSpanningTree
 M:Property:TCost TotalWeight
 M:Property:System.Int32 VertexCount
+T:Net.Code.Graph.Algorithms.Structure.ComponentKind
+M:Field:Net.Code.Graph.Algorithms.Structure.ComponentKind Strong
+M:Field:Net.Code.Graph.Algorithms.Structure.ComponentKind Weak
+M:Field:System.Int32 value__
 T:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex>
 M:Method:System.Int32 GetComponentIndex(TVertex vertex)
 M:Method:System.Boolean TryGetComponentIndex(TVertex vertex, out System.Int32 componentIndex)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Structure.ComponentKind kind)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Property:System.Int32 ComponentCount
 M:Property:System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<TVertex>> Components
 T:Net.Code.Graph.Algorithms.Structure.EulerianTraversalResult<TVertex, TEdge>
@@ -138,6 +156,7 @@ M:Property:System.Boolean HasEulerianCircuit
 M:Property:System.Boolean HasEulerianPath
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> VertexPath
 T:Net.Code.Graph.Algorithms.Structure.TopologicalSortResult<TVertex>
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph)
 M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Cycle
 M:Property:System.Collections.Generic.IReadOnlyCollection<TVertex> CycleVertices
 M:Property:System.Boolean HasCycle
@@ -187,6 +206,7 @@ M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Capacity
 M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Coloring
 M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Conservation
 M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind Cover
+M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind CutNotSaturated
 M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind CycleProperty
 M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind CycleRule
 M:Field:Net.Code.Graph.Algorithms.Verification.CertificateViolationKind DetachedParent
@@ -412,6 +432,7 @@ M:Method:Net.Code.Graph.Algorithms.Trees.LowestCommonAncestorsResult<TVertex> Lo
 T:Net.Code.Graph.MatchingExtensions
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> GreedyMaximalMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> HopcroftKarpMaximumBipartiteMatching<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, System.Boolean> isLeftPartition, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TVertex, TEdge>(Net.Code.Graph.Algorithms.Matching.MatchingResult<TVertex, TEdge> result, Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 T:Net.Code.Graph.MaximumFlowExtensions
 M:Method:Net.Code.Graph.Algorithms.Flow.MaxFlowResult<TVertex, TEdge> EdmondsKarpMaxFlow<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, TVertex source, TVertex sink, System.Func<TEdge, System.Double> capacitySelector, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.MinimumSpanningTreeExtensions

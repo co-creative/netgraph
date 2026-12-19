@@ -14,13 +14,13 @@
 
 ## 3. Checkers (each test-first, with a tampered-certificate test and randomized graphs)
 
-- [ ] 3.1 Shortest paths: `ParentEdge` accessor, `ShortestPathResult.Verify` (full run, point-to-point frontier
+- [x] 3.1 Shortest paths: `ParentEdge` accessor, `ShortestPathResult.Verify` (full run, point-to-point frontier
   check, detached parent cycle), `BellmanFordResult.Verify` (`ShortestPathVerificationTests`)
-- [ ] 3.2 Topological sort and components, weak and strong (`StructureVerificationTests`)
-- [ ] 3.3 Max flow and min cut (`MaxFlowVerificationTests`)
-- [ ] 3.4 Minimum spanning forest, cycle property in O(E log V) (`SpanningForestVerificationTests`)
-- [ ] 3.5 Matching, coloring, isomorphism (`MatchingColoringIsomorphismVerificationTests`)
-- [ ] 3.6 Randomized differential test: every checker accepts the results of every algorithm that produces that
+- [x] 3.2 Topological sort and components, weak and strong (`StructureVerificationTests`)
+- [x] 3.3 Max flow and min cut (`MaxFlowVerificationTests`)
+- [x] 3.4 Minimum spanning forest, cycle property in O(E log V) (`SpanningForestVerificationTests`)
+- [x] 3.5 Matching, coloring, isomorphism (`MatchingColoringIsomorphismVerificationTests`)
+- [x] 3.6 Randomized differential test: every checker accepts the results of every algorithm that produces that
   result type on 500 seeded random graphs (`CertificateDifferentialTests`)
 
 ## 4. Assignment

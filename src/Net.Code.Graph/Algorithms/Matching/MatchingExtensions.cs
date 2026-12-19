@@ -1,4 +1,5 @@
 using Net.Code.Graph.Algorithms.Matching;
+using Net.Code.Graph.Algorithms.Verification;
 using Net.Code.Graph.Core;
 
 namespace Net.Code.Graph;
@@ -92,5 +93,32 @@ public static class MatchingExtensions
 
         var cover = MatchingCore.KonigCover(topology, isLeft, pairEdge);
         return new MatchingResult<TVertex, TEdge>(edges, vertices, StructureCore.ToVertices(topology, cover, cover.Length));
+    }
+
+    /// <summary>
+    /// Checks a matching against <paramref name="graph"/> in O(V + E).
+    /// </summary>
+    /// <remarks>
+    /// It checks that the matched edges are edges of the graph and that no two of them share a vertex, which makes the
+    /// matching <see cref="CertificateClaim.Feasible"/>. When the result has a
+    /// <see cref="MatchingResult{TVertex, TEdge}.VertexCover"/> (Hopcroft-Karp sets one), it also checks that the cover
+    /// touches every edge of the graph and has as many vertices as the matching has edges: no matching can then be
+    /// larger, and the claim is <see cref="CertificateClaim.Optimal"/>.
+    /// </remarks>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="result">The matching to check.</param>
+    /// <param name="graph">The graph to check against.</param>
+    /// <returns>The verification result.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="result"/> or <paramref name="graph"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="graph"/> does not contain a vertex of the result.</exception>
+    public static VerificationResult<TVertex, TEdge> Verify<TVertex, TEdge>(
+        this MatchingResult<TVertex, TEdge> result,
+        IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return MatchingChecker.CheckMatching(result, CheckGraph<TVertex, TEdge>.Of(graph));
     }
 }

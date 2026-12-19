@@ -62,6 +62,12 @@ public enum CertificateViolationKind
     /// <summary>Flow into a vertex other than the source and sink differs from the flow out of it.</summary>
     Conservation,
 
+    /// <summary>
+    /// The cut is not tight: an edge from the source side to the sink side is not saturated, or an edge back from the
+    /// sink side carries flow.
+    /// </summary>
+    CutNotSaturated,
+
     /// <summary>A reported value (flow value, cut capacity, total weight or total cost) does not match its evidence.</summary>
     Value,
 

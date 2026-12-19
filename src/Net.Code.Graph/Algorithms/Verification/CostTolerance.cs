@@ -19,6 +19,22 @@ internal static class CostTolerance
             throw new ArgumentOutOfRangeException(parameterName, tolerance, "The tolerance must be a finite, non-negative number.");
         }
     }
+
+    /// <summary>Adds two costs with overflow checking; returns <see langword="false"/> instead of throwing on overflow.</summary>
+    public static bool TryAdd<TCost>(TCost a, TCost b, out TCost sum)
+        where TCost : INumber<TCost>
+    {
+        try
+        {
+            sum = checked(a + b);
+            return true;
+        }
+        catch (OverflowException)
+        {
+            sum = TCost.Zero;
+            return false;
+        }
+    }
 }
 
 /// <summary>
