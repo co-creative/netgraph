@@ -605,6 +605,12 @@ internal static partial class GraphCli
         private readonly IProcessRunner _processRunner = processRunner;
         private readonly IBrowserLauncher _browser = browser;
 
+        /// <summary>The graph the command read last, with its input path; <c>--view</c> draws the result over it.</summary>
+        private (GraphDocument Graph, string Input)? _lastGraph;
+
+        /// <summary>The result the command published last, stamped with its command; <c>--view</c> draws it.</summary>
+        private CliPayload? _published;
+
         public int Inspect(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
@@ -811,9 +817,8 @@ internal static partial class GraphCli
                     throw CliException.Algorithm(exception.Message, CliHints.NegativeWeight);
                 }
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -868,9 +873,8 @@ internal static partial class GraphCli
                     Paths = [.. paths.Select(path => new PathPayload(path.Cost, [.. path.Vertices]))],
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -922,9 +926,8 @@ internal static partial class GraphCli
                     VisitOrder = visitOrder
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -961,9 +964,8 @@ internal static partial class GraphCli
                     Verification = references is null ? null : VerificationPayload.From(result.Verify(graph.DirectedGraph!), references),
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, payload))
                 {
-                    WriteJson(invocation, payload);
                     return ExitCodes.Success;
                 }
 
@@ -1003,9 +1005,8 @@ internal static partial class GraphCli
                     Verification = references is null ? null : VerificationPayload.From(found.Verify(directedGraph, componentKind), references),
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1032,9 +1033,8 @@ internal static partial class GraphCli
                     Vertices = analysis.ArticulationPoints
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1055,9 +1055,8 @@ internal static partial class GraphCli
                     Bridges = [.. analysis.Bridges.Select(edge => new EdgePayload(edge.Source, edge.Target))],
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1089,9 +1088,8 @@ internal static partial class GraphCli
                     Verification = references is null ? null : VerificationPayload.From(matching.Verify(undirected), references),
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1123,9 +1121,8 @@ internal static partial class GraphCli
                     Verification = references is null ? null : VerificationPayload.From(coloring.Verify(undirected), references),
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1158,9 +1155,8 @@ internal static partial class GraphCli
                     Verification = references is null ? null : VerificationPayload.From(bipartition.Verify(undirected), references),
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1194,9 +1190,8 @@ internal static partial class GraphCli
                     VertexConnectivity = resilience.VertexConnectivity
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1244,9 +1239,8 @@ internal static partial class GraphCli
                     Scores = Sorted(pageRank.Scores),
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1275,9 +1269,8 @@ internal static partial class GraphCli
                     Betweenness = Sorted(centrality.Betweenness),
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1323,9 +1316,8 @@ internal static partial class GraphCli
                     };
                 }
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1381,9 +1373,8 @@ internal static partial class GraphCli
                     Communities = NormalizeComponents(detected.Communities)
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -1398,6 +1389,22 @@ internal static partial class GraphCli
 
                 return ExitCodes.Success;
             });
+
+        /// <summary>
+        /// Keeps the result of a <c>run</c> command for <c>--view</c> and, with <c>--json</c>, writes it; returns whether it
+        /// was written, so the command writes text otherwise.
+        /// </summary>
+        private bool Publish<T>(Invocation invocation, T payload)
+            where T : CliPayload
+        {
+            _published = payload.ForCommand(invocation.Command);
+            if (invocation.Json)
+            {
+                WriteJson(invocation, payload);
+            }
+
+            return invocation.Json;
+        }
 
         /// <summary>Writes the payload as the one JSON object on standard output, stamped with the command that wrote it.</summary>
         private void WriteJson<T>(Invocation invocation, T payload)

@@ -44,8 +44,9 @@ live view.
 
 ### Requirement: Overlays from result payloads
 `graph view --input <file> --overlay <payload>` SHALL read a JSON payload produced by `graph run` or `graph solve`
-(it must have `schemaVersion` 1 and a `command` that has a mapping), convert it to an overlay named after the command,
-and include its `verification` when present. `--overlay -` SHALL read the payload from stdin, and `--overlay` MAY be
+(it must have `schemaVersion` 1 and a `command` that has a mapping), convert it to an overlay named after the command
+(for a `solve` payload, the `run` command it ran; a repeated name gets `-2`, `-3`), and include its `verification`
+when present. A payload that names a vertex or edge the graph doesn't have SHALL be a usage error. `--overlay -` SHALL read the payload from stdin, and `--overlay` MAY be
 given more than once. A payload without a mapping SHALL be a usage error that lists the supported commands.
 
 #### Scenario: Pipe a result into the viewer
@@ -64,7 +65,8 @@ given more than once. A payload without a mapping SHALL be a usage error that li
 ### Requirement: One-step view
 `--view` on `graph run` and `graph solve` SHALL run the command and then open the viewer on the same input with the
 result as an overlay (and its verification when `--verify` or `solve` produced one), selected on open. It SHALL accept
-the `view` command's `--output`, `--no-open` and `--live` options.
+the `view` command's `--output`, `--no-open` and `--live` options, which are usage errors without `--view`. With
+`--json`, standard output SHALL hold only the command's payload, and the view's lines SHALL go to standard error.
 
 #### Scenario: Solve and look
 - **WHEN** `graph solve order --input deps.dot --view --no-open --output v.html` runs on a cyclic graph

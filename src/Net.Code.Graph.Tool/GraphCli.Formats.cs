@@ -82,6 +82,7 @@ internal static partial class GraphCli
                 throw EdgeListOptionError(invocation.Input, format);
             }
 
+            _lastGraph = (graph, inputPath);
             return graph;
         }
 

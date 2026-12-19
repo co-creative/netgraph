@@ -23,9 +23,8 @@ internal static partial class GraphCli
                 }
 
                 var result = new CliquesPayload { InputDirected = graph.IsDirected, Maximum = maximum, Cliques = cliques };
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -46,9 +45,8 @@ internal static partial class GraphCli
                 var graph = LoadGraph(invocation, input);
                 var cover = AsUndirectedGraph(graph).ApproximateMinimumVertexCover();
                 var result = new VertexCoverPayload { InputDirected = graph.IsDirected, Vertices = [.. cover] };
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 

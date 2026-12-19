@@ -12,9 +12,9 @@
 
 ## 3. CLI
 
-- [ ] 3.1 Tests: payload-to-overlay mapping for every supported `run` and `solve` payload, and an unsupported payload
+- [x] 3.1 Tests: payload-to-overlay mapping for every supported `run` and `solve` payload, and an unsupported payload
   error (`CliOverlayMappingTests`); implement
-- [ ] 3.2 Tests: `view --overlay <file|->`, repeated; `view --highlight` with vertices, edges and unknown items; `run --view`, `solve --view` with `--no-open --output`
+- [x] 3.2 Tests: `view --overlay <file|->`, repeated; `view --highlight` with vertices, edges and unknown items; `run --view`, `solve --view` with `--no-open --output`
   (`CliViewOverlayTests`); implement
 
 ## 4. Docs and finish

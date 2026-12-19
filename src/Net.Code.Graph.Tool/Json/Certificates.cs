@@ -12,7 +12,7 @@ namespace Net.Code.Graph.Tool.Json;
 /// verdict of the checker; without it, neither field is written.
 /// </summary>
 /// <typeparam name="TCertificate">The evidence of the command.</typeparam>
-internal abstract record VerifiablePayload<TCertificate> : CliPayload
+internal abstract record VerifiablePayload<TCertificate> : CliPayload, IVerifiedPayload
     where TCertificate : class
 {
     /// <summary>The evidence the checker used, with edges as <see cref="EdgeReference"/>s; written only with <c>--verify</c>.</summary>
@@ -24,6 +24,13 @@ internal abstract record VerifiablePayload<TCertificate> : CliPayload
     [JsonPropertyOrder(2)]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public VerificationPayload? Verification { get; init; }
+}
+
+/// <summary>A payload that may carry the verdict of a checker, whatever its certificate.</summary>
+internal interface IVerifiedPayload
+{
+    /// <summary>What the checker found; <see langword="null"/> without <c>--verify</c>.</summary>
+    VerificationPayload? Verification { get; }
 }
 
 /// <summary>The verdict of a checker: whether the certificate holds, what it proves, and every violation found.</summary>

@@ -42,9 +42,8 @@ internal static partial class GraphCli
                     Verification = invocation.Verify ? VerificationPayload.From(flow.Verify(directed, capacity), references) : null,
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -93,9 +92,8 @@ internal static partial class GraphCli
                     Verification = invocation.Verify ? VerificationPayload.From(matching.Verify(undirected), references) : null,
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -162,9 +160,8 @@ internal static partial class GraphCli
                     Verification = invocation.Verify ? VerificationPayload.From(table.Verify(directed, weight), references) : null,
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 

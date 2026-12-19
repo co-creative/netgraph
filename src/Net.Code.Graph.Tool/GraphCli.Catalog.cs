@@ -91,7 +91,8 @@ internal static partial class GraphCli
     /// <param name="Inputs">The question inputs given, by option name without dashes.</param>
     /// <param name="ExplainOnly">Whether to stop after the choice.</param>
     /// <param name="NoVerify">Whether to skip the check of the result.</param>
-    internal sealed record SolveRequest(string Question, string Input, IReadOnlyDictionary<string, string> Inputs, bool ExplainOnly, bool NoVerify);
+    /// <param name="View">Whether and how to show the result in the viewer.</param>
+    internal sealed record SolveRequest(string Question, string Input, IReadOnlyDictionary<string, string> Inputs, bool ExplainOnly, bool NoVerify, ResultViewRequest View);
 
     /// <summary>The question with a key, or a usage error that points to <c>graph questions</c>.</summary>
     private static Question FindQuestion(string key) =>
@@ -136,6 +137,11 @@ internal static partial class GraphCli
             {
                 var question = FindQuestion(request.Question);
                 CheckInputs(question, request.Inputs);
+                CheckResultView(invocation.Command, request.View);
+                if (request.View.View && request.ExplainOnly)
+                {
+                    throw CliException.Usage("--view shows the result, so it does not apply with --explain-only.");
+                }
 
                 var standardInput = IsStandardInput(request.Input) ? _console.Input.ReadToEnd() : null;
                 var graph = new CommandRuntime(new CapturedConsole(standardInput), _processRunner, _browser).LoadGraph(invocation, request.Input);
@@ -149,6 +155,11 @@ internal static partial class GraphCli
                 }
 
                 var advice = AlgorithmAdvisor.Advise(question, facts);
+                if (request.View.View && !ResultOverlays.Commands.Contains(advice.Choice.Command))
+                {
+                    throw ResultOverlays.Unsupported(advice.Choice.Command);
+                }
+
                 var command = root.Subcommands.Single(subcommand => subcommand.Name == "run")
                     .Subcommands.Single(subcommand => $"run {subcommand.Name}" == advice.Choice.Command);
                 var reasons = advice.Reasons.ToList();
@@ -186,13 +197,19 @@ internal static partial class GraphCli
                 }
 
                 var verify = !request.NoVerify && VerifiableCommands.Contains(advice.Choice.Command);
-                var run = new CapturedConsole(standardInput);
-                string[] runArguments = [.. arguments, .. invocation.Json ? ["--json"] : Array.Empty<string>(), .. verify ? ["--verify"] : Array.Empty<string>()];
+                // The run's lines pass straight through, so a live view's address shows while it serves; with --json
+                // its payload is kept to become the result.
+                var run = new RunConsole(standardInput, _console, captureOutput: invocation.Json);
+                string[] runArguments =
+                [
+                    .. arguments,
+                    .. invocation.Json ? ["--json"] : Array.Empty<string>(),
+                    .. verify ? ["--verify"] : Array.Empty<string>(),
+                    .. ViewArguments(request.View),
+                ];
                 var exitCode = await RunAsync(runArguments, run, _processRunner, cancellationToken, _browser).ConfigureAwait(false);
-                run.ErrorLines.ForEach(_console.WriteErrorLine);
                 if (!invocation.Json)
                 {
-                    run.OutputLines.ForEach(_console.WriteLine);
                     return exitCode;
                 }
 
@@ -223,6 +240,32 @@ internal static partial class GraphCli
                 });
                 return ExitCodes.Success;
             });
+
+        /// <summary>The <c>--view</c> options of <c>solve</c>, passed on to the <c>run</c> command it runs.</summary>
+        private static IEnumerable<string> ViewArguments(ResultViewRequest view)
+        {
+            if (!view.View)
+            {
+                yield break;
+            }
+
+            yield return "--view";
+            if (view.Output is { } output)
+            {
+                yield return "--output";
+                yield return output;
+            }
+
+            if (view.NoOpen)
+            {
+                yield return "--no-open";
+            }
+
+            if (view.Live)
+            {
+                yield return "--live";
+            }
+        }
 
         /// <summary>Fails with a usage error on an input the question does not take, or a required input left out.</summary>
         private static void CheckInputs(Question question, IReadOnlyDictionary<string, string> inputs)
@@ -327,6 +370,31 @@ internal static partial class GraphCli
             static string Describe(QuestionInput input) =>
                 $"--{input.Name} ({input.Kind}{(input.Required ? ", required" : input.Default is null ? string.Empty : $", default {input.Default}")})";
         }
+    }
+
+    /// <summary>
+    /// The console of the command <c>graph solve</c> runs: standard input replayed from text, errors passed on, and
+    /// output passed on or, with <paramref name="captureOutput"/>, collected.
+    /// </summary>
+    private sealed class RunConsole(string? input, IGraphToolConsole target, bool captureOutput) : IGraphToolConsole
+    {
+        public TextReader Input { get; } = input is null ? TextReader.Null : new StringReader(input);
+
+        public List<string> OutputLines { get; } = [];
+
+        public void WriteLine(string message)
+        {
+            if (captureOutput)
+            {
+                OutputLines.Add(message);
+            }
+            else
+            {
+                target.WriteLine(message);
+            }
+        }
+
+        public void WriteErrorLine(string message) => target.WriteErrorLine(message);
     }
 
     /// <summary>A console for a command that <c>graph solve</c> runs: standard input replayed from text, output collected.</summary>

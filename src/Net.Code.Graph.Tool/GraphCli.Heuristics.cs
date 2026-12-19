@@ -39,9 +39,8 @@ internal static partial class GraphCli
                     Walk = [.. tour.Vertices],
                     Cost = tour.Cost,
                 };
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -67,9 +66,8 @@ internal static partial class GraphCli
                     Second = [.. bisection.Second],
                     CutWeight = bisection.CutWeight,
                 };
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 

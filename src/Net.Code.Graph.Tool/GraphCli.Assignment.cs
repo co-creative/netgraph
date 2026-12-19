@@ -48,9 +48,8 @@ internal static partial class GraphCli
                     Verification = invocation.Verify ? VerificationPayload.From(assignment.Verify(costs), matrix.Rows, matrix.Columns) : null,
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 

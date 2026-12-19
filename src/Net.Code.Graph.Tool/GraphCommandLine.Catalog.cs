@@ -43,7 +43,7 @@ internal static partial class GraphCommandLine
         {
             key, input, explainOnly, noVerify, json,
         };
-        foreach (var option in inputs)
+        foreach (var option in inputs.Concat(ViewOptions(supported: true)))
         {
             command.Add(option);
         }
@@ -58,7 +58,8 @@ internal static partial class GraphCommandLine
                     .Where(pair => pair.Value is not null)
                     .ToDictionary(pair => pair.Name, pair => pair.Value!, StringComparer.Ordinal),
                 parseResult.GetValue(explainOnly),
-                parseResult.GetValue(noVerify)),
+                parseResult.GetValue(noVerify),
+                ResultView(parseResult)),
             parseResult.RootCommandResult.Command,
             cancellationToken));
         return command;

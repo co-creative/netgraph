@@ -65,6 +65,28 @@ running an algorithm first.
 - **Opening view.** A page with overlays opens on the first overlay unless the fragment names a view; the fragment
   then always carries `view` (also `view=structure`), so a link to the plain view stays a link to it.
 
+- **Which payloads map.** 23 `run` commands have an overlay (`GraphCli.ResultOverlays.Commands`, the one table that
+  drives the error message, the hidden `--view` options and the docs). `inspect`, `resilience`, `pagerank`,
+  `centrality`, `isomorphism` (two graphs), `transitive-closure` (edges not in the graph), `all-pairs` (a table) and
+  `assignment` (a matrix) have none; `--view` is hidden on them and refused with the list. Payloads without a
+  certificate fall back to the 1.0 fields: a path marks every edge between consecutive vertices and labels only its
+  ends, and a cyclic topological sort, whose 1.0 `cycleVertices` are sorted rather than in cycle order, becomes a
+  `Highlight` of those vertices and the edges among them. With `--verify` (or from `solve --view`) the certificate
+  gives the ordered cycle and the parent edges.
+- **Payloads for another graph.** An edge reference resolves by `index` only when the edge at that position joins the
+  same vertices, and every named vertex must be in the graph; otherwise it is a usage error that asks whether the
+  payload was written for another graph.
+- **Names.** An overlay is named after the `run` command (`shortest-path`); for a `solve` payload, after the command
+  it ran, read from `choice.runCommand`. A repeated name gets `-2`, `-3`, as `--highlight` does.
+- **`--view` output.** The command's own output comes first, unchanged. In text the view adds its `Wrote '…'` line
+  (or the live view's lines); with `--json`, standard output keeps only the command's payload and the view's lines go
+  to standard error, so stdout stays one JSON object. `--output`, `--no-open` and `--live` without `--view` are usage
+  errors. `--view` re-reads nothing: it uses the graph the command read (so `--input -` works) and the payload it
+  published.
+- **`solve --view`** passes `--view` and its options to the `run` command it runs, so the overlay comes from the full
+  run payload with its certificate. The run's lines now pass straight through to the console, so a live view's address
+  shows while it serves. `--view` with `--explain-only` is a usage error.
+
 ## Risks / Trade-offs
 
 - [Public API growth in the visualization package] → one type, one enum, one option and six factories, reviewed

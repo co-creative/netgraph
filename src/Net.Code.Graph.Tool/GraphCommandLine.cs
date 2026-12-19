@@ -36,6 +36,7 @@ internal static partial class GraphCommandLine
         };
         AddInputOptions(root);
         AddVerify(root.Subcommands.Single(command => command.Name == "run"));
+        AddView(root.Subcommands.Single(command => command.Name == "run"), runtime);
         ShowHelpWhenCalledAlone(root);
         return root;
     }
@@ -374,6 +375,14 @@ internal static partial class GraphCommandLine
     }
 
     private static Option<T> Optional<T>(string name, string? description = null) => LastValueWins<T>(name, description);
+
+    /// <summary>An option that may be given more than once, one value each time, such as <c>--overlay</c>.</summary>
+    private static Option<string[]> Repeatable(string name, string description) => new(name)
+    {
+        Description = description,
+        Arity = ArgumentArity.OneOrMore,
+        AllowMultipleArgumentsPerToken = false,
+    };
 
     private static Option<T> WithDefault<T>(string name, T defaultValue, string? description = null)
     {

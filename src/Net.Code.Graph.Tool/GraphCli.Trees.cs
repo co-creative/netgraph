@@ -36,9 +36,8 @@ internal static partial class GraphCli
                 }
 
                 var result = new RandomWalkPayload { Start = start, Steps = walk.Count - 1, Vertices = [.. walk] };
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -80,9 +79,8 @@ internal static partial class GraphCli
                     Ancestor = answer.TryGetAncestor(0, out var ancestor) ? ancestor : null,
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -123,9 +121,8 @@ internal static partial class GraphCli
                     Verification = invocation.Verify ? VerificationPayload.From(forest.Verify(undirected, weight), references) : null,
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 

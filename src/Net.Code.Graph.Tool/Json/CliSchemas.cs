@@ -131,7 +131,8 @@ internal static class CliSchemas
         return schema;
     }
 
-    private static Type? PayloadType(string name) =>
+    /// <summary>The payload type of a command, such as <see cref="ShortestPathPayload"/> for <c>run shortest-path</c>; <see langword="null"/> for none.</summary>
+    public static Type? PayloadType(string name) =>
         name.StartsWith("generate ", StringComparison.Ordinal) ? typeof(GraphTextPayload) : PayloadTypes.GetValueOrDefault(name);
 
     private static IEnumerable<string> Commands(Command command, string? prefix) =>

@@ -22,9 +22,8 @@ internal static partial class GraphCli
                     Path = [.. traversal.VertexPath],
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -47,9 +46,8 @@ internal static partial class GraphCli
                     Edges = [.. condensation.Graph.Edges.Select(edge => new ComponentEdgePayload(edge.Source, edge.Target, edge.Edges.Count))],
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -82,9 +80,8 @@ internal static partial class GraphCli
                     Edges = [.. closure.Edges.Select(edge => new ClosureEdgePayload(edge.Source, edge.Target) { Added = !original.Contains(edge) })],
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
@@ -130,9 +127,8 @@ internal static partial class GraphCli
                         .Select(edge => new EdgePayload(edge.Source, edge.Target))],
                 };
 
-                if (invocation.Json)
+                if (Publish(invocation, result))
                 {
-                    WriteJson(invocation, result);
                     return ExitCodes.Success;
                 }
 
