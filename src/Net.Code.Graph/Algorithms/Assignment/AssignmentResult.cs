@@ -79,6 +79,6 @@ public sealed class AssignmentResult<TCost>
     /// <exception cref="ArgumentNullException"><paramref name="costs"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="costs"/> has other dimensions than the assignment.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is negative or not finite.</exception>
-    public VerificationResult<int, AssignmentCell> Verify(TCost[,] costs, double tolerance = 1e-9) =>
+    public VerificationResult<int, AssignmentCell> Verify(TCost[,] costs, double tolerance = CostTolerance.Default) =>
         AssignmentChecker.Check(this, costs, tolerance);
 }

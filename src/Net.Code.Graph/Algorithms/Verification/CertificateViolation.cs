@@ -15,7 +15,7 @@ public sealed class CertificateViolation<TVertex, TEdge>
     /// <param name="vertices">The vertices involved.</param>
     /// <param name="edges">The edges involved.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public CertificateViolation(CertificateViolationKind kind, string message, IReadOnlyList<TVertex> vertices, IReadOnlyList<TEdge> edges)
+    internal CertificateViolation(CertificateViolationKind kind, string message, IReadOnlyList<TVertex> vertices, IReadOnlyList<TEdge> edges)
     {
         ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(vertices);

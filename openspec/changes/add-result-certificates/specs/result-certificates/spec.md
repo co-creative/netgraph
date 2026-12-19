@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Verification result
-`Verify` SHALL return a `VerificationResult` with `IsValid`, `Claim` (`Optimal`, `Feasible`, `Witnessed` or
+`Verify` SHALL return a `VerificationResult<TVertex, TEdge>` with `IsValid`, `Claim` (`Optimal`, `Feasible`, `Witnessed` or
 `Unverifiable`) and
 `Violations`, a read-only list of `CertificateViolation` (a kind, a message, and the vertices or edges involved).
 `IsValid` SHALL be true exactly when `Violations` is empty. `Verify` SHALL NOT throw for an invalid certificate. It
@@ -27,7 +27,7 @@ requirement states otherwise.
 - **THEN** the checker reports the violated edge constraint for that vertex
 
 ### Requirement: Shortest-path optimality
-`ShortestPathResult` SHALL expose `ParentEdge(vertex)` (the edge through which a finalized vertex was reached, or
+`ShortestPathResult` SHALL expose `TryGetParentEdge(vertex, out edge)` (the edge through which a finalized vertex was reached, or
 none for the source and unreached vertices) in O(1). `ShortestPathResult.Verify(graph, weight)` SHALL check, over the
 finalized vertices F:
 - the source distance is zero;
@@ -53,7 +53,7 @@ finalized vertices. `BellmanFordResult.Verify` SHALL apply the full-run checks w
 ### Requirement: Negative-cycle witness
 When a negative cycle is reachable, `BellmanFordResult.NegativeCycle` SHALL hold the edges of one such cycle in order,
 each edge's target being the next edge's source and the last edge's target the first edge's source. Otherwise it
-SHALL be empty. `AllPairsShortestPathResult.NegativeCycle` SHALL behave the same. `Verify` SHALL check that the
+SHALL be empty. `AllPairsShortestPathResult.NegativeCycle` SHALL behave the same (Johnson's algorithm throws on a negative cycle, so its results always have an empty witness). `Verify` SHALL check that the
 edges form a cycle whose total weight is negative, and SHALL claim `Witnessed`. `NegativeCycleVertices` SHALL keep
 its 1.0.0 meaning.
 
@@ -96,8 +96,8 @@ property). On success it SHALL claim `Optimal`. The check SHALL run in O(E log V
   (claim `Optimal`). Hopcroft–Karp SHALL set `VertexCover`, and other matching algorithms SHALL leave it null.
 - `GraphColoringResult.Verify` SHALL check that adjacent vertices have different colors (claim `Feasible`).
 - `ConnectedComponentsResult.Verify(graph, kind)`, with `kind` weak or strong, SHALL check that the components partition the vertices, that each one is
-  connected, and that no edge joins two of them (claim `Optimal`). For strong components it SHALL check mutual
-  reachability within each component, and that the condensation is acyclic.
+  connected, and, for weak components, that no edge joins two of them (claim `Optimal`). For strong components it SHALL
+  check mutual reachability within each component, and that the condensation is acyclic.
 - `IsomorphismResult.Verify` SHALL check, when `IsIsomorphic` is true, that `Mapping` is a bijection that preserves
   edges in both directions (claim `Witnessed`). When `IsIsomorphic` is false it SHALL return claim `Unverifiable`, `IsValid` false and one violation of
   kind `NoCertificate` stating that no short certificate exists for "not isomorphic", so that an unproved answer

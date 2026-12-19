@@ -133,11 +133,11 @@ public sealed class ShortestPathResult<TVertex, TEdge, TCost>
     /// <exception cref="ArgumentNullException"><paramref name="graph"/> or <paramref name="weight"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="graph"/> does not contain a vertex of this result.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is negative or not finite.</exception>
-    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, double tolerance = 1e-9) =>
+    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, double tolerance = CostTolerance.Default) =>
         ShortestPathChecker.Check(this, CheckGraph<TVertex, TEdge>.Of(graph), weight, tolerance, allowEarlyStop: true);
 
     /// <inheritdoc cref="Verify(IReadOnlyDirectedGraph{TVertex, TEdge}, Func{TEdge, TCost}, double)"/>
-    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, double tolerance = 1e-9) =>
+    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Func<TEdge, TCost> weight, double tolerance = CostTolerance.Default) =>
         ShortestPathChecker.Check(this, CheckGraph<TVertex, TEdge>.Of(graph), weight, tolerance, allowEarlyStop: true);
 
     private bool TryGetIndex(TVertex vertex, out int id)

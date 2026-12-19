@@ -47,8 +47,8 @@ internal static class CostTolerance
 internal readonly struct CostTolerance<TCost>(double tolerance)
     where TCost : INumber<TCost>
 {
-    private static readonly bool IsFloatingPoint = typeof(TCost).GetInterfaces().Any(type =>
-        type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IFloatingPointIeee754<>));
+    private static readonly bool IsFloatingPoint =
+        typeof(TCost) == typeof(double) || typeof(TCost) == typeof(float) || typeof(TCost) == typeof(Half);
 
     /// <summary>Determines whether <paramref name="a"/> is at most <paramref name="b"/>.</summary>
     public bool LessOrEqual(TCost a, TCost b)

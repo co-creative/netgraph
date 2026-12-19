@@ -86,6 +86,49 @@ only result with an exact optimality certificate for a weighted matching problem
 u_i + v_j ≤ c_ij everywhere, equality on assigned pairs, and v_j = 0 for unassigned columns. The case with more rows
 is the same with rows and columns swapped. The potentials are normalised so this form holds for every result.
 
+## Implementation decisions
+
+Settled while implementing the library side; the specs are updated where they named a different shape.
+
+- **Generic verification types.** `VerificationResult<TVertex, TEdge>` and `CertificateViolation<TVertex, TEdge>`
+  carry typed vertices and edges, so a caller (or the CLI) can turn edges into edge references without casts. Their
+  constructors are internal, like every other result. `CertificateViolationKind` is an enum, and `Verify` takes an
+  optional `double tolerance` (default 1e-9, validated finite and non-negative). Assignment has no graph, so
+  `AssignmentResult.Verify` returns `VerificationResult<int, AssignmentCell>`: violations name cells
+  (`AssignmentCell(Row, Column)`) as edges, vertex lists are empty, and a whole-row or whole-column violation names
+  the line in its message.
+- **`TryGetParentEdge` instead of `ParentEdge`.** A `TEdge?` return cannot say "none" for struct edges, so the accessor
+  follows the `Try*` pattern. It returns false for the source and unreached vertices, in O(1).
+- **A\* early stops.** A\* with an informative heuristic settles vertices out of distance order, so a correct result
+  can fail the frontier check (`s→g` 10, `s→a` 1 with `h(a)` large: the edge to `a` leaves F below `d(g)`). The check
+  is not weakened; such a result reports a `Frontier` violation, and the docs say to verify a full Dijkstra run. With a
+  zero heuristic (plain point-to-point Dijkstra) the check proves the settled distances. The CLI's certificate for
+  `astar` and `bidirectional` already comes from a single-source run.
+- **Negative-cycle extraction.** Bellman–Ford continues relaxation rounds on copies of its distances and parents until
+  the parent graph has a cycle (every parent-graph cycle is negative; one appears within a round of detection), and
+  Floyd–Warshall runs the same search from a virtual source. That is O(V · E), only on the failure path, and does not
+  depend on the state of the next-hop matrix after an overflow. Johnson's algorithm still throws on a negative cycle
+  (1.0 behaviour), so its `NegativeCycle` is always empty. A floating-point cycle whose total is within the tolerance
+  of zero is not accepted as negative.
+- **All-pairs check without a cycle.** For every source s: d(s, s) = 0, every edge u→v with d(s, u) defined has
+  d(s, v) defined and at most d(s, u) + w, and every reported distance is the cost of the reported path along graph
+  edges. O(V · E + V² · L), L the longest reported path.
+- **Kahn cycle.** Every leftover vertex has an incoming edge from another leftover vertex; walking those backwards from
+  the first leftover vertex repeats a vertex, in O(V + E).
+- **Components.** A new `ComponentKind { Weak, Strong }` selects the check on directed graphs; undirected graphs have a
+  `Verify(graph)` overload. "No edge joins two components" applies to weak components only; strong components are
+  proved maximal by the acyclic condensation.
+- **Max flow.** `MaxFlowResult` gains `Source` and `Sink`. Flows pair with graph edges by position (both follow
+  insertion order), so equal parallel edges stay apart. Edges from the sink side back must carry no flow
+  (`CutNotSaturated`).
+- **Matching.** `MatchingResult<TVertex, TEdge>` has no type constraints, and adding them would break 1.0 callers, so
+  `Verify` is an extension method in `MatchingExtensions`. `VertexCover` lists the cover in vertex insertion order.
+- **Assignment sign condition.** With n ≤ m the dual of "each column at most once" needs v_j ≤ 0; without it the
+  potentials prove nothing for rectangular matrices. The check therefore also requires the potentials of the larger
+  side (columns for square matrices) to be at most zero, which the Hungarian core's potentials always are.
+- **Bipartition.** Each component's first vertex in insertion order goes to `Left`; both sides list vertices in
+  insertion order. The odd cycle joins the two BFS tree paths to the nearest common ancestor.
+
 ## Risks / Trade-offs
 
 - [New public accessor (`ParentEdge`) is a permanent commitment] → keep it minimal and documented, and review it in

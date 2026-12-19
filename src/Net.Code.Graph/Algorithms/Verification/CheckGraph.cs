@@ -87,9 +87,6 @@ internal sealed class CheckGraph<TVertex, TEdge>
         return new(graph.VertexComparer, graph.Vertices, graph.Edges, isUndirected: true);
     }
 
-    /// <summary>Gets the id of <paramref name="vertex"/>.</summary>
-    public bool TryGetId(TVertex vertex, out int id) => _ids.TryGetValue(vertex, out id);
-
     /// <summary>Gets the id of a vertex that the result names.</summary>
     /// <exception cref="ArgumentException">The graph does not contain the vertex.</exception>
     public int RequireId(TVertex vertex) =>

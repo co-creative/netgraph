@@ -18,7 +18,7 @@ public sealed class VerificationResult<TVertex, TEdge>
     /// <param name="claim">What the certificate proves when it holds.</param>
     /// <param name="violations">The rules the certificate breaks; empty when it holds.</param>
     /// <exception cref="ArgumentNullException"><paramref name="violations"/> is <see langword="null"/>.</exception>
-    public VerificationResult(CertificateClaim claim, IReadOnlyList<CertificateViolation<TVertex, TEdge>> violations)
+    internal VerificationResult(CertificateClaim claim, IReadOnlyList<CertificateViolation<TVertex, TEdge>> violations)
     {
         ArgumentNullException.ThrowIfNull(violations);
 

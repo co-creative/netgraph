@@ -88,6 +88,6 @@ public sealed class MaxFlowResult<TVertex, TEdge>
     /// <exception cref="ArgumentNullException"><paramref name="graph"/> or <paramref name="capacity"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="graph"/> does not contain a vertex of this result.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is negative or not finite.</exception>
-    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, double> capacity, double tolerance = 1e-9) =>
+    public VerificationResult<TVertex, TEdge> Verify(IReadOnlyDirectedGraph<TVertex, TEdge> graph, Func<TEdge, double> capacity, double tolerance = CostTolerance.Default) =>
         FlowChecker.Check(this, CheckGraph<TVertex, TEdge>.Of(graph), capacity, tolerance);
 }
