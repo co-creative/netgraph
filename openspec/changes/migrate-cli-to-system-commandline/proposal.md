@@ -18,8 +18,8 @@ against the new parser.
 
 - Replace Cocona with System.CommandLine 3.0.0 in `src/Net.Code.Graph.Tool`. All commands, subcommands, option names,
   aliases, defaults, descriptions and positional arguments stay as they are, and so do the exit codes 0–6.
-- **Exit code 129 stays** for help and for an unknown command or option, so scripts written against 1.0 behave the
-  same. `GRAPH_CLI.md` drops the sentence that the code comes from Cocona.
+- **Exit code 129 stays** for help and for an unknown option, and an unknown command or a missing or invalid value
+  keeps exit code 1, so scripts written against 1.0 behave the same. `GRAPH_CLI.md` drops the sentence that the code comes from Cocona.
 - **One command tree as data:** a `GraphCommandLine` class builds the `RootCommand` and exposes the tree. Tests, schema
   generation, the catalogue checks and the MCP tool list read it, instead of each keeping its own list of commands.
 - **Cancellation:** Ctrl+C cancels the action's token, which replaces Cocona's `ICoconaAppContextAccessor`.
@@ -27,8 +27,9 @@ against the new parser.
 - **Shell completion and response files** come with the parser. `GRAPH_CLI.md` documents `dotnet-suggest` setup and
   `@args.rsp`.
 
-**Public library API:** unchanged. **CLI surface:** unchanged, apart from help text layout and added completion
-support. **Non-breaking.** **QuikGraph divergence:** none.
+**Public library API:** unchanged. **CLI surface:** unchanged, apart from help text layout, added completion support
+and the command-line mistakes that are now errors (listed under "Divergences from 1.0.0" in `design.md`).
+**Non-breaking** for every invocation that 1.0.0 read as written. **QuikGraph divergence:** none.
 
 **Non-goals:** renaming or regrouping commands; new options (they come with the later changes); native AOT
 publishing of the tool (possible after this, measured first).

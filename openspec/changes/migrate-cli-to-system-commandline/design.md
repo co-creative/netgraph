@@ -45,8 +45,9 @@ is reasonable for a 2.0, but not for a minor version.
 
 ### Cancellation via the action token
 `SetAction(async (parseResult, token) => …)` receives a token that the parser cancels on SIGINT and SIGTERM.
-`RunAsync` links it with the caller's token, which replaces the `view`-only special case and gives every command
-Ctrl+C.
+`RunAsync` passes the caller's token to `InvokeAsync`, which links the two. This replaces the `view`-only special
+case: every command whose `CommandRuntime` method takes a token (`view`, `render`, `k-shortest-paths`, `cliques`,
+`tour`, `bisection`) gets the linked token. The tests cancel the caller's token; the signal path is the parser's own.
 
 ### Invariant culture stays
 `RunAsync` keeps setting `CultureInfo.CurrentCulture` to invariant for the duration of the call, so `--damping 0.85`
@@ -69,6 +70,9 @@ silently.
 - `--flag false` sets the flag to false. 1.0.0 set it to true and ignored the word `false`. `--flag=false` was and is
   false.
 - Error messages, help layout and `--version` output (now the version alone) follow System.CommandLine.
+
+A word that starts with `@` is read as a response file only when that file exists, so a value such as
+`--graph-name @G` stays a value, as in 1.0.0.
 - [System.CommandLine 3.0 API changes in later versions] → pinned version, and the same pin as netpdf.
 
 ## Migration Plan

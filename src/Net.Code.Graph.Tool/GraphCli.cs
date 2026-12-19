@@ -16,6 +16,12 @@ namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
 {
+    /// <summary>
+    /// Reads <c>@file</c> as a response file only when the file exists, so that a value such as <c>--graph-name @G</c>
+    /// stays a value, as it was in 1.0.0.
+    /// </summary>
+    private static readonly ParserConfiguration ParserConfiguration = CreateParserConfiguration();
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -47,7 +53,26 @@ internal static partial class GraphCli
         using var output = new ConsoleLineWriter(toolConsole.WriteLine);
         using var error = new ConsoleLineWriter(toolConsole.WriteErrorLine);
         var configuration = new InvocationConfiguration { Output = output, Error = error };
-        return await InvokeAsync(root.Parse(args), configuration, cancellationToken).ConfigureAwait(false);
+        return await InvokeAsync(root.Parse(args, ParserConfiguration), configuration, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static ParserConfiguration CreateParserConfiguration()
+    {
+        var readResponseFile = new ParserConfiguration().ResponseFileTokenReplacer!;
+        return new ParserConfiguration
+        {
+            ResponseFileTokenReplacer = (string token, out IReadOnlyList<string>? replacement, out string? error) =>
+            {
+                if (File.Exists(token))
+                {
+                    return readResponseFile(token, out replacement, out error);
+                }
+
+                replacement = null;
+                error = null;
+                return false;
+            },
+        };
     }
 
     /// <summary>

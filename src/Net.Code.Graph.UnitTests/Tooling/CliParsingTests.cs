@@ -49,6 +49,15 @@ public sealed class CliParsingTests
         Assert.Equal(typed.OutputLines, fromFile.OutputLines);
     }
 
+    [Fact]
+    public async Task Value_starting_with_an_at_sign_is_kept_when_no_such_file_exists()
+    {
+        var (exitCode, console) = await RunAsync("generate", "path", "--vertices", "2", "--graph-name", "@G");
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains("@G", console.OutputText, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("--reverse", "reverse: true")]
     [InlineData("--reverse=true", "reverse: true")]

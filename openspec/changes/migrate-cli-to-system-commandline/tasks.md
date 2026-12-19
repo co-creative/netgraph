@@ -9,7 +9,7 @@
 
 - [x] 2.1 `GraphCommandLine` with one builder per group, `System.CommandLine` 3.0.0, Cocona removed; `CliSurfaceTests`
   now reads the new tree and matches the snapshot; all existing CLI tests green
-- [x] 2.2 Exit code mapping for parse errors and help (129), and action tokens linked with the caller's token;
+- [x] 2.2 Exit code mapping for help and unknown options (129) and other parse errors (1), and action tokens linked with the caller's token;
   `CliCompatibilityTests` green
 - [x] 2.3 Tests: response file and boolean, repeated and `--`-separated options (`CliParsingTests`)
 

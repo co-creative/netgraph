@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-The `graph` tool now parses its command line with System.CommandLine, Microsoft's command-line library, instead of Cocona. Every command, option, default and exit code stays as it was, including 129 for help and for an unknown option. The tool gains shell completion through `dotnet-suggest` and response files, so `graph @args.rsp` runs the command line stored in `args.rsp` ([The graph tool](GRAPH_CLI.md#response-files)). Ctrl+C now stops every command, not only `graph view --live`.
+The `graph` tool now parses its command line with System.CommandLine, Microsoft's command-line library, instead of Cocona. Every command, option, default and exit code stays as it was, including 129 for help and for an unknown option. The tool gains shell completion through `dotnet-suggest` and response files, so `graph @args.rsp` runs the command line stored in `args.rsp` ([The graph tool](GRAPH_CLI.md#response-files)).
 
 A few mistakes on the command line that 1.0.0 accepted silently are now errors or read as written. A word that no command or option takes, such as `extra` in `graph run topological-sort --input deps.dot extra`, stops the tool with exit code 1, where 1.0.0 ignored it. `--json false` and other flags followed by `false` now turn the flag off, where 1.0.0 turned it on and ignored the word. Error messages and the layout of the help follow System.CommandLine, and `graph --version` prints the version alone.
 

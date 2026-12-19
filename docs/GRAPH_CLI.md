@@ -174,7 +174,7 @@ run topological-sort --input dependency-dag.dot --json
 graph @args.rsp
 ```
 
-The tool reads `graph @args.rsp` exactly as the command typed in full. Words after the file name are added to it, so `graph @args.rsp --json` works too.
+The tool reads `graph @args.rsp` exactly as the command typed in full. Words after the file name are added to it, so `graph @args.rsp --json` works too. A word that starts with `@` but names no file, such as `--graph-name @G`, stays a plain value.
 
 ## Shell completion
 
@@ -194,4 +194,4 @@ dotnet-suggest register --command-path "$HOME\.dotnet\tools\graph.exe"
 dotnet-suggest register --command-path "$HOME/.dotnet/tools/graph"
 ```
 
-After a new shell starts, `graph run sh` followed by Tab completes to `graph run shortest-path`.
+After a new shell starts, `graph run topo` followed by Tab completes to `graph run topological-sort`.
