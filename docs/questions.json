@@ -603,19 +603,19 @@
       "appliesTo": "both",
       "candidates": [
         {
-          "algorithm": "leiden",
-          "command": "run communities",
-          "arguments": [
-            "--algorithm",
-            "leiden"
-          ]
-        },
-        {
           "algorithm": "louvain",
           "command": "run communities",
           "arguments": [
             "--algorithm",
             "louvain"
+          ]
+        },
+        {
+          "algorithm": "leiden",
+          "command": "run communities",
+          "arguments": [
+            "--algorithm",
+            "leiden"
           ]
         },
         {

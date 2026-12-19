@@ -157,6 +157,7 @@ public sealed class GraphPlaygroundTests
     {
         Assert.Null(Ask(WeightedDot, "order").Reason);
         Assert.Null(Ask(WeightedDot, "rank").Reason);
+        Assert.Null(Ask(WeightedDot, "weak").Reason);
     }
 
     [Fact]
@@ -322,9 +323,9 @@ public sealed class GraphPlaygroundTests
 
         Assert.Equal("2 communities, modularity 0.357: {a, b, c} {d, e, f}", result.Answer);
         Assert.Equal("communities", result.View);
-        Assert.Contains("graph.Leiden()", result.CSharp, StringComparison.Ordinal);
-        Assert.Equal("graph run communities --input graph.dot --algorithm leiden", result.Cli);
-        Assert.StartsWith("Leiden: ", result.Reason, StringComparison.Ordinal);
+        Assert.Contains("graph.Louvain()", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("graph run communities --input graph.dot", result.Cli);
+        Assert.StartsWith("Louvain: ", result.Reason, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -334,8 +335,8 @@ public sealed class GraphPlaygroundTests
 
         Assert.StartsWith("2 communities", result.Answer, StringComparison.Ordinal);
         Assert.EndsWith("{a, b} {c, d}", result.Answer, StringComparison.Ordinal);
-        Assert.Contains("graph.Leiden(link => link.Weight)", result.CSharp, StringComparison.Ordinal);
-        Assert.Equal("graph run communities --input graph.dot --algorithm leiden --weight-key weight", result.Cli);
+        Assert.Contains("graph.Louvain(link => link.Weight)", result.CSharp, StringComparison.Ordinal);
+        Assert.Equal("graph run communities --input graph.dot --weight-key weight", result.Cli);
     }
 
     [Fact]

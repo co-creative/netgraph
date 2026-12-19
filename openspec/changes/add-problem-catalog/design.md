@@ -84,14 +84,23 @@ test reads these keys, which is more robust than matching course links.
   that is only named like a sample gets no link.
 - **Applicability.** A question that applies to directed graphs is an algorithm error (exit code 4) on an undirected
   graph, before anything runs, with a hint naming `graph questions <key>`.
-- **Communities.** The rule chooses Leiden, which refines Louvain's communities so each is connected; label
-  propagation is rejected because it does not maximize modularity and depends on the seed.
+- **Rules beyond the five in the spec.** `components` chooses weak components (strong ones are the `cycles`
+  question), `reachability` breadth-first search (depth-first order is its own question), `critical-points` cut
+  vertices, with `bridges` rejected as the same question for links (so `solve critical-points` returns the cut
+  vertices only, although the question is titled for both), and `communities` Louvain, the default of
+  `run communities` and the method the graph view colors by, so the playground's answer and its view agree; Leiden is
+  rejected with the advice to ask for it when a community must be connected, and label propagation because it does
+  not maximize modularity and depends on the seed. Leiden was considered as the choice and dropped for that reason.
+- **What a reason cites.** Where the choice depends on the graph, the deciding reason cites a measured fact. For a
+  question with one candidate, or a fixed choice, the reasons state the rule (and, for a directed-only question, that
+  the graph is directed).
 
 - **Playground follows the advisor.** Questions with several candidates run what the advisor chooses, and the line
   under the answer names it with the first reason: a shortest path uses Bellman–Ford when a weight is negative (it
   used to report Dijkstra's error), matching uses Hopcroft–Karp on a bipartite graph, the spanning tree uses Prim on a
-  dense graph, and communities use Leiden instead of Louvain. A shortest path that counts steps has no weights to
-  decide on and shows no reason line, nor do questions with one candidate. On an undirected graph a negative edge is a
+  dense graph. A shortest path that counts steps has no weights to decide on and shows no reason line, nor do
+  questions with one candidate, nor cut vertices and bridges, which the playground answers together. The spanning
+  tree's command-line tab still points to `graph view`, whose tree view draws its own tree. On an undirected graph a negative edge is a
   negative cycle, which the answer says instead of running anything. The question list takes keys, titles, inputs and
   the directed-only flag from the catalogue; the graph view of each answer stays in the playground.
 

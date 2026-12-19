@@ -129,6 +129,24 @@ public sealed partial class DocumentationSnippetTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    /// <summary>Graphs on which the playground's advisor chooses an algorithm that no sample leads it to.</summary>
+    [Theory]
+    [InlineData("path", "digraph G { A -> B [weight=2]; B -> C [weight=-1]; }")]
+    [InlineData("path", "digraph G { A -> B [weight=1]; B -> A [weight=-2]; B -> C [weight=1]; }")]
+    [InlineData("tree", "graph G { A -- B [weight=1]; A -- C [weight=2]; B -- C [weight=3]; A -- B [weight=4]; B -- C [weight=1]; A -- C [weight=1]; }")]
+    [InlineData("matching", "graph G { U1 -- V1; U1 -- V2; U2 -- V1; }")]
+    public void The_programs_of_the_advisors_other_choices_compile_and_run(string key, string text)
+    {
+        var graph = PlaygroundApp::Net.Code.Graph.Playground.GraphPlayground.Load(text);
+        var analysis = PlaygroundApp::Net.Code.Graph.Playground.Analyses.Find(key)!;
+
+        var code = PlaygroundApp::Net.Code.Graph.Playground.Analyses.Run(analysis, graph, null, null).CSharp;
+
+        var (image, errors) = Compile(code);
+        Assert.Empty(errors);
+        Assert.NotEqual([""], Run(image!));
+    }
+
     /// <summary>Compiles a complete program with the library and the implicit usings of a console project.</summary>
     internal static (byte[]? Image, IReadOnlyList<Diagnostic> Errors) Compile(string code)
     {

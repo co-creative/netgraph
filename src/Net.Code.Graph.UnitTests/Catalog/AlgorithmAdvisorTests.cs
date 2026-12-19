@@ -151,7 +151,7 @@ public sealed class AlgorithmAdvisorTests
     [Theory]
     [InlineData("reachability", "breadth-first", "depth-first")]
     [InlineData("critical-points", "cut-vertices", "bridges")]
-    [InlineData("communities", "leiden", "louvain")]
+    [InlineData("communities", "louvain", "leiden")]
     public void Fixed_rules_choose_one_candidate_and_reject_the_others(string key, string chosen, string rejected)
     {
         var advice = Advise(key, "graph { A -- B; }");

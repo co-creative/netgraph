@@ -216,7 +216,7 @@ The rules choose between candidates by facts alone, so the same graph always get
 | `components` | Weak components, which ignore the edge directions; strong components are the `cycles` question. |
 | `reachability` | Breadth-first search; depth-first order is the `depth-first-order` question. |
 | `critical-points` | Cut vertices; `graph run bridges` lists the critical links. |
-| `communities` | Leiden, which refines each community so that it is connected. |
+| `communities` | Louvain, the method of `graph run communities` and of the graph view; `--algorithm leiden` on `graph run communities` refines each community so that it is connected. |
 
 Every other question has one command, which `graph questions <key>` names.
 

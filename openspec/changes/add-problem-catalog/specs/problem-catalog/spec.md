@@ -3,8 +3,9 @@
 ### Requirement: Catalogue file
 `docs/questions.json` SHALL hold a `version` number and a `questions` array. Each question SHALL have a unique
 kebab-case `key`, a `title`, `problems` (one or more plain-language problem statements), `inputs` (each with
-`name`, `kind` vertex|attribute|number|seed, `required`, and an optional `default`), `appliesTo` (directed,
-undirected or both), `candidates` (the `graph run` commands that can answer it), `docs` (relative links to the
+`name`, `kind` vertex|attribute|number|seed, `required`, and an optional `default`, written as the text the option
+takes), `appliesTo` (directed, undirected or both), `candidates` (the `graph run` commands that can answer it, each
+with the `algorithm` name, the `command` words and the fixed `arguments` that select the algorithm), `docs` (relative links to the
 course chapter and library page), and an optional `playgroundAsk`. The file SHALL be published on the site at
 `/questions.json`.
 

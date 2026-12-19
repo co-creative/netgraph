@@ -100,12 +100,11 @@ internal static class Analyses
         ["bidirectional"] = "Bidirectional search",
         ["breadth-first"] = "Breadth-first search",
         ["weak-components"] = "Weak components",
-        ["cut-vertices"] = "Cut vertices",
         ["kruskal"] = "Kruskal",
         ["prim"] = "Prim",
         ["hopcroft-karp"] = "Hopcroft–Karp",
         ["greedy-maximal"] = "Greedy maximal matching",
-        ["leiden"] = "Leiden",
+        ["louvain"] = "Louvain",
     };
 
     /// <summary>Gets every analysis, in the order the playground lists them, named as the catalogue names its question.</summary>
@@ -202,12 +201,13 @@ internal static class Analyses
 
     /// <summary>
     /// The advisor's choice for a question with several algorithms, as <c>graph solve</c> makes it; <see langword="null"/>
-    /// for a question with one, and for a shortest path that counts steps, which has no weights to decide on.
+    /// for a question with one, for a shortest path that counts steps, which has no weights to decide on, and for cut
+    /// vertices and bridges, which the playground answers both.
     /// </summary>
     private static Advice? Advise(Analysis analysis, Context context)
     {
         var question = QuestionCatalog.Default.FindByPlaygroundAsk(analysis.Key)!;
-        if (question.Candidates.Count < 2 || (analysis.Key == "path" && context.WeightKey is null))
+        if (question.Candidates.Count < 2 || analysis.Key == "weak" || (analysis.Key == "path" && context.WeightKey is null))
         {
             return null;
         }
@@ -517,21 +517,21 @@ internal static class Analyses
 
     private static (string, string, string, AnalysisVerdict?) Communities(Context context)
     {
-        var communities = context.Undirected.Leiden(context.UndirectedWeight);
+        var communities = context.Undirected.Louvain(context.UndirectedWeight);
         var groups = context.InReadingOrder(communities.Communities).Select(Set);
         var modularity = communities.Modularity.ToString("0.000", CultureInfo.InvariantCulture);
         var answer = $"{Count(communities.Count, "community", "communities")}, modularity {modularity}: {string.Join(" ", groups)}";
         var weight = context.WeightKey is null ? string.Empty : "link => link.Weight";
         var code = context.Code(CodeShape.Undirected, $$"""
-            var communities = graph.Leiden({{weight}});
+            var communities = graph.Louvain({{weight}});
             Console.WriteLine($"Modularity {communities.Modularity:0.000}");
             foreach (var community in communities.Communities)
             {
                 Console.WriteLine(string.Join(", ", community));
             }
             """);
-        var weightOption = context.WeightKey is null ? string.Empty : $" --weight-key {Quote(context.WeightKey)}";
-        return (answer, code, context.Cli("run communities", "--algorithm leiden" + weightOption), null);
+        var weightOption = context.WeightKey is null ? string.Empty : $"--weight-key {Quote(context.WeightKey)}";
+        return (answer, code, context.Cli("run communities", weightOption), null);
     }
 
     private static string Set(IReadOnlyList<string> vertices) => "{" + string.Join(", ", vertices) + "}";

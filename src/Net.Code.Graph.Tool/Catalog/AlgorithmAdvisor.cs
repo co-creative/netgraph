@@ -61,8 +61,8 @@ internal static class AlgorithmAdvisor
                 rule.Reject("bridges", "Bridges answer the same question for links instead of sites; run it as well when links can fail.");
                 break;
             case "communities":
-                rule.Choose("leiden", "Leiden refines the communities it finds so that each one is connected.");
-                rule.Reject("louvain", "Louvain can return a community that is not connected; Leiden repairs that.");
+                rule.Choose("louvain", "Louvain maximizes modularity, and it is the method of 'graph run communities' and of the graph view's Communities view, so their answers agree.");
+                rule.Reject("leiden", "Leiden refines each community so that it is connected; ask for it with 'graph run communities --algorithm leiden' when a community must not fall apart.");
                 rule.Reject("label-propagation", "Label propagation does not maximize modularity, and its result depends on the seed.");
                 break;
             default:

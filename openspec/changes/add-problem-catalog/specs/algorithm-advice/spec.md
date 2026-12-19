@@ -13,8 +13,9 @@ reported; a fact that no rule asked for is left out of `facts`.
 
 ### Requirement: Deterministic selection with reasons
 Selection SHALL be a fixed, documented rule table per question. The same facts SHALL always give the same choice. The
-result SHALL name the chosen algorithm, the `reasons` (each a sentence that cites a fact), and every rejected
-candidate with the reason it was rejected. The initial rules SHALL include:
+result SHALL name the chosen algorithm, the `reasons` (sentences; where the choice depends on the graph, the deciding
+reason cites a measured fact, and otherwise the reasons state the rule), and every rejected candidate with the reason
+it was rejected. The initial rules SHALL include:
 - shortest path: Bellman–Ford when there are negative weights, A* when a heuristic attribute is present and the
   weights are non-negative, otherwise Dijkstra;
 - matching: Hopcroft–Karp when the graph is bipartite; otherwise the greedy maximal matching, with a reason stating
