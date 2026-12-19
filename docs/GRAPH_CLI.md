@@ -204,7 +204,7 @@ graph import dotnet Net.Code.Graph.slnx --to edge-list --vertices-output project
 | `--vertices-output` | With `--to edge-list`, also write the vertex table with the project attributes. |
 | `--json` | Write one JSON object with the `format` and `text` of the graph, `vertexCount`, `edgeCount`, `projectCount`, `packageCount`, `outputPath` and `warnings`. |
 
-A project vertex is named by its file name without extension, or by its path relative to the solution where two projects share a file name. It has the attributes `kind` (`project`), `path`, `targetFrameworks`, `outputType`, `isPackable` and `isTest`. A package vertex is named by its package id and has `kind` (`package`) and `version`. Every edge has a `kind`, `project` or `package`, and an edge to a package also has the `version`. This library's own solution gives the edge list that is also the sample [project-references.csv](graph-theory/dot/project-references.csv); the warning that the edge list leaves out the project attributes goes to standard error:
+A project vertex is named by its file name without extension, or by its path relative to the solution where two projects share a file name. It has the attributes `kind` (`project`), `path`, `targetFrameworks`, `outputType`, `isPackable` and `isTest`, except those the import can't work out, which are left out, as the table below explains. A package vertex is named by its package id and has `kind` (`package`) and `version`. Every edge has a `kind`, `project` or `package`, and an edge to a package also has the `version`. This library's own solution gives the edge list that is also the sample [project-references.csv](graph-theory/dot/project-references.csv); the warning that the edge list leaves out the project attributes goes to standard error:
 
 ```bash
 graph import dotnet Net.Code.Graph.slnx --to edge-list
@@ -232,7 +232,7 @@ Net.Code.Graph.Visualization,Net.Code.Graph,project
 
 ### What the import reads
 
-The import reads the files as Extensible Markup Language (XML) and does not run MSBuild, so it needs no .NET SDK and no package restore, and it works on a solution that doesn't build. The price is that it sees what the files say, not what MSBuild would compute from them. Whatever it can't work out, it reports as a warning, on standard error or in `warnings` with `--json`, and it never guesses. The table lists what is and isn't evaluated.
+The import reads the files as Extensible Markup Language (XML). It runs no MSBuild evaluation and no package restore, so it is fast and works on a solution that doesn't build. The price is that it sees what the files say, not what MSBuild would compute from them. Whatever it can't work out, it reports as a warning, on standard error or in `warnings` with `--json`, and it never guesses. The table lists what is and isn't evaluated.
 
 | Part of the build | How the import handles it |
 |---|---|
@@ -241,7 +241,7 @@ The import reads the files as Extensible Markup Language (XML) and does not run 
 | Conditions on items | Not evaluated. A `ProjectReference` or `PackageReference` with a `Condition` is included, with a warning that quotes the condition, because leaving it out could hide a dependency. |
 | Properties | `$(Name)` is expanded with the properties of the nearest `Directory.Build.props` and of the project, and with `MSBuildThisFileDirectory`, `MSBuildProjectDirectory` and `MSBuildProjectName`. A value that needs any other property is left out, with a warning. |
 | Conditional properties | `TargetFramework`, `OutputType` and `IsPackable` set only under a condition are left out, with a warning; a conditional `TargetFrameworks` is left out too. Other conditional properties don't affect the graph and are not reported. |
-| SDK defaults | Without `OutputType` or `IsPackable`, a project of `Microsoft.NET.Sdk` or `Microsoft.NET.Sdk.Razor` is a packable library, and one of `Microsoft.NET.Sdk.Web`, `Microsoft.NET.Sdk.BlazorWebAssembly` or `Microsoft.NET.Sdk.Worker` an executable. For any other SDK the attribute is left out. A project that sets `IsTestProject` or references `Microsoft.NET.Test.Sdk` is a test project and not packable. |
+| SDK defaults | Without `OutputType` or `IsPackable`, a project of `Microsoft.NET.Sdk` or `Microsoft.NET.Sdk.Razor` is a packable library, and one of `Microsoft.NET.Sdk.Web`, `Microsoft.NET.Sdk.BlazorWebAssembly` or `Microsoft.NET.Sdk.Worker` an executable whose `isPackable` is left out. For any other SDK both attributes are left out. A project that sets `IsTestProject` or references `Microsoft.NET.Test.Sdk` is a test project and not packable. |
 | Package versions | With `--packages`: the item's `Version` or `VersionOverride`, else the central version from the nearest `Directory.Packages.props`, else `unknown`. |
 | Imports and targets | `<Import>` elements are not read and are reported, except an import of `Directory.Packages.props`, which the import finds on its own. `.targets` files and properties that tasks compute are not evaluated. |
 | Transitive packages | Not listed: only the packages a project references itself, since NuGet restore does not run. |
@@ -369,7 +369,7 @@ echo "digraph { a -> b }" | graph run topological-sort --input - --json
 | 6 | An external program failed. |
 | 129 | Help was shown, or the command line has an unknown option. |
 
-Typed without a command, `graph`, `graph run` and `graph generate` list their commands and exit with 0.
+Typed without a command, `graph`, `graph run`, `graph generate` and `graph import` list their commands and exit with 0.
 
 ## Response files
 
