@@ -1,3 +1,4 @@
+// Undirected, bipartite: two partitions U and V, marked by the partition attribute. Bipartite graphs and two-coloring.
 graph BipartiteExample {
   graph [label="Bipartite graph with two partitions"];
 

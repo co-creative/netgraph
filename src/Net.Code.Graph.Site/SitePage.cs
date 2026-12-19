@@ -14,8 +14,14 @@ internal sealed class SitePage
     /// <summary>Gets the path of the generated file relative to the site root, such as <c>graph-theory/index.html</c>.</summary>
     public required string Output { get; init; }
 
+    /// <summary>Gets the Markdown source, with <c>\n</c> line endings.</summary>
+    public required string Markdown { get; init; }
+
     /// <summary>Gets the parsed Markdown.</summary>
     public required MarkdownDocument Document { get; init; }
+
+    /// <summary>Gets the links of the Markdown source, resolved against the site, in source order.</summary>
+    public List<PageLink> Links { get; } = [];
 
     /// <summary>Gets the values of the front matter block, if any.</summary>
     public required IReadOnlyDictionary<string, string> FrontMatter { get; init; }

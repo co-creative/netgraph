@@ -185,6 +185,7 @@ public sealed class GraphReaderWriterTests
     [InlineData(null, "  <graphml/>", GraphFormat.GraphMl)]
     [InlineData(null, "graph [ node [ id 1 ] ]", GraphFormat.Gml)]
     [InlineData(null, "strict digraph { a -> b }", GraphFormat.Dot)]
+    [InlineData(null, "// Roads.\n/* Two towns. */\ngraph { a -- b }", GraphFormat.Dot)]
     public void DetectFormat_uses_the_extension_then_the_text(string? fileName, string text, GraphFormat expected) =>
         Assert.Equal(expected, GraphReader.DetectFormat(text, fileName));
 

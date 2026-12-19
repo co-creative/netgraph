@@ -1,3 +1,4 @@
+// Directed, weighted: flights between airports with their distance in kilometres. Modeling a graph, shortest paths.
 digraph Flights {
   graph [label="Flights and their distance in kilometres"];
 

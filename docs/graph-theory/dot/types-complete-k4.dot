@@ -1,3 +1,4 @@
+// Undirected: the complete graph K4, every pair of four vertices joined. Graph types and representations.
 graph CompleteK4 {
   graph [label="Complete graph K4"];
 

@@ -1,3 +1,4 @@
+// Undirected, bipartite: U vertices that may be paired with V vertices. Maximum matching.
 graph MatchingBipartite {
   graph [label="Bipartite matching playground"];
 

@@ -17,15 +17,17 @@ internal sealed record SiteBuildResult(int PageCount, int ViewCount, IReadOnlyLi
 
 /// <summary>
 /// Builds the documentation website from the Markdown in the docs folder: one HTML page per Markdown file with the
-/// site layout, navigation and search, live graph views for <c>dot live</c> blocks, and the docs folder's other files
-/// copied as they are. Every link is checked; a broken one is a build error.
+/// site layout, navigation and search, live graph views for <c>dot live</c> blocks, the docs folder's other files
+/// copied as they are, and the Markdown sources with <c>llms.txt</c> and <c>llms-full.txt</c> for agents. Every link
+/// is checked; a broken one is a build error.
 /// </summary>
 internal static partial class SiteBuilder
 {
     /// <summary>The file in the docs folder that describes the site.</summary>
     public const string ConfigFileName = "site.json";
 
-    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
+    /// <summary>The Markdown dialect of the docs folder.</summary>
+    internal static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .UseYamlFrontMatter()
         .UsePipeTables()
         .UseAutoIdentifiers(AutoIdentifierOptions.GitHub)
@@ -54,7 +56,7 @@ internal static partial class SiteBuilder
         var samples = LoadSamples(docs, config);
         foreach (var page in pages.Values)
         {
-            RewriteLinks(page, pages, config, docs, repository, samples, errors);
+            ResolveLinks(page, pages, config, docs, repository, samples, errors);
         }
 
         Clean(output, keep);
@@ -79,6 +81,13 @@ internal static partial class SiteBuilder
             Write(Path.Combine(output, "assets", file), ThemeFile(file));
         }
 
+        foreach (var page in pages.Values)
+        {
+            Write(Path.Combine(output, page.Source), LlmsTxtWriter.MarkdownCopy(page));
+        }
+
+        Write(Path.Combine(output, "llms.txt"), LlmsTxtWriter.Index(navigation, samples));
+        Write(Path.Combine(output, "llms-full.txt"), LlmsTxtWriter.Full(navigation));
         Write(Path.Combine(output, "search.json"), SearchIndex(pages.Values, navigation));
         Write(Path.Combine(output, "404.html"), layout.RenderNotFound());
         Write(Path.Combine(output, ".nojekyll"), string.Empty);
@@ -109,32 +118,43 @@ internal static partial class SiteBuilder
         var pages = new Dictionary<string, SitePage>(StringComparer.Ordinal);
         foreach (var source in sources)
         {
-            var markdown = File.ReadAllText(Path.Combine(docs, source));
-            var document = Markdown.Parse(markdown, Pipeline);
-            var frontMatter = ReadFrontMatter(document, markdown);
-            var headings = document.Descendants<HeadingBlock>()
-                .Select(heading => new PageHeading(heading.Level, heading.GetAttributes().Id ?? string.Empty, InlineText(heading.Inline)))
-                .ToList();
-            var title = frontMatter.TryGetValue("title", out var t) ? t
-                : headings.FirstOrDefault(heading => heading.Level == 1)?.Text ?? Path.GetFileNameWithoutExtension(source);
-            if (headings.Count(heading => heading.Level == 1) > 1)
-            {
-                errors.Add($"{source}: has more than one level-one heading.");
-            }
-
-            pages[source] = new SitePage
-            {
-                Source = source,
-                Output = OutputOf(source, set),
-                Document = document,
-                FrontMatter = frontMatter,
-                Title = title,
-                Headings = headings,
-                Text = PlainText(markdown),
-            };
+            pages[source] = LoadPage(source, File.ReadAllText(Path.Combine(docs, source)), set, errors);
         }
 
         return pages;
+    }
+
+    /// <summary>Parses one Markdown page.</summary>
+    /// <param name="source">The docs-relative path of the page.</param>
+    /// <param name="markdown">The Markdown text.</param>
+    /// <param name="sources">Every page path, to tell where the page is published.</param>
+    /// <param name="errors">Receives the problems found.</param>
+    public static SitePage LoadPage(string source, string markdown, ISet<string> sources, List<string> errors)
+    {
+        markdown = markdown.ReplaceLineEndings("\n");
+        var document = Markdown.Parse(markdown, Pipeline);
+        var frontMatter = ReadFrontMatter(document, markdown);
+        var headings = document.Descendants<HeadingBlock>()
+            .Select(heading => new PageHeading(heading.Level, heading.GetAttributes().Id ?? string.Empty, InlineText(heading.Inline)))
+            .ToList();
+        var title = frontMatter.TryGetValue("title", out var t) ? t
+            : headings.FirstOrDefault(heading => heading.Level == 1)?.Text ?? Path.GetFileNameWithoutExtension(source);
+        if (headings.Count(heading => heading.Level == 1) > 1)
+        {
+            errors.Add($"{source}: has more than one level-one heading.");
+        }
+
+        return new SitePage
+        {
+            Source = source,
+            Output = OutputOf(source, sources),
+            Markdown = markdown,
+            Document = document,
+            FrontMatter = frontMatter,
+            Title = title,
+            Headings = headings,
+            Text = PlainText(markdown),
+        };
     }
 
     private static Dictionary<string, string> LoadSamples(string docs, SiteConfig config)
@@ -170,11 +190,11 @@ internal static partial class SiteBuilder
     }
 
     /// <summary>
-    /// Turns the links of a page into links that work on the site: Markdown pages become their HTML pages, files outside
-    /// the docs folder become repository links and links to the published site become relative. Reports links to files
-    /// that do not exist.
+    /// Resolves the links of a page against the site and points them at the HTML pages: Markdown pages become their
+    /// HTML pages, files outside the docs folder and folders become repository links and links to the published site
+    /// become relative. Reports links to files that do not exist.
     /// </summary>
-    private static void RewriteLinks(
+    private static void ResolveLinks(
         SitePage page,
         IReadOnlyDictionary<string, SitePage> pages,
         SiteConfig config,
@@ -183,7 +203,6 @@ internal static partial class SiteBuilder
         IReadOnlyDictionary<string, string> samples,
         List<string> errors)
     {
-        var folder = SitePaths.FolderOf(page.Source);
         foreach (var link in page.Document.Descendants<LinkInline>())
         {
             if (string.IsNullOrEmpty(link.Url))
@@ -191,61 +210,86 @@ internal static partial class SiteBuilder
                 continue;
             }
 
-            var url = link.Url;
-            if (url.StartsWith(config.SiteUrl, StringComparison.OrdinalIgnoreCase))
-            {
-                link.Url = SitePaths.Relative(page.Output, url[config.SiteUrl.Length..]);
-                CheckPlayground(page, url[config.SiteUrl.Length..], samples, errors);
-                continue;
-            }
+            var start = link.UrlSpan.Length == link.Url.Length && string.CompareOrdinal(page.Markdown, link.UrlSpan.Start, link.Url, 0, link.Url.Length) == 0
+                ? link.UrlSpan.Start
+                : -1;
+            var resolved = Resolve(page, link.Url, start, pages, config, docs, repository, samples, errors);
+            page.Links.Add(resolved);
+            link.Url = resolved.ForHtml(page);
+        }
+    }
 
-            if (url.StartsWith('#') || url.Contains(':', StringComparison.Ordinal) || url.StartsWith('/'))
-            {
-                continue;
-            }
+    private static PageLink Resolve(
+        SitePage page,
+        string url,
+        int start,
+        IReadOnlyDictionary<string, SitePage> pages,
+        SiteConfig config,
+        string docs,
+        string repository,
+        IReadOnlyDictionary<string, string> samples,
+        List<string> errors)
+    {
+        if (url.StartsWith(config.SiteUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            CheckPlayground(page, url[config.SiteUrl.Length..], samples, errors);
+            return new PageLink(url, start, PageLinkKind.Site, url[config.SiteUrl.Length..]);
+        }
 
-            var (path, suffix) = SplitSuffix(url);
-            var resolved = SitePaths.Combine(folder, Uri.UnescapeDataString(path));
-            if (resolved is null)
-            {
-                // Above the docs folder: link to the file in the repository.
-                var inRepository = SitePaths.Combine("docs/" + folder, Uri.UnescapeDataString(path));
-                var full = inRepository is null ? null : Path.Combine(repository, inRepository);
-                if (full is null || (!File.Exists(full) && !Directory.Exists(full)))
-                {
-                    errors.Add($"{page.Source}: links to {url}, which does not exist.");
-                    continue;
-                }
+        if (url.StartsWith('#'))
+        {
+            return new PageLink(url, start, PageLinkKind.Anchor);
+        }
 
-                var kind = Directory.Exists(full) ? "tree" : "blob";
-                link.Url = $"{config.Repository}/{kind}/{config.Branch}/{inRepository!.TrimEnd('/')}{suffix}";
-                continue;
-            }
+        if (url.Contains(':', StringComparison.Ordinal) || url.StartsWith('/'))
+        {
+            return new PageLink(url, start, PageLinkKind.External);
+        }
 
-            if (pages.TryGetValue(resolved, out var target) ||
-                pages.TryGetValue(resolved.TrimEnd('/') + "/README.md", out target) ||
-                pages.TryGetValue(resolved.TrimEnd('/') + "/index.md", out target))
-            {
-                link.Url = SitePaths.Relative(page.Output, target.Url) + suffix;
-                continue;
-            }
-
-            if (resolved.StartsWith("playground/", StringComparison.Ordinal) || resolved == "playground")
-            {
-                CheckPlayground(page, resolved + suffix, samples, errors);
-                continue;
-            }
-
-            var file = Path.Combine(docs, resolved);
-            if (!File.Exists(file) && !Directory.Exists(file))
+        var folder = SitePaths.FolderOf(page.Source);
+        var (path, suffix) = SplitSuffix(url);
+        var resolved = SitePaths.Combine(folder, Uri.UnescapeDataString(path));
+        if (resolved is null)
+        {
+            // Above the docs folder: link to the file in the repository.
+            var inRepository = SitePaths.Combine("docs/" + folder, Uri.UnescapeDataString(path));
+            var full = inRepository is null ? null : Path.Combine(repository, inRepository);
+            if (full is null || (!File.Exists(full) && !Directory.Exists(full)))
             {
                 errors.Add($"{page.Source}: links to {url}, which does not exist.");
+                return new PageLink(url, start, PageLinkKind.External);
             }
-            else if (Directory.Exists(file))
-            {
-                link.Url = $"{config.Repository}/tree/{config.Branch}/docs/{resolved.TrimEnd('/')}";
-            }
+
+            var kind = Directory.Exists(full) ? "tree" : "blob";
+            return new PageLink(url, start, PageLinkKind.Repository, $"{config.Repository}/{kind}/{config.Branch}/{inRepository!.TrimEnd('/')}{suffix}");
         }
+
+        if (pages.TryGetValue(resolved, out var target) ||
+            pages.TryGetValue(resolved.TrimEnd('/') + "/README.md", out target) ||
+            pages.TryGetValue(resolved.TrimEnd('/') + "/index.md", out target))
+        {
+            return new PageLink(url, start, PageLinkKind.Page, Suffix: suffix, Page: target);
+        }
+
+        if (resolved.StartsWith("playground/", StringComparison.Ordinal) || resolved == "playground")
+        {
+            CheckPlayground(page, resolved + suffix, samples, errors);
+            return new PageLink(url, start, PageLinkKind.File, resolved, suffix);
+        }
+
+        var file = Path.Combine(docs, resolved);
+        if (Directory.Exists(file))
+        {
+            return new PageLink(url, start, PageLinkKind.Repository, $"{config.Repository}/tree/{config.Branch}/docs/{resolved.TrimEnd('/')}");
+        }
+
+        if (!File.Exists(file))
+        {
+            errors.Add($"{page.Source}: links to {url}, which does not exist.");
+            return new PageLink(url, start, PageLinkKind.External);
+        }
+
+        return new PageLink(url, start, PageLinkKind.File, resolved, suffix);
     }
 
     private static void CheckPlayground(SitePage page, string url, IReadOnlyDictionary<string, string> samples, List<string> errors)

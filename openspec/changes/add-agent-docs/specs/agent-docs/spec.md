@@ -3,11 +3,12 @@
 ### Requirement: llms.txt index
 The site builder SHALL write `llms.txt` at the site root, starting with `# <site title>`, then `> <site description>`,
 then, for each `docs/site.json` section in order, `## <section title>` followed by one line per listed page:
-`- [<page title>](<absolute URL of the page's Markdown copy>): <summary>`. The summary SHALL be the page's first
-paragraph, as plain text and truncated to 200 characters at a word boundary. Unlisted pages and external links SHALL
+`- [<page title>](<absolute URL of the page's Markdown copy>): <summary>`. The summary SHALL be the page's front
+matter `description` when it has one, else its first paragraph, as plain text and truncated to 200 characters at a
+word boundary. Unlisted pages and external links SHALL
 be left out.
 
-After the sections, `llms.txt` SHALL hold an `## Optional` section listing every file in the `sampleFolder` of
+After the sections, `llms.txt` SHALL hold an `## Optional` section listing every DOT file in the `sampleFolder` of
 `docs/site.json` with its absolute URL and a description taken from the file's leading `//` comment (or its file name
 when there is none).
 
@@ -18,7 +19,8 @@ when there is none).
 
 ### Requirement: llms-full.txt bundle
 The site builder SHALL write `llms-full.txt` holding every listed page's Markdown, in navigation order, each preceded
-by a line `# <page title>` and a line with its URL, with relative links rewritten to absolute site URLs.
+by a line `# <page title>` and a line with its URL, with relative links rewritten to absolute site URLs (links to
+pages lead to their HTML pages).
 
 #### Scenario: Links rewritten
 - **WHEN** a page links `SHORTEST_PATHS.md#dijkstra`

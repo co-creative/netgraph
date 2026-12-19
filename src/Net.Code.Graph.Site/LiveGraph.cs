@@ -158,13 +158,14 @@ internal static class LiveGraph
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Normalize(text))))[..12] + ".html";
 
     /// <summary>
-    /// The playground query for the text: <c>?sample=name</c> when it is one of the samples, else <c>?graph=…</c>.
+    /// The playground query for the text: <c>?sample=name</c> when it is one of the samples, else <c>?graph=…</c>. A
+    /// block that copies a sample without the <c>//</c> comment the sample opens with still counts as that sample.
     /// </summary>
     public static string PlaygroundQuery(string text, LiveOptions options, IReadOnlyDictionary<string, string> samples)
     {
         ArgumentNullException.ThrowIfNull(options);
         var normalized = Normalize(text);
-        var sample = samples.FirstOrDefault(pair => Normalize(pair.Value) == normalized).Key;
+        var sample = samples.FirstOrDefault(pair => Normalize(pair.Value) == normalized || WithoutLeadingComment(pair.Value) == normalized).Key;
         var parts = new List<string> { sample is null ? "graph=" + EncodeText(normalized) : "sample=" + Uri.EscapeDataString(sample) };
         if (options.PlaygroundQuestion is { } ask)
         {
@@ -198,6 +199,9 @@ internal static class LiveGraph
 
         return Convert.ToBase64String(buffer.ToArray()).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
+
+    private static string WithoutLeadingComment(string text) =>
+        Normalize(string.Join('\n', text.ReplaceLineEndings("\n").Split('\n').SkipWhile(line => line.TrimStart().StartsWith("//", StringComparison.Ordinal))));
 
     private static string Normalize(string text) => text.ReplaceLineEndings("\n").Trim() + "\n";
 }
