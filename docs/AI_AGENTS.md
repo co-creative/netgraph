@@ -2,7 +2,7 @@
 
 A coding agent can answer a graph question by calling the `graph` tool and reading its JavaScript Object Notation (JSON) output, instead of writing the algorithm. This page shows how to set that up.
 
-An agent that meets a graph question, such as the build order of a set of projects or the cheapest route between two services, tends to write a breadth-first search or a Dijkstra on the spot. That code usually works on the example and fails on the cases that matter: a cycle, a vertex that cannot be reached, two parallel edges, a negative weight. The `graph` tool and the library behind it handle those cases and are tested against them, and the tool answers in a JSON format that is versioned and documented, so the agent reads fields instead of parsing text. This page covers when to call the tool and when to write C#, the JSON contract, how an agent checks an answer with a certificate, how the tool chooses the algorithm for a question, the plain-text documentation for agents, and a skill file that teaches an agent the loop.
+An agent that meets a graph question, such as the build order of a set of projects or the cheapest route between two services, tends to write a breadth-first search or a Dijkstra on the spot. That code usually works on the example and fails on the cases that matter: a cycle, a vertex that cannot be reached, two parallel edges, a negative weight. The `graph` tool and the library behind it handle those cases and are tested against them, and the tool answers in a JSON format that is versioned and documented, so the agent reads fields instead of parsing text. This page covers when to call the tool and when to write C#, the JSON contract, how an agent checks an answer with a certificate, how the tool chooses the algorithm for a question, how a person sees a result on the graph, the plain-text documentation for agents, and a skill file that teaches an agent the loop.
 
 ## The tool or C#
 
@@ -209,13 +209,35 @@ echo 'graph { a -- b; b -- c; c -- a; c -- d }' | graph solve matching --input -
 
 The `facts` are the measurements the rule used, `choice` names the `algorithm` with its `reasons` and the `runCommand` that gives the same `result`, and `rejected` holds every other candidate with the reason it lost. The `result` is what `runCommand` prints with `--json`, and `verification` is the verdict of its certificate, or `null` when the command has no checker, so an agent reads it as in the previous section: here the claim is `feasible`, because a greedy matching obeys the rules but may not be the largest. `links` holds the pages that explain the question and, when the input is one of the site's sample graphs, a playground link that opens the same question there. `--explain-only` stops after the choice, with `result` and `verification` set to `null`, and `--no-verify` skips the check. A key that is not in the catalogue is a usage error whose hint names `graph questions`. [questions and solve](GRAPH_CLI.md#questions-and-solve) lists the rule of each question.
 
+## Showing a result on the graph
+
+A person checks an answer fastest on the graph itself, and `graph view` draws a result over the graph it was computed on: the path that was found, the cycle that blocks a build order, the cut behind a flow value or the sides of a bipartite graph. The marked vertices and edges are drawn over the dimmed graph, and when the result was checked, the legend shows the verdict: a badge such as "verified: optimal", or the violations listed and their vertices and edges drawn in red. The page is a single HTML file that works offline.
+
+`--view` on `graph solve` or on a `run` command runs the command and writes the page in one step. An agent should not open a browser that nobody asked for, so it adds `--no-open`, names the page with `--output` and gives the person the path. With `--json`, standard output keeps only the command's JSON, so the agent reads the answer as before, and the line that names the page, such as `Wrote 'C:\work\order.html'.`, goes to standard error:
+
+```bash
+graph solve order --input walks-and-cycles.dot --json --view --no-open --output order.html
+```
+
+On the walks-and-cycles sample there is no build order. The JSON on standard output is the usual `solve` answer, with `"hasCycle": true`, `cycleVertices` A to E and a verification with the claim `witnessed`, and `order.html` opens on the cycle with the badge "verified: witnessed". The page opens on the result's view, named after the `run` command, and the address `order.html#view=overlay:topological-sort` names it; `#view=structure` shows the plain graph.
+
+A result that was saved earlier works too. `graph view --overlay` reads a JSON result of `graph run` or `graph solve`, or `-` for standard input, and can be given several times, for example to compare two paths. `--highlight` marks vertices and edges by hand, written as `A`, `A->B` or `A--B`, without running anything first:
+
+```bash
+graph run shortest-path --input route-map.dot --source A --target F --verify --json > path.json
+graph view route-map.dot --overlay path.json --no-open --output path.html
+graph view route-map.dot --highlight "A->B,B->D" --no-open --output marked.html
+```
+
+Results that name parts of the graph have a view: `shortest-path`, `k-shortest-paths`, `traversal`, `topological-sort`, `components`, `cut-vertices`, `bridges`, `maximal-matching`, `coloring`, `communities`, `bipartite`, `cliques`, `vertex-cover`, `tour`, `bisection`, `eulerian`, `condensation`, `transitive-reduction`, `lowest-common-ancestor`, `random-walk`, `max-flow`, `spanning-tree` and `bipartite-matching`, and `graph solve` when it runs one of them. Results that are numbers or tables, such as `pagerank` or `all-pairs`, have none: `--view` is a usage error (exit code 1) whose message lists the commands above, and the agent drops `--view` and reports the numbers. A result that names a vertex or edge the input doesn't have is a usage error too, since it was most likely written for another file. `--output`, `--no-open` and `--live` without `--view` are usage errors as well. [Checking a result visually](VISUALIZATION.md#checking-a-result-visually) describes the page.
+
 ## Documentation as plain text
 
 The documentation site publishes every page as Markdown next to its HTML page, so `https://jhgbrt.github.io/graph/GRAPH_CLI.md` is the clean text of [The graph tool](GRAPH_CLI.md). Two files follow the `llms.txt` convention for large language model (LLM) tools: [llms.txt](https://jhgbrt.github.io/graph/llms.txt) lists every page with a one-line summary and every sample graph, and [llms-full.txt](https://jhgbrt.github.io/graph/llms-full.txt) holds all pages in one file. Point an agent at `llms.txt` and it can fetch the pages it needs. The sample graphs it lists, such as [route-map.dot](graph-theory/dot/route-map.dot), are ready-made inputs for trying a command.
 
 ## The skill file
 
-A skill is a Markdown file that an agent loads when a task matches its description. The [Net.Code.Graph skill](https://jhgbrt.github.io/graph/agent-skill/SKILL.md) teaches the loop: get the graph into a file the tool reads, choose a question from `graph questions`, answer it with `graph solve` and `--json`, check the exit code and act on the hint, check `verification`, report the answer with the fields and the reasons it rests on, and offer `graph view` so that a person can see the result. Save it as `.claude/skills/net-code-graph/SKILL.md` for Claude Code, or as `.github/skills/net-code-graph/SKILL.md` for GitHub Copilot, in the repository where the agent works.
+A skill is a Markdown file that an agent loads when a task matches its description. The [Net.Code.Graph skill](https://jhgbrt.github.io/graph/agent-skill/SKILL.md) teaches the loop: get the graph into a file the tool reads, choose a question from `graph questions`, answer it with `graph solve` and `--json`, check the exit code and act on the hint, check `verification`, report the answer with the fields and the reasons it rests on, and write a page with `--view --no-open --output` that shows the result on the graph, for the person to open. Save it as `.claude/skills/net-code-graph/SKILL.md` for Claude Code, or as `.github/skills/net-code-graph/SKILL.md` for GitHub Copilot, in the repository where the agent works.
 
 Without the skill, a short instruction in the agent's prompt or in the repository's `AGENTS.md` sets the same loop:
 
@@ -224,8 +246,8 @@ For questions about graphs (dependencies, routes, cycles, components, rankings),
 (dotnet tool install --global Net.Code.Graph.Tool) instead of writing the algorithm. Find the question's key
 with `graph questions` and answer it with `graph solve <key> --input <file> --json`, which chooses the algorithm
 and checks its result. Check the exit code and follow error.hint on failure, check that verification.valid is
-true, quote the fields and the reasons the answer rests on, and suggest
-`graph view <file>` so I can check the result. The commands are described in
+true, quote the fields and the reasons the answer rests on, and add
+`--view --no-open --output <page>.html` so I can check the result on the graph; give me the page's path. The commands are described in
 https://jhgbrt.github.io/graph/GRAPH_CLI.md.
 ```
 
