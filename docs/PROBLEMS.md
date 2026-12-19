@@ -2,6 +2,8 @@
 
 Most practical graph work comes down to a small number of recurring problems. Find yours in the table: it names the graph question behind the problem and the algorithms that answer it, then links to the course chapter that explains the idea, the library page that documents the call, and, where the playground has the question, a link that opens it there with the question already asked.
 
+Where the `graph` tool answers the question, the row starts with its key as a command, such as `graph solve shortest-path`. Run it with `--input` and the question's inputs, and the tool measures the facts about your graph that decide the algorithm, chooses it, says why and runs it, as [questions and solve](GRAPH_CLI.md#questions-and-solve) describes. The same questions are published as data in [questions.json](questions.json).
+
 | Problem | Graph question and algorithms | Read and try |
 |---|---|---|
 | The cheapest route between two places | `graph solve shortest-path`. A shortest path in a weighted graph. Dijkstra; A* with a distance estimate; Bellman-Ford when some costs are negative. | [Course](graph-theory/shortest-paths.md) · [Library](SHORTEST_PATHS.md) · [Playground](https://jhgbrt.github.io/graph/playground/?sample=route-map&from=A&to=F) |

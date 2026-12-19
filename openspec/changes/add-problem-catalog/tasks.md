@@ -20,6 +20,6 @@
 
 ## 4. Docs and finish
 
-- [ ] 4.1 `GRAPH_CLI.md` (`questions`, `solve`, rule tables), `PROBLEMS.md` intro and question keys, a test that the built
+- [x] 4.1 `GRAPH_CLI.md` (`questions`, `solve`, rule tables), `PROBLEMS.md` intro and question keys, a test that the built
   site contains `questions.json`, `docs/ROADMAP.md` drops the catalogue and `solve` sentences, `dev/ARCHITECTURE.md` (linked sources), release notes
-- [ ] 4.2 `dotnet build` and `dotnet test` green
+- [x] 4.2 `dotnet build` and `dotnet test` green

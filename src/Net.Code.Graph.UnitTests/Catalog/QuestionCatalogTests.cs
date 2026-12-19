@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Net.Code.Graph.Site;
 using Net.Code.Graph.Tool.Catalog;
 
 namespace Net.Code.Graph.UnitTests.Catalog;
@@ -16,6 +17,18 @@ public sealed partial class QuestionCatalogTests
         Assert.Equal(1, Catalog.Version);
         Assert.Equal(published.ToJson(), Catalog.ToJson());
         Assert.NotEmpty(Catalog.Questions);
+    }
+
+    [Fact]
+    public void The_built_site_publishes_the_catalogue()
+    {
+        using var site = new Site.TemporarySite();
+        var docs = Site.LlmsTxtTests.FindDocs();
+
+        var result = SiteBuilder.Build(docs, site.Output);
+
+        Assert.Empty(result.Errors);
+        Assert.Equal(File.ReadAllText(Path.Combine(docs, "questions.json")).ReplaceLineEndings("\n"), site.Read("questions.json"));
     }
 
     [Fact]

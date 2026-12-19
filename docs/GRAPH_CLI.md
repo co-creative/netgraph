@@ -18,9 +18,11 @@ graph view route-map.dot
 | `graph convert` | Converts the graph to GraphML, DOT or GML, keeping its attributes. |
 | `graph generate <family>` | Writes a standard or random graph, such as a grid or an Erdős–Rényi graph, as DOT. |
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
+| `graph questions [<key>]` | Lists the graph questions the tool answers, or shows one with its inputs and candidate commands. |
+| `graph solve <question>` | Chooses the algorithm for a question from facts about the graph, says why, runs it and checks the result. |
 | `graph schema <command>` | Prints the JSON Schema of a command's `--json` output. |
 
-Every command except `generate` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, `graph run isomorphism` takes its two files as arguments, and `graph run assignment` reads a cost matrix with `--matrix` instead of a graph. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+Every command except `generate`, `questions` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, `graph run isomorphism` takes its two files as arguments, and `graph run assignment` reads a cost matrix with `--matrix` instead of a graph. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
 Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, the bipartite test, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, `max-flow` reads capacities from `capacity`, `spanning-tree` counts every edge as 1 when no edge has a weight, and `communities` uses `weight` when every edge has a number for it.
 
@@ -163,6 +165,60 @@ The [algorithm catalog](ALGORITHMS.md) describes every algorithm in detail.
 ### Checking an answer
 
 `--verify` on `shortest-path`, `all-pairs`, `topological-sort`, `components`, `maximal-matching`, `bipartite-matching`, `coloring`, `isomorphism`, `bipartite`, `max-flow`, `spanning-tree` and `assignment` checks the answer with a certificate, the evidence that proves it, and ends the text output with one line such as `verification: valid (optimal)`. With `--json`, the object gains `certificate`, the evidence with edges written as edge references, and `verification`, with `valid`, the `claim` (`optimal`, `feasible`, `witnessed` or `unverifiable`) and the `violations` found. `astar` and `bidirectional` return only a path, so their certificate comes from a full Dijkstra run from the source, and a path whose cost differs from the certified distance is a `path-cost` violation. A certificate that fails doesn't change the exit code; on the other `run` commands `--verify` is a usage error. [Checking results](CHECKING_RESULTS.md#on-the-command-line) shows the output and explains each claim.
+
+## questions and solve
+
+`graph questions` lists the graph questions the tool answers, each with a key such as `shortest-path` and a title, and `graph questions <key>` shows one question in full: the practical problems it answers, its inputs, the graphs it applies to, the `graph run` commands that can answer it and the pages that explain it. The same catalogue is published as [questions.json](questions.json), so an agent or a script can read it without the tool, and [Typical graph problems](PROBLEMS.md) shows the key of each problem's question.
+
+```bash
+graph questions
+graph questions shortest-path --json
+```
+
+`graph solve <question>` answers a question in one step. It measures the facts about the graph that the question's rules use, such as whether an edge weight is negative or whether the graph is bipartite, chooses the algorithm by a fixed rule, gives the reasons for the choice and a reason for each candidate it rejects, then runs the equivalent `graph run` command and checks its result with `--verify` where the command has a checker. The question's inputs are options with the same names as on `graph run`, such as `--source` and `--target`; an option the question does not take, or a required one that is missing, is a usage error whose hint names `graph questions <key>`.
+
+```bash
+graph solve shortest-path --input route-map.dot --source A --target F
+```
+
+```text
+question: shortest-path
+facts: directed=true, vertices=6, edges=9, weighted=true, hasNegativeWeights=false, hasHeuristic=false
+algorithm: dijkstra
+reason: No edge has a negative 'weight', so Dijkstra finds the shortest path.
+rejected: bellman-ford: Bellman–Ford is for negative weights, and no edge has a negative 'weight'.
+rejected: astar: A* needs a distance estimate on every vertex, named with --heuristic-key.
+rejected: bidirectional: Bidirectional search finds the same distance; the rule keeps Dijkstra when no fact calls for another algorithm.
+run: graph run shortest-path --input route-map.dot --source A --target F --algorithm dijkstra
+algorithm: dijkstra
+inputDirected: true
+source: A
+target: F
+reachable: true
+distance: 6
+path: A -> B -> D -> E -> F
+verification: valid (optimal)
+```
+
+The lines after `run:` are the output of that command line, which `solve` runs in the same process, so running it yourself gives the same answer. `--explain-only` stops after the choice, and `--no-verify` skips the check. A question that applies only to directed graphs, such as `order`, is an algorithm error (exit code 4) on an undirected graph, and when the chosen command fails, for example a shortest path on edges without a weight, its error is the error of `solve`, with the same exit code.
+
+With `--json`, the object holds the `question`; the `facts` that were measured (`directed`, `vertexCount` and `edgeCount` always, and `weighted`, `hasNegativeWeights`, `isAcyclic`, `isBipartite`, `hasHeuristic` or `density` where a rule asked for them); the `choice`, with the `algorithm`, the `reasons` and the `runCommand`; the `rejected` candidates, each with its `algorithm` and `reason`; the `result`, which is exactly what `runCommand` prints with `--json` without its `schemaVersion` and `command`; the `verification` of the result, or `null` when the command has no checker; and `links`, with the `docs` pages and, when the input is one of the samples of this site, a `playground` link that opens the same question there. With `--explain-only`, `result` and `verification` are `null`. Adding `--verify` to `runCommand` gives the certificate as well.
+
+The rules choose between candidates by facts alone, so the same graph always gets the same choice. Their thresholds come from the usual complexity crossovers; they make no claim about speed on a particular machine.
+
+| Question | Rule |
+|---|---|
+| `shortest-path` | Bellman–Ford when an edge weight is negative; A* when no weight is negative and every vertex has a number for `--heuristic-key`; Dijkstra otherwise. |
+| `matching` | Hopcroft–Karp (`run bipartite-matching`) when the graph is bipartite; otherwise the greedy matching (`run maximal-matching`), which is maximal but not necessarily maximum. |
+| `spanning-tree` | Kruskal when the graph has at most V·log₂V edges for V vertices; Prim otherwise. |
+| `all-pairs` | Floyd–Warshall when the density, the share of possible edges the graph has, is 0.25 or more; Johnson otherwise. |
+| `order` | Topological sort. On a graph with a cycle the reason says that no order exists, and the result lists the vertices on or behind the cycle. Each vertex comes before the vertices its edges point to, so when edges point from a dependent to what it depends on, the build order is the order read backwards. |
+| `components` | Weak components, which ignore the edge directions; strong components are the `cycles` question. |
+| `reachability` | Breadth-first search; depth-first order is the `depth-first-order` question. |
+| `critical-points` | Cut vertices; `graph run bridges` lists the critical links. |
+| `communities` | Leiden, which refines each community so that it is connected. |
+
+Every other question has one command, which `graph questions <key>` names.
 
 ## In a build pipeline
 
