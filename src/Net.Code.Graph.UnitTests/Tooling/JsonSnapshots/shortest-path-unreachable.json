@@ -1,0 +1,10 @@
+{
+  "algorithm": "dijkstra",
+  "source": "Persistence",
+  "target": "WebApp",
+  "reachable": false,
+  "distance": null,
+  "path": [],
+  "hasNegativeCycle": false,
+  "negativeCycleVertices": []
+}

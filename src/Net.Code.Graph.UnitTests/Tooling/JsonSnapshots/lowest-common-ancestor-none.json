@@ -1,0 +1,6 @@
+{
+  "root": "Left",
+  "first": "LeftLeaf",
+  "second": "RightLeaf",
+  "ancestor": null
+}

@@ -1,0 +1,9 @@
+{
+  "inputDirected": false,
+  "isIsomorphic": true,
+  "mapping": {
+    "Zed": "x",
+    "Amy": "y",
+    "Bob": "z"
+  }
+}

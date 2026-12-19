@@ -1,0 +1,13 @@
+{
+  "strategy": "bfs",
+  "start": "Alice",
+  "reverse": false,
+  "visitOrder": [
+    "Alice",
+    "Bob",
+    "Carol",
+    "Diana",
+    "Erin",
+    "Frank"
+  ]
+}

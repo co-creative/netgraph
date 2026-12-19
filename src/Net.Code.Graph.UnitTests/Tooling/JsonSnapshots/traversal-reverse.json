@@ -1,0 +1,12 @@
+{
+  "strategy": "bfs",
+  "start": "Persistence",
+  "reverse": true,
+  "visitOrder": [
+    "Persistence",
+    "Domain",
+    "Api",
+    "Auth",
+    "WebApp"
+  ]
+}

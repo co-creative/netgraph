@@ -1,0 +1,38 @@
+{
+  "source": "A",
+  "target": "F",
+  "k": 3,
+  "paths": [
+    {
+      "distance": 6,
+      "path": [
+        "A",
+        "B",
+        "D",
+        "E",
+        "F"
+      ]
+    },
+    {
+      "distance": 8,
+      "path": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ]
+    },
+    {
+      "distance": 9,
+      "path": [
+        "A",
+        "B",
+        "C",
+        "E",
+        "F"
+      ]
+    }
+  ]
+}

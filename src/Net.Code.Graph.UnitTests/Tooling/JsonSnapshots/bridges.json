@@ -1,0 +1,25 @@
+{
+  "inputDirected": false,
+  "bridges": [
+    {
+      "source": "A",
+      "target": "B"
+    },
+    {
+      "source": "B",
+      "target": "C"
+    },
+    {
+      "source": "C",
+      "target": "D"
+    },
+    {
+      "source": "C",
+      "target": "E"
+    },
+    {
+      "source": "E",
+      "target": "F"
+    }
+  ]
+}

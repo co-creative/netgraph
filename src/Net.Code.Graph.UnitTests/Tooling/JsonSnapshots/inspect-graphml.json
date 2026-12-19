@@ -1,0 +1,28 @@
+{
+  "isDirected": true,
+  "vertexCount": 2,
+  "edgeCount": 1,
+  "dataKeys": [
+    {
+      "id": "label",
+      "target": "node",
+      "attributeName": "label",
+      "attributeType": "string"
+    },
+    {
+      "id": "owner",
+      "target": "graph",
+      "attributeName": "owner",
+      "attributeType": "string"
+    },
+    {
+      "id": "weight",
+      "target": "edge",
+      "attributeName": "weight",
+      "attributeType": "double"
+    }
+  ],
+  "graphData": {
+    "owner": "team"
+  }
+}

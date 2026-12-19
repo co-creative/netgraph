@@ -1,0 +1,13 @@
+{
+  "inputDirected": true,
+  "hasEulerianPath": true,
+  "hasEulerianCircuit": false,
+  "path": [
+    "C",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

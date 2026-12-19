@@ -1,0 +1,11 @@
+{
+  "kind": "weak",
+  "components": [
+    [
+      "AMS",
+      "BRU",
+      "CDG",
+      "CPH"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "inputDirected": true,
+  "components": [
+    [
+      "A",
+      "C",
+      "B"
+    ],
+    [
+      "D"
+    ],
+    [
+      "E"
+    ]
+  ],
+  "edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "edgeCount": 1
+    },
+    {
+      "source": 1,
+      "target": 2,
+      "edgeCount": 1
+    }
+  ]
+}

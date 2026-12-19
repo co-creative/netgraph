@@ -1,0 +1,25 @@
+{
+  "kept": [
+    {
+      "source": "WebApp",
+      "target": "Api"
+    },
+    {
+      "source": "WebApp",
+      "target": "Auth"
+    },
+    {
+      "source": "Api",
+      "target": "Domain"
+    },
+    {
+      "source": "Auth",
+      "target": "Domain"
+    },
+    {
+      "source": "Domain",
+      "target": "Persistence"
+    }
+  ],
+  "removed": []
+}

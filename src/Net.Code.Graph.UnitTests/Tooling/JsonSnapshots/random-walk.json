@@ -1,0 +1,17 @@
+{
+  "start": "Alice",
+  "steps": 10,
+  "vertices": [
+    "Alice",
+    "Bob",
+    "Diana",
+    "Frank",
+    "Diana",
+    "Frank",
+    "Diana",
+    "Bob",
+    "Diana",
+    "Bob",
+    "Alice"
+  ]
+}

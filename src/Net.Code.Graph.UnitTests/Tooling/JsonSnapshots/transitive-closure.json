@@ -1,0 +1,45 @@
+{
+  "inputDirected": true,
+  "edges": [
+    {
+      "source": "WebApp",
+      "target": "Api"
+    },
+    {
+      "source": "WebApp",
+      "target": "Auth"
+    },
+    {
+      "source": "WebApp",
+      "target": "Domain",
+      "added": true
+    },
+    {
+      "source": "WebApp",
+      "target": "Persistence",
+      "added": true
+    },
+    {
+      "source": "Api",
+      "target": "Domain"
+    },
+    {
+      "source": "Api",
+      "target": "Persistence",
+      "added": true
+    },
+    {
+      "source": "Auth",
+      "target": "Domain"
+    },
+    {
+      "source": "Auth",
+      "target": "Persistence",
+      "added": true
+    },
+    {
+      "source": "Domain",
+      "target": "Persistence"
+    }
+  ]
+}

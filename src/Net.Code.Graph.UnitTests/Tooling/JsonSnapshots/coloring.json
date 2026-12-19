@@ -1,0 +1,12 @@
+{
+  "inputDirected": false,
+  "colorCount": 2,
+  "colors": {
+    "Alice": 0,
+    "Bob": 1,
+    "Carol": 1,
+    "Diana": 0,
+    "Erin": 0,
+    "Frank": 1
+  }
+}

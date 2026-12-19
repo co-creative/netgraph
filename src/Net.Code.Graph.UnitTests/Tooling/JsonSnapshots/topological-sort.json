@@ -1,0 +1,11 @@
+{
+  "hasCycle": false,
+  "order": [
+    "WebApp",
+    "Api",
+    "Auth",
+    "Domain",
+    "Persistence"
+  ],
+  "cycleVertices": []
+}

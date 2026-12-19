@@ -1,0 +1,19 @@
+{
+  "inputDirected": false,
+  "closeness": {
+    "Alice": 0.5555555555555556,
+    "Bob": 0.5555555555555556,
+    "Carol": 0.5555555555555556,
+    "Diana": 0.5555555555555556,
+    "Erin": 0.5555555555555556,
+    "Frank": 0.5555555555555556
+  },
+  "betweenness": {
+    "Alice": 2,
+    "Bob": 2,
+    "Carol": 2,
+    "Diana": 2,
+    "Erin": 2,
+    "Frank": 2
+  }
+}

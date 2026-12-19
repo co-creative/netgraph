@@ -1,0 +1,9 @@
+{
+  "isDirected": true,
+  "vertexCount": 6,
+  "edgeCount": 9,
+  "dataKeys": [],
+  "graphData": {
+    "label": "Weighted routes with node heuristic \u0027h\u0027"
+  }
+}

@@ -1,6 +1,6 @@
 ## 1. Safety net
 
-- [ ] 1.1 Snapshot tests of the current `--json` output of `inspect` and every `run` command on the sample graphs
+- [x] 1.1 Snapshot tests of the current `--json` output of `inspect` and every `run` command on the sample graphs
   (`CliJsonSnapshotTests`), green before any refactoring
 
 ## 2. Output path

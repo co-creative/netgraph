@@ -1,0 +1,10 @@
+{
+  "inputDirected": false,
+  "isIsomorphic": true,
+  "mapping": {
+    "A": "A",
+    "B": "B",
+    "C": "C",
+    "D": "D"
+  }
+}

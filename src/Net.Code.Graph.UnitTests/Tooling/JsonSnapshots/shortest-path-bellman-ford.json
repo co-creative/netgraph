@@ -1,0 +1,16 @@
+{
+  "algorithm": "bellman-ford",
+  "source": "A",
+  "target": "F",
+  "reachable": true,
+  "distance": 6,
+  "path": [
+    "A",
+    "B",
+    "D",
+    "E",
+    "F"
+  ],
+  "hasNegativeCycle": false,
+  "negativeCycleVertices": []
+}

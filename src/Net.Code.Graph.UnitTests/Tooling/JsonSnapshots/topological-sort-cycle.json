@@ -1,0 +1,11 @@
+{
+  "hasCycle": true,
+  "order": [],
+  "cycleVertices": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ]
+}

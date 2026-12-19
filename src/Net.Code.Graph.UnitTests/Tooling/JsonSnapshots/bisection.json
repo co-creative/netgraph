@@ -1,0 +1,14 @@
+{
+  "inputDirected": false,
+  "first": [
+    "Alice",
+    "Bob",
+    "Diana"
+  ],
+  "second": [
+    "Carol",
+    "Erin",
+    "Frank"
+  ],
+  "cutWeight": 2
+}

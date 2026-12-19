@@ -1,0 +1,14 @@
+{
+  "inputDirected": false,
+  "algorithm": "greedy",
+  "edges": [
+    {
+      "source": "U1",
+      "target": "V1"
+    },
+    {
+      "source": "U2",
+      "target": "V2"
+    }
+  ]
+}

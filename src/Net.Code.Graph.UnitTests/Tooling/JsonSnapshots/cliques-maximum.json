@@ -1,0 +1,12 @@
+{
+  "inputDirected": false,
+  "maximum": true,
+  "cliques": [
+    [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
+  ]
+}
