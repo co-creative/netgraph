@@ -1,3 +1,7 @@
+---
+description: What changed in each version of Net.Code.Graph and the graph tool, newest first, with the behaviour changes to check when you upgrade.
+---
+
 # Release notes
 
 ## Unreleased
