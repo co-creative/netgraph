@@ -295,3 +295,42 @@ internal sealed record RandomWalkPayload : CliPayload
 
     public required IReadOnlyList<string> Vertices { get; init; }
 }
+
+/// <summary>The payload of <c>graph generate</c> and <c>graph convert</c>: the graph as text in a format.</summary>
+internal sealed record GraphTextPayload : CliPayload
+{
+    /// <summary>The format of <see cref="Text"/>: <c>dot</c>, <c>graphml</c> or <c>gml</c>.</summary>
+    public required string Format { get; init; }
+
+    public required string Text { get; init; }
+
+    public required int VertexCount { get; init; }
+
+    public required int EdgeCount { get; init; }
+
+    /// <summary>The full path of the file the text was written to, or <see langword="null"/> when none was.</summary>
+    public required string? OutputPath { get; init; }
+}
+
+/// <summary>The payload of <c>graph render</c>.</summary>
+internal sealed record RenderPayload : CliPayload
+{
+    /// <summary>The format of the written file: <c>dot</c>, <c>svg</c> or <c>png</c>.</summary>
+    public required string Format { get; init; }
+
+    /// <summary>The layout engine: <c>graphviz</c> or <c>msagl</c>.</summary>
+    public required string Layout { get; init; }
+
+    /// <summary>The full path of the written file.</summary>
+    public required string OutputPath { get; init; }
+}
+
+/// <summary>The payload of <c>graph view</c>: the written page, or the address of a live view.</summary>
+internal sealed record ViewPayload : CliPayload
+{
+    /// <summary>The full path of the written page, or <see langword="null"/> for a live view.</summary>
+    public required string? OutputPath { get; init; }
+
+    /// <summary>The address a live view is served at, or <see langword="null"/> for a written page.</summary>
+    public required string? Url { get; init; }
+}

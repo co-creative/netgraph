@@ -1,6 +1,8 @@
 using Net.Code.Graph.Serialization;
 using Net.Code.Graph.Visualization;
 
+using Net.Code.Graph.Tool.Json;
+
 namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
@@ -29,29 +31,36 @@ internal static partial class GraphCli
                     throw CliException.Usage("--output does not apply with --live: the page is served, not written to a file.");
                 }
 
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var weight = ResolveViewWeight(graph, request.WeightKey);
                 var label = CreateVertexLabelSelector(graph.VertexAttributes, request.VertexLabelKey);
                 var options = new GraphViewOptions<string, AttributedEdge>
                 {
-                    Title = request.Title ?? Path.GetFileNameWithoutExtension(input),
+                    Title = request.Title ?? (IsStandardInput(input) ? "graph" : Path.GetFileNameWithoutExtension(input)),
                     VertexLabel = label is null ? null : vertex => label(vertex) ?? vertex,
                     EdgeWeight = weight,
                     Renderer = renderer,
                 };
 
                 return request.Live
-                    ? await ServeAsync(graph, options, request.NoOpen, cancellationToken).ConfigureAwait(false)
-                    : WritePage(graph, options, Path.GetFullPath(request.Output ?? Path.ChangeExtension(input, ".html")), request.NoOpen);
+                    ? await ServeAsync(invocation, graph, options, request.NoOpen, cancellationToken).ConfigureAwait(false)
+                    : WritePage(invocation, graph, options, Path.GetFullPath(OutputPathFor(input, request.Output, "html")), request.NoOpen);
             });
 
-        private int WritePage(GraphDocument graph, GraphViewOptions<string, AttributedEdge> options, string outputPath, bool noOpen)
+        private int WritePage(Invocation invocation, GraphDocument graph, GraphViewOptions<string, AttributedEdge> options, string outputPath, bool noOpen)
         {
             var html = graph.IsDirected
                 ? GraphView.ToHtml(graph.DirectedGraph!, options)
                 : GraphView.ToHtml(graph.UndirectedGraph!, options);
             WriteTextFile(outputPath, html);
-            _console.WriteLine($"Wrote '{outputPath}'.");
+            if (invocation.Json)
+            {
+                WriteJson(invocation, new ViewPayload { OutputPath = outputPath, Url = null });
+            }
+            else
+            {
+                _console.WriteLine($"Wrote '{outputPath}'.");
+            }
 
             if (!noOpen && !_browser.TryOpen(outputPath))
             {
@@ -61,16 +70,25 @@ internal static partial class GraphCli
             return ExitCodes.Success;
         }
 
-        /// <summary>Serves the page with routes on demand until the command is cancelled (Ctrl+C).</summary>
-        private async Task<int> ServeAsync(GraphDocument graph, GraphViewOptions<string, AttributedEdge> options, bool noOpen, CancellationToken cancellationToken)
+        /// <summary>
+        /// Serves the page with routes on demand until the command is cancelled (Ctrl+C). With <c>--json</c>, standard
+        /// output gets only the <see cref="ViewPayload"/> with the address, and the progress lines go to standard error.
+        /// </summary>
+        private async Task<int> ServeAsync(Invocation invocation, GraphDocument graph, GraphViewOptions<string, AttributedEdge> options, bool noOpen, CancellationToken cancellationToken)
         {
+            Action<string> progress = invocation.Json ? _console.WriteErrorLine : _console.WriteLine;
             var server = graph.IsDirected
                 ? GraphViewServer.Start(graph.DirectedGraph!, options)
                 : GraphViewServer.Start(graph.UndirectedGraph!, options);
             await using (server.ConfigureAwait(false))
             {
-                _console.WriteLine($"Serving the graph view at {server.Url.AbsoluteUri}");
-                _console.WriteLine("Routes are computed on demand. Press Ctrl+C to stop.");
+                if (invocation.Json)
+                {
+                    WriteJson(invocation, new ViewPayload { OutputPath = null, Url = server.Url.AbsoluteUri });
+                }
+
+                progress($"Serving the graph view at {server.Url.AbsoluteUri}");
+                progress("Routes are computed on demand. Press Ctrl+C to stop.");
                 if (!noOpen && !_browser.TryOpen(server.Url.AbsoluteUri))
                 {
                     _console.WriteErrorLine("Could not start a browser; open the address above manually.");
@@ -86,7 +104,7 @@ internal static partial class GraphCli
                 }
             }
 
-            _console.WriteLine("Stopped.");
+            progress("Stopped.");
             return ExitCodes.Success;
         }
 

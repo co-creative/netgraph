@@ -13,7 +13,7 @@ internal static partial class GraphCli
         public int RunTour(Invocation invocation, string input, string? start, string? weightKey, CancellationToken cancellationToken) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var undirected = AsUndirectedGraph(graph);
                 Func<AttributedEdge, double> weight = weightKey is null ? static _ => 1d : edge => ReadNonNegativeWeight(edge, weightKey);
                 if (start is not null && !undirected.ContainsVertex(start))
@@ -56,7 +56,7 @@ internal static partial class GraphCli
         public int RunBisection(Invocation invocation, string input, int? seed, string? weightKey, CancellationToken cancellationToken) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var undirected = AsUndirectedGraph(graph);
                 var bisection = weightKey is null
                     ? undirected.KernighanLinBisection(seed, cancellationToken)

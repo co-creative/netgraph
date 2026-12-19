@@ -29,8 +29,28 @@ internal static partial class GraphCommandLine
             Generate(runtime),
             Run(runtime),
         };
+        AddInputFormat(root);
         ShowHelpWhenCalledAlone(root);
         return root;
+    }
+
+    private const string InputFormatName = "--input-format";
+
+    /// <summary>
+    /// Gives every command that reads a graph (with <c>--input</c>, or <c>run isomorphism</c> with its two files) the
+    /// <c>--input-format</c> option, which names the format where neither the file name nor the content shows it.
+    /// </summary>
+    private static void AddInputFormat(Command command)
+    {
+        foreach (var subcommand in command.Subcommands)
+        {
+            AddInputFormat(subcommand);
+        }
+
+        if (command.Options.Any(option => option.Name == "--input") || command.Name == "isomorphism")
+        {
+            command.Add(Optional<string>(InputFormatName, "graphml, dot or gml; detected from the file name or the content when left out"));
+        }
     }
 
     private static Command Inspect(GraphCli.CommandRuntime runtime) =>
@@ -45,9 +65,10 @@ internal static partial class GraphCommandLine
         var vertexLabelKey = Optional<string>("--vertex-label-key");
         var edgeLabelKey = Optional<string>("--edge-label-key");
         var layout = WithDefault("--layout", "graphviz");
+        var json = JsonFlag();
         var command = new Command("render", "Render graph input to DOT, SVG, or PNG; with --layout msagl, to SVG without Graphviz.")
         {
-            input, format, output, graphName, vertexLabelKey, edgeLabelKey, layout,
+            input, format, output, graphName, vertexLabelKey, edgeLabelKey, layout, json,
         };
         command.SetAction((parseResult, cancellationToken) => runtime.RenderAsync(
             Invocation(parseResult),
@@ -70,9 +91,10 @@ internal static partial class GraphCommandLine
         var graphName = WithDefault("--graph-name", "G");
         var vertexLabelKey = Optional<string>("--vertex-label-key");
         var edgeLabelKey = Optional<string>("--edge-label-key");
+        var json = JsonFlag();
         var command = new Command("convert", "Convert a graph between GraphML, DOT and GML, keeping its attributes.")
         {
-            input, to, output, graphName, vertexLabelKey, edgeLabelKey,
+            input, to, output, graphName, vertexLabelKey, edgeLabelKey, json,
         };
         command.SetAction(parseResult => runtime.Convert(
             Invocation(parseResult),
@@ -256,11 +278,16 @@ internal static partial class GraphCommandLine
         return command;
     }
 
-    /// <summary>The path of the parsed command, such as <c>run shortest-path</c>, and the value of its <c>--json</c> flag.</summary>
+    /// <summary>The path of the parsed command, such as <c>run shortest-path</c>, with its <c>--json</c> and <c>--input-format</c> values.</summary>
     private static GraphCli.Invocation Invocation(ParseResult parseResult)
     {
-        var json = parseResult.CommandResult.Command.Options.OfType<Option<bool>>().FirstOrDefault(option => option.Name == "--json");
-        return new GraphCli.Invocation(GraphCli.CommandPath(parseResult.CommandResult), json is not null && parseResult.GetValue(json));
+        var options = parseResult.CommandResult.Command.Options;
+        var json = options.OfType<Option<bool>>().FirstOrDefault(option => option.Name == "--json");
+        var inputFormat = options.OfType<Option<string>>().FirstOrDefault(option => option.Name == InputFormatName);
+        return new GraphCli.Invocation(
+            GraphCli.CommandPath(parseResult.CommandResult),
+            json is not null && parseResult.GetValue(json),
+            inputFormat is null ? null : parseResult.GetValue(inputFormat));
     }
 
     /// <summary>A group such as <c>run</c>, typed without a command, lists its commands and exits with 0, as in 1.0.0.</summary>
@@ -268,6 +295,10 @@ internal static partial class GraphCommandLine
         group.SetAction(parseResult => new HelpAction().Invoke(parseResult));
 
     private static Option<bool> Flag(string name, string? description = null) => new(name) { Description = description };
+
+    /// <summary>The <c>--json</c> flag of a command that writes a file or text, which 1.0.0 did not have.</summary>
+    private static Option<bool> JsonFlag() =>
+        Flag("--json", "Write one JSON object to standard output instead of text; see 'graph schema' for its shape");
 
     private static Option<T> Required<T>(string name, string? description = null)
     {

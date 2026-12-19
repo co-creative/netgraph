@@ -485,29 +485,27 @@ internal static partial class GraphCli
         return edge => edge.Attributes.TryGetValue(edgeLabelKey, out var value) ? value : null;
     }
 
-    private static GraphDocument LoadGraph(string inputPath)
+    /// <summary>Whether an input path means standard input.</summary>
+    private static bool IsStandardInput(string input) => input == "-";
+
+    /// <summary>The format <c>--input-format</c> names, or <see langword="null"/> to detect it.</summary>
+    private static GraphFormat? ParseInputFormat(string? inputFormat) => inputFormat?.ToLowerInvariant() switch
     {
-        if (string.IsNullOrWhiteSpace(inputPath))
-        {
-            throw CliException.Usage("Option '--input' must be a non-empty path.");
-        }
+        null => null,
+        "graphml" => GraphFormat.GraphMl,
+        "dot" => GraphFormat.Dot,
+        "gml" => GraphFormat.Gml,
+        _ => throw CliException.Usage($"Unknown format '{inputFormat}' for '--input-format'. Use graphml, dot or gml."),
+    };
 
-        var fullPath = Path.GetFullPath(inputPath);
-        if (!File.Exists(fullPath))
-        {
-            throw CliException.Usage($"Input file was not found: {fullPath}");
-        }
-
-        var text = File.ReadAllText(fullPath);
-        try
-        {
-            return GraphReader.Read(text, fullPath);
-        }
-        catch (FormatException exception)
-        {
-            throw new CliException(CliErrorCode.GraphParseError, exception.Message) { Location = FindErrorLocation(exception, text) };
-        }
-    }
+    /// <summary>
+    /// The output path of a command that writes a file: <c>--output</c>, or the input path with a new extension; reading
+    /// standard input, there is no input path, so <c>--output</c> is required.
+    /// </summary>
+    private static string OutputPathFor(string input, string? output, string extension) =>
+        output ?? (IsStandardInput(input)
+            ? throw CliException.Usage("Reading the graph from standard input, name the file to write with '--output'.")
+            : DefaultOutputPath(input, extension));
 
     /// <summary>A map written with its keys in ordinal order, so that the JSON output is the same on every run.</summary>
     private static ImmutableSortedDictionary<string, T> Sorted<T>(IEnumerable<KeyValuePair<string, T>> values) =>
@@ -553,7 +551,10 @@ internal static partial class GraphCli
         format.Equals("png", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The command being run, by its path such as <c>run shortest-path</c>, and whether it writes JSON.</summary>
-    internal sealed record Invocation(string Command, bool Json);
+    /// <param name="Command">The words of the command.</param>
+    /// <param name="Json">Whether <c>--json</c> was given.</param>
+    /// <param name="InputFormat">The value of <c>--input-format</c>, or <see langword="null"/> to detect the format.</param>
+    internal sealed record Invocation(string Command, bool Json, string? InputFormat);
 
     internal sealed partial class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner, IBrowserLauncher browser)
     {
@@ -564,7 +565,7 @@ internal static partial class GraphCli
         public int Inspect(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
 
                 if (invocation.Json)
                 {
@@ -616,7 +617,7 @@ internal static partial class GraphCli
 
                 if (layout.Equals("msagl", StringComparison.OrdinalIgnoreCase))
                 {
-                    return RenderWithMsagl(input, format, output, vertexLabelKey, cancellationToken);
+                    return RenderWithMsagl(invocation, input, format, output, vertexLabelKey, cancellationToken);
                 }
 
                 if (!layout.Equals("graphviz", StringComparison.OrdinalIgnoreCase))
@@ -624,9 +625,9 @@ internal static partial class GraphCli
                     throw CliException.Usage($"Unknown layout '{layout}' for '--layout'. Use graphviz or msagl.");
                 }
 
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var dot = WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey);
-                var outputPath = output ?? DefaultOutputPath(input, format);
+                var outputPath = OutputPathFor(input, output, format);
 
                 if (format.Equals("dot", StringComparison.OrdinalIgnoreCase))
                 {
@@ -637,26 +638,40 @@ internal static partial class GraphCli
                     await RenderWithGraphvizAsync(dot, outputPath, format, _processRunner, cancellationToken).ConfigureAwait(false);
                 }
 
-                _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
-                return ExitCodes.Success;
+                return ReportRendered(invocation, format, "graphviz", outputPath);
             });
 
-        private int RenderWithMsagl(string input, string format, string? output, string? vertexLabelKey, CancellationToken cancellationToken)
+        private int RenderWithMsagl(Invocation invocation, string input, string format, string? output, string? vertexLabelKey, CancellationToken cancellationToken)
         {
             if (!format.Equals("svg", StringComparison.OrdinalIgnoreCase))
             {
                 throw CliException.Usage("The msagl layout writes SVG only; add '--format svg'.");
             }
 
-            var graph = LoadGraph(input);
+            var graph = LoadGraph(invocation, input);
             var label = CreateVertexLabelSelector(graph.VertexAttributes, vertexLabelKey);
             var options = new MsaglLayoutOptions<string> { VertexLabel = label is null ? null : vertex => label(vertex) ?? vertex };
             var svg = graph.IsDirected
                 ? graph.DirectedGraph!.ComputeLayout(options, cancellationToken).ToSvg()
                 : graph.UndirectedGraph!.ComputeLayout(options, cancellationToken).ToSvg();
-            var outputPath = output ?? DefaultOutputPath(input, format);
+            var outputPath = OutputPathFor(input, output, format);
             WriteTextFile(outputPath, svg);
-            _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
+            return ReportRendered(invocation, format, "msagl", outputPath);
+        }
+
+        /// <summary>Reports the file a render wrote: its path, or with <c>--json</c> a <see cref="RenderPayload"/>.</summary>
+        private int ReportRendered(Invocation invocation, string format, string layout, string outputPath)
+        {
+            var fullPath = Path.GetFullPath(outputPath);
+            if (invocation.Json)
+            {
+                WriteJson(invocation, new RenderPayload { Format = format.ToLowerInvariant(), Layout = layout, OutputPath = fullPath });
+            }
+            else
+            {
+                _console.WriteLine($"Wrote '{fullPath}'.");
+            }
+
             return ExitCodes.Success;
         }
 
@@ -678,14 +693,35 @@ internal static partial class GraphCli
                     _ => throw CliException.Usage($"Unknown format '{to}' for '--to'. Use dot, graphml or gml."),
                 };
 
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var text = format == GraphFormat.Dot
                     ? WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey, keepAttributes: true)
                     : GraphWriter.Write(graph, format);
-                var outputPath = output ?? DefaultOutputPath(input, extension);
+                // Reading standard input without --output, the text goes to standard output, as generate does.
+                string? outputPath = null;
+                if (output is not null || !IsStandardInput(input))
+                {
+                    outputPath = output ?? DefaultOutputPath(input, extension);
+                    WriteTextFile(outputPath, text);
+                    outputPath = Path.GetFullPath(outputPath);
+                }
 
-                WriteTextFile(outputPath, text);
-                _console.WriteLine($"Wrote '{Path.GetFullPath(outputPath)}'.");
+                if (invocation.Json)
+                {
+                    WriteJson(invocation, new GraphTextPayload
+                    {
+                        Format = extension,
+                        Text = text,
+                        VertexCount = graph.VertexCount,
+                        EdgeCount = graph.EdgeCount,
+                        OutputPath = outputPath,
+                    });
+                }
+                else
+                {
+                    _console.WriteLine(outputPath is null ? text.TrimEnd() : $"Wrote '{outputPath}'.");
+                }
+
                 return ExitCodes.Success;
             });
 
@@ -699,7 +735,7 @@ internal static partial class GraphCli
             string? heuristicKey) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var directedGraph = AsDirectedGraph(graph);
                 RequireVertex(directedGraph.ContainsVertex(source), "Source", source, input);
                 RequireVertex(directedGraph.ContainsVertex(target), "Target", target, input);
@@ -763,7 +799,7 @@ internal static partial class GraphCli
                     throw CliException.Usage("--k must be a positive number.");
                 }
 
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 RequireVertex(graph.Vertices.Contains(source, StringComparer.Ordinal), "Source", source, input);
                 RequireVertex(graph.Vertices.Contains(target, StringComparer.Ordinal), "Target", target, input);
 
@@ -801,7 +837,7 @@ internal static partial class GraphCli
         public int RunTraversal(Invocation invocation, string input, string start, string strategy, bool reverse) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var directedGraph = AsDirectedGraph(graph);
                 if (reverse)
                 {
@@ -850,7 +886,7 @@ internal static partial class GraphCli
         public int RunTopologicalSort(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 if (!graph.IsDirected)
                 {
                     throw CliException.Algorithm("Topological sort requires a directed input graph.");
@@ -888,7 +924,7 @@ internal static partial class GraphCli
         public int RunComponents(Invocation invocation, string input, string kind) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var directedGraph = AsDirectedGraph(graph);
                 var normalizedKind = kind.ToLowerInvariant();
 
@@ -935,7 +971,7 @@ internal static partial class GraphCli
         public int RunCutVertices(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var analysis = AnalyzeUndirectedConnectivity(graph);
                 var result = new CutVerticesPayload
                 {
@@ -958,7 +994,7 @@ internal static partial class GraphCli
         public int RunBridges(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var analysis = AnalyzeUndirectedConnectivity(graph);
                 var result = new BridgesPayload
                 {
@@ -985,7 +1021,7 @@ internal static partial class GraphCli
         public int RunMaximalMatching(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var matching = ComputeGreedyMaximalMatching(graph);
                 var result = new MaximalMatchingPayload
                 {
@@ -1014,7 +1050,7 @@ internal static partial class GraphCli
         public int RunColoring(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var undirected = AsUndirectedGraph(graph);
                 var coloring = undirected.Algorithms().Coloring().Greedy();
                 var result = new ColoringPayload
@@ -1043,7 +1079,7 @@ internal static partial class GraphCli
         public int RunResilience(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var undirected = AsUndirectedGraph(graph);
                 var resilience = undirected.Algorithms().Resilience().Connectivity();
                 var result = new ResiliencePayload
@@ -1085,7 +1121,7 @@ internal static partial class GraphCli
                     throw CliException.Usage("tolerance must be a positive finite number.");
                 }
 
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var options = new PageRankOptions<string>
                 {
                     MaxIterations = maxIterations,
@@ -1124,7 +1160,7 @@ internal static partial class GraphCli
         public int RunCentrality(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var centrality = graph.IsDirected
                     ? graph.DirectedGraph!.Algorithms().Ranking().CentralityMetrics()
                     : graph.UndirectedGraph!.Algorithms().Ranking().CentralityMetrics();
@@ -1155,8 +1191,8 @@ internal static partial class GraphCli
         public int RunIsomorphism(Invocation invocation, string first, string second) =>
             ExecuteCommon(invocation, () =>
             {
-                var firstGraph = LoadGraph(first);
-                var secondGraph = LoadGraph(second);
+                var firstGraph = LoadGraph(invocation, first);
+                var secondGraph = LoadGraph(invocation, second);
                 if (firstGraph.IsDirected != secondGraph.IsDirected)
                 {
                     throw CliException.Algorithm("Both graphs must be directed, or both undirected.");
@@ -1208,7 +1244,7 @@ internal static partial class GraphCli
                     throw CliException.Usage("resolution must be a finite, non-negative number.");
                 }
 
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var undirected = AsUndirectedGraph(graph);
                 var communities = undirected.Algorithms().Communities();
                 weightKey ??= graph.InferWeightAttribute();
@@ -1246,6 +1282,61 @@ internal static partial class GraphCli
 
                 return ExitCodes.Success;
             });
+
+        /// <summary>
+        /// Reads the graph from a file, or from standard input when the path is <c>-</c>, in the <c>--input-format</c>
+        /// format, or else the format the file name or the content shows.
+        /// </summary>
+        private GraphDocument LoadGraph(Invocation invocation, string inputPath)
+        {
+            var format = ParseInputFormat(invocation.InputFormat);
+            string text;
+            string? fileName = null;
+            if (IsStandardInput(inputPath))
+            {
+                text = _console.Input.ReadToEnd();
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(inputPath))
+                {
+                    throw CliException.Usage("Option '--input' must be a non-empty path.");
+                }
+
+                fileName = Path.GetFullPath(inputPath);
+                if (!File.Exists(fileName))
+                {
+                    throw CliException.Usage($"Input file was not found: {fileName}");
+                }
+
+                text = File.ReadAllText(fileName);
+            }
+
+            try
+            {
+                return GraphReader.Read(text, format ?? DetectFormat(text, fileName));
+            }
+            catch (FormatException exception)
+            {
+                throw new CliException(CliErrorCode.GraphParseError, exception.Message) { Location = FindErrorLocation(exception, text) };
+            }
+        }
+
+        /// <summary>
+        /// The format the file name or the content shows. Text from standard input whose format can't be detected is a
+        /// usage error, because <c>--input-format</c> fixes it; an unknown file stays a parse error, as in 1.0.0.
+        /// </summary>
+        private static GraphFormat DetectFormat(string text, string? fileName)
+        {
+            try
+            {
+                return GraphReader.DetectFormat(text, fileName);
+            }
+            catch (NotSupportedException exception) when (fileName is null)
+            {
+                throw CliException.Usage(exception.Message, CliHints.InputFormat);
+            }
+        }
 
         /// <summary>Writes the payload as the one JSON object on standard output, stamped with the command that wrote it.</summary>
         private void WriteJson<T>(Invocation invocation, T payload)

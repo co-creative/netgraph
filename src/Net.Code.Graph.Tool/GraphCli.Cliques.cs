@@ -10,7 +10,7 @@ internal static partial class GraphCli
         public int RunCliques(Invocation invocation, string input, bool maximum, CancellationToken cancellationToken) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var undirected = AsUndirectedGraph(graph);
                 IReadOnlyList<IReadOnlyList<string>> cliques = maximum
                     ? [[.. undirected.MaximumClique(cancellationToken)]]
@@ -44,7 +44,7 @@ internal static partial class GraphCli
         public int RunVertexCover(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var cover = AsUndirectedGraph(graph).ApproximateMinimumVertexCover();
                 var result = new VertexCoverPayload { InputDirected = graph.IsDirected, Vertices = [.. cover] };
                 if (invocation.Json)

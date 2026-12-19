@@ -10,7 +10,7 @@ internal static partial class GraphCli
     {
         /// <summary>For an option that names a vertex the graph does not have.</summary>
         public static string UnknownVertex(string input) =>
-            $"Vertex ids are case-sensitive and must match the input exactly; 'graph convert --input {input} --to dot' writes the graph with every vertex id to a DOT file.";
+            $"Vertex ids are case-sensitive and must match the input exactly; 'graph convert --input {input} --to dot --json' prints the graph with every vertex id.";
 
         /// <summary>For a shortest-path algorithm that rejects a negative edge weight.</summary>
         public static string NegativeWeight { get; } =
@@ -23,6 +23,9 @@ internal static partial class GraphCli
         /// <summary>For a render that needs Graphviz when it is not installed.</summary>
         public static string InstallGraphviz { get; } =
             "Install Graphviz, or run 'graph render --layout msagl --format svg', which needs no Graphviz.";
+
+        /// <summary>For text on standard input whose format can't be detected.</summary>
+        public static string InputFormat { get; } = "Add '--input-format graphml', 'dot' or 'gml' to name the format of the input.";
 
         /// <summary>For a command line that does not parse.</summary>
         public static string CommandHelp(string command) =>

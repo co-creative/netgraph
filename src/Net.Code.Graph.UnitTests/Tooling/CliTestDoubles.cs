@@ -4,6 +4,8 @@ namespace Net.Code.Graph.UnitTests.Tooling;
 
 internal sealed class RecordingConsole : IGraphToolConsole
 {
+    public TextReader Input { get; init; } = TextReader.Null;
+
     public List<string> OutputLines { get; } = [];
 
     public List<string> ErrorLines { get; } = [];

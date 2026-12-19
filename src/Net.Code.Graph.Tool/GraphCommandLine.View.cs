@@ -23,7 +23,7 @@ internal static partial class GraphCommandLine
             "view",
             "Open an interactive view of the graph in the browser: layout, routes, components, influence and more.")
         {
-            file, input, output, noOpen, title, weightKey, vertexLabelKey, live, renderer,
+            file, input, output, noOpen, title, weightKey, vertexLabelKey, live, renderer, JsonFlag(),
         };
         command.SetAction((parseResult, cancellationToken) => runtime.ViewAsync(
             Invocation(parseResult),

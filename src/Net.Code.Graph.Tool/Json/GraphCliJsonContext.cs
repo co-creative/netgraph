@@ -35,5 +35,8 @@ namespace Net.Code.Graph.Tool.Json;
 [JsonSerializable(typeof(LowestCommonAncestorPayload))]
 [JsonSerializable(typeof(RandomWalkPayload))]
 [JsonSerializable(typeof(EdgeReference))]
+[JsonSerializable(typeof(GraphTextPayload))]
+[JsonSerializable(typeof(RenderPayload))]
+[JsonSerializable(typeof(ViewPayload))]
 [JsonSerializable(typeof(ErrorPayload))]
 internal sealed partial class GraphCliJsonContext : JsonSerializerContext;

@@ -15,7 +15,7 @@ internal static partial class GraphCli
                     throw CliException.Usage("--steps must not be negative.");
                 }
 
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 if (!graph.Vertices.Contains(start, StringComparer.Ordinal))
                 {
                     throw CliException.Algorithm($"Start vertex '{start}' was not found.", CliHints.UnknownVertex(input));
@@ -51,7 +51,7 @@ internal static partial class GraphCli
         public int RunLowestCommonAncestor(Invocation invocation, string input, string root, string first, string second) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 foreach (var (vertex, role) in new[] { (root, "Root"), (first, "First"), (second, "Second") })
                 {
                     if (!graph.Vertices.Contains(vertex, StringComparer.Ordinal))

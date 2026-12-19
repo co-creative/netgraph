@@ -62,8 +62,8 @@ internal static partial class GraphCommandLine
     {
         var vertices = Required<int>("--vertices");
         var isDirected = Flag("--directed");
-        var (output, graphName) = OutputOptions();
-        var command = new Command(name, description) { vertices, isDirected, output, graphName };
+        var (output, graphName, json) = OutputOptions();
+        var command = new Command(name, description) { vertices, isDirected, output, graphName, json };
         command.SetAction(parseResult => parseResult.GetValue(isDirected)
             ? runtime.Generate(Invocation(parseResult), directed(parseResult.GetRequiredValue(vertices)), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName))
             : runtime.Generate(Invocation(parseResult), undirected(parseResult.GetRequiredValue(vertices)), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName)));
@@ -78,8 +78,8 @@ internal static partial class GraphCommandLine
         Func<int, Func<UndirectedGraph<int, Edge<int>>>> generate)
     {
         var vertices = Required<int>("--vertices");
-        var (output, graphName) = OutputOptions();
-        var command = new Command(name, description) { vertices, output, graphName };
+        var (output, graphName, json) = OutputOptions();
+        var command = new Command(name, description) { vertices, output, graphName, json };
         command.SetAction(parseResult => runtime.Generate(
             Invocation(parseResult),
             generate(parseResult.GetRequiredValue(vertices)),
@@ -99,8 +99,8 @@ internal static partial class GraphCommandLine
     {
         var first = Required<int>(firstName);
         var second = Required<int>(secondName);
-        var (output, graphName) = OutputOptions();
-        var command = new Command(name, description) { first, second, output, graphName };
+        var (output, graphName, json) = OutputOptions();
+        var command = new Command(name, description) { first, second, output, graphName, json };
         command.SetAction(parseResult => runtime.Generate(
             Invocation(parseResult),
             generate(parseResult.GetRequiredValue(first), parseResult.GetRequiredValue(second)),
@@ -115,12 +115,12 @@ internal static partial class GraphCommandLine
         var probability = Required<double>("--probability");
         var directed = Flag("--directed");
         var seed = Optional<int?>("--seed");
-        var (output, graphName) = OutputOptions();
+        var (output, graphName, json) = OutputOptions();
         var command = new Command(
             "erdos-renyi",
             "A random graph in which each pair of vertices is joined with the given probability.")
         {
-            vertices, probability, directed, seed, output, graphName,
+            vertices, probability, directed, seed, output, graphName, json,
         };
         command.SetAction(parseResult =>
         {
@@ -139,12 +139,12 @@ internal static partial class GraphCommandLine
         var vertices = Required<int>("--vertices");
         var probability = Required<double>("--probability");
         var seed = Optional<int?>("--seed");
-        var (output, graphName) = OutputOptions();
+        var (output, graphName, json) = OutputOptions();
         var command = new Command(
             "random-dag",
             "A random directed acyclic graph: edges only from a lower to a higher vertex.")
         {
-            vertices, probability, seed, output, graphName,
+            vertices, probability, seed, output, graphName, json,
         };
         command.SetAction(parseResult => runtime.Generate(
             Invocation(parseResult),
@@ -159,12 +159,12 @@ internal static partial class GraphCommandLine
         var vertices = Required<int>("--vertices");
         var edgesPerVertex = Required<int>("--edges-per-vertex");
         var seed = Optional<int?>("--seed");
-        var (output, graphName) = OutputOptions();
+        var (output, graphName, json) = OutputOptions();
         var command = new Command(
             "barabasi-albert",
             "A random scale-free graph: each new vertex joins vertices that already have many edges.")
         {
-            vertices, edgesPerVertex, seed, output, graphName,
+            vertices, edgesPerVertex, seed, output, graphName, json,
         };
         command.SetAction(parseResult => runtime.Generate(
             Invocation(parseResult),
@@ -180,12 +180,12 @@ internal static partial class GraphCommandLine
         var neighbors = Required<int>("--neighbors");
         var rewiring = Required<double>("--rewiring");
         var seed = Optional<int?>("--seed");
-        var (output, graphName) = OutputOptions();
+        var (output, graphName, json) = OutputOptions();
         var command = new Command(
             "watts-strogatz",
             "A random small-world graph: a ring of near neighbors with some edges moved at random.")
         {
-            vertices, neighbors, rewiring, seed, output, graphName,
+            vertices, neighbors, rewiring, seed, output, graphName, json,
         };
         command.SetAction(parseResult => runtime.Generate(
             Invocation(parseResult),
@@ -199,7 +199,10 @@ internal static partial class GraphCommandLine
         return command;
     }
 
-    /// <summary>Every generator writes to <c>--output</c>, or to standard output, as a DOT graph named <c>--graph-name</c>.</summary>
-    private static (Option<string> Output, Option<string> GraphName) OutputOptions() =>
-        (Optional<string>("--output"), WithDefault("--graph-name", "G"));
+    /// <summary>
+    /// Every generator writes to <c>--output</c>, or to standard output, as a DOT graph named <c>--graph-name</c>, and
+    /// with <c>--json</c> as a JSON object.
+    /// </summary>
+    private static (Option<string> Output, Option<string> GraphName, Option<bool> Json) OutputOptions() =>
+        (Optional<string>("--output"), WithDefault("--graph-name", "G"), JsonFlag());
 }

@@ -1,6 +1,8 @@
 using System.Globalization;
 using Net.Code.Graph.Serialization.Dot;
 
+using Net.Code.Graph.Tool.Json;
+
 namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
@@ -42,26 +44,50 @@ internal static partial class GraphCli
     internal sealed partial class CommandRuntime
     {
         public int Generate(Invocation invocation, Func<UndirectedGraph<int, Edge<int>>> generate, string? output, string graphName) =>
-            ExecuteCommon(invocation, () => WriteGenerated(
-                DotSerializer.WriteUndirected(CreateGenerated(generate), FormatVertex, new DotWriteOptions<int, Edge<int>> { GraphName = graphName }),
-                output));
+            ExecuteCommon(invocation, () =>
+            {
+                var graph = CreateGenerated(generate);
+                var dot = DotSerializer.WriteUndirected(graph, FormatVertex, new DotWriteOptions<int, Edge<int>> { GraphName = graphName });
+                return WriteGenerated(invocation, dot, graph.VertexCount, graph.EdgeCount, output);
+            });
 
         public int Generate(Invocation invocation, Func<DirectedAdjacencyGraph<int, Edge<int>>> generate, string? output, string graphName) =>
-            ExecuteCommon(invocation, () => WriteGenerated(
-                DotSerializer.WriteDirected(CreateGenerated(generate), FormatVertex, new DotWriteOptions<int, Edge<int>> { GraphName = graphName }),
-                output));
-
-        /// <summary>Writes the DOT text to the output file, or to standard output, with nothing else, when there is none.</summary>
-        private int WriteGenerated(string dot, string? output)
-        {
-            if (output is null)
+            ExecuteCommon(invocation, () =>
             {
-                _console.WriteLine(dot.TrimEnd());
-                return ExitCodes.Success;
+                var graph = CreateGenerated(generate);
+                var dot = DotSerializer.WriteDirected(graph, FormatVertex, new DotWriteOptions<int, Edge<int>> { GraphName = graphName });
+                return WriteGenerated(invocation, dot, graph.VertexCount, graph.EdgeCount, output);
+            });
+
+        /// <summary>
+        /// Writes the DOT text to the output file, or to standard output, with nothing else, when there is none; with
+        /// <c>--json</c>, a <see cref="GraphTextPayload"/> instead of the text or the path.
+        /// </summary>
+        private int WriteGenerated(Invocation invocation, string dot, int vertexCount, int edgeCount, string? output)
+        {
+            string? outputPath = null;
+            if (output is not null)
+            {
+                WriteTextFile(output, dot);
+                outputPath = Path.GetFullPath(output);
             }
 
-            WriteTextFile(output, dot);
-            _console.WriteLine($"Wrote '{Path.GetFullPath(output)}'.");
+            if (invocation.Json)
+            {
+                WriteJson(invocation, new GraphTextPayload
+                {
+                    Format = "dot",
+                    Text = dot,
+                    VertexCount = vertexCount,
+                    EdgeCount = edgeCount,
+                    OutputPath = outputPath,
+                });
+            }
+            else
+            {
+                _console.WriteLine(outputPath is null ? dot.TrimEnd() : $"Wrote '{outputPath}'.");
+            }
+
             return ExitCodes.Success;
         }
     }

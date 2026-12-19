@@ -21,8 +21,8 @@
 
 ## 4. Coverage and input
 
-- [ ] 4.1 Tests for `--json` on `generate`, `convert`, `render`, `view` (`CliJsonCoverageTests`); implement
-- [ ] 4.2 Tests for `-` stdin input and `--input-format` (`CliStdinTests`, with a fake console input); implement in
+- [x] 4.1 Tests for `--json` on `generate`, `convert`, `render`, `view` (`CliJsonCoverageTests`); implement
+- [x] 4.2 Tests for `-` stdin input and `--input-format` (`CliStdinTests`, with a fake console input); implement in
   `LoadGraph` and `IGraphToolConsole`
 
 ## 5. Schemas

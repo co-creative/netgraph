@@ -11,7 +11,7 @@ internal static partial class GraphCli
         public int RunEulerian(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var traversal = graph.IsDirected
                     ? graph.DirectedGraph!.EulerianTraversal()
                     : graph.UndirectedGraph!.EulerianTraversal();
@@ -39,7 +39,7 @@ internal static partial class GraphCli
         public int RunCondensation(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var condensation = AsDirectedGraph(graph).Condensation();
                 var result = new CondensationPayload
                 {
@@ -73,7 +73,7 @@ internal static partial class GraphCli
         public int RunTransitiveClosure(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 var directed = AsDirectedGraph(graph);
                 var original = new HashSet<AttributedEdge>(directed.Edges, ReferenceEqualityComparer.Instance);
                 var closure = directed.TransitiveClosure((source, target) => new AttributedEdge(source, target));
@@ -103,7 +103,7 @@ internal static partial class GraphCli
         public int RunTransitiveReduction(Invocation invocation, string input) =>
             ExecuteCommon(invocation, () =>
             {
-                var graph = LoadGraph(input);
+                var graph = LoadGraph(invocation, input);
                 if (!graph.IsDirected)
                 {
                     throw CliException.Algorithm("The transitive reduction needs a directed graph.");
