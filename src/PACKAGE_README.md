@@ -34,6 +34,10 @@ The `graph` tool opens any GraphML, DOT or GML file as an interactive page with 
 
 ![Route between two services in graph view](https://raw.githubusercontent.com/jhgbrt/graph/master/docs/images/graph-view-route.png)
 
+## For coding agents
+
+A coding agent can answer graph questions by running the `graph` tool with `--json`, which prints one versioned JavaScript Object Notation (JSON) object with a published schema, and an error with a hint when a command fails. [Using Net.Code.Graph with coding agents](https://jhgbrt.github.io/graph/AI_AGENTS.html) explains the contract and offers a skill file, and [llms.txt](https://jhgbrt.github.io/graph/llms.txt) lists every documentation page as plain Markdown.
+
 ## Documentation
 
 - [Quickstart](https://github.com/jhgbrt/graph/blob/master/docs/QUICKSTART.md)
