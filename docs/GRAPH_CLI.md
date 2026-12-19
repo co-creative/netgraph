@@ -152,10 +152,46 @@ The tool also exits with a non-zero code when it cannot read a file or a command
 | Code | Meaning |
 |---|---|
 | 0 | Success. |
-| 1 | A required option is missing or has an invalid value, or the input file does not exist. |
+| 1 | The command is unknown, a required option is missing or has an invalid value, or the input file does not exist. |
 | 2 | A file exists but cannot be read, or the output cannot be written. |
 | 3 | The input cannot be parsed, or uses a feature the reader does not support. |
 | 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight, or the graph is of the wrong kind, such as an undirected file for `topological-sort`, or a directed and an undirected file for `isomorphism`. |
 | 5 | A required program is missing, such as Graphviz `dot` for SVG and PNG. |
 | 6 | An external program failed. |
-| 129 | Help was shown, or the command line has an unknown command or option. This code comes from Cocona, the command-line library the tool uses. |
+| 129 | Help was shown, or the command line has an unknown option. |
+
+Typed without a command, `graph`, `graph run` and `graph generate` list their commands and exit with 0.
+
+## Response files
+
+A response file holds the words of a command line, so a long command can be kept in a file and reused. Write the words on one or more lines, quote paths that contain spaces, and pass the file with `@`:
+
+```text
+run topological-sort --input dependency-dag.dot --json
+```
+
+```bash
+graph @args.rsp
+```
+
+The tool reads `graph @args.rsp` exactly as the command typed in full. Words after the file name are added to it, so `graph @args.rsp --json` works too.
+
+## Shell completion
+
+The tool completes commands, options and their values in the shell through `dotnet-suggest`, the completion helper of System.CommandLine, the command-line library the tool uses. Install it once as a global tool:
+
+```bash
+dotnet tool install --global dotnet-suggest
+```
+
+Then add its shell script to your shell profile, as the [System.CommandLine documentation](https://learn.microsoft.com/dotnet/standard/commandline/how-to-enable-tab-completion) describes for PowerShell, Bash and Zsh, and register the `graph` executable with `dotnet-suggest`. A global tool is installed in the `.dotnet/tools` folder of your home folder:
+
+```powershell tab="PowerShell"
+dotnet-suggest register --command-path "$HOME\.dotnet\tools\graph.exe"
+```
+
+```bash tab="Bash"
+dotnet-suggest register --command-path "$HOME/.dotnet/tools/graph"
+```
+
+After a new shell starts, `graph run sh` followed by Tab completes to `graph run shortest-path`.

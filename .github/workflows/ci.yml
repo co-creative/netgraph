@@ -33,7 +33,7 @@ jobs:
         run: dotnet test Net.Code.Graph.slnx --configuration Release --no-build
 
       - name: Tool Smoke
-        # Cocona exits with 129 after --help, so the smoke test runs a real command.
+        # The tool exits with 129 after --help, as 1.0.0 did, so the smoke test runs a real command.
         run: dotnet run --project src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj --configuration Release --no-build -- inspect --input docs/graph-theory/dot/route-map.dot
 
       - name: Tool Pack

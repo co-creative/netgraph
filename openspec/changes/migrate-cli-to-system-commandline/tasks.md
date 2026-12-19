@@ -15,6 +15,6 @@
 
 ## 3. Docs and finish
 
-- [ ] 3.1 `GRAPH_CLI.md` (exit code 129 without the Cocona sentence, shell completion, response files),
+- [x] 3.1 `GRAPH_CLI.md` (exit code 129 without the Cocona sentence, shell completion, response files),
   `dev/ARCHITECTURE.md`, release notes
-- [ ] 3.2 Pack and install dry run of the tool; `dotnet build` and `dotnet test` green
+- [x] 3.2 Pack and install dry run of the tool; `dotnet build` and `dotnet test` green
