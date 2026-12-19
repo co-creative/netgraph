@@ -34,6 +34,31 @@ Capacities are `double` values and must be finite and non-negative; otherwise th
 
 The algorithm repeatedly finds the shortest augmenting path with a breadth-first search over the remaining capacity, exploring edges in insertion order, so the same graph always gives the same flow. The source partition lists its vertices in the order that search reaches them, and it uses the graph's vertex comparer, so a `source` that equals a graph vertex without being the same object still lands on the source side only. An optional `CancellationToken` as the last argument is checked before each augmenting path; a canceled call throws `OperationCanceledException`. Undirected networks are modeled with an edge in each direction. To give a vertex a capacity, split it into an incoming and an outgoing vertex joined by one edge with that capacity.
 
+## On the command line
+
+`graph run max-flow` computes the flow of a directed graph file, reading each edge's capacity from the attribute `capacity`, or another one named with `--capacity-key`. The [flow-network.dot](graph-theory/dot/flow-network.dot) sample has the capacities of the example above, with the source named `Warehouse` and the sink `Store`:
+
+```bash
+graph run max-flow --input flow-network.dot --source Warehouse --target Store --verify
+```
+
+```text
+source: Warehouse
+target: Store
+maxFlow: 14
+sourceSide: Warehouse, A, B
+sinkSide: Store
+cutEdges: A -> Store, B -> Store
+flow: Warehouse -> A = 9
+flow: Warehouse -> B = 5
+flow: A -> B = 5
+flow: A -> Store = 4
+flow: B -> Store = 10
+verification: valid (optimal)
+```
+
+An edge without a capacity, and an undirected file, are algorithm errors (exit code 4). With `--json`, `edgeFlows` lists the edges that carry flow and `minCut` the two sides and the cut edges ([The graph tool](GRAPH_CLI.md#run)).
+
 ## Complexity
 
 `O(V · E²)` time and `O(V + E)` memory.

@@ -113,6 +113,10 @@ The static class [`GraphGenerators`](GENERATORS.md) builds graphs instead of ana
 
 `graph.Algorithms()` groups the same methods by family, which helps when you are browsing with IntelliSense, under shorter names: `graph.Algorithms().ShortestPath().Dijkstra(...)`, `graph.Algorithms().Flow().EdmondsKarp(...)`, `Matching().HopcroftKarp(...)`, `SpanningTrees().Kruskal(...)`, `Communities().Leiden(...)`, `Cliques().Maximal()` on undirected graphs and so on. It adds no algorithms of its own. On undirected graphs it has no `Traversal()` or `ShortestPath()` group; call the extension methods directly.
 
+## On the command line
+
+The `graph` tool runs most of these algorithms on a graph file with `graph run <algorithm>`, including maximum flow (`max-flow`), minimum spanning trees (`spanning-tree`), maximum bipartite matching (`bipartite-matching`), all-pairs shortest paths (`all-pairs`) and the assignment problem on a CSV cost matrix (`assignment`). [The graph tool](GRAPH_CLI.md#run) lists every command with its options.
+
 ## See also
 
 - [Complexity](COMPLEXITY.md) for the cost of the graph operations themselves

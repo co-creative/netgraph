@@ -34,6 +34,27 @@ The weight type comes from the selector, as for shortest paths: an `int` weight 
 
 Equal weights are resolved by edge insertion order. Kruskal and Prim therefore choose the same edges whenever the minimum spanning forest is unique, and the same input always gives the same output. Prim grows one tree per component, starting from the first vertex of each component in insertion order.
 
+## On the command line
+
+`graph run spanning-tree` computes the forest of a graph file, reading weights from the edge attribute `weight`, or another one named with `--weight-key`; when no edge has the attribute, every edge weighs 1. `--algorithm prim` uses Prim instead of Kruskal, and `--verify` adds the cycle-property check. On the [city-routes.dot](graph-theory/dot/city-routes.dot) sample, the train times between European cities:
+
+```bash
+graph run spanning-tree --input city-routes.dot
+```
+
+```text
+algorithm: kruskal
+inputDirected: false
+totalWeight: 43.60000000000001
+componentCount: 1
+isSpanningTree: true
+edge: Cologne -- Frankfurt (1)
+edge: Brussels -- Paris (1.5)
+...
+```
+
+The total is 43.6 hours; the last digit is the rounding of adding decimal fractions in binary, which the tool prints as it is. With `--json`, `edges` lists the forest edges as edge references ([The graph tool](GRAPH_CLI.md#run)).
+
 ## Complexity
 
 Both run in `O(E log E)` time and `O(V + E)` memory. Kruskal sorts the edges and joins trees with a union-find structure; Prim grows each tree with a heap.

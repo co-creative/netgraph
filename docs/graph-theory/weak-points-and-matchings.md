@@ -71,9 +71,10 @@ Console.WriteLine(string.Join(", ", best.Edges.Select(e => $"{e.Source}-{e.Targe
 graph run cut-vertices --input cut-vertex-bridge.dot
 graph run bridges --input cut-vertex-bridge.dot
 graph run maximal-matching --input matching-bipartite.dot
+graph run bipartite-matching --input matching-bipartite.dot
 ```
 
-The greedy matching takes `U1–V1` first, which leaves `U3` with no free customer; the maximum matching gives `V1` to `U3` instead and serves every supplier. Hopcroft–Karp needs to know which side each vertex is on, here every vertex whose name starts with `U`. The commands run on [cut-vertex-bridge.dot](dot/cut-vertex-bridge.dot) and [matching-bipartite.dot](dot/matching-bipartite.dot); the `graph` tool offers the greedy matching, so use the library when you need the maximum.
+The greedy matching takes `U1–V1` first, which leaves `U3` with no free customer; the maximum matching gives `V1` to `U3` instead and serves every supplier. Hopcroft–Karp needs to know which side each vertex is on, here every vertex whose name starts with `U`. The commands run on [cut-vertex-bridge.dot](dot/cut-vertex-bridge.dot) and [matching-bipartite.dot](dot/matching-bipartite.dot); on the command line, `maximal-matching` is the greedy matching and `bipartite-matching` the maximum one. `bipartite-matching` finds the two sides itself with the bipartite test, or reads them from a vertex attribute named with `--left-key`, and prints `matchingSize: 3` with the pairs `U1 -- V2`, `U2 -- V3` and `U3 -- V1`, the same as the library. It also prints a vertex cover of three vertices, `U1, U2, U3`: every edge touches one of them, so no matching can have more than three edges.
 
 ## Try it
 

@@ -37,6 +37,24 @@ A maximal matching cannot be extended by adding an edge; a maximum matching has 
 
 `HopcroftKarpMaximumBipartiteMatching` finds a maximum matching when the graph is bipartite. `isLeftPartition` returns `true` for the vertices on one side. Every edge must join the two sides; otherwise the method throws `ArgumentException` on `isLeftPartition`. The search for augmenting paths uses no recursion, so long alternating paths cannot overflow the stack, and an optional `CancellationToken` as the last argument is checked once per phase. When `GreedyColoring` uses two colors, the graph is bipartite and the colors are its two sides.
 
+`graph run bipartite-matching` runs Hopcroft–Karp on a graph file, and `graph run maximal-matching` the greedy matching. Without `--left-key`, the bipartite test chooses the sides, and a graph with a cycle of odd length is an algorithm error whose hint names the cycle; with `--left-key side`, the vertices whose `side` attribute is `true` or `1` form the left side. On the [matching-bipartite.dot](graph-theory/dot/matching-bipartite.dot) sample:
+
+```bash
+graph run bipartite-matching --input matching-bipartite.dot --verify
+```
+
+```text
+inputDirected: false
+left: U1, U2, U3
+right: V1, V2, V3
+matchingSize: 3
+match: U1 -- V2
+match: U2 -- V3
+match: U3 -- V1
+vertexCover: U1, U2, U3
+verification: valid (optimal)
+```
+
 ## Coloring
 
 `GreedyColoring` visits the vertices in the order they were added and gives each the smallest color that none of its colored neighbors has. It never needs more colors than the highest degree plus one, but it does not always find the fewest, which is a hard problem for large graphs. The result depends on the order: a bipartite graph can get three or more colors when the vertices were added in an unlucky order, so more than two colors does not prove that a graph is not bipartite. A self-loop makes coloring impossible, so the method throws `InvalidOperationException` when it finds one.

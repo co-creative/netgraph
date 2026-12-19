@@ -20,9 +20,9 @@ graph view route-map.dot
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 | `graph schema <command>` | Prints the JSON Schema of a command's `--json` output. |
 
-Every command except `generate` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, and `graph run isomorphism` takes its two files as arguments. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+Every command except `generate` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, `graph run isomorphism` takes its two files as arguments, and `graph run assignment` reads a cost matrix with `--matrix` instead of a graph. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
-Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, the bipartite test, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, and `communities` uses `weight` when every edge has a number for it.
+Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, the bipartite test, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, `max-flow` reads capacities from `capacity`, `spanning-tree` counts every edge as 1 when no edge has a weight, and `communities` uses `weight` when every edge has a number for it.
 
 ## view
 
@@ -103,6 +103,11 @@ graph run pagerank --input social-network.dot --damping 0.9
 graph run isomorphism first.dot second.graphml
 graph run communities --input social-network.dot --algorithm leiden --seed 7
 graph run bipartite --input matching-bipartite.dot --verify
+graph run max-flow --input flow-network.dot --source Warehouse --target Store
+graph run spanning-tree --input city-routes.dot --algorithm prim
+graph run bipartite-matching --input matching-bipartite.dot --json
+graph run all-pairs --input route-map.dot --algorithm johnson
+graph run assignment --matrix workers-jobs.csv --maximize
 ```
 
 | Command | Options | Answer |
@@ -123,7 +128,12 @@ graph run bipartite --input matching-bipartite.dot --verify
 | `lowest-common-ancestor` | `--root`, `--first`, `--second` | The deepest vertex with both vertices below it, in the tree below the root (edges from parent to child in a directed file). A graph that is not a tree below the root is an algorithm error. |
 | `random-walk` | `--start`; `--steps` (default 10); `--seed`; `--weight-key`, the edge attribute with a non-negative weight (default: every edge equally likely) | The visited vertices. The walk stops early at a vertex with no edge to take. |
 | `cut-vertices`, `bridges` | | The vertices and the edges whose loss disconnects the graph. Parallel edges back each other up, so they are never bridges. |
-| `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. |
+| `maximal-matching` | | A greedy matching: maximal, not necessarily maximum. For a maximum matching of a bipartite graph, use `bipartite-matching`. |
+| `bipartite-matching` | `--left-key`, the vertex attribute that is `true` or `1` on the left side (default: the sides of the bipartite test) | A maximum matching (Hopcroft–Karp), the two sides, and a vertex cover of the same size, which proves that no matching is larger. A graph with an odd cycle has no two sides: an algorithm error whose hint names the cycle. |
+| `max-flow` | `--source`, `--target`; `--capacity-key` (default `capacity`), the edge attribute with a non-negative capacity | The maximum flow from the source to the target of a directed graph (Edmonds–Karp), the flow on each edge that carries some, and a minimum cut: its two sides and the edges between them. An undirected file is an algorithm error; write each edge in both directions. |
+| `spanning-tree` | `--algorithm` `kruskal` (default) or `prim`; `--weight-key` (default `weight`; every edge weighs 1 when no edge has it) | A minimum spanning forest of the undirected projection: its edges, their total weight, the number of components, and whether it is a single tree. |
+| `all-pairs` | `--algorithm` `floyd-warshall` (default) or `johnson`; `--weight-key` (default `weight`); `--max-vertices` (default 500) | The distance between every pair of vertices, a row per vertex, or a negative cycle (Floyd–Warshall; Johnson stops with an algorithm error). A graph with more vertices than `--max-vertices` is a usage error, because the answer grows with the square of the vertex count; ask `shortest-path` for one pair instead. |
+| `assignment` | `--matrix`, a CSV cost matrix, or `-` for standard input; `--maximize` for the highest total instead of the lowest | A column for each row, every column used at most once, at the lowest total cost (Hungarian algorithm), with the row and column prices that prove the total optimal. |
 | `coloring` | | A greedy coloring and the number of colors it uses. |
 | `bipartite` | | Whether the vertices split into two sides with every edge between them: the two sides, or a cycle of odd length that proves no split exists. |
 | `resilience` | | Whether the graph is connected, and its edge and vertex connectivity. |
@@ -132,11 +142,27 @@ graph run bipartite --input matching-bipartite.dot --verify
 | `isomorphism <first> <second>` | Two graph files instead of `--input`, both directed or both undirected | Whether the graphs are the same up to renaming their vertices, and the mapping from the first file's vertices to the second's. Graphs that differ are an answer, not an error: the exit code is 0. |
 | `communities` | `--algorithm` `louvain` (default), `leiden` or `label-propagation`; `--resolution` (default 1); `--seed`; `--weight-key`, the edge attribute with a non-negative weight (default: `weight` when every edge has a number for it, otherwise every edge weighs 1) | The communities, each sorted by vertex name, and their modularity. |
 
+`assignment` reads a table, not a graph. The first line of the CSV file names the columns, after a first cell that is ignored, and each further line holds a row name followed by one number per column, such as [workers-jobs.csv](data/workers-jobs.csv), whose rows are workers and whose columns are jobs. Cells follow the usual CSV rules: a name with a comma, a quote or a line break is written in double quotes, with a quote inside doubled. A cell that is empty or not a number is a parse error (exit code 3) that names its row, its column and its line.
+
+```bash
+graph run assignment --matrix workers-jobs.csv
+```
+
+```text
+objective: minimize
+rows: 3
+columns: 4
+totalCost: 9
+assign: ann -> paint (4)
+assign: ben -> plumb (3)
+assign: cleo -> wire (2)
+```
+
 The [algorithm catalog](ALGORITHMS.md) describes every algorithm in detail.
 
 ### Checking an answer
 
-`--verify` on `shortest-path`, `topological-sort`, `components`, `maximal-matching`, `coloring`, `isomorphism` and `bipartite` checks the answer with a certificate, the evidence that proves it, and ends the text output with one line such as `verification: valid (optimal)`. With `--json`, the object gains `certificate`, the evidence with edges written as edge references, and `verification`, with `valid`, the `claim` (`optimal`, `feasible`, `witnessed` or `unverifiable`) and the `violations` found. `astar` and `bidirectional` return only a path, so their certificate comes from a full Dijkstra run from the source, and a path whose cost differs from the certified distance is a `path-cost` violation. A certificate that fails doesn't change the exit code; on the other `run` commands `--verify` is a usage error. [Checking results](CHECKING_RESULTS.md#on-the-command-line) shows the output and explains each claim.
+`--verify` on `shortest-path`, `all-pairs`, `topological-sort`, `components`, `maximal-matching`, `bipartite-matching`, `coloring`, `isomorphism`, `bipartite`, `max-flow`, `spanning-tree` and `assignment` checks the answer with a certificate, the evidence that proves it, and ends the text output with one line such as `verification: valid (optimal)`. With `--json`, the object gains `certificate`, the evidence with edges written as edge references, and `verification`, with `valid`, the `claim` (`optimal`, `feasible`, `witnessed` or `unverifiable`) and the `violations` found. `astar` and `bidirectional` return only a path, so their certificate comes from a full Dijkstra run from the source, and a path whose cost differs from the certified distance is a `path-cost` violation. A certificate that fails doesn't change the exit code; on the other `run` commands `--verify` is a usage error. [Checking results](CHECKING_RESULTS.md#on-the-command-line) shows the output and explains each claim.
 
 ## In a build pipeline
 
@@ -209,10 +235,10 @@ echo "digraph { a -> b }" | graph run topological-sort --input - --json
 | Code | Meaning |
 |---|---|
 | 0 | Success. |
-| 1 | The command is unknown, a required option is missing or has an invalid value, the input file does not exist, or the format of standard input cannot be detected. |
+| 1 | The command is unknown, a required option is missing or has an invalid value, the input file does not exist, the format of standard input cannot be detected, or the graph is larger than `all-pairs --max-vertices` allows. |
 | 2 | A file exists but cannot be read, or the output cannot be written. |
-| 3 | The input cannot be parsed, or uses a feature the reader does not support. |
-| 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight, or the graph is of the wrong kind, such as an undirected file for `topological-sort`, or a directed and an undirected file for `isomorphism`. |
+| 3 | The input cannot be parsed, or uses a feature the reader does not support; for `assignment`, a cell of the matrix is empty or not a number. |
+| 4 | The algorithm cannot run on this input: a vertex is missing, an edge lacks a numeric weight or capacity, or the graph is of the wrong kind, such as an undirected file for `topological-sort` or `max-flow`, a graph with an odd cycle for `bipartite-matching`, or a directed and an undirected file for `isomorphism`. |
 | 5 | A required program is missing, such as Graphviz `dot` for SVG and PNG. |
 | 6 | An external program failed. |
 | 129 | Help was shown, or the command line has an unknown option. |

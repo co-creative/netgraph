@@ -41,7 +41,7 @@ graph CityRoutes {
 }
 ```
 
-```csharp
+```csharp tab="C#"
 using Net.Code.Graph;
 
 var sites = Graph.CreateUndirected<string, Cable>(
@@ -56,13 +56,20 @@ Console.WriteLine($"{tree.Edges.Count} cables, total cost {tree.TotalWeight}"); 
 record Cable(string Source, string Target, int Cost) : IEdge<string>;
 ```
 
+```bash tab="Command line"
+graph run spanning-tree --input city-routes.dot
+graph run spanning-tree --input city-routes.dot --algorithm prim --json
+```
+
+The command runs on the city network drawn above, [city-routes.dot](dot/city-routes.dot). Both algorithms keep 17 of its 26 connections, one fewer than the eighteen cities, for a total of 43.6 hours, and the output says `isSpanningTree: true` because one tree reaches every city. On a network that falls apart into several pieces, `componentCount` counts the pieces and the answer is a forest.
+
 [Minimum spanning trees](../MINIMUM_SPANNING_TREES.md) covers both algorithms and their options.
 
 ## Flow: how much can get through
 
 How many parcels per hour can travel from the warehouse to the store, when every road has a capacity? A flow network is a directed graph whose edges have capacities. The maximum flow from a source to a sink is the most that can travel through it per unit of time without exceeding any capacity, and the max-flow min-cut theorem says that it equals the total capacity of the cheapest set of edges whose removal disconnects the sink: the bottleneck. The Edmonds–Karp algorithm finds both in `O(|V| · |E|²)` time.
 
-```csharp
+```csharp tab="C#"
 using Net.Code.Graph;
 
 var roads = Graph.CreateDirected<string, Road>(
@@ -77,6 +84,12 @@ Console.WriteLine(string.Join(", ", flow.MinCutEdges.Select(r => $"{r.Source}->{
 
 record Road(string Source, string Target, double Capacity) : IEdge<string>;
 ```
+
+```bash tab="Command line"
+graph run max-flow --input flow-network.dot --source Warehouse --target Store
+```
+
+The same network is saved as [flow-network.dot](dot/flow-network.dot), with a `capacity` attribute on every road. The command prints `maxFlow: 14` and `cutEdges: A -> Store, B -> Store`: the two roads into the store are full, and together they carry 4 + 10 = 14 parcels per hour, so no other routing can deliver more. It also prints the flow on each road; the warehouse sends 9 parcels to `A` and 5 to `B`, and `A` passes 5 of its 9 on to `B`.
 
 [Maximum flow and minimum cut](../MAX_FLOW_MIN_CUT.md) explains the result in detail.
 
@@ -118,7 +131,7 @@ Console.WriteLine(rank.Scores.MaxBy(pair => pair.Value).Key); // Checkout
 
 How long does it take between every pair of depots, for a planning tool that needs the whole table? Running Dijkstra from every vertex works, but two algorithms compute the table directly. Floyd–Warshall considers every vertex in turn as a possible stop between every pair, in `O(|V|³)` time, which suits small or dense graphs. Johnson's algorithm reweights the edges so that none is negative, then runs Dijkstra from every vertex, which is faster on large sparse graphs. Both accept negative edges and report negative cycles.
 
-```csharp
+```csharp tab="C#"
 using Net.Code.Graph;
 
 var depots = Graph.CreateDirected<string, Leg>(
@@ -132,6 +145,12 @@ Console.WriteLine(string.Join(" -> ", table.PathBetween("A", "D")!)); // A -> B 
 
 record Leg(string Source, string Target, int Hours) : IEdge<string>;
 ```
+
+```bash tab="Command line"
+graph run all-pairs --input route-map.dot
+```
+
+The command prints the table for the route map of [Shortest paths](shortest-paths.md), [route-map.dot](dot/route-map.dot), one row per vertex. The row `from A: A=0, B=2, C=4, D=4, E=5, F=6` holds the distances from `A`; a vertex that a row leaves out cannot be reached, which is why the row of `F` holds only `F=0`. With `--json`, the table is a matrix with `null` for those pairs. The answer grows with the square of the number of vertices, so the command refuses graphs of more than 500 vertices unless `--max-vertices` allows more.
 
 ## Eulerian paths and coloring
 

@@ -36,6 +36,34 @@ The matrix does not have to be square. With more columns than rows, every row ge
 
 The algorithm, the Jonker-Volgenant form of Kuhn and Munkres's method, keeps a price for every row and column and adds one row at a time along the cheapest chain of reassignments, so it never has to try the assignments one by one. Those prices are the `RowPotentials` and `ColumnPotentials` of the result, and they prove the assignment optimal: `Verify(costs)` checks that no row and column price add up to more than the cost of their cell, and that they add up to exactly the cost on every assigned cell, in `O(n · m)` ([Checking results](CHECKING_RESULTS.md)). When several assignments cost the same, it returns the one it finds first in row and column order, the same on every run.
 
+## On the command line
+
+`graph run assignment` reads the cost matrix from a CSV file whose first line names the columns and whose other lines start with a row name, such as [workers-jobs.csv](data/workers-jobs.csv):
+
+```text
+worker,paint,plumb,wire,tile
+ann,4,9,7,6
+ben,6,3,8,5
+cleo,5,8,2,7
+```
+
+```bash
+graph run assignment --matrix workers-jobs.csv --verify
+```
+
+```text
+objective: minimize
+rows: 3
+columns: 4
+totalCost: 9
+assign: ann -> paint (4)
+assign: ben -> plumb (3)
+assign: cleo -> wire (2)
+verification: valid (optimal)
+```
+
+Three workers share four jobs, so `tile` stays free. `--maximize` finds the highest total instead, such as the most profit, by negating the matrix, and reports the total and the potentials in the values of the file: here 24, with ann on `plumb`, ben on `wire` and cleo on `tile`. `--matrix -` reads the matrix from standard input. With `--json` the answer holds `pairs`, `totalCost`, and `rowPotentials` and `columnPotentials` by name, the prices that prove the total optimal; a cell that is empty or not a number is a parse error that names its row and column ([The graph tool](GRAPH_CLI.md#run)).
+
 ## Complexity
 
 `Hungarian` runs in `O(n² · m)` time for `n` rows and `m` columns with `n ≤ m`, which is `O(n³)` for a square matrix, and `O(n + m)` extra memory. It accepts a `CancellationToken` and checks it before each row.

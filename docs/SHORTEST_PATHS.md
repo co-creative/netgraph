@@ -31,6 +31,24 @@ record Route(string Source, string Target, int Weight) : IEdge<string>;
 
 To get paths from one source to every vertex, use `ShortestPaths(source)` for fewest edges or `ShortestPaths(source, weight)` for cheapest cost (the same as `Dijkstra`). The algorithm-named methods `Dijkstra`, `AStar`, `BellmanFord`, `DagShortestPaths`, `FloydWarshall` and `Johnson` stay available for callers who want a specific algorithm. `Dijkstra`, `AStar`, `ShortestPath` and `ShortestPaths` work on both directed and undirected graphs.
 
+On the command line, `graph run shortest-path` finds one path and `graph run all-pairs` the whole distance table, with `--algorithm floyd-warshall` (the default) or `johnson`. `all-pairs` prints a row per vertex with the distances it reaches, or the edges of a negative cycle, and refuses graphs of more than 500 vertices unless `--max-vertices` allows more, because its answer grows with the square of the vertex count:
+
+```bash
+graph run all-pairs --input route-map.dot
+```
+
+```text
+algorithm: floyd-warshall
+inputDirected: true
+vertices: 6
+from A: A=0, B=2, C=4, D=4, E=5, F=6
+from B: B=0, C=2, D=2, E=3, F=4
+from C: C=0, D=2, E=3, F=4
+from D: D=0, E=1, F=2
+from E: E=0, F=1
+from F: F=0
+```
+
 ## Alternative routes: k shortest paths
 
 The cheapest route is not always usable: a road is closed, a link is down, or a planner wants to offer a choice. `graph.KShortestPaths(source, target, k, weight)` returns up to `k` routes, cheapest first, using Yen's algorithm. Every route is loopless: it never visits a vertex twice. The first route is the one `ShortestPath` returns, and each further route is the cheapest loopless route not yet listed, so the costs never decrease. On the route map, the three cheapest routes from A to F cost 6, 8 and 9:

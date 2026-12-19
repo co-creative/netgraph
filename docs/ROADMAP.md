@@ -4,9 +4,7 @@ This page lists planned work. It has no dates, and the order can change; the [re
 
 ## Working with coding agents
 
-The library and the `graph` tool will be made easier to use for coding agents. The tool will gain commands for maximum flow and minimum cut, minimum spanning trees, maximum bipartite matching, all-pairs shortest paths, and the assignment problem read from a CSV cost matrix.
-
-A catalogue of graph questions will be published as data. A `graph solve` command will pick the algorithm from facts about the graph, such as negative weights or cycles, and state why it chose that algorithm. The graph viewer will show a result, its certificate or a failed check on top of the graph. A Model Context Protocol (MCP) server, `graph mcp`, will give agents direct access to all of this.
+The library and the `graph` tool will be made easier to use for coding agents. A catalogue of graph questions will be published as data. A `graph solve` command will pick the algorithm from facts about the graph, such as negative weights or cycles, and state why it chose that algorithm. The graph viewer will show a result, its certificate or a failed check on top of the graph. A Model Context Protocol (MCP) server, `graph mcp`, will give agents direct access to all of this.
 
 ## Getting graphs in
 
