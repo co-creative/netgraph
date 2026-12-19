@@ -31,27 +31,40 @@ internal static partial class GraphCommandLine
             Run(runtime),
             Schema(runtime),
         };
-        AddInputFormat(root);
+        AddInputOptions(root);
         ShowHelpWhenCalledAlone(root);
         return root;
     }
 
     private const string InputFormatName = "--input-format";
 
+    private const string UndirectedName = "--undirected";
+
+    private const string VerticesName = "--vertices";
+
     /// <summary>
     /// Gives every command that reads a graph (with <c>--input</c>, or <c>run isomorphism</c> with its two files) the
-    /// <c>--input-format</c> option, which names the format where neither the file name nor the content shows it.
+    /// <c>--input-format</c> option, which names the format where neither the file name nor the content shows it, and
+    /// <c>--undirected</c>, which reads an edge list as undirected. Commands with one <c>--input</c> also get
+    /// <c>--vertices</c>, the vertex table of an edge list.
     /// </summary>
-    private static void AddInputFormat(Command command)
+    private static void AddInputOptions(Command command)
     {
         foreach (var subcommand in command.Subcommands)
         {
-            AddInputFormat(subcommand);
+            AddInputOptions(subcommand);
         }
 
-        if (command.Options.Any(option => option.Name == "--input") || command.Name == "isomorphism")
+        var hasInput = command.Options.Any(option => option.Name == "--input");
+        if (hasInput || command.Name == "isomorphism")
         {
-            command.Add(Optional<string>(InputFormatName, "graphml, dot or gml; detected from the file name or the content when left out"));
+            command.Add(Optional<string>(InputFormatName, "graphml, dot, gml, json or edge-list; detected from the file name or the content when left out"));
+            command.Add(Flag(UndirectedName, "Read an edge list as an undirected graph; edge lists are directed by default"));
+        }
+
+        if (hasInput)
+        {
+            command.Add(Optional<string>(VerticesName, "The vertex table of an edge list: an 'id' column and a column per vertex attribute"));
         }
     }
 
@@ -90,19 +103,21 @@ internal static partial class GraphCommandLine
         var input = Required<string>("--input");
         var to = WithDefault("--to", "dot");
         var output = Optional<string>("--output");
+        var verticesOutput = Optional<string>("--vertices-output", "With '--to edge-list', also write the vertex table: vertex attributes and vertices without edges");
         var graphName = WithDefault("--graph-name", "G");
         var vertexLabelKey = Optional<string>("--vertex-label-key");
         var edgeLabelKey = Optional<string>("--edge-label-key");
         var json = JsonFlag();
         var command = new Command("convert", "Convert a graph between GraphML, DOT and GML, keeping its attributes.")
         {
-            input, to, output, graphName, vertexLabelKey, edgeLabelKey, json,
+            input, to, output, verticesOutput, graphName, vertexLabelKey, edgeLabelKey, json,
         };
         command.SetAction(parseResult => runtime.Convert(
             Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(to),
             parseResult.GetValue(output),
+            parseResult.GetValue(verticesOutput),
             parseResult.GetRequiredValue(graphName),
             parseResult.GetValue(vertexLabelKey),
             parseResult.GetValue(edgeLabelKey)));
@@ -298,16 +313,22 @@ internal static partial class GraphCommandLine
         return command;
     }
 
-    /// <summary>The path of the parsed command, such as <c>run shortest-path</c>, with its <c>--json</c> and <c>--input-format</c> values.</summary>
+    /// <summary>
+    /// The path of the parsed command, such as <c>run shortest-path</c>, with its <c>--json</c> value and the options
+    /// that say how to read its input.
+    /// </summary>
     private static GraphCli.Invocation Invocation(ParseResult parseResult)
     {
         var options = parseResult.CommandResult.Command.Options;
-        var json = options.OfType<Option<bool>>().FirstOrDefault(option => option.Name == "--json");
-        var inputFormat = options.OfType<Option<string>>().FirstOrDefault(option => option.Name == InputFormatName);
+        bool FlagValue(string name) =>
+            options.OfType<Option<bool>>().FirstOrDefault(option => option.Name == name) is { } flag && parseResult.GetValue(flag);
+        string? TextValue(string name) =>
+            options.OfType<Option<string>>().FirstOrDefault(option => option.Name == name) is { } text ? parseResult.GetValue(text) : null;
+
         return new GraphCli.Invocation(
             GraphCli.CommandPath(parseResult.CommandResult),
-            json is not null && parseResult.GetValue(json),
-            inputFormat is null ? null : parseResult.GetValue(inputFormat));
+            FlagValue("--json"),
+            new GraphCli.InputOptions(TextValue(InputFormatName), FlagValue(UndirectedName), TextValue(VerticesName)));
     }
 
     /// <summary>A group such as <c>run</c>, typed without a command, lists its commands and exits with 0, as in 1.0.0.</summary>

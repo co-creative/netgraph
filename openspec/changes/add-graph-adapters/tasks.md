@@ -17,7 +17,7 @@
 
 ## 3. CLI
 
-- [ ] 3.1 Tests: every graph-reading command accepts both formats, `--undirected`, `--vertices`, and `convert --to
+- [x] 3.1 Tests: every graph-reading command accepts both formats, `--undirected`, `--vertices`, and `convert --to
   json|edge-list` with `--vertices-output` and the warning (`CliAdapterFormatTests`); implement
 - [ ] 3.2 Tests: `import dotnet` on fixture solutions (`.sln`, `.slnx`, project closure, name collisions, central
   versions, unresolved property, missing project) and on this repository's `Net.Code.Graph.slnx`

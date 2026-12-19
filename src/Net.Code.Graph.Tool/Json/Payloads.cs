@@ -300,7 +300,7 @@ internal sealed record RandomWalkPayload : CliPayload
 /// <summary>The payload of <c>graph generate</c> and <c>graph convert</c>: the graph as text in a format.</summary>
 internal sealed record GraphTextPayload : CliPayload
 {
-    /// <summary>The format of <see cref="Text"/>: <c>dot</c>, <c>graphml</c> or <c>gml</c>.</summary>
+    /// <summary>The format of <see cref="Text"/>: <c>dot</c>, <c>graphml</c>, <c>gml</c>, <c>json</c> or <c>edge-list</c>.</summary>
     public required string Format { get; init; }
 
     public required string Text { get; init; }

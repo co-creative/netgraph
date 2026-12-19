@@ -488,16 +488,6 @@ internal static partial class GraphCli
     /// <summary>Whether an input path means standard input.</summary>
     private static bool IsStandardInput(string input) => input == "-";
 
-    /// <summary>The format <c>--input-format</c> names, or <see langword="null"/> to detect it.</summary>
-    private static GraphFormat? ParseInputFormat(string? inputFormat) => inputFormat?.ToLowerInvariant() switch
-    {
-        null => null,
-        "graphml" => GraphFormat.GraphMl,
-        "dot" => GraphFormat.Dot,
-        "gml" => GraphFormat.Gml,
-        _ => throw CliException.Usage($"Unknown format '{inputFormat}' for '--input-format'. Use graphml, dot or gml."),
-    };
-
     /// <summary>
     /// The output path of a command that writes a file: <c>--output</c>, or the input path with a new extension; reading
     /// standard input, there is no input path, so <c>--output</c> is required.
@@ -553,8 +543,8 @@ internal static partial class GraphCli
     /// <summary>The command being run, by its path such as <c>run shortest-path</c>, and whether it writes JSON.</summary>
     /// <param name="Command">The words of the command.</param>
     /// <param name="Json">Whether <c>--json</c> was given.</param>
-    /// <param name="InputFormat">The value of <c>--input-format</c>, or <see langword="null"/> to detect the format.</param>
-    internal sealed record Invocation(string Command, bool Json, string? InputFormat);
+    /// <param name="Input">How to read the command's graph input.</param>
+    internal sealed record Invocation(string Command, bool Json, InputOptions Input);
 
     internal sealed partial class CommandRuntime(IGraphToolConsole console, IProcessRunner processRunner, IBrowserLauncher browser)
     {
@@ -680,28 +670,36 @@ internal static partial class GraphCli
             string input,
             string to,
             string? output,
+            string? verticesOutput,
             string graphName,
             string? vertexLabelKey,
             string? edgeLabelKey) =>
             ExecuteCommon(invocation, () =>
             {
-                var (format, extension) = to.ToLowerInvariant() switch
+                var target = ParseFormat(to, "--to");
+                if (verticesOutput is not null && target.Format != GraphFormat.EdgeList)
                 {
-                    "dot" or "gv" => (GraphFormat.Dot, "dot"),
-                    "graphml" => (GraphFormat.GraphMl, "graphml"),
-                    "gml" => (GraphFormat.Gml, "gml"),
-                    _ => throw CliException.Usage($"Unknown format '{to}' for '--to'. Use dot, graphml or gml."),
-                };
+                    throw CliException.Usage("'--vertices-output' writes the vertex table of an edge list; add '--to edge-list'.");
+                }
 
                 var graph = LoadGraph(invocation, input);
-                var text = format == GraphFormat.Dot
+                var text = target.Format == GraphFormat.Dot
                     ? WriteDot(graph, graphName, vertexLabelKey, edgeLabelKey, keepAttributes: true)
-                    : GraphWriter.Write(graph, format);
+                    : GraphWriter.Write(graph, target.Format);
+                if (verticesOutput is not null)
+                {
+                    WriteTextFile(verticesOutput, GraphWriter.WriteVertexTable(graph));
+                }
+                else if (target.Format == GraphFormat.EdgeList && EdgeListLoss(graph) is { } loss)
+                {
+                    _console.WriteErrorLine(loss);
+                }
+
                 // Reading standard input without --output, the text goes to standard output, as generate does.
                 string? outputPath = null;
                 if (output is not null || !IsStandardInput(input))
                 {
-                    outputPath = output ?? DefaultOutputPath(input, extension);
+                    outputPath = output ?? DefaultOutputPath(input, target.Extension);
                     WriteTextFile(outputPath, text);
                     outputPath = Path.GetFullPath(outputPath);
                 }
@@ -710,7 +708,7 @@ internal static partial class GraphCli
                 {
                     WriteJson(invocation, new GraphTextPayload
                     {
-                        Format = extension,
+                        Format = target.Name,
                         Text = text,
                         VertexCount = graph.VertexCount,
                         EdgeCount = graph.EdgeCount,
@@ -1282,61 +1280,6 @@ internal static partial class GraphCli
 
                 return ExitCodes.Success;
             });
-
-        /// <summary>
-        /// Reads the graph from a file, or from standard input when the path is <c>-</c>, in the <c>--input-format</c>
-        /// format, or else the format the file name or the content shows.
-        /// </summary>
-        private GraphDocument LoadGraph(Invocation invocation, string inputPath)
-        {
-            var format = ParseInputFormat(invocation.InputFormat);
-            string text;
-            string? fileName = null;
-            if (IsStandardInput(inputPath))
-            {
-                text = _console.Input.ReadToEnd();
-            }
-            else
-            {
-                if (string.IsNullOrWhiteSpace(inputPath))
-                {
-                    throw CliException.Usage("Option '--input' must be a non-empty path.");
-                }
-
-                fileName = Path.GetFullPath(inputPath);
-                if (!File.Exists(fileName))
-                {
-                    throw CliException.Usage($"Input file was not found: {fileName}");
-                }
-
-                text = File.ReadAllText(fileName);
-            }
-
-            try
-            {
-                return GraphReader.Read(text, format ?? DetectFormat(text, fileName));
-            }
-            catch (FormatException exception)
-            {
-                throw new CliException(CliErrorCode.GraphParseError, exception.Message) { Location = FindErrorLocation(exception, text) };
-            }
-        }
-
-        /// <summary>
-        /// The format the file name or the content shows. Text from standard input whose format can't be detected is a
-        /// usage error, because <c>--input-format</c> fixes it; an unknown file stays a parse error, as in 1.0.0.
-        /// </summary>
-        private static GraphFormat DetectFormat(string text, string? fileName)
-        {
-            try
-            {
-                return GraphReader.DetectFormat(text, fileName);
-            }
-            catch (NotSupportedException exception) when (fileName is null)
-            {
-                throw CliException.Usage(exception.Message, CliHints.InputFormat);
-            }
-        }
 
         /// <summary>Writes the payload as the one JSON object on standard output, stamped with the command that wrote it.</summary>
         private void WriteJson<T>(Invocation invocation, T payload)
