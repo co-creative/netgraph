@@ -322,6 +322,18 @@ public sealed class GraphPlaygroundTests
     }
 
     [Fact]
+    public void A_negative_weight_beyond_the_target_keeps_the_answer_without_a_verified_badge()
+    {
+        var result = Ask("digraph G { A -> B [weight=1]; B -> C [weight=-1]; }", "path", "A", "B");
+
+        Assert.Equal("A -> B (cost 1)", result.Answer);
+        Assert.NotEmpty(result.CSharp);
+        Assert.False(result.Verdict!.IsValid);
+        Assert.Equal("not verified", result.Verdict.Label);
+        Assert.NotNull(result.Verdict.Detail);
+    }
+
+    [Fact]
     public void A_verdict_that_fails_says_so()
     {
         var verdict = new AnalysisVerdict(IsValid: false, Claim: "optimal", Detail: "The path costs 5, the certified distance is 4.");

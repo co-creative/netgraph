@@ -166,22 +166,22 @@ internal static class Analyses
         {
             (true, null) => Certified(
                 document.DirectedGraph!.ShortestPath(from, to),
-                document.DirectedGraph!.ShortestPaths(from),
+                () => document.DirectedGraph!.ShortestPaths(from),
                 result => result.Verify(document.DirectedGraph!, _ => 1),
                 to),
             (true, _) => Certified(
                 document.DirectedGraph!.ShortestPath(from, to, context.Weight),
-                document.DirectedGraph!.Dijkstra(from, context.Weight),
+                () => document.DirectedGraph!.Dijkstra(from, context.Weight),
                 result => result.Verify(document.DirectedGraph!, context.Weight),
                 to),
             (false, null) => Certified(
                 document.UndirectedGraph!.ShortestPath(from, to),
-                document.UndirectedGraph!.ShortestPaths(from),
+                () => document.UndirectedGraph!.ShortestPaths(from),
                 result => result.Verify(document.UndirectedGraph!, _ => 1),
                 to),
             (false, _) => Certified(
                 document.UndirectedGraph!.ShortestPath(from, to, context.Weight),
-                document.UndirectedGraph!.Dijkstra(from, context.Weight),
+                () => document.UndirectedGraph!.Dijkstra(from, context.Weight),
                 result => result.Verify(document.UndirectedGraph!, context.Weight),
                 to),
         };
@@ -197,16 +197,27 @@ internal static class Analyses
 
     /// <summary>
     /// The verdict on a path from an early-stopped search: a full run from the source is the certificate, its checker
-    /// proves it, and the path must agree with the certified distance to the target.
+    /// proves it, and the path must agree with the certified distance to the target. When the full run fails, such as
+    /// on a negative weight beyond the target, the path keeps its answer and is not verified.
     /// </summary>
     private static (object? Path, AnalysisVerdict Verdict) Certified<TEdge, TCost>(
         GraphPath<string, TEdge, TCost>? path,
-        ShortestPathResult<string, TEdge, TCost> full,
+        Func<ShortestPathResult<string, TEdge, TCost>> runFull,
         Func<ShortestPathResult<string, TEdge, TCost>, VerificationResult<string, TEdge>> verify,
         string to)
         where TEdge : IEdge<string>
         where TCost : struct, INumber<TCost>
     {
+        ShortestPathResult<string, TEdge, TCost> full;
+        try
+        {
+            full = runFull();
+        }
+        catch (ArgumentException exception)
+        {
+            return (path, new AnalysisVerdict(IsValid: false, "unverifiable", Clean(exception)));
+        }
+
         var verdict = AnalysisVerdict.Of(verify(full));
         var reached = full.TryGetDistance(to, out var distance);
         string? disagreement = (path, reached) switch

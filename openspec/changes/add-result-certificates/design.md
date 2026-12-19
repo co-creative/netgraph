@@ -137,16 +137,17 @@ Settled while implementing the library side; the specs are updated where they na
   algorithms), `topological-sort`, `components`, `maximal-matching`, `coloring`, `isomorphism` and `bipartite`. One
   list (`GraphCli.VerifiableCommands`) drives both the help and the refusal. The library checkers for max flow,
   minimum spanning forest, all-pairs and assignment have no `run` command to attach to, so they stay library-only.
-- **Self-contained certificate.** `certificate` holds all the evidence the checker used, even where that repeats a
-  payload field (`colors`, `mapping`, the sides of `bipartite`), so a consumer such as an MCP `verify` tool reads one
-  object. Shapes: shortest path `{algorithm, source, distances, parentEdges, negativeCycle}` (distances and parent
+- **Certificate next to the answer.** `certificate` holds the evidence the checker used, even where that repeats a
+  payload field (`colors`, `mapping`, the sides of `bipartite`), so a consumer such as an MCP `verify` tool reads it
+  with little else; `componentOf` indexes into the payload's `components` and is read with its `kind`. Shapes: shortest path `{algorithm, source, distances, parentEdges, negativeCycle}` (distances and parent
   edges of reached vertices only; with a negative cycle only `negativeCycle`); topological sort `{order, cycle}`;
   components `{componentOf}` (vertex to its position in `components`); matching `{matching, vertexCover}`
   (`vertexCover` null for the greedy matching the command runs); coloring `{colors}`; isomorphism `{mapping}`;
   bipartite `{left, right, oddCycle}`.
 - **Edge references through projections.** Commands that run on the directed or undirected projection of the input
   map each copied edge back to the file edge it copies, so a reference always names the edge as written in the file
-  (both directions of an undirected edge share its index).
+  (both directions of an undirected edge share its index). On an undirected input a parent edge's `target` can
+  therefore be the parent, not the vertex it is keyed under.
 - **Names.** `claim` and violation `kind` are the library enum names in kebab case (`optimal`, `parent-not-tight`),
   like the error codes, and the schemas list their values. The tool adds one kind of its own, `path-cost`: for
   `astar` and `bidirectional` the reported answer (reachability and cost, within the relative tolerance 1e-9) must
@@ -154,6 +155,9 @@ Settled while implementing the library side; the specs are updated where they na
 - **Exit code.** An invalid certificate does not change the exit code (0): the command ran, and the verdict is in
   `verification` (and in the text summary line `verification: valid (optimal)` or
   `verification: invalid (<claim>), <n> violation(s): <first message>`). "Not isomorphic" is always invalid by design.
+  When the certificate run itself fails, such as Dijkstra on a negative weight that `astar` or `bidirectional` never
+  examined, `--verify` fails with `algorithm-error` (exit code 4) and the Bellman-Ford hint; the playground instead
+  keeps the answer and shows "not verified" with the reason.
 
 ## Implementation decisions (docs, playground, benchmark)
 

@@ -81,6 +81,18 @@ public sealed class CliVerifyTests
     }
 
     [Fact]
+    public async Task A_negative_weight_beyond_the_target_fails_the_certificate_run_with_a_hint()
+    {
+        const string Graph = "digraph { A -> B [weight=1]; B -> C [weight=-1]; }";
+
+        var (exitCode, payload) = await RunJsonAsync("run shortest-path --input g.dot --source A --target B --algorithm bidirectional --verify", ("g.dot", Graph));
+
+        Assert.Equal(4, exitCode);
+        Assert.Equal("algorithm-error", payload.GetProperty("error").GetProperty("code").GetString());
+        Assert.Contains("bellman-ford", payload.GetProperty("error").GetProperty("hint").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Bellman_ford_witnesses_a_negative_cycle_with_its_edges()
     {
         const string Graph = "digraph { A -> B [weight=1]; B -> C [weight=1]; C -> D [weight=-3]; D -> B [weight=1]; }";

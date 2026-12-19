@@ -66,6 +66,7 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `RandomWalk` for k steps | O(V + E + k), or O(V + E + k log d) with weights | O(V + E + k) |
 | `ArticulationPoints`, `Bridges`, `AnalyzeConnectivity` | O(V + E) | O(V + E) |
 | `EulerianTraversal`, `HasEulerianPath`, `HasEulerianCircuit` | O(V + E) | O(V + E) |
+| `Bipartition` | O(V + E) | O(V) |
 | `KruskalMinimumSpanningForest`, `PrimMinimumSpanningForest` | O(E log E) | O(V + E) |
 | `EdmondsKarpMaxFlow` | O(V · E²) | O(V + E) |
 | `GreedyMaximalMatching`, `GreedyColoring` | O(V + E) | O(V) |

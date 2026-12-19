@@ -45,7 +45,7 @@ record Route(string Source, string Target, int Weight) : IEdge<string>;
 
 Each violation names its `Kind`, a `Message` with the values involved, and the `Vertices` and `Edges` it concerns, here the edge from A to C, whose new weight undercuts the distance the result holds for C.
 
-A search that stops early, such as `ShortestPath(source, target, weight)`, settles only some vertices. For those, `Verify` adds a frontier check: with non-negative weights, every edge that leaves the settled vertices must not lead to something cheaper than the farthest settled vertex. A* with an informative heuristic settles vertices out of distance order, so its correct results can fail that check; to certify an A* answer, verify a full `Dijkstra` run from the same source and compare the cost of the path, as the `graph` tool does.
+`AStar(source, goal, weight, heuristic)` stops once the goal is settled, so its result holds only some vertices. For those, `Verify` adds a frontier check: with non-negative weights, no edge that leaves the settled vertices may lead to something cheaper than the farthest settled vertex. With a heuristic of zero that check proves the settled distances, but A* with an informative heuristic settles vertices out of distance order, so its correct results can fail it. Methods that return only a path, such as `ShortestPath(source, target, weight)` and `BidirectionalShortestPath`, have no `Verify`. To certify any of these answers, verify a full `Dijkstra` run from the same source and compare the cost of the path with the certified distance, as the `graph` tool and the playground do.
 
 ## A negative cycle
 
