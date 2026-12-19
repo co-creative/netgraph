@@ -33,6 +33,7 @@ internal static class CliSchemas
         ["import dotnet"] = typeof(ImportDotnetPayload),
         ["schema"] = typeof(SchemaPayload),
         ["questions"] = typeof(QuestionsPayload),
+        ["solve"] = typeof(SolvePayload),
         [ErrorName] = typeof(ErrorPayload),
         ["run shortest-path"] = typeof(ShortestPathPayload),
         ["run k-shortest-paths"] = typeof(KShortestPathsPayload),

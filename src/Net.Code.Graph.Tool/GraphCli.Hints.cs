@@ -45,6 +45,10 @@ internal static partial class GraphCli
         /// <summary>For a question key that is not in the catalogue.</summary>
         public static string QuestionList { get; } = "Run 'graph questions' to list the question keys.";
 
+        /// <summary>For a question input that is wrong, left out, or a question that does not fit the graph.</summary>
+        public static string QuestionInputs(string question) =>
+            $"Run 'graph questions {question}' to see its inputs and the graphs it applies to.";
+
         /// <summary>For <c>--verify</c> on a command that has no checker.</summary>
         public static string Verify { get; } =
             $"Only these commands check their result with '--verify': {string.Join(", ", VerifiableCommands)}.";

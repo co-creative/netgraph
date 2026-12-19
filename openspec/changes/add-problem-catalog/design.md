@@ -67,6 +67,26 @@ test reads these keys, which is more robust than matching course links.
   playground tests name it through `extern alias PlaygroundApp`. The catalogue model has its own source-generated JSON
   context, because the playground runs trimmed.
 
+- **`solve` runs the equivalent command line.** It builds the words of `runCommand` once and runs them in the same
+  process through the command tree, with `--json` (and `--verify` when the command has a checker) added, so `result` is
+  by construction what `runCommand` prints. The graph is read once: text from standard input is kept and replayed to
+  the run, and `runCommand` keeps `--input -`. The run's text output is passed through in text mode, and an error of
+  the run becomes the error of `solve` with the same exit code (for example a shortest path on edges without a
+  weight). An input that the chosen command does not take, such as `--left-key` when the greedy matching is chosen, is
+  left out of `runCommand` and a reason says so.
+- **`result` is not the shared record type.** The design said `result` would reuse the `run` record so the schema is
+  shared by reference. Each question answers with a different `run` payload, and a `$ref` to a `run` schema would
+  require `schemaVersion` and `command`, which `result` drops. `result` is a JSON object in the schema, and its shape is
+  the schema of the command `runCommand` names. `certificate` is left out of `result` (and `verification` moves to the
+  top level), because `runCommand` has no `--verify`; adding `--verify` to it gives both.
+- **Links.** `links.docs` holds the site addresses of the catalogue's pages (`.md` becomes `.html`). `links.playground`
+  is set when the input's text equals a documentation sample, which the tool embeds as the playground does; a file
+  that is only named like a sample gets no link.
+- **Applicability.** A question that applies to directed graphs is an algorithm error (exit code 4) on an undirected
+  graph, before anything runs, with a hint naming `graph questions <key>`.
+- **Communities.** The rule chooses Leiden, which refines Louvain's communities so each is connected; label
+  propagation is rejected because it does not maximize modularity and depends on the seed.
+
 ## Risks / Trade-offs
 
 - [Catalogue drift as features land] → the consistency test fails on any unknown command, ask key or broken link.

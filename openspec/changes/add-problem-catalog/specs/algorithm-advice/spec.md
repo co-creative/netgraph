@@ -4,7 +4,8 @@
 For a question, the advisor SHALL measure only the facts that question's rules use, from this set: `directed`,
 `vertexCount`, `edgeCount`, `weighted` (the weight attribute is present and numeric on every edge), `hasNegativeWeights`,
 `isAcyclic`, `isBipartite`, `hasHeuristic` (the heuristic attribute is present on every vertex) and `density`. Each
-fact SHALL be computed in O(V + E).
+fact SHALL be computed in O(V + E). `directed`, `vertexCount` and `edgeCount` are read from the graph and always
+reported; a fact that no rule asked for is left out of `facts`.
 
 #### Scenario: Negative weight detected
 - **WHEN** `solve shortest-path` runs on a graph where one edge has weight -2
@@ -38,8 +39,11 @@ candidate with the reason it was rejected. The initial rules SHALL include:
 `run` command. It SHALL measure facts, choose, run, and verify the result when a checker exists (`--no-verify` skips
 this). With `--json` it SHALL return `schemaVersion`, `command` `"solve"`, `question`, `facts`, `choice`
 (`algorithm`, `reasons`, `runCommand`: the equivalent `graph run` command line), `rejected`, `result` (the `run`
-payload without its `schemaVersion` and `command`), `verification` (or null) and `links` (`docs`, and `playground`
-when the input is a docs sample). `--explain-only` SHALL stop after the choice and leave `result` and `verification`
+payload without its `schemaVersion`, `command`, `certificate` and `verification`, which is exactly what `runCommand`
+prints with `--json`), `verification` (the checker's verdict, or null) and `links` (`docs`, the site addresses of the
+question's pages, and `playground`, set when the input's text is a sample of the documentation and the playground has
+the question, otherwise null). A question that applies only to directed graphs SHALL be an algorithm error on an
+undirected graph, and an error of the chosen run SHALL be reported as the error of `solve` with the run's exit code. `--explain-only` SHALL stop after the choice and leave `result` and `verification`
 null. A question key that isn't in the catalogue SHALL be a usage error whose hint names `graph questions`.
 
 #### Scenario: Equivalent run command

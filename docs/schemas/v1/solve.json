@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/solve.json",
+  "title": "graph solve payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "facts": {
+      "type": "object",
+      "properties": {
+        "directed": {
+          "type": "boolean"
+        },
+        "vertexCount": {
+          "type": "integer"
+        },
+        "edgeCount": {
+          "type": "integer"
+        },
+        "weighted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasNegativeWeights": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isAcyclic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isBipartite": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hasHeuristic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "density": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "directed",
+        "vertexCount",
+        "edgeCount"
+      ]
+    },
+    "choice": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "runCommand": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "reasons",
+        "runCommand"
+      ]
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "algorithm",
+          "reason"
+        ]
+      }
+    },
+    "result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "claim": {
+          "type": "string",
+          "enum": [
+            "optimal",
+            "feasible",
+            "witnessed",
+            "unverifiable"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "no-certificate",
+                  "missing-edge",
+                  "source-distance",
+                  "missing-parent",
+                  "detached-parent",
+                  "parent-not-tight",
+                  "edge-constraint",
+                  "negative-weight",
+                  "frontier",
+                  "not-a-cycle",
+                  "cycle-property",
+                  "partition",
+                  "backward-edge",
+                  "not-connected",
+                  "not-maximal",
+                  "capacity",
+                  "conservation",
+                  "cut-not-saturated",
+                  "value",
+                  "not-a-forest",
+                  "cycle-rule",
+                  "shared-vertex",
+                  "cover",
+                  "coloring",
+                  "mapping",
+                  "potential",
+                  "same-side",
+                  "overflow",
+                  "path-cost"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "vertices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "index": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "target",
+                    "index"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "message",
+              "vertices",
+              "edges"
+            ]
+          }
+        }
+      },
+      "required": [
+        "valid",
+        "claim",
+        "violations"
+      ]
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "docs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "playground": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "docs",
+        "playground"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "question",
+    "facts",
+    "choice",
+    "rejected",
+    "result",
+    "verification",
+    "links"
+  ]
+}

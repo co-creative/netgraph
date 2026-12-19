@@ -100,6 +100,8 @@ public sealed class CliJsonSchemaTests
     [InlineData("schema --list")]
     [InlineData("questions")]
     [InlineData("questions shortest-path")]
+    [InlineData("solve shortest-path --input route-map.dot --source A --target F")]
+    [InlineData("solve order --input dependency-dag.dot --explain-only")]
     public async Task Payloads_of_the_other_commands_validate(string commandLine)
     {
         using var temp = new TempDirectory();

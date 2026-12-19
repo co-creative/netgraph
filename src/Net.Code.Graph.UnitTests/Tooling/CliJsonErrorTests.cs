@@ -201,6 +201,7 @@ public sealed partial class CliJsonErrorTests
         "input" => "g.dot",
         "command" => "run shortest-path",
         "oddCycle" => "a -> b -> c -> a",
+        "question" => "shortest-path",
         _ => throw new ArgumentOutOfRangeException(nameof(parameter), parameter, "Add a sample value for this hint parameter."),
     };
 

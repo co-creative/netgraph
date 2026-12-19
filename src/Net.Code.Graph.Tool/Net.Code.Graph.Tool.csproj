@@ -33,6 +33,8 @@
   <!-- The question catalogue. Catalog/*.cs is also compiled into the playground (linked), so it uses only Net.Code.Graph. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\docs\questions.json" LogicalName="questions.json" Link="Catalog\questions.json" />
+    <!-- The documentation's samples, so that 'graph solve' can link the playground when the input is one of them. -->
+    <EmbeddedResource Include="..\..\docs\graph-theory\dot\*.dot" LogicalName="samples/%(Filename)%(Extension)" Link="Samples\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

@@ -8,9 +8,9 @@
 
 ## 2. Advice
 
-- [ ] 2.1 `GraphFacts` with tests per fact, lazily computed (`GraphFactsTests`)
-- [ ] 2.2 `AlgorithmAdvisor` rule per question with tests for every branch and its reasons (`AlgorithmAdvisorTests`)
-- [ ] 2.3 `graph solve` with `--explain-only` and `--no-verify`, JSON payload and schema; test that `runCommand`
+- [x] 2.1 `GraphFacts` with tests per fact, lazily computed (`GraphFactsTests`)
+- [x] 2.2 `AlgorithmAdvisor` rule per question with tests for every branch and its reasons (`AlgorithmAdvisorTests`)
+- [x] 2.3 `graph solve` with `--explain-only` and `--no-verify`, JSON payload and schema; test that `runCommand`
   reproduces `result` (`CliSolveTests`)
 
 ## 3. Playground

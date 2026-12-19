@@ -49,7 +49,8 @@ public sealed partial class AgentSkillTests : IDisposable
     }
 
     [Theory]
-    [InlineData("graph solve --input deps.dot", false)]
+    [InlineData("graph advise --input deps.dot", false)]
+    [InlineData("graph solve order --input deps.dot", true)]
     [InlineData("graph run min-cost-flow --input net.dot --source s --target t", false)]
     [InlineData("graph generate hypercube --dimension 3", false)]
     [InlineData("graph run", true)]
