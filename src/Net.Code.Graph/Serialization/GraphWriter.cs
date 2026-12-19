@@ -1,6 +1,6 @@
 using Net.Code.Graph.Serialization.Dot;
-using Net.Code.Graph.Serialization.Gml;
 using Net.Code.Graph.Serialization.EdgeList;
+using Net.Code.Graph.Serialization.Gml;
 using Net.Code.Graph.Serialization.GraphMl;
 using Net.Code.Graph.Serialization.Json;
 
