@@ -97,6 +97,13 @@ public sealed class ResultImmutabilityTests
         AssertReadOnly(matching.MatchedVertices);
 
         AssertReadOnly(graph.GreedyColoring().Colors);
+        AssertReadOnly(graph.HopcroftKarpMaximumBipartiteMatching(v => v == "b").VertexCover!);
+        AssertReadOnly(graph.Bipartition().Left);
+        AssertReadOnly(graph.Bipartition().Right);
+        AssertReadOnly(Graph.CreateUndirected<string>([("a", "a")]).Bipartition().OddCycle);
+        var assignment = Assignment.Hungarian(new[,] { { 1, 2 }, { 3, 4 } });
+        AssertReadOnly(assignment.RowPotentials);
+        AssertReadOnly(assignment.ColumnPotentials);
         AssertReadOnly(graph.Degrees());
 
         var relabelled = Graph.CreateUndirected<string>([("x", "y"), ("y", "z")]);

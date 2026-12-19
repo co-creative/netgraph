@@ -32,6 +32,45 @@ public static class UndirectedStructureAnalysisExtensions
     }
 
     /// <summary>
+    /// Tests whether the graph is bipartite: whether its vertices split into two sides so that every edge joins the
+    /// two sides. Runs in O(|V| + |E|).
+    /// </summary>
+    /// <remarks>
+    /// Each connected component is colored breadth-first from its first vertex in insertion order, which goes to the
+    /// left side, so the sides are the same on every run and both list vertices in insertion order. When an edge joins
+    /// two vertices of the same side, the search stops and reports the odd cycle that edge closes (a self-loop is an
+    /// odd cycle of one vertex); the result can be checked with
+    /// <see cref="BipartitionResult{TVertex}.Verify{TEdge}(IReadOnlyUndirectedGraph{TVertex, TEdge})"/>.
+    /// </remarks>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph.</param>
+    /// <returns>The two sides, or an odd cycle.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="graph"/> is <see langword="null"/>.</exception>
+    public static BipartitionResult<TVertex> Bipartition<TVertex, TEdge>(this IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+
+        var topology = Topology<TVertex, TEdge>.Of(graph);
+        var (side, oddCycle) = BipartitionCore.TwoColor(topology);
+        if (oddCycle is not null)
+        {
+            return new BipartitionResult<TVertex>(false, [], [], StructureCore.ToVertices(topology, oddCycle, oddCycle.Length));
+        }
+
+        var left = new List<TVertex>();
+        var right = new List<TVertex>();
+        for (var v = 0; v < topology.VertexCount; v++)
+        {
+            (side[v] == 0 ? left : right).Add(topology.Vertices[v]);
+        }
+
+        return new BipartitionResult<TVertex>(true, left, right, []);
+    }
+
+    /// <summary>
     /// Computes articulation points and bridges in an undirected graph.
     /// </summary>
     /// <typeparam name="TVertex">The vertex type.</typeparam>

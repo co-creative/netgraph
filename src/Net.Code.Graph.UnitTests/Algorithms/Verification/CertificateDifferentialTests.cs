@@ -103,6 +103,8 @@ public sealed class CertificateDifferentialTests
         Expect(CertificateClaim.Optimal, undirected.KruskalMinimumSpanningForest(Signed).Verify(undirected, Signed));
         Expect(CertificateClaim.Optimal, undirected.PrimMinimumSpanningForest(Real).Verify(undirected, Real));
         Expect(CertificateClaim.Feasible, undirected.GreedyMaximalMatching().Verify(undirected));
+        var bipartition = undirected.Bipartition();
+        Expect(bipartition.IsBipartite ? CertificateClaim.Optimal : CertificateClaim.Witnessed, bipartition.Verify(undirected));
         var loopless = shape.WithoutSelfLoops().ToUndirected(kind);
         Expect(CertificateClaim.Feasible, loopless.GreedyColoring().Verify(loopless));
 

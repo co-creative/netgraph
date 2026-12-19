@@ -30,7 +30,7 @@
 
 ## 4b. Bipartiteness
 
-- [ ] 4.1 Tests: even cycle, triangle, self-loop, disconnected, deterministic sides (`BipartitionTests`);
+- [x] 4.1 Tests: even cycle, triangle, self-loop, disconnected, deterministic sides (`BipartitionTests`);
   implement `Bipartition()` and `BipartitionResult` with `Verify`
 
 ## 5. CLI

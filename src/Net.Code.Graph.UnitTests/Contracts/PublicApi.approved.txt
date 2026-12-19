@@ -151,6 +151,12 @@ M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Boolean IsSpanningTree
 M:Property:TCost TotalWeight
 M:Property:System.Int32 VertexCount
+T:Net.Code.Graph.Algorithms.Structure.BipartitionResult<TVertex>
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+M:Property:System.Boolean IsBipartite
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Left
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> OddCycle
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Right
 T:Net.Code.Graph.Algorithms.Structure.ComponentKind
 M:Field:Net.Code.Graph.Algorithms.Structure.ComponentKind Strong
 M:Field:Net.Code.Graph.Algorithms.Structure.ComponentKind Weak
@@ -764,6 +770,7 @@ M:Method:Net.Code.Graph.Algorithms.Trees.LowestCommonAncestorsResult<TVertex> Lo
 T:Net.Code.Graph.UndirectedStructureAnalysisExtensions
 M:Method:Net.Code.Graph.Algorithms.Structure.UndirectedConnectivityResult<TVertex, TEdge> AnalyzeConnectivity<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Collections.Generic.IReadOnlyList<TVertex> ArticulationPoints<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+M:Method:Net.Code.Graph.Algorithms.Structure.BipartitionResult<TVertex> Bipartition<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:System.Collections.Generic.IReadOnlyList<TEdge> Bridges<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> ConnectedComponents<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
 M:Method:Net.Code.Graph.Algorithms.Structure.EulerianTraversalResult<TVertex, TEdge> EulerianTraversal<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
