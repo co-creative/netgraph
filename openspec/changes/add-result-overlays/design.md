@@ -40,6 +40,12 @@ The page shows the verification it is given. Re-running checkers in JavaScript w
 Size and cost: the overlay data is O(marked elements). Lens rendering reuses the existing highlight path in
 `viewer.html`, so there are no new layout passes.
 
+### Hand-written highlights (decided)
+`graph view --highlight A,B,C` marks vertices, and edges written `A->B` (directed) or `A--B` (undirected), as a
+`Highlight` overlay named `highlight`. It is repeatable, and each use becomes its own overlay (`highlight-2`, …). It
+reuses the payload overlay path, so it costs one parser, and it lets a person or an agent point at something without
+running an algorithm first.
+
 ## Risks / Trade-offs
 
 - [Public API growth in the visualization package] → one type, one enum, one option and six factories, reviewed
@@ -55,5 +61,4 @@ Additive.
 
 ## Open Questions
 
-- Should `graph view` also accept `--overlay` with a hand-written list (`--highlight A,B,C`)? Proposed: yes, as
-  `Highlight`, because it costs little and helps humans too. Left out of the spec until confirmed.
+(none)

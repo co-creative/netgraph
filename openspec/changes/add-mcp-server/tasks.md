@@ -1,7 +1,7 @@
 ## 1. Server
 
-- [ ] 1.1 Check the MCP C# SDK licence, dependencies and `net11.0` support; choose the SDK or our own JSON-RPC and
-  record the decision in `design.md`
+- [ ] 1.1 Reference `ModelContextProtocol.Core` 2.5.0, pinned; confirm the dependency tree in the package (no host,
+  no native code) with a test over the tool's `deps.json` (`ToolDependencyTests`)
 - [ ] 1.2 Split each command into options → payload functions so that the CLI and MCP share them; CLI tests stay green
 - [ ] 1.3 Tests: `graph mcp` handshake and tool listing over in-memory streams, stdout purity (`McpServerTests`);
   implement the command and the stdio transport
@@ -24,5 +24,7 @@
 
 - [ ] 4.1 `GRAPH_CLI.md` (`mcp` and its options), release notes, `docs/ROADMAP.md` drops the MCP sentence. The agent
   guide is in `add-agent-docs`
+- [ ] 4.1b Root `.mcp.json` running the server from source, with a test that it parses and names an existing
+  command (`RepositoryMcpConfigTests`)
 - [ ] 4.2 Pack and install dry run: `graph mcp` starts from the installed tool
 - [ ] 4.3 `dotnet build` and `dotnet test` green

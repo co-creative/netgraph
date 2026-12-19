@@ -102,7 +102,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Track the `graph` .NET console tool plan in `dev/GRAPH_TOOL_PLAN.md` with implementation phase `P16`.
 - Include algorithm execution scenarios in `P16` (starting with `graph run shortest-path` on input GraphML files).
 - Keep CLI input format support for GraphML, DOT, and GML syntax (including algorithm scenarios).
-- Implement and maintain the `graph` tool command surface using Cocona.
+- Implement and maintain the `graph` tool command surface using System.CommandLine (earlier: Cocona; see the 2026-12-19 CLI override).
 - Phase `P16` (`graph` console tooling + algorithm scenarios) is implemented and tracked as completed.
 - Phase `P17` (graph-theory coverage in core APIs) is completed; execution focus returns to remaining Phase `P15` release automation/adoption work unless explicitly reprioritized.
 - For graph-theory onboarding docs, keep content in linked Markdown files under `docs/graph-theory/`, include practical `Net.Code.Graph` code samples plus `graph` CLI walkthroughs, and version accompanying DOT inputs.
@@ -157,3 +157,6 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Tick tasks in `tasks.md` as they are done and commit with them. When a change is implemented, archive it (`openspec archive <name>`, which merges its delta specs into `openspec/specs/`) in the same pull request; run `openspec validate --all` before committing OpenSpec files.
 - `docs/ROADMAP.md` stays the plain-language, user-facing roadmap; keep it in step with open changes, without change names.
 - Regenerate the tool files (`.claude/`, `.github/prompts/`, `.github/skills/`, `.codex/`, `.opencode/`) with `openspec update`, never by hand. How other repositories adopt the same setup: `dev/OPENSPEC_ADOPTION.md`.
+
+## User Workflow Overrides (2026-12-19, CLI framework)
+- The `graph` tool uses System.CommandLine (3.0.0, the same version as netpdf), not Cocona. The command tree is built in one place (`GraphCommandLine`) and is the single source for help, completion, JSON schemas, the question catalogue checks and the MCP tool list. The switch keeps the 1.0.0 command surface and exit codes (including 129), and is the first OpenSpec change (`migrate-cli-to-system-commandline`). Don't add new Cocona code.

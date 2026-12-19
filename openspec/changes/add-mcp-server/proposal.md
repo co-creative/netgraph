@@ -59,14 +59,14 @@ the whole engine.
 
 - `src/Net.Code.Graph.Tool`: `Mcp/` (server setup and tool handlers that call the same command implementations as
   the CLI and return the same payload records), and the `mcp` command.
-- **Dependency:** the official MCP C# SDK (`ModelContextProtocol` on NuGet), in the tool only. It must be
-  permissively licensed, managed-only and compatible with `net11.0` (task 1.1). Fallback: a minimal stdio JSON-RPC
-  implementation of the subset used (`initialize`, `tools/list`, `tools/call`, `resources/list`, `resources/read`,
-  `prompts/list`, `prompts/get`, `notifications/cancelled`).
+- **Dependency:** `ModelContextProtocol.Core` 2.5.0 (Apache-2.0, `net11.0`, depending only on two MIT
+  `Microsoft.Extensions` abstractions), in the tool only, pinned. No Generic Host.
+- Repository: `.mcp.json` at the root runs the server from source for agents working on this repository.
 - Docs: `GRAPH_CLI.md` (`mcp`), the agent guide, release notes.
 - Package size: the SDK and its dependencies are added to the tool package only.
 
 ## Order
 
 Last of the engine changes. Depends on `add-cli-json-contract`, `add-result-certificates`,
-`add-cli-algorithm-coverage`, `add-problem-catalog` and `add-result-overlays`, because its tools wrap all of them.
+`add-cli-algorithm-coverage`, `add-problem-catalog` and `add-result-overlays`, because its tools wrap all of them. Depends on `migrate-cli-to-system-commandline` for the command tree that the tool list is built
+from.

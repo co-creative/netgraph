@@ -51,6 +51,23 @@ there is none). An input with more vertices than `--max-vertices` (default 500) 
 - **WHEN** the input has 2,000 vertices and `--max-vertices` is not given
 - **THEN** the command fails with exit code 1 before computing anything
 
+### Requirement: Assignment command
+`graph run assignment --matrix <file.csv>` SHALL read a cost matrix from a CSV file (RFC 4180, comma-separated,
+invariant culture) whose first row holds the column names and whose first column holds the row names, and SHALL
+compute a minimum-cost assignment with the library's Hungarian algorithm. `--maximize` SHALL find a maximum-value
+assignment by negating the matrix, and SHALL report the total in the original values. `--matrix -` SHALL read stdin.
+The JSON payload SHALL hold `pairs` (row name, column name, cost), `totalCost`, `rowPotentials` and
+`columnPotentials`, and the command SHALL support `--verify`. A non-numeric or missing cell SHALL be a graph-data error
+naming its row and column.
+
+#### Scenario: Workers and jobs
+- **WHEN** `graph run assignment --matrix jobs.csv --json --verify` runs on a 3×4 matrix
+- **THEN** `pairs` has three entries with distinct columns, and `verification.claim` is `"optimal"`
+
+#### Scenario: Bad cell
+- **WHEN** the cell in row `ann`, column `paint` holds `n/a`
+- **THEN** the command exits with 3 and the message names `ann` and `paint`
+
 ### Requirement: Contract for new commands
 Each new command SHALL support `--json` with a committed schema and `--verify`. Its text output SHALL follow the
 style of the existing `run` commands.

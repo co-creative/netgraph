@@ -18,24 +18,27 @@ program to get a min cut.
 - `graph run all-pairs --input <file> [--algorithm floyd-warshall|johnson] [--weight-key weight] [--max-vertices 500]`:
   the distance matrix (vertices in order, `null` for unreachable), or the negative cycle. Inputs above
   `--max-vertices` are a usage error, because the output is quadratic.
+- `graph run assignment --matrix <costs.csv> [--maximize]`: a minimum-cost (or maximum-value) assignment of rows to
+  columns with the Hungarian algorithm, its total, and the row and column potentials that prove it optimal. The CSV
+  has a header row of column names and a first column of row names. It is the first CLI input that is not a graph
+  file, because the assignment problem is naturally a table.
 - Every new command supports `--json` (versioned, with a schema) and `--verify`.
 - `maximal-matching` keeps its meaning (greedy). Its row in `GRAPH_CLI.md` points to `bipartite-matching` for a
   maximum matching.
 
-**Public API:** unchanged. **CLI:** four new `run` subcommands. **Docs:** `GRAPH_CLI.md`, the algorithm pages and
+**Public API:** unchanged. **CLI:** five new `run` subcommands. **Docs:** `GRAPH_CLI.md`, `ASSIGNMENT.md`, the algorithm pages and
 the graph-theory chapters on flows, trees and matchings get CLI walkthroughs, and `docs/PROBLEMS.md` gets the
 corresponding rows. **Playground:** no change (it already has `tree` and `matching`). **Non-breaking.**
 
 **QuikGraph divergence:** none (CLI only).
 
-**Non-goals:** assignment (Hungarian) in the CLI, because it takes a cost matrix and not a graph file (a possible
-follow-up with a CSV matrix input); minimum-cost flow; streaming the all-pairs matrix.
+**Non-goals:** minimum-cost flow; streaming the all-pairs matrix.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `cli-algorithm-commands`: the four new `run` commands, their options, output and limits.
+- `cli-algorithm-commands`: the five new `run` commands, their options, output and limits.
 
 ### Modified Capabilities
 
@@ -43,8 +46,8 @@ follow-up with a CSV matrix input); minimum-cost flow; streaming the all-pairs m
 
 ## Impact
 
-- `src/Net.Code.Graph.Tool`: four commands (a new partial `GraphCli.Flows.cs` and additions to `Trees`), payload
-  records and schemas, `--verify` wiring.
+- `src/Net.Code.Graph.Tool`: five commands in `GraphCommandLine` (a new `Flows` group, additions to `Trees`), a small
+  RFC 4180 CSV reader for the assignment matrix, payload records and schemas, `--verify` wiring.
 - Docs: `GRAPH_CLI.md`, `ALGORITHMS.md`, graph-theory chapters (flows, spanning trees, matchings) with versioned DOT
   inputs, `PROBLEMS.md`, release notes.
 - Performance: all-pairs is O(V³) (Floyd–Warshall) or O(V·E log V) (Johnson), with O(V²) output, so the default cap
@@ -52,5 +55,5 @@ follow-up with a CSV matrix input); minimum-cost flow; streaming the all-pairs m
 
 ## Order
 
-Depends on `add-cli-json-contract` (payloads and schemas) and `add-result-certificates` (`--verify`, König cover,
+Depends on `migrate-cli-to-system-commandline`, `add-cli-json-contract` (payloads and schemas) and `add-result-certificates` (`--verify`, König cover,
 bipartition, negative-cycle witness).

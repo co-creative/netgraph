@@ -47,6 +47,15 @@ given more than once. A payload without a mapping SHALL be a usage error that li
 - **WHEN** `graph run shortest-path --input g.dot --source A --target F --verify --json | graph view --input g.dot --overlay - --no-open --output v.html` runs
 - **THEN** `v.html` contains an overlay named `shortest-path` that marks the path, with a verified badge
 
+### Requirement: Hand-written highlights
+`graph view --highlight <items>` SHALL accept a comma-separated list of vertex names and edges written `a->b` or
+`a--b`, and SHALL add a `Highlight` overlay marking them. It MAY be repeated, and each use SHALL be its own overlay
+(`highlight`, `highlight-2`, …). An unknown vertex or edge SHALL be a usage error naming it.
+
+#### Scenario: Point at a path by hand
+- **WHEN** `graph view --input g.dot --highlight "A->B,B->F" --no-open --output v.html` runs
+- **THEN** `v.html` has an overlay `highlight` marking the edges A→B and B→F and their endpoints
+
 ### Requirement: One-step view
 `--view` on `graph run` and `graph solve` SHALL run the command and then open the viewer on the same input with the
 result as an overlay (and its verification when `--verify` or `solve` produced one), selected on open. It SHALL accept

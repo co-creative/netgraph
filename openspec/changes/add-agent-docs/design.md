@@ -38,6 +38,13 @@ package) can follow if there is demand.
 
 Complexity: one pass over the listed pages. `llms-full.txt` is O(total Markdown size).
 
+### Samples in `llms.txt` (decided)
+`llms.txt` ends with an `## Optional` section (the llms.txt convention for secondary material) that lists every
+sample graph in `site.json`'s `sampleFolder` (`graph-theory/dot/*.dot`) with its raw URL and a one-line description
+taken from its leading `//` comment. With these, an agent has ready-made inputs for every chapter's question and can
+try `graph solve` on them without writing a graph first. `llms-full.txt` doesn't include the samples. They are
+fetched on demand.
+
 ## Risks / Trade-offs
 
 - [The first paragraph of some page is a poor summary] → the test lists the generated summaries in a snapshot, so a
@@ -51,4 +58,4 @@ Additive.
 
 ## Open Questions
 
-- Should `llms.txt` list the C# sample programs or only pages? Proposed: only pages; the pages link the samples.
+(none)

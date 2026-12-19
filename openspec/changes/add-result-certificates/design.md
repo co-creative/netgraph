@@ -75,6 +75,17 @@ can claim more than the algorithm proves.
 the evidence with edge references, so the MCP `verify` tool and the viewer's overlays can use it without re-running
 anything.
 
+### No `Verify` on the facade (decided)
+`graph.Algorithms()...` returns the same result types, so `Verify` is already one dot away. A second entry point would
+only double the API to document.
+
+### Assignment duals (decided: in this change)
+The Hungarian implementation already keeps a potential per row and per column (Jonker–Volgenant). Exposing them costs
+two arrays the algorithm already computed. They are the linear-programming dual, so `AssignmentResult` becomes the
+only result with an exact optimality certificate for a weighted matching problem. For n ≤ m (every row assigned):
+u_i + v_j ≤ c_ij everywhere, equality on assigned pairs, and v_j = 0 for unassigned columns. The case with more rows
+is the same with rows and columns swapped. The potentials are normalised so this form holds for every result.
+
 ## Risks / Trade-offs
 
 - [New public accessor (`ParentEdge`) is a permanent commitment] → keep it minimal and documented, and review it in
@@ -91,5 +102,4 @@ old members keep their meaning.
 
 ## Open Questions
 
-- Assignment (Hungarian) can expose dual potentials as an optimality certificate. Proposed: a follow-up change.
-- Should `Verify` also be offered on the `graph.Algorithms()` facade? Proposed: no, it is already on the result.
+(none)

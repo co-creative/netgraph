@@ -14,8 +14,10 @@ course chapter and library page), and an optional `playgroundAsk`. The file SHAL
   defaulting to `weight`, candidates `run shortest-path` with each of its algorithms, and `playgroundAsk` `path`
 
 ### Requirement: Catalogue consistency
-The test suite SHALL fail when:
-- a catalogue question has no row in `docs/PROBLEMS.md` that links its course chapter;
+Every `docs/PROBLEMS.md` row that a catalogue question answers SHALL show `graph solve <key>` as a code span in
+its "Graph question" cell. The test suite SHALL fail when:
+- a catalogue question has no row in `docs/PROBLEMS.md` showing its key;
+- a row shows a key that is not in the catalogue;
 - a `PROBLEMS.md` playground link uses an `ask` key that is not in the catalogue;
 - a playground analysis key is not a `playgroundAsk` in the catalogue;
 - a candidate names a `graph run` command that doesn't exist;

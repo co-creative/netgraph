@@ -4,7 +4,7 @@ schema: spec-driven
 context: |
   Net.Code.Graph: a modern .NET graph library (net11.0, C# latest, nullable), released as 1.0.0 on nuget.org.
   Packages: Net.Code.Graph (core graph types, algorithms, GraphML/DOT/GML formats), Net.Code.Graph.Visualization,
-  Net.Code.Graph.Msagl, and the `graph` .NET tool (Cocona). Docs site built from docs/ by src/Net.Code.Graph.Site,
+  Net.Code.Graph.Msagl, and the `graph` .NET tool (System.CommandLine; Cocona until the migration change lands). Docs site built from docs/ by src/Net.Code.Graph.Site,
   with a Blazor WebAssembly playground (src/Net.Code.Graph.Playground). Tests: xUnit in src/Net.Code.Graph.UnitTests,
   benchmarks in src/Net.Code.Graph.Benchmarks. QuikGraph is a behavioural reference and test oracle, not a template.
   Rules: see AGENTS.md. Earlier decisions are in dev/decisions/ (history, read only; new decisions are OpenSpec changes).

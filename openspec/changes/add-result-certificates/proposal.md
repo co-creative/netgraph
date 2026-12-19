@@ -22,8 +22,12 @@ Kahn's algorithm. Neither is a cycle. There is also no bipartiteness test.
     in order.
   - `TopologicalSortResult.Cycle`: the vertices of one directed cycle, in order.
   - `MatchingResult.VertexCover`: a minimum vertex cover of equal size (König), set by Hopcroft–Karp.
+  - `AssignmentResult.RowPotentials` and `ColumnPotentials`: the dual potentials the Hungarian algorithm already
+    keeps, which prove the assignment optimal.
 
   The existing `NegativeCycleVertices` and `CycleVertices` keep their meaning, and their docs point to the new members.
+- **Assignment:** `AssignmentResult.Verify(costs)` checks the duals, the only exact certificate for a weighted
+  matching problem in the library.
 - **Bipartiteness:** `Bipartition()` on undirected graphs returns a `BipartitionResult<TVertex>` with `IsBipartite`,
   `Left` and `Right`, or an `OddCycle` as the witness. It is verifiable like the other results.
 - **CLI:** `--verify` on the `run` commands for these results adds a `certificate` object (the evidence, with edge
@@ -38,7 +42,7 @@ shows "verified" next to answers where a certificate exists. **Non-breaking.**
 **QuikGraph divergence:** QuikGraph has no certificates or bipartition result, so there is nothing to diverge from.
 
 **Non-goals:** certificates for "no" answers that have no short proof (isomorphism "no", Eulerian "no" beyond
-degree evidence, maximum clique); LP duals for assignment (possible follow-up); proof formats meant for external
+degree evidence, maximum clique); proof formats meant for external
 proof checkers.
 
 ## Capabilities

@@ -111,6 +111,22 @@ property). On success it SHALL claim `Optimal`. The check SHALL run in O(E log V
 - **WHEN** Hopcroft–Karp runs on a bipartite graph and its result is verified
 - **THEN** `VertexCover` has as many vertices as the matching has edges, and the claim is `Optimal`
 
+### Requirement: Assignment optimality
+`AssignmentResult` SHALL expose `RowPotentials` and `ColumnPotentials`. `AssignmentResult.Verify(costs)` SHALL check,
+for the side with fewer entries fully assigned, that the assignment is a valid one-to-one assignment, that
+row potential + column potential ≤ cost for every cell, that equality holds on every assigned cell, and that every
+unassigned column (or row, when there are more rows) has potential zero. It SHALL report a violated cell by row and
+column. On success it SHALL claim `Optimal`. The check SHALL run in O(n · m).
+
+#### Scenario: Square matrix proved optimal
+- **WHEN** `Assignment.Hungarian` solves a 4×4 matrix with negative costs and its result is verified with the same
+  matrix
+- **THEN** the claim is `Optimal`
+
+#### Scenario: Better assignment exists
+- **WHEN** the matrix is changed after solving, so that a cheaper assignment exists, and the result is verified
+- **THEN** a violation names a cell where the potentials exceed the cost
+
 ### Requirement: Cost tolerance
 For integer and decimal costs, checkers SHALL compare exactly. For `float`, `double` and `Half` costs, checkers SHALL
 treat a ≤ b as true when a - b ≤ ε · max(1, |a|, |b|), with ε = 1e-9 by default, and SHALL accept an optional

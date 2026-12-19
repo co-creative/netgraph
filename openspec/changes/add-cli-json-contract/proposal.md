@@ -62,5 +62,6 @@ added to `generate`, `convert`, `render` and `view`, and new fields in existing 
 
 ## Order
 
-First of the agent-support changes. It has no dependencies. `add-result-certificates`, `add-cli-algorithm-coverage`,
+Depends on `migrate-cli-to-system-commandline`, whose command tree is what the schemas and the `--json` coverage
+test enumerate. `add-result-certificates`, `add-cli-algorithm-coverage`,
 `add-problem-catalog`, `add-result-overlays` and `add-mcp-server` build on it.

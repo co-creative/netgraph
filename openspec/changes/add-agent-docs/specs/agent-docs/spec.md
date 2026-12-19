@@ -7,6 +7,10 @@ then, for each `docs/site.json` section in order, `## <section title>` followed 
 paragraph, as plain text and truncated to 200 characters at a word boundary. Unlisted pages and external links SHALL
 be left out.
 
+After the sections, `llms.txt` SHALL hold an `## Optional` section listing every file in the `sampleFolder` of
+`docs/site.json` with its absolute URL and a description taken from the file's leading `//` comment (or its file name
+when there is none).
+
 #### Scenario: Section and page lines
 - **WHEN** the site is built
 - **THEN** `llms.txt` contains a heading for every section in `site.json`, and a line for `GRAPH_CLI.md` whose link

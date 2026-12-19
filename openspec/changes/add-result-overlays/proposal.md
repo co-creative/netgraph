@@ -20,6 +20,7 @@ the edge where a verification failed. So the human ends up reading JSON.
 - **CLI:**
   - `graph view --input <file> --overlay <result.json>` reads a JSON payload written by `graph run` or `graph solve`
     and turns it into an overlay. `--overlay -` reads it from stdin. `--overlay` can be repeated.
+  - `graph view --highlight A,B,A->B` marks vertices and edges by hand, without running an algorithm first.
   - `--view` on `graph run` and `graph solve` opens the viewer with the result as an overlay, in one step.
   - The live view (`--live`) supports overlays too.
 - **Docs:** a "Checking a result visually" section in `VISUALIZATION.md`, and an example in `CHECKING_RESULTS.md`.

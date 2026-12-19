@@ -14,6 +14,15 @@ Every `graph` command that accepts `--json` SHALL write exactly one JSON object 
 - **WHEN** any command runs with `--json`
 - **THEN** stdout parses as a single JSON object, and progress or diagnostic text goes only to stderr
 
+### Requirement: Versioning policy
+`schemaVersion` SHALL change only when a payload changes incompatibly (a field removed, renamed, retyped or given a
+different meaning). Added fields SHALL NOT change it, and the committed schemas SHALL allow additional properties.
+`GRAPH_CLI.md` SHALL state that consumers must ignore unknown fields.
+
+#### Scenario: Field added
+- **WHEN** a later change adds `verification` to a payload
+- **THEN** `schemaVersion` stays 1 and payloads without `verification` still validate against the schema
+
 ### Requirement: JSON on every command
 `inspect`, `render`, `view`, `convert`, `generate <kind>`, `schema` and every `run <algorithm>` command SHALL accept
 `--json`. `generate` and `convert` SHALL return `format`, `text`, `vertexCount` and `edgeCount`. `render` and `view`

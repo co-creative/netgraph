@@ -23,7 +23,12 @@
 - [ ] 3.6 Randomized differential test: every checker accepts the results of every algorithm that produces that
   result type on 500 seeded random graphs (`CertificateDifferentialTests`)
 
-## 4. Bipartiteness
+## 4. Assignment
+
+- [ ] 4.0 Tests: potentials exposed and normalised, square and rectangular matrices, negative costs, a changed matrix
+  detected (`AssignmentVerificationTests`); expose `RowPotentials` and `ColumnPotentials`, implement `Verify`
+
+## 4b. Bipartiteness
 
 - [ ] 4.1 Tests: even cycle, triangle, self-loop, disconnected, deterministic sides (`BipartitionTests`);
   implement `Bipartition()` and `BipartitionResult` with `Verify`

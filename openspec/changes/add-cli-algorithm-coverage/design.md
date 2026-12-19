@@ -31,6 +31,12 @@ agent. Anything bigger should be a `shortest-path` query or a library call. The 
 Complexity: max flow O(V·E²) (Edmonds–Karp), MST O(E log V), Hopcroft–Karp O(E√V), Floyd–Warshall O(V³), Johnson
 O(V·E log V). Allocation is dominated by the library algorithms, and the payload adds O(output).
 
+### Assignment from a CSV matrix
+The assignment problem is a table, not a graph, and forcing it into DOT (a complete bipartite graph with costs) would
+make the common case awkward. A labelled CSV keeps row and column names, so the output reads as "ann → paint". The
+reader is a small RFC 4180 parser in the tool, with no dependency. `--maximize` negates the matrix, because
+`Hungarian` accepts negative costs, and reports totals in the original values.
+
 ## Risks / Trade-offs
 
 - [`--left-key` truthiness is ambiguous] → accept only `true`, `1`, `false`, `0` (case-insensitive). Any other

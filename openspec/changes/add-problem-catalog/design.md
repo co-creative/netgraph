@@ -46,6 +46,11 @@ questions that use them. All facts are O(V + E), and memory is O(V) flags.
 from the usual complexity crossovers. They make no speed claim, and the reason text states the rule, not "faster".
 The benchmarks can tune the thresholds later, and the rule text changes with them.
 
+### Question keys in `PROBLEMS.md` (decided)
+Each row's "Graph question" cell starts with the key as a code span followed by `graph solve`, for example
+`` `graph solve shortest-path` ``, so a reader goes from a problem to a runnable command in one step. The consistency
+test reads these keys, which is more robust than matching course links.
+
 ## Risks / Trade-offs
 
 - [Catalogue drift as features land] → the consistency test fails on any unknown command, ask key or broken link.
@@ -60,5 +65,4 @@ Additive.
 
 ## Open Questions
 
-- Should `PROBLEMS.md` rows carry the question key visibly so readers can type `graph solve <key>`? Proposed: yes,
-  as a code span in the "Graph question" column.
+(none)

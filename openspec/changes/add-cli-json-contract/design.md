@@ -1,6 +1,7 @@
 ## Context
 
-`GraphCli.cs` registers every command with Cocona lambdas. The JSON commands serialize private `*CommandResult`
+After `migrate-cli-to-system-commandline`, `GraphCommandLine` builds every command as a System.CommandLine
+`Command`. The JSON commands serialize private `*CommandResult`
 classes (and one anonymous object in `inspect`) with a shared reflection-based `JsonOptions` (camelCase, indented).
 `ExecuteCommon` maps exception types to exit codes 0–6 and writes plain messages to stderr. Some commands repeat
 that try/catch inline. `docs/GRAPH_CLI.md` already presents `--json | jq` as a pipeline building block, so current
@@ -45,6 +46,13 @@ detection stays as the default for files.
 
 Complexity: output is O(size of payload). Maps are sorted once at serialization, O(k log k) for k keys.
 
+### Versioning policy (decided)
+`schemaVersion` changes only on a breaking change to a payload: a field removed, renamed, retyped or given a different
+meaning. Adding a field is allowed within a version, so the schemas don't set `additionalProperties: false`, and
+consumers must ignore fields they don't know. Within the 1.x package line `schemaVersion` stays 1. A 2 comes only with
+a major package version, and then the tool keeps answering `--schema-version 1` for one major version so scripts can
+move at their own pace.
+
 ## Risks / Trade-offs
 
 - [Accidental field change while moving payload classes] → snapshot tests on current output for every command,
@@ -60,5 +68,4 @@ promise that 1.x only adds fields.
 
 ## Open Questions
 
-- Should `schemaVersion` move when a command gains fields? Proposed: no. It changes only on a breaking change, and
-  added fields are allowed within a version (the schemas don't set `additionalProperties: false`).
+(none)
