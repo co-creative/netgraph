@@ -2,7 +2,7 @@
 
 A coding agent can answer a graph question by calling the `graph` tool and reading its JavaScript Object Notation (JSON) output, instead of writing the algorithm. This page shows how to set that up.
 
-An agent that meets a graph question, such as the build order of a set of projects or the cheapest route between two services, tends to write a breadth-first search or a Dijkstra on the spot. That code usually works on the example and fails on the cases that matter: a cycle, a vertex that cannot be reached, two parallel edges, a negative weight. The `graph` tool and the library behind it handle those cases and are tested against them, and the tool answers in a JSON format that is versioned and documented, so the agent reads fields instead of parsing text. This page covers when to call the tool and when to write C#, the JSON contract, how an agent checks an answer with a certificate, the plain-text documentation for agents, and a skill file that teaches an agent the loop.
+An agent that meets a graph question, such as the build order of a set of projects or the cheapest route between two services, tends to write a breadth-first search or a Dijkstra on the spot. That code usually works on the example and fails on the cases that matter: a cycle, a vertex that cannot be reached, two parallel edges, a negative weight. The `graph` tool and the library behind it handle those cases and are tested against them, and the tool answers in a JSON format that is versioned and documented, so the agent reads fields instead of parsing text. This page covers when to call the tool and when to write C#, the JSON contract, how an agent checks an answer with a certificate, how the tool chooses the algorithm for a question, the plain-text documentation for agents, and a skill file that teaches an agent the loop.
 
 ## The tool or C#
 
@@ -88,7 +88,7 @@ This graph has a cycle, so the answer is `"hasCycle": true` with the vertices of
 
 ## Checking an answer
 
-An agent that reports a result should be able to show that it holds. `--verify` makes the tool check its own answer with a certificate, a small piece of evidence that a separate checker validates against the graph: the distances and parent edges that prove a shortest path optimal, or the cycle that proves no build order exists. It works on `shortest-path`, `topological-sort`, `components`, `maximal-matching`, `coloring`, `isomorphism` and `bipartite`. On any other `run` command it is a usage error (exit code 1) whose hint lists these commands, so an agent can add `--verify` wherever it might apply and drop it when the hint says so.
+An agent that reports a result should be able to show that it holds. `--verify` makes the tool check its own answer with a certificate, a small piece of evidence that a separate checker validates against the graph: the distances and parent edges that prove a shortest path optimal, or the cycle that proves no build order exists. It works on `shortest-path`, `all-pairs`, `topological-sort`, `components`, `maximal-matching`, `bipartite-matching`, `coloring`, `isomorphism`, `bipartite`, `max-flow`, `spanning-tree` and `assignment`. On any other `run` command it is a usage error (exit code 1) whose hint lists these commands, so an agent can add `--verify` wherever it might apply and drop it when the hint says so.
 
 With `--json`, the output gains two fields after the answer. `certificate` holds the evidence, with edges written as edge references (the edge's ends and its position in the input file), so that another program can check it again. `verification` holds `valid`, the `claim` and the `violations` found. The claim says what a valid certificate proves: `optimal` means the answer is the best there is, or for an order or a partition that it is correct; `feasible` that it obeys the rules but may not be the best, as for the tool's greedy matching and coloring; `witnessed` that a "no" comes with its evidence, such as a cycle; and `unverifiable` that a "no" has no short proof, as for two graphs that are not isomorphic, which is reported as not valid so that it never reads as verified.
 
@@ -138,21 +138,93 @@ echo 'digraph { A [h=0]; B [h=10]; C [h=0]; D [h=0]; A -> B [weight=1]; B -> D [
 
 The same command with the default Dijkstra algorithm returns the path A, B, D with distance 2 and `"valid": true`. [Checking results](CHECKING_RESULTS.md#on-the-command-line) shows the text output and explains every claim and the checks behind it.
 
+## Asking a question
+
+An agent that knows the question but not the algorithm should not have to pick one. `graph questions` lists the graph questions the tool answers, each with a key such as `shortest-path`, `order` or `matching` and a title, and `graph questions <key> --json` gives one question in full: the practical problems it answers, its inputs, whether it applies to directed or undirected graphs, the `graph run` commands that can answer it and the pages that explain it. The same catalogue is published as [questions.json](questions.json), and [Typical graph problems](PROBLEMS.md) shows the key of each practical problem's question.
+
+```bash
+graph questions
+graph questions matching --json
+```
+
+`graph solve <key>` answers the question in one step. It measures the facts about the graph that the question's rules use, chooses the algorithm by a fixed rule, runs the equivalent `graph run` command and checks the result with a certificate where that command has a checker. The question's inputs are options with the same names as on `graph run`, such as `--source` and `--target`. Below, the graph has a triangle, so it is not bipartite, and the tool chooses the greedy matching over Hopcroft–Karp and says why:
+
+```bash
+echo 'graph { a -- b; b -- c; c -- a; c -- d }' | graph solve matching --input - --json
+```
+
+```json
+{
+  "schemaVersion": 1,
+  "command": "solve",
+  "question": "matching",
+  "facts": {
+    "directed": false,
+    "vertexCount": 4,
+    "edgeCount": 4,
+    "isBipartite": false
+  },
+  "choice": {
+    "algorithm": "greedy-maximal",
+    "reasons": [
+      "The graph is not bipartite: it has a cycle of odd length.",
+      "The greedy matching is maximal, not necessarily maximum: no pair can be added, but a larger matching may exist."
+    ],
+    "runCommand": "graph run maximal-matching --input -"
+  },
+  "rejected": [
+    {
+      "algorithm": "hopcroft-karp",
+      "reason": "Hopcroft\u2013Karp needs a bipartite graph, and this graph has a cycle of odd length."
+    }
+  ],
+  "result": {
+    "inputDirected": false,
+    "algorithm": "greedy",
+    "edges": [
+      {
+        "source": "a",
+        "target": "b"
+      },
+      {
+        "source": "c",
+        "target": "d"
+      }
+    ]
+  },
+  "verification": {
+    "valid": true,
+    "claim": "feasible",
+    "violations": []
+  },
+  "links": {
+    "docs": [
+      "https://jhgbrt.github.io/graph/graph-theory/weak-points-and-matchings.html",
+      "https://jhgbrt.github.io/graph/MATCHING_AND_COLORING.html"
+    ],
+    "playground": null
+  }
+}
+```
+
+The `facts` are the measurements the rule used, `choice` names the `algorithm` with its `reasons` and the `runCommand` that gives the same `result`, and `rejected` holds every other candidate with the reason it lost. The `result` is what `runCommand` prints with `--json`, and `verification` is the verdict of its certificate, or `null` when the command has no checker, so an agent reads it as in the previous section: here the claim is `feasible`, because a greedy matching obeys the rules but may not be the largest. `links` holds the pages that explain the question and, when the input is one of the site's sample graphs, a playground link that opens the same question there. `--explain-only` stops after the choice, with `result` and `verification` set to `null`, and `--no-verify` skips the check. A key that is not in the catalogue is a usage error whose hint names `graph questions`. [questions and solve](GRAPH_CLI.md#questions-and-solve) lists the rule of each question.
+
 ## Documentation as plain text
 
 The documentation site publishes every page as Markdown next to its HTML page, so `https://jhgbrt.github.io/graph/GRAPH_CLI.md` is the clean text of [The graph tool](GRAPH_CLI.md). Two files follow the `llms.txt` convention for large language model (LLM) tools: [llms.txt](https://jhgbrt.github.io/graph/llms.txt) lists every page with a one-line summary and every sample graph, and [llms-full.txt](https://jhgbrt.github.io/graph/llms-full.txt) holds all pages in one file. Point an agent at `llms.txt` and it can fetch the pages it needs. The sample graphs it lists, such as [route-map.dot](graph-theory/dot/route-map.dot), are ready-made inputs for trying a command.
 
 ## The skill file
 
-A skill is a Markdown file that an agent loads when a task matches its description. The [Net.Code.Graph skill](https://jhgbrt.github.io/graph/agent-skill/SKILL.md) teaches the loop: get the graph into a file the tool reads, choose the command, run it with `--json` and with `--verify` where the command supports it, check the exit code and act on the hint, check `verification.valid`, report the answer with the fields it rests on, and offer `graph view` so that a person can see the result. Save it as `.claude/skills/net-code-graph/SKILL.md` for Claude Code, or as `.github/skills/net-code-graph/SKILL.md` for GitHub Copilot, in the repository where the agent works.
+A skill is a Markdown file that an agent loads when a task matches its description. The [Net.Code.Graph skill](https://jhgbrt.github.io/graph/agent-skill/SKILL.md) teaches the loop: get the graph into a file the tool reads, choose a question from `graph questions`, answer it with `graph solve` and `--json`, check the exit code and act on the hint, check `verification`, report the answer with the fields and the reasons it rests on, and offer `graph view` so that a person can see the result. Save it as `.claude/skills/net-code-graph/SKILL.md` for Claude Code, or as `.github/skills/net-code-graph/SKILL.md` for GitHub Copilot, in the repository where the agent works.
 
 Without the skill, a short instruction in the agent's prompt or in the repository's `AGENTS.md` sets the same loop:
 
 ```text
 For questions about graphs (dependencies, routes, cycles, components, rankings), use the `graph` tool
-(dotnet tool install --global Net.Code.Graph.Tool) instead of writing the algorithm. Run commands with --json
-and, where the command supports it, --verify. Check the exit code and follow error.hint on failure, check that
-verification.valid is true, quote the fields the answer rests on, and suggest
+(dotnet tool install --global Net.Code.Graph.Tool) instead of writing the algorithm. Find the question's key
+with `graph questions` and answer it with `graph solve <key> --input <file> --json`, which chooses the algorithm
+and checks its result. Check the exit code and follow error.hint on failure, check that verification.valid is
+true, quote the fields and the reasons the answer rests on, and suggest
 `graph view <file>` so I can check the result. The commands are described in
 https://jhgbrt.github.io/graph/GRAPH_CLI.md.
 ```

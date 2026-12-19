@@ -80,6 +80,16 @@ fetched on demand.
 - The shipped formats options (`--undirected`, `--vertices`, `--input-format json|edge-list`) and `graph import
   dotnet` are named in both files in one sentence each.
 
+### Settled while adding questions and solve
+- The skill's loop is the spec's loop again: get the graph into a file, choose a question with `graph questions`,
+  answer it with `graph solve <key> --json`, check the exit code, check `verification` (which is `null` when the
+  chosen command has no checker), report the answer with the choice's first reason and `runCommand`, and offer a view.
+  `graph run` with `--verify` stays as the path for a specific algorithm or a question the catalogue doesn't have.
+- The guide's `solve` example is a matching on a graph with a triangle, read from standard input: it shows a choice
+  that depends on a measured fact (`isBipartite`), a rejected candidate with its reason and a `feasible` claim.
+- Both files list the twelve commands that support `--verify`, including `max-flow`, `spanning-tree`,
+  `bipartite-matching`, `all-pairs` and `assignment`.
+
 ## Risks / Trade-offs
 
 - [The first paragraph of some page is a poor summary] → the test lists the generated summaries in a snapshot, so a
