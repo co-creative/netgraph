@@ -58,6 +58,16 @@ public sealed class SiteBuilderTests : IDisposable
     public void A_live_block_opens_the_playground_on_the_question_it_shows(string arguments, string question) =>
         Assert.Equal(question, LiveOptions.Parse("dot", "live " + arguments)!.PlaygroundQuestion);
 
+    [Fact]
+    public void A_live_block_opens_the_sample_it_copies_without_the_sample_comment()
+    {
+        var samples = new Dictionary<string, string> { ["roads"] = "// Roads between towns.\r\ngraph Roads { A -- B; }\r\n" };
+
+        var query = LiveGraph.PlaygroundQuery("graph Roads { A -- B; }\n", LiveOptions.Parse("dot", "live")!, samples);
+
+        Assert.Equal("?sample=roads", query);
+    }
+
     [Theory]
     [InlineData("index.html", "QUICKSTART.html", "QUICKSTART.html")]
     [InlineData("graph-theory/01.html", "QUICKSTART.html", "../QUICKSTART.html")]

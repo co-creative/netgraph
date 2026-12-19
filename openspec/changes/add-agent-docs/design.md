@@ -54,6 +54,8 @@ fetched on demand.
 - With a leading `//` comment the playground could no longer read the samples, because `GraphReader.DetectFormat`
   sniffed the first word only. It now skips the `//` and `/* */` comments a DOT text opens with. That is a fix for any
   DOT input that starts with a comment, not a change of behaviour for valid input that was detected before.
+- Live graph blocks find their playground sample by text. A block that copies a sample without its leading comment
+  still opens that sample (`?sample=`), so the HTML pages are unchanged.
 
 ## Risks / Trade-offs
 
