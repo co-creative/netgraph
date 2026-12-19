@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-shortest-path.json",
+  "title": "graph run shortest-path payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "algorithm": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "reachable": {
+      "type": "boolean"
+    },
+    "distance": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "path": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hasNegativeCycle": {
+      "type": "boolean"
+    },
+    "negativeCycleVertices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "algorithm",
+    "source",
+    "target",
+    "reachable",
+    "path"
+  ]
+}

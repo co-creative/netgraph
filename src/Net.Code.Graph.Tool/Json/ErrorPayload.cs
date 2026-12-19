@@ -24,4 +24,4 @@ internal sealed record ErrorDetail(string Code, int ExitCode, string Message, st
 }
 
 /// <summary>A place in the input text, one-based.</summary>
-internal sealed record ErrorLocation(int Line, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Column);
+internal sealed record ErrorLocation(int Line, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Column = null);

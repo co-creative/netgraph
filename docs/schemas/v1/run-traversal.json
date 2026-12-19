@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-traversal.json",
+  "title": "graph run traversal payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "strategy": {
+      "type": "string"
+    },
+    "start": {
+      "type": "string"
+    },
+    "reverse": {
+      "type": "boolean"
+    },
+    "visitOrder": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "strategy",
+    "start",
+    "reverse",
+    "visitOrder"
+  ]
+}

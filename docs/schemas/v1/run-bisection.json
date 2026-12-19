@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-bisection.json",
+  "title": "graph run bisection payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "first": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "second": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cutWeight": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "inputDirected",
+    "first",
+    "second",
+    "cutWeight"
+  ]
+}

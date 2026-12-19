@@ -3,6 +3,7 @@ using System.CommandLine.Help;
 using System.CommandLine.Parsing;
 using System.Globalization;
 using Net.Code.Graph.Tool.Infrastructure;
+using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;
 
@@ -28,6 +29,7 @@ internal static partial class GraphCommandLine
             Convert(runtime),
             Generate(runtime),
             Run(runtime),
+            Schema(runtime),
         };
         AddInputFormat(root);
         ShowHelpWhenCalledAlone(root);
@@ -104,6 +106,24 @@ internal static partial class GraphCommandLine
             parseResult.GetRequiredValue(graphName),
             parseResult.GetValue(vertexLabelKey),
             parseResult.GetValue(edgeLabelKey)));
+        return command;
+    }
+
+    private static Command Schema(GraphCli.CommandRuntime runtime)
+    {
+        var name = new Argument<string[]>("command")
+        {
+            Description = "The command, such as 'run shortest-path', or 'error' for the error payload",
+            Arity = ArgumentArity.ZeroOrMore,
+        };
+        var list = Flag("--list", "List the commands that have a schema");
+        var json = JsonFlag();
+        var command = new Command("schema", "Print the JSON schema of a command's --json output.") { name, list, json };
+        command.SetAction(parseResult => runtime.Schema(
+            Invocation(parseResult),
+            string.Join(' ', parseResult.GetValue(name) ?? []),
+            parseResult.GetValue(list),
+            CliSchemas.Names(parseResult.RootCommandResult.Command)));
         return command;
     }
 

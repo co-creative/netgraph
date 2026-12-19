@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-communities.json",
+  "title": "graph run communities payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "algorithm": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "modularity": {
+      "type": "number"
+    },
+    "communities": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "algorithm",
+    "inputDirected",
+    "modularity",
+    "communities"
+  ]
+}

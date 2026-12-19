@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/inspect.json",
+  "title": "graph inspect payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "isDirected": {
+      "type": "boolean"
+    },
+    "vertexCount": {
+      "type": "integer"
+    },
+    "edgeCount": {
+      "type": "integer"
+    },
+    "dataKeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "attributeName": {
+            "type": "string"
+          },
+          "attributeType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "attributeName",
+          "attributeType"
+        ]
+      }
+    },
+    "graphData": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "isDirected",
+    "vertexCount",
+    "edgeCount",
+    "dataKeys",
+    "graphData"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/generate-cycle.json",
+  "title": "graph generate cycle payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "vertexCount": {
+      "type": "integer"
+    },
+    "edgeCount": {
+      "type": "integer"
+    },
+    "outputPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "format",
+    "text",
+    "vertexCount",
+    "edgeCount",
+    "outputPath"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-resilience.json",
+  "title": "graph run resilience payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "isConnected": {
+      "type": "boolean"
+    },
+    "edgeConnectivity": {
+      "type": "integer"
+    },
+    "vertexConnectivity": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "inputDirected",
+    "isConnected",
+    "edgeConnectivity",
+    "vertexConnectivity"
+  ]
+}

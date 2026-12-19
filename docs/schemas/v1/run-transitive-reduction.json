@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-transitive-reduction.json",
+  "title": "graph run transitive-reduction payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "kept": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ]
+      }
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/properties/kept/items"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "kept",
+    "removed"
+  ]
+}

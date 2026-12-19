@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-eulerian.json",
+  "title": "graph run eulerian payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "hasEulerianPath": {
+      "type": "boolean"
+    },
+    "hasEulerianCircuit": {
+      "type": "boolean"
+    },
+    "path": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "inputDirected",
+    "hasEulerianPath",
+    "hasEulerianCircuit",
+    "path"
+  ]
+}

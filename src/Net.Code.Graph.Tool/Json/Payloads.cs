@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Net.Code.Graph.Tool.Json;
@@ -333,4 +334,20 @@ internal sealed record ViewPayload : CliPayload
 
     /// <summary>The address a live view is served at, or <see langword="null"/> for a written page.</summary>
     public required string? Url { get; init; }
+}
+
+/// <summary>The payload of <c>graph schema</c>: the names that have a schema, or one schema with its name.</summary>
+internal sealed record SchemaPayload : CliPayload
+{
+    /// <summary>With <c>--list</c>, every name that has a schema; otherwise not written.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Commands { get; init; }
+
+    /// <summary>The command whose schema <see cref="Schema"/> is; not written with <c>--list</c>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Name { get; init; }
+
+    /// <summary>The JSON schema of the payload of <see cref="Name"/>; not written with <c>--list</c>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonObject? Schema { get; init; }
 }

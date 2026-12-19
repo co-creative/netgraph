@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/render.json",
+  "title": "graph render payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "string"
+    },
+    "outputPath": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "format",
+    "layout",
+    "outputPath"
+  ]
+}

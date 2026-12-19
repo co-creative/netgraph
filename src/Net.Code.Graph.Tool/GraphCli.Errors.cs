@@ -47,7 +47,7 @@ internal static partial class GraphCli
     }
 
     /// <summary>The name of an error code in the JSON error payload, such as <c>usage-error</c>.</summary>
-    private static string ErrorCodeName(CliErrorCode code) => code switch
+    internal static string ErrorCodeName(CliErrorCode code) => code switch
     {
         CliErrorCode.UsageError => "usage-error",
         CliErrorCode.IoError => "io-error",

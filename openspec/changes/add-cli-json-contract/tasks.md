@@ -27,9 +27,9 @@
 
 ## 5. Schemas
 
-- [ ] 5.1 Test: committed schemas equal generated ones, and every payload validates against its schema
+- [x] 5.1 Test: committed schemas equal generated ones, and every payload validates against its schema
   (`CliJsonSchemaTests`); implement generation, commit `docs/schemas/v1/*.json`
-- [ ] 5.2 Tests: `graph schema <command>`, `--list`, unknown command (`CliSchemaCommandTests`); implement
+- [x] 5.2 Tests: `graph schema <command>`, `--list`, unknown command (`CliSchemaCommandTests`); implement
 
 ## 6. Docs and finish
 

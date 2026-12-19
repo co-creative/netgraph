@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/error.json",
+  "title": "graph error payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "usage-error",
+            "io-error",
+            "graph-parse-error",
+            "algorithm-error",
+            "dependency-missing",
+            "runtime-error"
+          ]
+        },
+        "exitCode": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "line": {
+              "type": "integer"
+            },
+            "column": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "line"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "exitCode",
+        "message",
+        "hint"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "error"
+  ]
+}

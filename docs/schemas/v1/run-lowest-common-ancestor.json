@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-lowest-common-ancestor.json",
+  "title": "graph run lowest-common-ancestor payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "root": {
+      "type": "string"
+    },
+    "first": {
+      "type": "string"
+    },
+    "second": {
+      "type": "string"
+    },
+    "ancestor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "root",
+    "first",
+    "second",
+    "ancestor"
+  ]
+}
