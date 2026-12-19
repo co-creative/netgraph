@@ -1,0 +1,1553 @@
+{
+  "commands": [
+    {
+      "path": "convert",
+      "description": "Convert a graph between GraphML, DOT and GML, keeping its attributes.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--edge-label-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--to",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "dot",
+          "description": null
+        },
+        {
+          "name": "--vertex-label-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate",
+      "description": "Generate a standard or random graph as DOT.",
+      "aliases": [],
+      "arguments": [],
+      "options": []
+    },
+    {
+      "path": "generate balanced-tree",
+      "description": "A tree in which every vertex above the leaves has the same number of children.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--branching",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--height",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate barabasi-albert",
+      "description": "A random scale-free graph: each new vertex joins vertices that already have many edges.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--edges-per-vertex",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--seed",
+          "aliases": [],
+          "type": "int?",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertices",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate complete",
+      "description": "Every pair of vertices joined.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertices",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate complete-bipartite",
+      "description": "Every left vertex joined to every right vertex.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--left",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--right",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate cycle",
+      "description": "A path closed into a ring.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--directed",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertices",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate erdos-renyi",
+      "description": "A random graph in which each pair of vertices is joined with the given probability.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--directed",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--probability",
+          "aliases": [],
+          "type": "double",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--seed",
+          "aliases": [],
+          "type": "int?",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertices",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate grid",
+      "description": "A rows-by-columns grid; the vertex in row r and column c is r*columns\u002Bc.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--columns",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--rows",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate path",
+      "description": "Vertices 0 to n-1 in a line.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--directed",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertices",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate random-dag",
+      "description": "A random directed acyclic graph: edges only from a lower to a higher vertex.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--probability",
+          "aliases": [],
+          "type": "double",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--seed",
+          "aliases": [],
+          "type": "int?",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertices",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate star",
+      "description": "Vertex 0 joined to every other vertex.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertices",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "generate watts-strogatz",
+      "description": "A random small-world graph: a ring of near neighbors with some edges moved at random.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--neighbors",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--rewiring",
+          "aliases": [],
+          "type": "double",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--seed",
+          "aliases": [],
+          "type": "int?",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertices",
+          "aliases": [],
+          "type": "int",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "inspect",
+      "description": "Summarize graph structure and metadata.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "render",
+      "description": "Render graph input to DOT, SVG, or PNG; with --layout msagl, to SVG without Graphviz.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--edge-label-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--format",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "dot",
+          "description": null
+        },
+        {
+          "name": "--graph-name",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "G",
+          "description": null
+        },
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--layout",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "graphviz",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertex-label-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run",
+      "description": "Run algorithm scenarios.",
+      "aliases": [],
+      "arguments": [],
+      "options": []
+    },
+    {
+      "path": "run bisection",
+      "description": "Split the vertices of the undirected projection into two halves with few edges between them (Kernighan-Lin).",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--seed",
+          "aliases": [],
+          "type": "int?",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--weight-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run bridges",
+      "description": "Detect bridges on the undirected projection.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run centrality",
+      "description": "Compute closeness and betweenness centrality.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run cliques",
+      "description": "List the maximal cliques of the undirected projection, largest first, or with --maximum only a largest one.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--maximum",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run coloring",
+      "description": "Compute deterministic greedy coloring on the undirected projection.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run communities",
+      "description": "Find communities (louvain, leiden or label-propagation) on the undirected projection.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--algorithm",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "louvain",
+          "description": null
+        },
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--resolution",
+          "aliases": [],
+          "type": "double",
+          "required": false,
+          "default": "1",
+          "description": null
+        },
+        {
+          "name": "--seed",
+          "aliases": [],
+          "type": "int?",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--weight-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run components",
+      "description": "Compute weakly or strongly connected components.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--kind",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "weak",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run condensation",
+      "description": "Condense every strongly connected component into one vertex and list the edges between components.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run cut-vertices",
+      "description": "Detect articulation points on the undirected projection.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run eulerian",
+      "description": "Find a walk that uses every edge exactly once, along the arrows on a directed graph.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run isomorphism",
+      "description": "Test whether two graphs are isomorphic and print a vertex mapping.",
+      "aliases": [],
+      "arguments": [
+        {
+          "name": "first",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "First graph file: GraphML, DOT or GML"
+        },
+        {
+          "name": "second",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Second graph file, of the same kind (directed or undirected)"
+        }
+      ],
+      "options": [
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run k-shortest-paths",
+      "description": "List the k cheapest loopless paths between two vertices (Yen).",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--k",
+          "aliases": [],
+          "type": "int",
+          "required": false,
+          "default": "3",
+          "description": null
+        },
+        {
+          "name": "--source",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--target",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--weight-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "weight",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run lowest-common-ancestor",
+      "description": "Find the deepest vertex that has two given vertices below it, in the tree below a root.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--first",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--root",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--second",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run maximal-matching",
+      "description": "Compute a greedy maximal matching on the undirected projection.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run pagerank",
+      "description": "Compute PageRank scores.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--damping",
+          "aliases": [],
+          "type": "double",
+          "required": false,
+          "default": "0.85",
+          "description": null
+        },
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--max-iterations",
+          "aliases": [],
+          "type": "int",
+          "required": false,
+          "default": "1000",
+          "description": null
+        },
+        {
+          "name": "--tolerance",
+          "aliases": [],
+          "type": "double",
+          "required": false,
+          "default": "1E-08",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run random-walk",
+      "description": "Walk from a vertex along randomly chosen edges, optionally in proportion to an edge weight.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--seed",
+          "aliases": [],
+          "type": "int?",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--start",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--steps",
+          "aliases": [],
+          "type": "int",
+          "required": false,
+          "default": "10",
+          "description": null
+        },
+        {
+          "name": "--weight-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run resilience",
+      "description": "Compute edge/vertex connectivity resilience on the undirected projection.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run shortest-path",
+      "description": "Run shortest-path scenario on graph input.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--algorithm",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "dijkstra",
+          "description": null
+        },
+        {
+          "name": "--heuristic-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--source",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--target",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--weight-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "weight",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run topological-sort",
+      "description": "Run topological sort on a directed graph.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run tour",
+      "description": "Find a short closed tour through every vertex of the undirected projection (traveling salesman heuristic).",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--start",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--weight-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run transitive-closure",
+      "description": "List an edge for every pair of vertices joined by a path, marking the edges the graph does not have.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run transitive-reduction",
+      "description": "Keep the fewest edges of a directed acyclic graph that preserve reachability, and list the edges left out.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run traversal",
+      "description": "Run BFS or DFS traversal from a start vertex; --reverse follows edges backwards.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--reverse",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--start",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--strategy",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "bfs",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "run vertex-cover",
+      "description": "Find a vertex cover of the undirected projection, at most twice the size of the smallest.",
+      "aliases": [],
+      "arguments": [],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--json",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        }
+      ]
+    },
+    {
+      "path": "view",
+      "description": "Open an interactive view of the graph in the browser: layout, routes, components, influence and more.",
+      "aliases": [],
+      "arguments": [
+        {
+          "name": "file",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Graph file: GraphML, DOT or GML; or use --input"
+        }
+      ],
+      "options": [
+        {
+          "name": "--input",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Graph file, as for the other commands"
+        },
+        {
+          "name": "--live",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": "Serve the page from this machine and compute routes on demand, at any size, until Ctrl\u002BC"
+        },
+        {
+          "name": "--no-open",
+          "aliases": [],
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "description": null
+        },
+        {
+          "name": "--output",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--renderer",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": "auto",
+          "description": "auto, canvas or webgl"
+        },
+        {
+          "name": "--title",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--vertex-label-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        },
+        {
+          "name": "--weight-key",
+          "aliases": [],
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": null
+        }
+      ]
+    }
+  ]
+}

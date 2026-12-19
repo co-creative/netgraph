@@ -26,4 +26,8 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Tooling\CliSurface.1.0.0.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

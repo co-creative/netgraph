@@ -1,8 +1,8 @@
 ## 1. Freeze the 1.0.0 surface
 
-- [ ] 1.1 Test-only dump of the Cocona command surface (commands, options, aliases, arguments, defaults); commit
+- [x] 1.1 Test-only dump of the Cocona command surface (commands, options, aliases, arguments, defaults); commit
   `CliSurface.1.0.0.json` (`CliSurfaceTests`, green on Cocona)
-- [ ] 1.2 Tests for exit code 129 on help, unknown command and unknown option, and for Ctrl+C cancellation of
+- [x] 1.2 Tests for exit code 129 on help, unknown command and unknown option, and for Ctrl+C cancellation of
   `view --live` (`CliCompatibilityTests`, green on Cocona)
 
 ## 2. Switch

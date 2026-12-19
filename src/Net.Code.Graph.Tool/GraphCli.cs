@@ -32,9 +32,27 @@ internal static partial class GraphCli
         // Options such as --damping 0.85 are written with a dot on every machine. The change stays inside this call.
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-        var toolConsole = console ?? SystemGraphToolConsole.Instance;
-        var runner = processRunner ?? new SystemProcessRunner();
-        var runtime = new CommandRuntime(toolConsole, runner, browser ?? SystemBrowserLauncher.Instance);
+        var app = CreateApp(
+            args,
+            console ?? SystemGraphToolConsole.Instance,
+            processRunner ?? new SystemProcessRunner(),
+            browser ?? SystemBrowserLauncher.Instance,
+            cancellationToken);
+
+        Environment.ExitCode = ExitCodes.Success;
+        await app.RunAsync(cancellationToken).ConfigureAwait(false);
+        return Environment.ExitCode;
+    }
+
+    /// <summary>Builds the application with every command, without running it.</summary>
+    internal static CoconaApp CreateApp(
+        string[] args,
+        IGraphToolConsole console,
+        IProcessRunner processRunner,
+        IBrowserLauncher browser,
+        CancellationToken cancellationToken)
+    {
+        var runtime = new CommandRuntime(console, processRunner, browser);
 
         var builder = CoconaApp.CreateBuilder(args);
         var app = builder.Build();
@@ -157,9 +175,7 @@ internal static partial class GraphCli
             })
             .WithDescription("Run algorithm scenarios.");
 
-        Environment.ExitCode = ExitCodes.Success;
-        await app.RunAsync(cancellationToken).ConfigureAwait(false);
-        return Environment.ExitCode;
+        return app;
     }
 
     private static ShortestPathCommandResult ComputeShortestPath(

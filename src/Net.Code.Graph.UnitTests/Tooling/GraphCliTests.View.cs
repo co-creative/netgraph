@@ -192,35 +192,4 @@ public sealed partial class GraphCliTests
         Assert.Equal(1, exitCode);
         Assert.Contains("Renderer must be one of: auto, canvas, webgl.", console.ErrorText, StringComparison.Ordinal);
     }
-
-    /// <summary>Completes <see cref="Opened"/> with the address the command asks to open.</summary>
-    private sealed class SignallingBrowser : IBrowserLauncher
-    {
-        private readonly TaskCompletionSource<string> _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public Task<string> Opened => _opened.Task;
-
-        public bool TryOpen(string path)
-        {
-            _opened.TrySetResult(path);
-            return true;
-        }
-    }
-
-    private sealed class RecordingBrowser : IBrowserLauncher
-    {
-        public List<string> Opened { get; } = [];
-
-        public bool Succeeds { get; init; } = true;
-
-        public bool TryOpen(string path)
-        {
-            if (Succeeds)
-            {
-                Opened.Add(path);
-            }
-
-            return Succeeds;
-        }
-    }
 }
