@@ -1,13 +1,14 @@
 using Net.Code.Graph.Serialization.Dot;
 using Net.Code.Graph.Serialization.Gml;
+using Net.Code.Graph.Serialization.EdgeList;
 using Net.Code.Graph.Serialization.GraphMl;
 using Net.Code.Graph.Serialization.Json;
 
 namespace Net.Code.Graph.Serialization;
 
 /// <summary>
-/// Writes a <see cref="GraphDocument"/> as GraphML, DOT, GML or JSON Graph Format, with every attribute it carries;
-/// together with <see cref="GraphReader"/> it converts between the formats.
+/// Writes a <see cref="GraphDocument"/> as GraphML, DOT, GML, JSON Graph Format or an edge list, with the attributes
+/// each format can carry; together with <see cref="GraphReader"/> it converts between the formats.
 /// </summary>
 public static class GraphWriter
 {
@@ -22,7 +23,13 @@ public static class GraphWriter
     /// attribute list of its vertex or edge; the graph is named by its <c>name</c> attribute, or <c>G</c>. GML writes
     /// attributes whose names GML allows and skips the others. JSON Graph Format writes vertex labels and edge ids,
     /// labels and relations as their own properties and every other attribute as <c>metadata</c>; values that are JSON
-    /// numbers or booleans are written as such, all others as strings, so the output reads back to the same text.
+    /// numbers or booleans are written as such, all others as strings, so the output reads back to the same text. An
+    /// edge list writes a comma-separated header of <c>source</c>, <c>target</c> and the edge attribute names in
+    /// first-seen order, then one row per edge, quoting cells as RFC 4180 requires; an attribute without a value is an
+    /// empty cell, and attributes named <c>source</c> or <c>target</c> are skipped. It cannot carry graph attributes,
+    /// vertex attributes or vertices without edges: write those with <see cref="WriteVertexTable"/>. The edge list
+    /// does not record the direction either, so read it back with the <c>directed</c> argument of
+    /// <see cref="GraphReader.ReadEdgeList(string, bool)"/>. Lines end with <c>\n</c>.
     /// </remarks>
     public static string Write(GraphDocument document, GraphFormat format)
     {
@@ -33,8 +40,25 @@ public static class GraphWriter
             GraphFormat.Dot => WriteDot(document),
             GraphFormat.Gml => WriteGml(document),
             GraphFormat.Json => JsonGraphSerializer.Write(document),
+            GraphFormat.EdgeList => EdgeListSerializer.WriteEdges(document),
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown graph format."),
         };
+    }
+
+    /// <summary>
+    /// Writes the vertex table that goes with an edge list: a comma-separated header of <c>id</c> and the vertex
+    /// attribute names in first-seen order, then one row per vertex in vertex order.
+    /// </summary>
+    /// <param name="document">The graph and its attributes.</param>
+    /// <returns>The vertex table, which <see cref="GraphReader.ReadEdgeList(string, string, bool)"/> reads.</returns>
+    /// <remarks>
+    /// Cells are quoted as RFC 4180 requires, a vertex without a value for an attribute has an empty cell, and vertex
+    /// attributes named <c>id</c> are skipped. Lines end with <c>\n</c>.
+    /// </remarks>
+    public static string WriteVertexTable(GraphDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return EdgeListSerializer.WriteVertices(document);
     }
 
     private static string WriteDot(GraphDocument document)

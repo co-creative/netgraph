@@ -515,9 +515,12 @@ T:Net.Code.Graph.Serialization.GraphReader
 M:Method:Net.Code.Graph.Serialization.GraphFormat DetectFormat(System.String text, System.String fileName)
 M:Method:Net.Code.Graph.Serialization.GraphDocument Read(System.String text, Net.Code.Graph.Serialization.GraphFormat format)
 M:Method:Net.Code.Graph.Serialization.GraphDocument Read(System.String text, System.String fileName)
+M:Method:Net.Code.Graph.Serialization.GraphDocument ReadEdgeList(System.String edges, System.Boolean directed)
+M:Method:Net.Code.Graph.Serialization.GraphDocument ReadEdgeList(System.String edges, System.String vertices, System.Boolean directed)
 M:Method:Net.Code.Graph.Serialization.GraphDocument ReadFile(System.String path)
 T:Net.Code.Graph.Serialization.GraphWriter
 M:Method:System.String Write(Net.Code.Graph.Serialization.GraphDocument document, Net.Code.Graph.Serialization.GraphFormat format)
+M:Method:System.String WriteVertexTable(Net.Code.Graph.Serialization.GraphDocument document)
 T:Net.Code.Graph.ShortestPathAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, TEdge, TCost> AStar<TCost>(TVertex source, TVertex goal, System.Func<TEdge, TCost> weight, System.Func<TVertex, TCost> heuristic)
 M:Method:Net.Code.Graph.Algorithms.ShortestPaths.BellmanFordResult<TVertex, TEdge, TCost> BellmanFord<TCost>(TVertex source, System.Func<TEdge, TCost> weight)
