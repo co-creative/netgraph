@@ -5,7 +5,10 @@ namespace Net.Code.Graph.UnitTests.Tooling;
 
 public sealed class CliSurfaceTests
 {
-    /// <summary>The 1.0.0 surface, taken from the Cocona build before the switch to System.CommandLine. Never regenerate it.</summary>
+    /// <summary>
+    /// The 1.0.0 surface, taken from the Cocona build before the switch to System.CommandLine. Never regenerate it. Its
+    /// descriptions are history, not a contract: help text may change, everything else is frozen.
+    /// </summary>
     private static readonly string SnapshotPath = Path.Combine(AppContext.BaseDirectory, "Tooling", "CliSurface.1.0.0.json");
 
     [Fact]
@@ -52,6 +55,53 @@ public sealed class CliSurfaceTests
         Assert.Empty(CliSurface.BreakingChanges(baseline, added));
         Assert.Equal(2, CliSurface.BreakingChanges(baseline, changed).Count);
         Assert.Single(CliSurface.BreakingChanges(baseline, new CliSurface([])));
+    }
+
+    [Fact]
+    public void Breaking_changes_ignore_changed_descriptions_of_commands_options_and_arguments()
+    {
+        var baseline = new CliSurface([
+            new CliSurfaceCommand(
+                "convert",
+                "Convert a graph between GraphML, DOT and GML.",
+                [],
+                [new CliSurfaceArgument("file", "string", Required: false, null, "Graph file: GraphML, DOT or GML")],
+                [new CliSurfaceOption("--to", [], "string", Required: false, "dot", "dot, graphml or gml")])]);
+        var reworded = new CliSurface([
+            new CliSurfaceCommand(
+                "convert",
+                "Convert a graph between GraphML, DOT, GML, JSON Graph Format and edge lists.",
+                [],
+                [new CliSurfaceArgument("file", "string", Required: false, null, "Graph file in any supported format")],
+                [new CliSurfaceOption("--to", [], "string", Required: false, "dot", "dot, graphml, gml, json or edge-list")])]);
+
+        Assert.Empty(CliSurface.BreakingChanges(baseline, reworded));
+    }
+
+    [Fact]
+    public void Breaking_changes_still_report_a_changed_default_type_requiredness_alias_or_argument_with_a_new_description()
+    {
+        var baseline = new CliSurface([
+            new CliSurfaceCommand(
+                "convert",
+                "Convert.",
+                ["c"],
+                [new CliSurfaceArgument("file", "string", Required: false, null, "Graph file")],
+                [new CliSurfaceOption("--to", ["-t"], "string", Required: false, "dot", "Format")])]);
+        var changed = new CliSurface([
+            new CliSurfaceCommand(
+                "convert",
+                "Convert, reworded.",
+                [],
+                [new CliSurfaceArgument("file", "int", Required: true, null, "Graph file, reworded")],
+                [new CliSurfaceOption("--to", [], "int", Required: true, "graphml", "Format, reworded")])]);
+
+        var problems = CliSurface.BreakingChanges(baseline, changed);
+
+        Assert.Equal(3, problems.Count);
+        Assert.Contains(problems, problem => problem.Contains("lost its alias 'c'", StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.Contains("has argument", StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.Contains("has option '--to' (int, required", StringComparison.Ordinal));
     }
 
     private static RootCommand CreateTree() =>

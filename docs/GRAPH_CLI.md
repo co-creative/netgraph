@@ -1,6 +1,6 @@
 # The graph tool
 
-`graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page. It also generates standard and random graphs. It reads GraphML, DOT and Graph Modelling Language (GML) files. [Install](INSTALL.md) explains how to install it. The examples on this page use the sample files of the course, such as [route-map.dot](graph-theory/dot/route-map.dot) and [dependency-dag.dot](graph-theory/dot/dependency-dag.dot).
+`graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page. It also generates standard and random graphs, and turns .NET solutions into graphs. It reads GraphML, DOT and Graph Modelling Language (GML) files, JSON Graph Format (JGF) files, and edge lists in comma-separated values (CSV) or tab-separated values (TSV). [Install](INSTALL.md) explains how to install it. The examples on this page use the sample files of the course, such as [route-map.dot](graph-theory/dot/route-map.dot) and [dependency-dag.dot](graph-theory/dot/dependency-dag.dot).
 
 ```bash
 graph inspect --input route-map.dot
@@ -15,14 +15,33 @@ graph view route-map.dot
 | `graph view` | Writes an interactive page for the graph and opens it in the browser. |
 | `graph inspect` | Reports whether the graph is directed and how many vertices, edges and data keys it has. |
 | `graph render` | Draws the graph as DOT, or as a Scalable Vector Graphics (SVG) or Portable Network Graphics (PNG) image. |
-| `graph convert` | Converts the graph to GraphML, DOT or GML, keeping its attributes. |
+| `graph convert` | Converts the graph to GraphML, DOT, GML, JGF or a CSV edge list, keeping every attribute the target format can hold. |
 | `graph generate <family>` | Writes a standard or random graph, such as a grid or an Erdős–Rényi graph, as DOT. |
+| `graph import dotnet <path>` | Writes the project reference graph of a .NET solution or project. |
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 | `graph questions [<key>]` | Lists the graph questions the tool answers, or shows one with its inputs and candidate commands. |
 | `graph solve <question>` | Chooses the algorithm for a question from facts about the graph, says why, runs it and checks the result. |
 | `graph schema <command>` | Prints the JSON Schema of a command's `--json` output. |
 
-Every command except `generate`, `questions` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, `graph run isomorphism` takes its two files as arguments, and `graph run assignment` reads a cost matrix with `--matrix` instead of a graph. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+Every command except `generate`, `import`, `questions` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, `graph run isomorphism` takes its two files as arguments, `graph run assignment` reads a cost matrix with `--matrix` instead of a graph, and `graph import dotnet` takes the solution or project as its argument. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+
+JGF files and edge lists are read like the other formats, by their extension (`.json`, `.csv` or `.tsv`) or by their content; [Reading and writing files](FILES.md) describes both formats. A table can't say whether its edges have a direction, so an edge list is read as directed unless `--undirected` is given. `--vertices` names its vertex table, a CSV file with an `id` column that adds vertex attributes and vertices without edges. Both options are usage errors on any other format, since a GraphML, DOT, GML or JGF file states its own vertices and direction; `graph run isomorphism` takes `--undirected` but not `--vertices`. The A* search of the example below reads the heuristic `h` from the vertex table that `convert` wrote:
+
+```bash
+graph run components --input project-references.csv --undirected
+graph convert --input route-map.dot --to edge-list --vertices-output route-map-vertices.csv
+graph run shortest-path --input route-map.csv --vertices route-map-vertices.csv --source A --target F --algorithm astar --heuristic-key h
+```
+
+```text
+algorithm: astar
+inputDirected: true
+source: A
+target: F
+reachable: true
+distance: 6
+path: A -> B -> D -> E -> F
+```
 
 Algorithms that need an undirected graph, such as cut vertices, bridges, matching, coloring, the bipartite test, cliques, vertex cover, resilience and communities, read a directed file as undirected, with every edge usable in both directions. Shortest paths read weights from the edge attribute `weight` unless an option names another one, `max-flow` reads capacities from `capacity`, `spanning-tree` counts every edge as 1 when no edge has a weight, and `communities` uses `weight` when every edge has a number for it.
 
@@ -56,14 +75,16 @@ graph render --input route-map.dot --format svg --output route-map.svg
 graph render --input route-map.dot --format svg --layout msagl
 graph convert --input network.graphml --output network.dot
 graph convert --input network.dot --to gml
+graph convert --input network.graphml --to edge-list --vertices-output network-vertices.csv
 ```
 
 | Option | Commands | Meaning |
 |---|---|---|
 | `--format` | render | `dot` (default), `svg` or `png`. SVG and PNG need [Graphviz](https://graphviz.org/) installed, with `dot` on the `PATH`, unless `--layout msagl` is given. |
 | `--layout` | render | `graphviz` (default) or `msagl`. With `msagl`, the tool lays the graph out itself with [Microsoft Automatic Graph Layout (MSAGL)](MSAGL.md) and writes SVG, so Graphviz is not needed; it takes `--format svg` only and draws vertex labels but no edge labels. |
-| `--to` | convert | `dot` (default), `graphml` or `gml`. Every attribute of the input is kept. |
-| `--output` | render, convert | The file to write. Default: the input name with the new extension, next to the input. An input in the same format gets `name.out.dot` (or `.out.graphml`, `.out.gml`), so the input is never overwritten. |
+| `--to` | convert | `dot` (default), `graphml`, `gml`, `json` or `edge-list`. Every attribute of the input is kept, except that an edge list holds only edges. It leaves out the graph's attributes, and also the vertex attributes and the vertices without edges unless `--vertices-output` is given; the tool warns on standard error when it leaves out vertices or their attributes. |
+| `--vertices-output` | convert | With `--to edge-list`, also write the vertex table to this file. |
+| `--output` | render, convert | The file to write. Default: the input name with the new extension (`.dot`, `.graphml`, `.gml`, `.json` or `.csv` for an edge list), next to the input. An input in the same format gets `name.out.dot` (or `.out.graphml`, `.out.gml`, `.out.json`, `.out.csv`), so the input is never overwritten. |
 | `--graph-name` | render, convert | The name of the graph in DOT output. Default: `G`. |
 | `--vertex-label-key`, `--edge-label-key` | render, convert | The attributes to use as vertex and edge labels in DOT output. |
 
@@ -220,6 +241,111 @@ The rules choose between candidates by facts alone, so the same graph always get
 
 Every other question has one command, which `graph questions <key>` names.
 
+## Graphs from .NET solutions
+
+`graph import dotnet` reads a .NET solution (`.sln` or `.slnx`) or a project (`.csproj`, `.fsproj` or `.vbproj`) and writes its project reference graph: a vertex for every project and an edge from each project to every project it references. Given a project, it follows the references to every project they reach. With `--packages`, every `PackageReference` also becomes an edge to a package vertex. The graph goes to standard output as DOT, so it can be piped into any other command, or to the file that `--output` names, in the format that `--to` names.
+
+```bash
+graph import dotnet Net.Code.Graph.slnx
+graph import dotnet src/Shop.Web/Shop.Web.csproj --packages --to json --output shop.json
+graph import dotnet Net.Code.Graph.slnx --to edge-list --vertices-output projects.csv --output references.csv
+```
+
+| Option | Meaning |
+|---|---|
+| `path` | The solution or project file. |
+| `--packages` | Add a vertex for every referenced package and an edge to it, with the package version. |
+| `--to` | `dot` (default), `graphml`, `gml`, `json` or `edge-list`. |
+| `--output` | The file to write. Default: standard output. |
+| `--vertices-output` | With `--to edge-list`, also write the vertex table with the project attributes. |
+| `--json` | Write one JSON object with the `format` and `text` of the graph, `vertexCount`, `edgeCount`, `projectCount`, `packageCount`, `outputPath` and `warnings`. |
+
+A project vertex is named by its file name without extension, or by its path relative to the solution where two projects share a file name. It has the attributes `kind` (`project`), `path`, `targetFrameworks`, `outputType`, `isPackable` and `isTest`, except those the import can't work out, which are left out, as the table below explains. A package vertex is named by its package id and has `kind` (`package`) and `version`. Every edge has a `kind`, `project` or `package`, and an edge to a package also has the `version`. This library's own solution gives the edge list that is also the sample [project-references.csv](graph-theory/dot/project-references.csv); the warning that the edge list leaves out the project attributes goes to standard error:
+
+```bash
+graph import dotnet Net.Code.Graph.slnx --to edge-list
+```
+
+```text
+source,target,kind
+Net.Code.Graph.Benchmarks,Net.Code.Graph,project
+Net.Code.Graph.Msagl,Net.Code.Graph,project
+Net.Code.Graph.Playground,Net.Code.Graph,project
+Net.Code.Graph.Playground,Net.Code.Graph.Visualization,project
+Net.Code.Graph.Site,Net.Code.Graph,project
+Net.Code.Graph.Site,Net.Code.Graph.Visualization,project
+Net.Code.Graph.Tool,Net.Code.Graph,project
+Net.Code.Graph.Tool,Net.Code.Graph.Msagl,project
+Net.Code.Graph.Tool,Net.Code.Graph.Visualization,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Msagl,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Playground,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Site,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Tool,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Visualization,project
+Net.Code.Graph.UnitTests,Net.Code.Graph,project
+Net.Code.Graph.Visualization,Net.Code.Graph,project
+```
+
+### What the import reads
+
+The import reads the files as Extensible Markup Language (XML). It runs no MSBuild evaluation and no package restore, so it is fast and works on a solution that doesn't build. The price is that it sees what the files say, not what MSBuild would compute from them. Whatever it can't work out, it reports as a warning, on standard error or in `warnings` with `--json`, and it never guesses. The table lists what is and isn't evaluated.
+
+| Part of the build | How the import handles it |
+|---|---|
+| Projects of a solution | Every `.csproj`, `.fsproj` and `.vbproj` the `.sln` or `.slnx` lists. Solution folders are skipped; another kind of project is left out with a warning. |
+| `ProjectReference` items | Followed to the referenced project, which is read too. A reference whose path can't be resolved, or whose file is missing, stays in the graph as a vertex with `missing` set to `true`, with a warning. |
+| Conditions on items | Not evaluated. A `ProjectReference` or `PackageReference` with a `Condition` is included, with a warning that quotes the condition, because leaving it out could hide a dependency. |
+| Properties | `$(Name)` is expanded with the properties of the nearest `Directory.Build.props` and of the project, and with `MSBuildThisFileDirectory`, `MSBuildProjectDirectory` and `MSBuildProjectName`. A value that needs any other property is left out, with a warning. |
+| Conditional properties | `TargetFramework`, `OutputType` and `IsPackable` set only under a condition are left out, with a warning; a conditional `TargetFrameworks` is left out too. Other conditional properties don't affect the graph and are not reported. |
+| SDK defaults | Without `OutputType` or `IsPackable`, a project of `Microsoft.NET.Sdk` or `Microsoft.NET.Sdk.Razor` is a packable library, and one of `Microsoft.NET.Sdk.Web`, `Microsoft.NET.Sdk.BlazorWebAssembly` or `Microsoft.NET.Sdk.Worker` an executable whose `isPackable` is left out. For any other SDK both attributes are left out. A project that sets `IsTestProject` or references `Microsoft.NET.Test.Sdk` is a test project and not packable. |
+| Package versions | With `--packages`: the item's `Version` or `VersionOverride`, else the central version from the nearest `Directory.Packages.props`, else `unknown`. |
+| Imports and targets | `<Import>` elements are not read and are reported, except an import of `Directory.Packages.props`, which the import finds on its own. `.targets` files and properties that tasks compute are not evaluated. |
+| Transitive packages | Not listed: only the packages a project references itself, since NuGet restore does not run. |
+
+For a project with a reference that counts only in Release builds, to a project that is not on disk, the warnings read:
+
+```text
+warning: src/Shop.Orders/Shop.Orders.csproj: <ProjectReference Include="..\Shop.Payments\Shop.Payments.csproj"> is included without evaluating its condition "'$(Configuration)' == 'Release'".
+warning: src/Shop.Orders/Shop.Orders.csproj: The project 'src/Shop.Payments/Shop.Payments.csproj' was not found; it is kept as a missing project.
+```
+
+A solution file that is not well-formed XML is a parse error (exit code 3), and a path that does not exist, or a file of another kind, is a usage error (exit code 1).
+
+### Build order
+
+An edge points from a project to a project it references, so `A -> B` reads "A depends on B". A topological order puts the source of every edge before its target. It therefore lists the projects that others depend on last, and the build order is the topological order reversed: a project builds after everything it references. On this library's own solution:
+
+```bash
+graph import dotnet Net.Code.Graph.slnx | graph run topological-sort --input -
+```
+
+```text
+hasCycle: false
+orderCount: 8
+order: Net.Code.Graph.Benchmarks -> Net.Code.Graph.UnitTests -> Net.Code.Graph.Playground -> Net.Code.Graph.Site -> Net.Code.Graph.Tool -> Net.Code.Graph.Msagl -> Net.Code.Graph.Visualization -> Net.Code.Graph
+```
+
+Read from right to left, `Net.Code.Graph` builds first and `Net.Code.Graph.Benchmarks` last. In PowerShell, two more lines print the build order:
+
+```powershell
+$result = graph import dotnet Net.Code.Graph.slnx | graph run topological-sort --input - --json | ConvertFrom-Json
+[array]::Reverse($result.order)
+$result.order
+```
+
+```text
+Net.Code.Graph
+Net.Code.Graph.Visualization
+Net.Code.Graph.Msagl
+Net.Code.Graph.Tool
+Net.Code.Graph.Site
+Net.Code.Graph.Playground
+Net.Code.Graph.UnitTests
+Net.Code.Graph.Benchmarks
+```
+
+A cycle of project references has no build order. `hasCycle` is then `true` and `cycleVertices` names the projects on and behind the cycle, so the check of [In a build pipeline](#in-a-build-pipeline) works on an imported solution too, and `graph run components --kind strong` lists each cycle as a component of more than one project. The sample [project-references.csv](graph-theory/dot/project-references.csv) gives the same order with `graph run topological-sort --input project-references.csv`, and opens in the [playground](https://jhgbrt.github.io/graph/playground/?sample=project-references&ask=order) with the topological order asked.
+
 ## In a build pipeline
 
 With `--json`, every `run` command is a building block for a check. A dependency graph with a cycle has no valid build order, so a pipeline can refuse to continue when one appears:
@@ -280,7 +406,7 @@ When a command fails with `--json`, the object holds `error` instead of the answ
 }
 ```
 
-A graph that a script builds in memory needs no temporary file: `--input -` reads it from standard input, as UTF-8 like a file. The format is detected from the content, and `--input-format graphml`, `dot` or `gml` names it where detection fails, which is then a usage error with that hint. Reading standard input, `convert` without `--output` prints the converted graph, and `render` and `view` need `--output`, since there is no input file name to derive one from.
+A graph that a script builds in memory needs no temporary file: `--input -` reads it from standard input, as UTF-8 like a file. The format is detected from the content, and `--input-format graphml`, `dot`, `gml`, `json` or `edge-list` names it where detection fails, which is then a usage error with that hint. Reading standard input, `convert` without `--output` prints the converted graph, and `render` and `view` need `--output`, since there is no input file name to derive one from.
 
 ```bash
 echo "digraph { a -> b }" | graph run topological-sort --input - --json
@@ -299,7 +425,7 @@ echo "digraph { a -> b }" | graph run topological-sort --input - --json
 | 6 | An external program failed. |
 | 129 | Help was shown, or the command line has an unknown option. |
 
-Typed without a command, `graph`, `graph run` and `graph generate` list their commands and exit with 0.
+Typed without a command, `graph`, `graph run`, `graph generate` and `graph import` list their commands and exit with 0.
 
 ## Response files
 

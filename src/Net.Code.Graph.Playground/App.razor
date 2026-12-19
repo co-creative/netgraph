@@ -36,7 +36,7 @@
                     }
                 </select>
             </div>
-            <textarea spellcheck="false" aria-label="Graph text in DOT, GML or GraphML" @bind="_text" @bind:event="oninput" @bind:after="TextChanged"></textarea>
+            <textarea spellcheck="false" aria-label="Graph text in DOT, GML, GraphML, JSON Graph Format or a CSV edge list" @bind="_text" @bind:event="oninput" @bind:after="TextChanged"></textarea>
             @if (_graph.Error is { } error)
             {
                 <p class="status error" role="alert">@error</p>

@@ -53,7 +53,8 @@ internal static partial class SiteBuilder
 
         var pages = LoadPages(docs, errors);
         var navigation = new SiteNavigation(config, pages, errors);
-        var samples = LoadSamples(docs, config);
+        var sampleFiles = LoadSampleFiles(docs, config);
+        var samples = sampleFiles.ToDictionary(pair => Path.GetFileNameWithoutExtension(pair.Key), pair => pair.Value, StringComparer.Ordinal);
         foreach (var page in pages.Values)
         {
             ResolveLinks(page, pages, config, docs, repository, samples, errors);
@@ -86,7 +87,7 @@ internal static partial class SiteBuilder
             Write(Path.Combine(output, page.Source), LlmsTxtWriter.MarkdownCopy(page));
         }
 
-        Write(Path.Combine(output, "llms.txt"), LlmsTxtWriter.Index(navigation, samples));
+        Write(Path.Combine(output, "llms.txt"), LlmsTxtWriter.Index(navigation, sampleFiles));
         Write(Path.Combine(output, "llms-full.txt"), LlmsTxtWriter.Full(navigation));
         Write(Path.Combine(output, "search.json"), SearchIndex(pages.Values, navigation));
         Write(Path.Combine(output, "404.html"), layout.RenderNotFound());
@@ -157,7 +158,11 @@ internal static partial class SiteBuilder
         };
     }
 
-    private static Dictionary<string, string> LoadSamples(string docs, SiteConfig config)
+    /// <summary>The extensions of the files in the sample folder that the playground embeds as samples.</summary>
+    private static readonly string[] SampleExtensions = [".dot", ".json", ".csv"];
+
+    /// <summary>The sample graphs by file name, such as <c>city-routes.dot</c>, with their text.</summary>
+    private static Dictionary<string, string> LoadSampleFiles(string docs, SiteConfig config)
     {
         if (config.SampleFolder is null)
         {
@@ -165,8 +170,9 @@ internal static partial class SiteBuilder
         }
 
         var folder = Path.Combine(docs, config.SampleFolder);
-        return Directory.EnumerateFiles(folder, "*.dot")
-            .ToDictionary(path => Path.GetFileNameWithoutExtension(path), File.ReadAllText, StringComparer.Ordinal);
+        return Directory.EnumerateFiles(folder)
+            .Where(path => SampleExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
+            .ToDictionary(path => Path.GetFileName(path), File.ReadAllText, StringComparer.Ordinal);
     }
 
     private static Dictionary<string, string> ReadFrontMatter(MarkdownDocument document, string markdown)

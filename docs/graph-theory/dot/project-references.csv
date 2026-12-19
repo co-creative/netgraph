@@ -1,0 +1,17 @@
+source,target,kind
+Net.Code.Graph.Benchmarks,Net.Code.Graph,project
+Net.Code.Graph.Msagl,Net.Code.Graph,project
+Net.Code.Graph.Playground,Net.Code.Graph,project
+Net.Code.Graph.Playground,Net.Code.Graph.Visualization,project
+Net.Code.Graph.Site,Net.Code.Graph,project
+Net.Code.Graph.Site,Net.Code.Graph.Visualization,project
+Net.Code.Graph.Tool,Net.Code.Graph,project
+Net.Code.Graph.Tool,Net.Code.Graph.Msagl,project
+Net.Code.Graph.Tool,Net.Code.Graph.Visualization,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Msagl,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Playground,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Site,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Tool,project
+Net.Code.Graph.UnitTests,Net.Code.Graph.Visualization,project
+Net.Code.Graph.UnitTests,Net.Code.Graph,project
+Net.Code.Graph.Visualization,Net.Code.Graph,project

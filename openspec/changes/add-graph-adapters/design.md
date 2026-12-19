@@ -44,6 +44,16 @@ therefore lists dependents first, and the build order is its reverse. The docs s
 text states the edge direction. An `--edges dependency|build` option on `import` was considered and rejected: one
 direction, documented, beats two.
 
+### Help text is not a compatibility surface
+The 1.0.0 surface test compared descriptions too, so `graph --help` and `graph convert --help` would have kept saying
+"GraphML, DOT and GML" after the tool learned JSON Graph Format and edge lists. Help text is read by people, not
+parsed by scripts: a script depends on command and option names, aliases, types, defaults, required-ness and
+arguments, and those stay frozen. Descriptions must be able to name new formats and behaviour, or every addition makes
+the help wrong. So the `cli-command-surface` requirement now excludes descriptions, the surface test ignores them (and
+a test proves that a changed description passes while a changed default still fails), and `CliSurface.1.0.0.json`
+stays untouched as the record of 1.0.0. The user approved this on 2026-12-19. Alternative: regenerate the snapshot
+for every description change, which would turn a frozen record into a moving one and hide real breaks in large diffs.
+
 ### CLI details settled during implementation
 `--undirected` and `--vertices` only mean something for an edge list, so on any other input they are a usage error
 rather than silently ignored. `run isomorphism` takes `--undirected` (applied to whichever of its two files is an edge

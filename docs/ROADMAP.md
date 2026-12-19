@@ -6,10 +6,6 @@ This page lists planned work. It has no dates, and the order can change; the [re
 
 The library and the `graph` tool will be made easier to use for coding agents. The graph viewer will show a result, its certificate or a failed check on top of the graph. A Model Context Protocol (MCP) server, `graph mcp`, will give agents direct access to the tool, including the question catalogue and `graph solve`.
 
-## Getting graphs in
-
-The library and the tool will read and write the JSON Graph Format and CSV edge lists, so data exported from a database, a spreadsheet or an API can be analysed without converting it to DOT first. A `graph import dotnet` command will turn a .NET solution or project into its project and package reference graph, ready for a build order or a dependency cycle check.
-
 ## Algorithms
 
 Exact answers to hard problems, such as a Hamiltonian cycle or the smallest number of colors, need a contract that general algorithms do not: a time limit and a best answer so far. They will be added only with that contract. For other hard problems the library already offers fast heuristics, such as traveling salesman tours, Kernighan–Lin bisection and an approximate vertex cover, and a maximum clique search that can be cancelled.

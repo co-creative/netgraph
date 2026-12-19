@@ -23,13 +23,13 @@ The other packages are optional and build on the core package:
 
 | Package | What it contains |
 |---|---|
-| [Net.Code.Graph](https://www.nuget.org/packages/Net.Code.Graph) | Graph types, algorithms, implicit search, and reading and writing GraphML, DOT and GML. |
+| [Net.Code.Graph](https://www.nuget.org/packages/Net.Code.Graph) | Graph types, algorithms, implicit search, and reading and writing GraphML, DOT, GML, JSON Graph Format and edge lists. |
 | [Net.Code.Graph.Visualization](https://www.nuget.org/packages/Net.Code.Graph.Visualization) | The interactive HTML graph view, for applications that show their own graphs. |
 | [Net.Code.Graph.Msagl](https://www.nuget.org/packages/Net.Code.Graph.Msagl) | Layouts computed by Microsoft Automatic Graph Layout (MSAGL), read back as vertex positions and edge routes, and a Scalable Vector Graphics (SVG) writer. See [Layout with MSAGL](MSAGL.md). |
 
 ## The graph tool
 
-The `graph` tool reads GraphML, DOT and GML files and can inspect them, convert them, run algorithms on them and open them as an interactive page. The install scripts check for the .NET 11 SDK, then install the tool, or update it when it is already installed:
+The `graph` tool reads GraphML, DOT, GML and JSON Graph Format files and edge lists, and can inspect them, convert them, run algorithms on them and open them as an interactive page. The install scripts check for the .NET 11 SDK, then install the tool, or update it when it is already installed:
 
 ```powershell tab="Windows"
 irm https://jhgbrt.github.io/graph/install.ps1 | iex

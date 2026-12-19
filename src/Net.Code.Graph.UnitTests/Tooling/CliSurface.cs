@@ -33,8 +33,9 @@ internal sealed record CliSurface(IReadOnlyList<CliSurfaceCommand> Commands)
 
     /// <summary>
     /// Lists what <paramref name="current"/> breaks of <paramref name="baseline"/>: a command, option, alias or argument
-    /// that is missing or has another type, default or description, and a new required option or argument on an existing
-    /// command. New commands, and new optional options and arguments, are additions and break nothing.
+    /// that is missing or has another type, default or required-ness, and a new required option or argument on an
+    /// existing command. New commands, and new optional options and arguments, are additions and break nothing.
+    /// Descriptions are help text, not part of the compatibility surface, so a changed description breaks nothing.
     /// </summary>
     public static IReadOnlyList<string> BreakingChanges(CliSurface baseline, CliSurface current)
     {
@@ -46,11 +47,6 @@ internal sealed record CliSurface(IReadOnlyList<CliSurfaceCommand> Commands)
             {
                 problems.Add($"'{expected.Path}' is missing.");
                 continue;
-            }
-
-            if (expected.Description != actual.Description)
-            {
-                problems.Add($"'{expected.Path}' has description '{actual.Description}' instead of '{expected.Description}'.");
             }
 
             problems.AddRange(expected.Aliases.Except(actual.Aliases, StringComparer.Ordinal)
@@ -69,7 +65,7 @@ internal sealed record CliSurface(IReadOnlyList<CliSurfaceCommand> Commands)
                         problems.Add($"'{expected.Path}' has a new required argument '{actual.Arguments[i].Name}'.");
                     }
                 }
-                else if (expected.Arguments[i] != actual.Arguments[i])
+                else if (expected.Arguments[i] with { Description = null } != actual.Arguments[i] with { Description = null })
                 {
                     problems.Add($"'{expected.Path}' has argument {actual.Arguments[i]} instead of {expected.Arguments[i]}.");
                 }
@@ -85,7 +81,6 @@ internal sealed record CliSurface(IReadOnlyList<CliSurfaceCommand> Commands)
                 }
 
                 if (option.Type != found.Type || option.Required != found.Required || option.Default != found.Default ||
-                    (option.Description is not null && option.Description != found.Description) ||
                     option.Aliases.Except(found.Aliases, StringComparer.Ordinal).Any())
                 {
                     problems.Add($"'{expected.Path}' has option {Describe(found)} instead of {Describe(option)}.");
@@ -101,7 +96,7 @@ internal sealed record CliSurface(IReadOnlyList<CliSurfaceCommand> Commands)
     }
 
     private static string Describe(CliSurfaceOption option) =>
-        $"'{option.Name}' ({option.Type}, {(option.Required ? "required" : $"default '{option.Default}'")}, aliases [{string.Join(", ", option.Aliases)}], description '{option.Description}')";
+        $"'{option.Name}' ({option.Type}, {(option.Required ? "required" : $"default '{option.Default}'")}, aliases [{string.Join(", ", option.Aliases)}])";
 
     private static void Add(Command parent, string? prefix, List<CliSurfaceCommand> commands)
     {

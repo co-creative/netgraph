@@ -30,7 +30,7 @@ internal sealed class SiteConfig
     /// <summary>Gets the published address of the site; links to it in the Markdown become relative links.</summary>
     public required string SiteUrl { get; init; }
 
-    /// <summary>Gets the folder, relative to the docs folder, whose DOT files the playground offers as samples.</summary>
+    /// <summary>Gets the folder, relative to the docs folder, whose DOT, JSON and CSV files the playground offers as samples.</summary>
     public string? SampleFolder { get; init; }
 
     /// <summary>Gets top-level folders of the site that are published separately, such as the playground. Links into them are only checked when they exist.</summary>

@@ -105,7 +105,7 @@ The three detection methods take an optional `CancellationToken` as their last p
 
 ## Command line
 
-`graph run communities` runs the same algorithms on a GraphML, DOT or GML file. A directed file is read as undirected.
+`graph run communities` runs the same algorithms on a GraphML, DOT, GML or JSON Graph Format file, or an edge list. A directed file is read as undirected.
 
 ```bash
 graph run communities --input social-network.dot

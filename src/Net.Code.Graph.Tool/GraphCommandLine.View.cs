@@ -8,7 +8,7 @@ internal static partial class GraphCommandLine
     {
         var file = new Argument<string?>("file")
         {
-            Description = "Graph file: GraphML, DOT or GML; or use --input",
+            Description = "Graph file: GraphML, DOT, GML, JSON Graph Format or a CSV or TSV edge list; or use --input",
             Arity = ArgumentArity.ZeroOrOne,
         };
         var input = Optional<string>("--input", "Graph file, as for the other commands");

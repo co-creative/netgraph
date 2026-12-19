@@ -21,7 +21,7 @@ internal static partial class GraphCommandLine
         ArgumentNullException.ThrowIfNull(browser);
 
         var runtime = new GraphCli.CommandRuntime(console, processRunner, browser);
-        var root = new RootCommand("View, inspect, render, convert and generate graphs, and run graph algorithms on GraphML, DOT and GML files.")
+        var root = new RootCommand("View, inspect, render, convert and generate graphs, and run graph algorithms on GraphML, DOT, GML, JSON Graph Format and CSV or TSV edge-list files.")
         {
             Inspect(runtime),
             Render(runtime),
@@ -124,14 +124,14 @@ internal static partial class GraphCommandLine
     private static Command Convert(GraphCli.CommandRuntime runtime)
     {
         var input = Required<string>("--input");
-        var to = WithDefault("--to", "dot");
+        var to = WithDefault("--to", "dot", "dot, graphml, gml, json or edge-list");
         var output = Optional<string>("--output");
         var verticesOutput = Optional<string>("--vertices-output", "With '--to edge-list', also write the vertex table: vertex attributes and vertices without edges");
         var graphName = WithDefault("--graph-name", "G");
         var vertexLabelKey = Optional<string>("--vertex-label-key");
         var edgeLabelKey = Optional<string>("--edge-label-key");
         var json = JsonFlag();
-        var command = new Command("convert", "Convert a graph between GraphML, DOT and GML, keeping its attributes.")
+        var command = new Command("convert", "Convert a graph to GraphML, DOT, GML, JSON Graph Format or a CSV edge list, keeping every attribute the target format can hold.")
         {
             input, to, output, verticesOutput, graphName, vertexLabelKey, edgeLabelKey, json,
         };
@@ -316,7 +316,7 @@ internal static partial class GraphCommandLine
 
     private static Command Isomorphism(GraphCli.CommandRuntime runtime)
     {
-        var first = new Argument<string>("first") { Description = "First graph file: GraphML, DOT or GML" };
+        var first = new Argument<string>("first") { Description = "First graph file: GraphML, DOT, GML, JSON Graph Format or a CSV or TSV edge list" };
         var second = new Argument<string>("second") { Description = "Second graph file, of the same kind (directed or undirected)" };
         var json = Flag("--json");
         var command = new Command("isomorphism", "Test whether two graphs are isomorphic and print a vertex mapping.") { first, second, json };

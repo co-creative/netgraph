@@ -12,7 +12,7 @@ internal static class GraphPlayground
     /// <summary>
     /// Reads the graph text and renders its view.
     /// </summary>
-    /// <param name="text">GraphML, DOT or GML.</param>
+    /// <param name="text">GraphML, DOT, GML, JSON Graph Format, or a CSV or TSV edge list with a header row.</param>
     /// <returns>The rendered graph, or the reason it could not be read.</returns>
     public static PlaygroundGraph Load(string text)
     {
@@ -27,12 +27,7 @@ internal static class GraphPlayground
             return PlaygroundGraph.Failed(exception.Message);
         }
 
-        var fileName = GraphReader.DetectFormat(text) switch
-        {
-            GraphFormat.GraphMl => "graph.graphml",
-            GraphFormat.Gml => "graph.gml",
-            _ => "graph.dot",
-        };
+        var fileName = FileName(document.Format, text);
         var weightKey = document.InferWeightAttribute();
         var options = new GraphViewOptions<string, AttributedEdge>
         {
@@ -51,6 +46,27 @@ internal static class GraphPlayground
         {
             return PlaygroundGraph.Failed(exception.Message);
         }
+    }
+
+    /// <summary>
+    /// A file name whose extension makes <c>graph</c> read the text in the same format, since the tool goes by the
+    /// extension first: an edge list is <c>graph.tsv</c> when its header has a tab and no comma, as the reader decides.
+    /// </summary>
+    private static string FileName(GraphFormat format, string text) => format switch
+    {
+        GraphFormat.GraphMl => "graph.graphml",
+        GraphFormat.Gml => "graph.gml",
+        GraphFormat.Json => "graph.json",
+        GraphFormat.EdgeList => IsTabSeparated(text) ? "graph.tsv" : "graph.csv",
+        _ => "graph.dot",
+    };
+
+    private static bool IsTabSeparated(string text)
+    {
+        var header = text.AsSpan().TrimStart('\uFEFF').TrimStart("\r\n");
+        var end = header.IndexOfAny('\r', '\n');
+        header = end < 0 ? header : header[..end];
+        return header.Contains('\t') && !header.Contains(',');
     }
 
     private static double Weight(AttributedEdge edge, string key) =>
