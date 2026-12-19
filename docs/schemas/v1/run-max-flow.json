@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-max-flow.json",
+  "title": "graph run max-flow payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "maxFlow": {
+      "type": "number"
+    },
+    "edgeFlows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "edge": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "index": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "index"
+            ]
+          },
+          "flow": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "edge",
+          "flow"
+        ]
+      }
+    },
+    "minCut": {
+      "type": "object",
+      "properties": {
+        "sourceSide": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sinkSide": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "index": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "source",
+              "target",
+              "index"
+            ]
+          }
+        }
+      },
+      "required": [
+        "sourceSide",
+        "sinkSide",
+        "edges"
+      ]
+    },
+    "certificate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/properties/edgeFlows/items"
+          }
+        },
+        "sourceSide": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "flows",
+        "sourceSide"
+      ]
+    },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "claim": {
+          "type": "string",
+          "enum": [
+            "optimal",
+            "feasible",
+            "witnessed",
+            "unverifiable"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "no-certificate",
+                  "missing-edge",
+                  "source-distance",
+                  "missing-parent",
+                  "detached-parent",
+                  "parent-not-tight",
+                  "edge-constraint",
+                  "negative-weight",
+                  "frontier",
+                  "not-a-cycle",
+                  "cycle-property",
+                  "partition",
+                  "backward-edge",
+                  "not-connected",
+                  "not-maximal",
+                  "capacity",
+                  "conservation",
+                  "cut-not-saturated",
+                  "value",
+                  "not-a-forest",
+                  "cycle-rule",
+                  "shared-vertex",
+                  "cover",
+                  "coloring",
+                  "mapping",
+                  "potential",
+                  "same-side",
+                  "overflow",
+                  "path-cost"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "vertices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/properties/minCut/properties/edges/items"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "message",
+              "vertices",
+              "edges"
+            ]
+          }
+        }
+      },
+      "required": [
+        "valid",
+        "claim",
+        "violations"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "source",
+    "target",
+    "maxFlow",
+    "edgeFlows",
+    "minCut"
+  ]
+}

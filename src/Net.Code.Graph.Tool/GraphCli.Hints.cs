@@ -20,6 +20,18 @@ internal static partial class GraphCli
         public static string FindCycle(string input) =>
             $"Run 'graph run topological-sort --input {input}' to see the vertices on a cycle.";
 
+        /// <summary>For an all-pairs table that would be larger than <c>--max-vertices</c> allows.</summary>
+        public static string AllPairsSize(string input) =>
+            $"Raise '--max-vertices', or run 'graph run shortest-path --input {input} --source <s> --target <t>' for one pair of vertices.";
+
+        /// <summary>For Johnson's algorithm on a graph with a negative cycle.</summary>
+        public static string NegativeCycle(string input) =>
+            $"Run 'graph run all-pairs --input {input} --algorithm floyd-warshall' to see the negative cycle.";
+
+        /// <summary>For a matching that needs two sides on a graph with a cycle of odd length.</summary>
+        public static string OddCycle(string input, string oddCycle) =>
+            $"The cycle {oddCycle} has an odd number of edges, so no split into two sides exists; 'graph run bipartite --input {input}' shows the same cycle.";
+
         /// <summary>For a render that needs Graphviz when it is not installed.</summary>
         public static string InstallGraphviz { get; } =
             "Install Graphviz, or run 'graph render --layout msagl --format svg', which needs no Graphviz.";

@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Net.Code.Graph.Algorithms.Matching;
 using Net.Code.Graph.Algorithms.Verification;
 using Net.Code.Graph.Serialization;
 
@@ -65,6 +66,30 @@ internal sealed record VerificationPayload(bool Valid, string Claim, IReadOnlyLi
         return new VerificationPayload(violations.Length == 0, Name(result.Claim), violations);
     }
 
+    /// <summary>
+    /// The verdict of the assignment checker. A violation names cells of the matrix as edges from the row name to the
+    /// column name, with the cell's row-major position as <see cref="EdgeReference.Index"/>.
+    /// </summary>
+    public static VerificationPayload From(
+        VerificationResult<int, AssignmentCell> result,
+        IReadOnlyList<string> rows,
+        IReadOnlyList<string> columns)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(columns);
+
+        ViolationPayload[] violations =
+        [
+            .. result.Violations.Select(violation => new ViolationPayload(
+                Name(violation.Kind),
+                violation.Message,
+                [],
+                [.. violation.Edges.Select(cell => new EdgeReference(rows[cell.Row], columns[cell.Column], (cell.Row * columns.Count) + cell.Column))])),
+        ];
+        return new VerificationPayload(violations.Length == 0, Name(result.Claim), violations);
+    }
+
     /// <summary>The one line text output adds: the verdict, and the first violation when there is one.</summary>
     public string Summary() =>
         Valid
@@ -110,7 +135,10 @@ internal sealed record TopologicalSortCertificate(IReadOnlyList<string> Order, I
 /// <summary>The certificate of <c>run components</c>: the position of each vertex's component in <c>components</c>.</summary>
 internal sealed record ComponentsCertificate(ImmutableSortedDictionary<string, int> ComponentOf);
 
-/// <summary>The certificate of <c>run maximal-matching</c>: the matched edges and, when the algorithm sets one, a vertex cover of equal size.</summary>
+/// <summary>
+/// The certificate of <c>run maximal-matching</c> and <c>run bipartite-matching</c>: the matched edges and, when the
+/// algorithm sets one (Hopcroft–Karp does, the greedy matching does not), a vertex cover of equal size.
+/// </summary>
 internal sealed record MatchingCertificate(IReadOnlyList<EdgeReference> Matching, IReadOnlyList<string>? VertexCover);
 
 /// <summary>The certificate of <c>run coloring</c>: the color of each vertex.</summary>

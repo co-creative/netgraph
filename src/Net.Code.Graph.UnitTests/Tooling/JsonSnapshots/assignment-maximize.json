@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "command": "run assignment",
+  "maximize": true,
+  "rows": [
+    "ann",
+    "ben",
+    "cleo"
+  ],
+  "columns": [
+    "paint",
+    "plumb",
+    "wire",
+    "tile"
+  ],
+  "pairs": [
+    {
+      "row": "ann",
+      "column": "plumb",
+      "cost": 9
+    },
+    {
+      "row": "ben",
+      "column": "wire",
+      "cost": 8
+    },
+    {
+      "row": "cleo",
+      "column": "tile",
+      "cost": 7
+    }
+  ],
+  "totalCost": 24,
+  "rowPotentials": {
+    "ann": 8,
+    "ben": 8,
+    "cleo": 7
+  },
+  "columnPotentials": {
+    "paint": 0,
+    "plumb": 1,
+    "tile": 0,
+    "wire": 0
+  }
+}

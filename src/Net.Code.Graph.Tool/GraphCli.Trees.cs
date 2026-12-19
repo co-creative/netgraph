@@ -1,3 +1,4 @@
+using Net.Code.Graph.Serialization;
 using Net.Code.Graph.Tool.Json;
 
 namespace Net.Code.Graph.Tool;
@@ -88,6 +89,57 @@ internal static partial class GraphCli
                 _console.WriteLine($"root: {result.Root}");
                 _console.WriteLine($"pair: {result.First}, {result.Second}");
                 _console.WriteLine(result.Ancestor is null ? "ancestor: none (a vertex is not below the root)" : $"ancestor: {result.Ancestor}");
+                return ExitCodes.Success;
+            });
+
+        public int RunSpanningTree(Invocation invocation, string input, string algorithm, string weightKey) =>
+            ExecuteCommon(invocation, () =>
+            {
+                var name = algorithm.ToLowerInvariant();
+                if (name is not ("kruskal" or "prim"))
+                {
+                    throw CliException.Usage("Algorithm must be one of: kruskal, prim.");
+                }
+
+                var graph = LoadGraph(invocation, input);
+                var references = EdgeReferenceMap.For(graph);
+                var undirected = AsUndirectedGraph(graph, references);
+                Func<AttributedEdge, double> weight = graph.Edges.Any(edge => edge.Attributes.ContainsKey(weightKey))
+                    ? edge => ReadWeight(edge, weightKey)
+                    : static _ => 1d;
+                var forest = name == "kruskal"
+                    ? undirected.KruskalMinimumSpanningForest(weight)
+                    : undirected.PrimMinimumSpanningForest(weight);
+                EdgeReference[] edges = [.. forest.Edges.Select(edge => references[edge])];
+                var result = new SpanningTreePayload
+                {
+                    Algorithm = name,
+                    InputDirected = graph.IsDirected,
+                    Edges = edges,
+                    TotalWeight = forest.TotalWeight,
+                    ComponentCount = forest.ComponentCount,
+                    IsSpanningTree = forest.IsSpanningTree,
+                    Certificate = invocation.Verify ? new SpanningTreeCertificate(edges) : null,
+                    Verification = invocation.Verify ? VerificationPayload.From(forest.Verify(undirected, weight), references) : null,
+                };
+
+                if (invocation.Json)
+                {
+                    WriteJson(invocation, result);
+                    return ExitCodes.Success;
+                }
+
+                _console.WriteLine($"algorithm: {result.Algorithm}");
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"totalWeight: {Format(result.TotalWeight)}");
+                _console.WriteLine($"componentCount: {result.ComponentCount}");
+                _console.WriteLine($"isSpanningTree: {result.IsSpanningTree.ToString().ToLowerInvariant()}");
+                foreach (var edge in forest.Edges)
+                {
+                    _console.WriteLine($"edge: {edge.Source} -- {edge.Target} ({Format(weight(edge))})");
+                }
+
+                WriteVerification(result.Verification);
                 return ExitCodes.Success;
             });
     }

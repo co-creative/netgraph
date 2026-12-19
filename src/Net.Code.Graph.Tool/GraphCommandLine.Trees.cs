@@ -4,7 +4,7 @@ namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCommandLine
 {
-    private static IEnumerable<Command> Trees(GraphCli.CommandRuntime runtime) => [LowestCommonAncestor(runtime), RandomWalk(runtime)];
+    private static IEnumerable<Command> Trees(GraphCli.CommandRuntime runtime) => [LowestCommonAncestor(runtime), RandomWalk(runtime), SpanningTree(runtime)];
 
     private static Command LowestCommonAncestor(GraphCli.CommandRuntime runtime)
     {
@@ -49,6 +49,26 @@ internal static partial class GraphCommandLine
             parseResult.GetRequiredValue(steps),
             parseResult.GetValue(seed),
             parseResult.GetValue(weightKey)));
+        return command;
+    }
+
+    private static Command SpanningTree(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var algorithm = WithDefault("--algorithm", "kruskal", "kruskal or prim");
+        var weightKey = WithDefault("--weight-key", "weight", "The edge attribute with each edge's weight; when no edge has it, every edge weighs 1");
+        var json = Flag("--json");
+        var command = new Command(
+            "spanning-tree",
+            "Compute a minimum spanning forest of the undirected projection: one tree per connected component (Kruskal or Prim).")
+        {
+            input, algorithm, weightKey, json,
+        };
+        command.SetAction(parseResult => runtime.RunSpanningTree(
+            Invocation(parseResult),
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(algorithm),
+            parseResult.GetRequiredValue(weightKey)));
         return command;
     }
 }

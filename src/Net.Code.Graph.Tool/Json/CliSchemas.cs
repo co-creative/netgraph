@@ -58,6 +58,11 @@ internal static class CliSchemas
         ["run random-walk"] = typeof(RandomWalkPayload),
         ["run tour"] = typeof(TourPayload),
         ["run bisection"] = typeof(BisectionPayload),
+        ["run max-flow"] = typeof(MaxFlowPayload),
+        ["run spanning-tree"] = typeof(SpanningTreePayload),
+        ["run bipartite-matching"] = typeof(BipartiteMatchingPayload),
+        ["run all-pairs"] = typeof(AllPairsPayload),
+        ["run assignment"] = typeof(AssignmentPayload),
     };
 
     /// <summary>The names that have a schema: every command of the tree, by its words, and <see cref="ErrorName"/>, sorted.</summary>

@@ -184,7 +184,7 @@ internal static partial class GraphCommandLine
             Isomorphism(runtime),
         };
 
-        foreach (var command in Reachability(runtime).Concat(Cliques(runtime)).Concat(Trees(runtime)).Concat(Heuristics(runtime)))
+        foreach (var command in Reachability(runtime).Concat(Cliques(runtime)).Concat(Trees(runtime)).Concat(Heuristics(runtime)).Concat(Flows(runtime)))
         {
             run.Add(command);
         }

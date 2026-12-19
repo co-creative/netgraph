@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-bipartite-matching.json",
+  "title": "graph run bipartite-matching payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "left": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "right": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "size": {
+      "type": "integer"
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "index"
+        ]
+      }
+    },
+    "vertexCover": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "certificate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "matching": {
+          "type": "array",
+          "items": {
+            "$ref": "#/properties/edges/items"
+          }
+        },
+        "vertexCover": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "matching",
+        "vertexCover"
+      ]
+    },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "claim": {
+          "type": "string",
+          "enum": [
+            "optimal",
+            "feasible",
+            "witnessed",
+            "unverifiable"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "no-certificate",
+                  "missing-edge",
+                  "source-distance",
+                  "missing-parent",
+                  "detached-parent",
+                  "parent-not-tight",
+                  "edge-constraint",
+                  "negative-weight",
+                  "frontier",
+                  "not-a-cycle",
+                  "cycle-property",
+                  "partition",
+                  "backward-edge",
+                  "not-connected",
+                  "not-maximal",
+                  "capacity",
+                  "conservation",
+                  "cut-not-saturated",
+                  "value",
+                  "not-a-forest",
+                  "cycle-rule",
+                  "shared-vertex",
+                  "cover",
+                  "coloring",
+                  "mapping",
+                  "potential",
+                  "same-side",
+                  "overflow",
+                  "path-cost"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "vertices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/properties/edges/items"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "message",
+              "vertices",
+              "edges"
+            ]
+          }
+        }
+      },
+      "required": [
+        "valid",
+        "claim",
+        "violations"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "inputDirected",
+    "left",
+    "right",
+    "size",
+    "edges",
+    "vertexCover"
+  ]
+}

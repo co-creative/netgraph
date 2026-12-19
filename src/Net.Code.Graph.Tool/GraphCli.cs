@@ -255,36 +255,39 @@ internal static partial class GraphCli
         return references is null ? pathOnly : CertifyPathOnly(pathOnly, graph, weight, references);
     }
 
-    private static double ReadWeight(AttributedEdge edge, string weightKey)
+    private static double ReadWeight(AttributedEdge edge, string weightKey) => ReadWeight(edge, weightKey, "weight");
+
+    /// <summary>The number an edge holds for <paramref name="key"/>; <paramref name="role"/>, such as <c>capacity</c>, names it in errors.</summary>
+    private static double ReadWeight(AttributedEdge edge, string key, string role)
     {
-        if (!edge.Attributes.TryGetValue(weightKey, out var rawWeight))
+        if (!edge.Attributes.TryGetValue(key, out var rawWeight))
         {
             throw CliException.Algorithm(
-                $"Edge '{edge.Source}' -> '{edge.Target}' is missing required weight key '{weightKey}'.");
+                $"Edge '{edge.Source}' -> '{edge.Target}' is missing required {role} key '{key}'.");
         }
 
         if (!double.TryParse(rawWeight, NumberStyles.Float, CultureInfo.InvariantCulture, out var weight))
         {
             throw CliException.Algorithm(
-                $"Edge '{edge.Source}' -> '{edge.Target}' has non-numeric weight '{rawWeight}' for key '{weightKey}'.");
+                $"Edge '{edge.Source}' -> '{edge.Target}' has non-numeric {role} '{rawWeight}' for key '{key}'.");
         }
 
         if (double.IsNaN(weight) || double.IsInfinity(weight))
         {
             throw CliException.Algorithm(
-                $"Edge '{edge.Source}' -> '{edge.Target}' has non-finite weight '{rawWeight}' for key '{weightKey}'.");
+                $"Edge '{edge.Source}' -> '{edge.Target}' has non-finite {role} '{rawWeight}' for key '{key}'.");
         }
 
         return weight;
     }
 
-    private static double ReadNonNegativeWeight(AttributedEdge edge, string weightKey)
+    private static double ReadNonNegativeWeight(AttributedEdge edge, string weightKey, string role = "weight")
     {
-        var weight = ReadWeight(edge, weightKey);
+        var weight = ReadWeight(edge, weightKey, role);
         if (weight < 0d)
         {
             throw CliException.Algorithm(
-                $"Edge '{edge.Source}' -> '{edge.Target}' has negative weight '{weight.ToString(CultureInfo.InvariantCulture)}' for key '{weightKey}'.");
+                $"Edge '{edge.Source}' -> '{edge.Target}' has negative {role} '{weight.ToString(CultureInfo.InvariantCulture)}' for key '{weightKey}'.");
         }
 
         return weight;

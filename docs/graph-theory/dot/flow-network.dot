@@ -1,0 +1,10 @@
+// Directed, with capacities: parcels per hour on the roads from a warehouse to a store. Maximum flow and minimum cut.
+digraph FlowNetwork {
+  graph [label="Parcels per hour from the warehouse to the store"];
+
+  Warehouse -> A [capacity=10];
+  Warehouse -> B [capacity=5];
+  A -> B [capacity=15];
+  A -> Store [capacity=4];
+  B -> Store [capacity=10];
+}

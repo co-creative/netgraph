@@ -72,6 +72,7 @@
 - [cut-vertex-bridge.dot](https://jhgbrt.github.io/graph/graph-theory/dot/cut-vertex-bridge.dot): Undirected: a small graph with articulation points (B, C, E) and bridges. Weak points and connectivity.
 - [dependency-dag.dot](https://jhgbrt.github.io/graph/graph-theory/dot/dependency-dag.dot): Directed, acyclic: project dependencies from WebApp down to Persistence. Topological order, reachability.
 - [flights.dot](https://jhgbrt.github.io/graph/graph-theory/dot/flights.dot): Directed, weighted: flights between airports with their distance in kilometres. Modeling a graph, shortest paths.
+- [flow-network.dot](https://jhgbrt.github.io/graph/graph-theory/dot/flow-network.dot): Directed, with capacities: parcels per hour on the roads from a warehouse to a store. Maximum flow and minimum cut.
 - [matching-bipartite.dot](https://jhgbrt.github.io/graph/graph-theory/dot/matching-bipartite.dot): Undirected, bipartite: U vertices that may be paired with V vertices. Maximum matching.
 - [route-map.dot](https://jhgbrt.github.io/graph/graph-theory/dot/route-map.dot): Directed, weighted: routes from A to F, each vertex with a heuristic h for A*. Shortest paths with Dijkstra and A*.
 - [social-network.dot](https://jhgbrt.github.io/graph/graph-theory/dot/social-network.dot): Undirected: friendships between six people. Degrees, traversal, distances and communities.

@@ -1,10 +1,10 @@
 ## 1. Commands (each test-first in `CliFlowAndTreeCommandTests`, text and JSON, plus error cases)
 
-- [ ] 1.1 `run max-flow`: flow, cut, missing capacity, source equal to target
-- [ ] 1.2 `run spanning-tree`: Kruskal and Prim give the same total weight; disconnected input
-- [ ] 1.3 `run bipartite-matching`: `--left-key`, automatic sides, not-bipartite error with hint
-- [ ] 1.4 `run all-pairs`: matrix, unreachable `null`, negative cycle, `--max-vertices` cap
-- [ ] 1.5 `run assignment`: CSV reading (quotes, header, stdin), `--maximize`, bad cell, potentials
+- [x] 1.1 `run max-flow`: flow, cut, missing capacity, source equal to target
+- [x] 1.2 `run spanning-tree`: Kruskal and Prim give the same total weight; disconnected input
+- [x] 1.3 `run bipartite-matching`: `--left-key`, automatic sides, not-bipartite error with hint
+- [x] 1.4 `run all-pairs`: matrix, unreachable `null`, negative cycle, `--max-vertices` cap
+- [x] 1.5 `run assignment`: CSV reading (quotes, header, stdin), `--maximize`, bad cell, potentials
   (`CliAssignmentCommandTests`)
 
 ## 2. Contract

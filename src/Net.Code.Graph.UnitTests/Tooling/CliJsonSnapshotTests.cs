@@ -91,6 +91,14 @@ public sealed class CliJsonSnapshotTests
         { "maximal-matching-verify", "run maximal-matching --input matching-bipartite.dot --verify" },
         { "coloring-verify", "run coloring --input social-network.dot --verify" },
         { "isomorphism-renamed-verify", "run isomorphism first-path.dot second-path.dot --verify" },
+        { "max-flow", "run max-flow --input flow-network.dot --source Warehouse --target Store" },
+        { "spanning-tree", "run spanning-tree --input city-routes.dot" },
+        { "spanning-tree-prim", "run spanning-tree --input city-routes.dot --algorithm prim" },
+        { "bipartite-matching", "run bipartite-matching --input matching-bipartite.dot" },
+        { "all-pairs", "run all-pairs --input route-map.dot" },
+        { "all-pairs-johnson", "run all-pairs --input route-map.dot --algorithm johnson" },
+        { "assignment", "run assignment --matrix workers-jobs.csv" },
+        { "assignment-maximize", "run assignment --matrix workers-jobs.csv --maximize" },
     };
 
     [Theory]
@@ -133,7 +141,10 @@ public sealed class CliJsonSnapshotTests
 
     internal static string SampleFolder { get; } = Path.Combine(Site.LlmsTxtTests.FindDocs(), "graph-theory", "dot");
 
-    /// <summary>Splits a command line into words, replacing each sample file name with its full path.</summary>
+    /// <summary>The folder of the documentation's sample cost matrices.</summary>
+    internal static string DataFolder { get; } = Path.Combine(Site.LlmsTxtTests.FindDocs(), "data");
+
+    /// <summary>Splits a command line into words, replacing each sample file name (a graph or a cost matrix) with its full path.</summary>
     internal static string[] Arguments(string commandLine, TempDirectory temp)
     {
         var graphMl = temp.WriteFile("sample.graphml", GraphMl);
@@ -149,6 +160,7 @@ public sealed class CliJsonSnapshotTests
                 "first-path.dot" => firstPath,
                 "second-path.dot" => secondPath,
                 _ when word.EndsWith(".dot", StringComparison.Ordinal) => Path.Combine(SampleFolder, word),
+                _ when word.EndsWith(".csv", StringComparison.Ordinal) => Path.Combine(DataFolder, word),
                 _ => word,
             }),
         ];

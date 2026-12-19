@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "command": "run bipartite-matching",
+  "inputDirected": false,
+  "left": [
+    "U1",
+    "U2",
+    "U3"
+  ],
+  "right": [
+    "V1",
+    "V2",
+    "V3"
+  ],
+  "size": 3,
+  "edges": [
+    {
+      "source": "U1",
+      "target": "V2",
+      "index": 1
+    },
+    {
+      "source": "U2",
+      "target": "V3",
+      "index": 3
+    },
+    {
+      "source": "U3",
+      "target": "V1",
+      "index": 4
+    }
+  ],
+  "vertexCover": [
+    "U1",
+    "U2",
+    "U3"
+  ]
+}

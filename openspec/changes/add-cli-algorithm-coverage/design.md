@@ -40,7 +40,47 @@ reader is a small RFC 4180 parser in the tool, with no dependency. `--maximize` 
 ## Risks / Trade-offs
 
 - [`--left-key` truthiness is ambiguous] → accept only `true`, `1`, `false`, `0` (case-insensitive). Any other
-  value is a graph-data error naming the vertex.
+  value is an algorithm error (exit code 4) naming the vertex; a vertex without the attribute is on the right.
+
+## Implementation decisions
+
+- **Exit codes.** The proposal spoke of a "graph-data error" with exit code 3. The tool has no such code: 3 is
+  `graph-parse-error`, and the exit-code table of `GRAPH_CLI.md` gives 4 to "an edge lacks a numeric weight". A missing,
+  non-numeric, non-finite or negative capacity is therefore exit code 4, worded as the weight errors are ("missing
+  required capacity key 'capacity'"); so is a bad `--left-key` value. A bad CSV cell is a parse error of the matrix
+  file: exit code 3, `graph-parse-error`, with the line in `location`. The delta spec states the measured codes.
+- **Max flow needs a directed graph.** Both copies of an undirected edge would share one edge reference, so
+  `edgeFlows` could not tell the direction of the flow. An undirected input is an algorithm error whose message says
+  to write each edge in both directions, as the library page already advises. `--source` equal to `--target` is
+  checked by the tool (usage error, exit code 1) before the library's `ArgumentException` (which would be 4).
+- **Max-flow payload.** `edgeFlows` lists `{edge, flow}` for edges with non-zero flow, in file order; `minCut` holds
+  `sourceSide` (search order), `sinkSide` (file order) and `edges`. The certificate is `{flows, sourceSide}`, with the
+  flow of every edge, zero included, because that is what the checker reads.
+- **Spanning-tree weights.** "Every edge 1 when absent" applies to the whole graph: when no edge has the
+  `--weight-key` attribute, every edge weighs 1; when some do, an edge without a number is an algorithm error, as in
+  `shortest-path`. Negative weights are allowed. The certificate is `{forest}`, the edge references of the forest.
+- **Bipartite matching.** The payload also carries `left` and `right` (file order) and `inputDirected`, so the sides
+  that were used are visible. The odd cycle is written closed (`a -> b -> c -> a`) in the hint, which names
+  `graph run bipartite`; an edge inside one side of `--left-key` is an algorithm error naming the edge. The
+  certificate reuses `{matching, vertexCover}` of `maximal-matching`, with the König cover filled in.
+- **All-pairs.** `distances` is empty when Floyd–Warshall finds a negative cycle, because the distances are then
+  undefined; `negativeCycle` holds its edges. Johnson's algorithm throws on a negative cycle: algorithm error with a
+  hint to rerun with `--algorithm floyd-warshall`. An undirected edge is read in both directions, so a negative
+  undirected edge is a negative cycle. The cap is checked after reading the graph and before any computation;
+  `--max-vertices` below 1 is a usage error. The certificate is `{firstEdges, negativeCycle}`: the first edge of a
+  shortest path for each pair (null on the diagonal and where there is no path), or the cycle alone.
+- **Assignment payload.** `rows` and `columns` (file order), `pairs` `{row, column, cost}` in row order, `totalCost`,
+  and `rowPotentials` and `columnPotentials` as maps keyed by name; row and column names must be unique and
+  non-empty. With `--maximize` the potentials are negated back, so they are prices whose sums are at least each
+  value and equal on assigned pairs; zero is written as `0`, never `-0`. The certificate repeats the potentials.
+  The checker runs on the matrix that was solved (negated for `--maximize`). It names cells, not edges; the tool
+  writes a cell as an edge reference from the row name to the column name with the row-major cell position as
+  `index`, so `ViolationPayload` keeps one shape.
+- **CSV reader.** `CostMatrixReader` in the tool: RFC 4180 quoting (`""` escapes, commas and line breaks inside
+  quotes), CRLF or LF, empty lines skipped, numbers in the invariant culture. The first cell of the header is
+  ignored. Errors name the line, and the row and column of a bad or missing cell.
+- **Snapshots and samples.** The versioned inputs are `docs/graph-theory/dot/flow-network.dot` (also a playground
+  sample) and `docs/data/workers-jobs.csv`; the snapshot tests resolve `*.csv` in `docs/data`.
 
 ## Migration Plan
 
