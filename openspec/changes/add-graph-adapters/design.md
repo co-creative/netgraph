@@ -44,6 +44,25 @@ therefore lists dependents first, and the build order is its reverse. The docs s
 text states the edge direction. An `--edges dependency|build` option on `import` was considered and rejected: one
 direction, documented, beats two.
 
+### CLI details settled during implementation
+`--undirected` and `--vertices` only mean something for an edge list, so on any other input they are a usage error
+rather than silently ignored. `run isomorphism` takes `--undirected` (applied to whichever of its two files is an edge
+list, and an error only when neither is) but not `--vertices`, which could not say which file it belongs to. The
+edge-list loss warning of `convert` and `import dotnet` goes to stderr in both text and `--json` mode, so the shared
+`convert`/`generate` payload stays unchanged.
+
+`import dotnet` adds `kind` `project` to project vertices, so project and package vertices can be told apart; a
+missing project has only `kind`, `path` and `missing`. A reference whose path can't be resolved is named by its file
+name and keeps the path as written. Conditional `ProjectReference` and `PackageReference` items are included, with a
+warning that the condition was not evaluated, because dropping them would hide a possible dependency. Conditional
+properties are reported only when the graph needs them (`TargetFramework(s)`, `OutputType`, `IsPackable`), so that the
+many build-only conditions of real projects don't bury the warnings that matter. `VersionOverride` counts as the
+item's own version. `OutputType` and `IsPackable` fall back to the SDK's default only where it is known
+(`Microsoft.NET.Sdk` and `.Razor`: `Library`, packable; `.Web`, `.BlazorWebAssembly`, `.Worker`: `Exe`, packability
+left out); for any other SDK the attribute is left out instead of guessed. Test projects are not packable, as
+`Microsoft.NET.Test.Sdk` makes them. In text mode the graph goes to stdout and the warnings to stderr; with `--json`
+the warnings are in the payload as `{ file, message }` objects.
+
 Complexity: all readers are O(input). Import is O(projects + references), plus one file read per project and per props
 file on the way up.
 

@@ -75,7 +75,7 @@ public sealed class CliStdinTests
         var (exitCode, console) = await RunAsync("digraph { a -> b }", "inspect --input - --input-format yaml");
 
         Assert.Equal(1, exitCode);
-        Assert.Contains("graphml, dot or gml", console.ErrorText, StringComparison.Ordinal);
+        Assert.Contains("graphml, dot, gml, json or edge-list", console.ErrorText, StringComparison.Ordinal);
     }
 
     [Fact]

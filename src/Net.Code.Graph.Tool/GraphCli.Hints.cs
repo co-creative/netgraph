@@ -25,7 +25,7 @@ internal static partial class GraphCli
             "Install Graphviz, or run 'graph render --layout msagl --format svg', which needs no Graphviz.";
 
         /// <summary>For text on standard input whose format can't be detected.</summary>
-        public static string InputFormat { get; } = "Add '--input-format graphml', 'dot' or 'gml' to name the format of the input.";
+        public static string InputFormat { get; } = "Add '--input-format graphml', 'dot', 'gml', 'json' or 'edge-list' to name the format of the input.";
 
         /// <summary>For a schema asked for a command that has none.</summary>
         public static string SchemaList { get; } = "Run 'graph schema --list' to see the commands that have a schema.";
