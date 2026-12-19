@@ -51,7 +51,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 
 ## Use the command line
 
-[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, running algorithms on them, and generating standard and random graphs. [Interactive graph view](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route. For applications that draw graphs themselves, the `Net.Code.Graph.Msagl` package computes layouts with Microsoft Automatic Graph Layout (MSAGL), as vertex positions and edge routes, and writes them as Scalable Vector Graphics (SVG); see [Layout with MSAGL](MSAGL.md).
+[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, running algorithms on them, and generating standard and random graphs. [Interactive graph view](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route. For applications that draw graphs themselves, the `Net.Code.Graph.Msagl` package computes layouts with Microsoft Automatic Graph Layout (MSAGL), as vertex positions and edge routes, and writes them as Scalable Vector Graphics (SVG); see [Layout with MSAGL](MSAGL.md). [Coding agents](AI_AGENTS.md) shows how a coding agent calls the tool, reads its JavaScript Object Notation (JSON) output and finds the documentation as plain text, and offers a skill file that teaches an agent the loop.
 
 ## Reference
 

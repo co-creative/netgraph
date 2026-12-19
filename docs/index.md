@@ -60,7 +60,7 @@ graph CityRoutes {
 <section>
 <div class="wrap">
 <h2>Pick your way in</h2>
-<p class="lead">This site has two parts: a graph theory course and the library documentation. Each chapter of the course pairs a graph you can click with the C# and the <code>graph</code> command that answer its question. Starting from a problem instead? <a href="PROBLEMS.html">Typical graph problems</a> points to the page that answers it.</p>
+<p class="lead">This site has two parts: a graph theory course and the library documentation. Each chapter of the course pairs a graph you can click with the C# and the <code>graph</code> command that answer its question. Starting from a problem instead? <a href="PROBLEMS.html">Typical graph problems</a> points to the page that answers it. Working with a coding agent? <a href="AI_AGENTS.html">Coding agents</a> shows how it calls the <code>graph</code> tool and reads its answers.</p>
 <div class="cards">
 <a class="card" href="graph-theory/"><span class="eyebrow">New to graphs</span><h3>Learn graph theory</h3><p>Eleven short chapters, each with live graphs to click and a worked example in C# and on the command line.</p><span class="more">Start the course →</span></a>
 <a class="card" href="QUICKSTART.html"><span class="eyebrow">Know your graphs</span><h3>Use the library</h3><p>Build a graph, run traversals, shortest paths, components, spanning trees and flows, and read and write GraphML.</p><span class="more">Read the quickstart →</span></a>

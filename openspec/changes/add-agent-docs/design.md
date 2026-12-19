@@ -57,6 +57,19 @@ fetched on demand.
 - Live graph blocks find their playground sample by text. A block that copies a sample without its leading comment
   still opens that sample (`?sample=`), so the HTML pages are unchanged.
 
+### Settled while writing the guide and the skill
+- The guide is listed in the "Command line and views" section as "Coding agents", and the landing page links it from
+  the paragraph that introduces the site's parts: the landing page has no separate CLI install block to put it under.
+- Until `solve` and certificates ship, the skill states the loop that exists: get the graph into a file the tool reads,
+  choose the command, run it with `--json`, check the exit code and act on `error.hint`, report the fields the answer
+  rests on, and offer `graph view`. The spec's loop (choose a question, `solve`, check `verification`) replaces it
+  when those land (tasks 3.1 and 3.2).
+- The skill links the site with absolute URLs, since it is copied into other repositories; the guide links it by its
+  absolute `.md` URL, so that the link downloads the raw file instead of its HTML page.
+- `AgentSkillTests` checks the `graph` command lines of both the skill and the guide: the first word must be a root
+  command and, under `run` and `generate`, the next word a subcommand, so `graph solve` and `graph run max-flow` fail
+  until they exist.
+
 ## Risks / Trade-offs
 
 - [The first paragraph of some page is a poor summary] → the test lists the generated summaries in a snapshot, so a

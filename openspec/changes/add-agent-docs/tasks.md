@@ -10,11 +10,11 @@
 
 ## 2. Guide and skill
 
-- [ ] 2.1 `docs/AI_AGENTS.md` covering what has shipped (JSON contract and schemas first), listed in `site.json`,
+- [x] 2.1 `docs/AI_AGENTS.md` covering what has shipped (JSON contract and schemas first), listed in `site.json`,
   linked from `index.md` and `README.md`; acronyms in `ACRONYMS.md`
-- [ ] 2.2 `docs/agent-skill/SKILL.md` with the `agent-skill/*` unlisted pattern, a test that its raw copy is
+- [x] 2.2 `docs/agent-skill/SKILL.md` with the `agent-skill/*` unlisted pattern, a test that its raw copy is
   published, and a test that every `graph` command it names exists (`AgentSkillTests`)
-- [ ] 2.3 Tool package README "For coding agents" section; release notes; `docs/ROADMAP.md` drops the `llms.txt`
+- [x] 2.3 Tool package README "For coding agents" section; release notes; `docs/ROADMAP.md` drops the `llms.txt`
   and guide sentence
 
 ## 3. Later sections (one per landed change)

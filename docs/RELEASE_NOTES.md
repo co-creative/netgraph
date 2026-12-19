@@ -18,6 +18,8 @@ Results can now be checked. `Verify` on the results of shortest paths (single-so
 
 `--verify` on `graph run shortest-path`, `topological-sort`, `components`, `maximal-matching`, `coloring`, `isomorphism` and `bipartite` checks the answer and adds a `verification: valid (optimal)` line to the text output, or the fields `certificate` and `verification` to the JSON output. For `astar` and `bidirectional` the certificate comes from a full Dijkstra run, and the tool reports a path whose cost differs from it ([The graph tool](GRAPH_CLI.md#checking-an-answer)).
 
+The documentation is easier for coding agents to read. The site publishes every page as Markdown next to its HTML page, an `llms.txt` index that lists every page with a one-line summary and every sample graph, and `llms-full.txt` with all pages in one file. A new page, [Using Net.Code.Graph with coding agents](AI_AGENTS.md), explains when an agent should call the `graph` tool and when it should write C#, and how to read the JSON output and its errors. It links a skill file that teaches an agent that loop, ready to save in `.claude/skills/` or `.github/skills/`.
+
 ## 1.0.0
 
 1.0.0 is the first stable version. From here on the public API follows semantic versioning: a change that breaks code compiled against 1.x needs a new major version. The conventions fixed for 1.0, such as cancellation tokens on long-running algorithms, seeds on randomized ones and results that do not depend on parallelism, are in a [decision record](../dev/decisions/0008-conventions-for-1.0.md). Four packages are published: `Net.Code.Graph`, `Net.Code.Graph.Visualization`, the new `Net.Code.Graph.Msagl`, and the `graph` tool `Net.Code.Graph.Tool`; none needs `--prerelease` any more. The changes since 0.1.0-alpha.2 follow.
