@@ -60,6 +60,19 @@ detection stays as the default for files.
 
 Complexity: output is O(size of payload). Maps are sorted once at serialization, O(k log k) for k keys.
 
+### Decided while implementing
+- `EdgeReference` and the lookup from an edge to its position in the file exist for later fields; no 1.0.0 field gains
+  `index`. Normalised undirected edges (`bridges`, `maximal-matching`) and edges a closure adds have no single input
+  position, and the 1.0.0 shapes stay as they were.
+- One schema file per command path, so the eleven `generate` kinds each have a file with the same shape, plus
+  `error.json` for the error payload and `schema.json` for `graph schema --json`. `graph schema` generates the schema
+  at run time; the drift test ties it to the committed file.
+- Maps are `ImmutableSortedDictionary` with an ordinal comparer, so the schema still says "object of numbers" (a
+  custom converter would export as "any value"). The only 1.0.0 map that was not already sorted is
+  `run isomorphism`'s `mapping`.
+- Reading standard input there is no file name to derive an output from: `render` and `view` require `--output`, and
+  `convert` without `--output` prints the converted text, as `generate` does.
+
 ### Versioning policy (decided)
 `schemaVersion` changes only on a breaking change to a payload: a field removed, renamed, retyped or given a different
 meaning. Adding a field is allowed within a version, so the schemas don't set `additionalProperties: false`, and
