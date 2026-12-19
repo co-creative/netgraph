@@ -15,6 +15,7 @@
     --sonar: #b9a6ff;
     --signal: #ffc857;
     --alarm: #ff9a9a;
+    --verified: #5fd3a6;
     --foam: #e6e3f5;
     --mist: #a29fbb;
     --face: Bahnschrift, "DIN Alternate", "DIN 2014", "Segoe UI", system-ui, sans-serif;
@@ -58,6 +59,12 @@
   .legend strong { color: var(--foam); font-weight: 600; }
   .swatches { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
   .swatches span { width: 14px; height: 14px; border-radius: 50%; }
+  .lenses .divider { height: 1px; margin: 4px 6px; background: var(--tide-line); }
+  .badge { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; font-size: 12px; color: var(--verified); border: 1px solid rgba(95, 211, 166, 0.55); background: rgba(95, 211, 166, 0.12); }
+  .violations { margin-top: 8px; color: var(--alarm); }
+  .violations ul { margin: 4px 0 0; padding-left: 18px; }
+  .violations li { overflow-wrap: anywhere; }
+  .marks { margin-top: 6px; overflow-wrap: anywhere; }
 
   .inspector { position: fixed; top: 76px; right: 24px; width: 260px; padding: 16px 18px; border-radius: 10px; background: rgba(27, 25, 50, 0.86); backdrop-filter: blur(10px); border: 1px solid var(--tide-line); transform: translateX(calc(100% + 40px)); visibility: hidden; transition: transform 260ms cubic-bezier(.2,.8,.2,1), visibility 0s 260ms; }
   .inspector.open { transform: none; visibility: visible; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
@@ -446,6 +453,20 @@ void main() {
   const maxOf = values => { let max = 0; for (const value of values) if (value > max) max = value; return max; };
   const layerCount = a.layers ? maxOf(a.layers) + 1 : 0;
 
+  // Overlays: results drawn over the graph (GraphViewOptions.Overlays), each a view keyed "overlay:<name>". Vertices
+  // and edges are indices; mark is 1 for a marked vertex and 2 for one named in a violation.
+  const overlays = (data.overlays ?? []).map(o => {
+    const mark = new Uint8Array(n), group = new Int32Array(n).fill(-1);
+    o.vertices.forEach(v => (mark[v] = 1));
+    (o.groups ?? []).forEach((members, g) => members.forEach(v => { group[v] = g; mark[v] = 1; }));
+    const violations = o.verification?.violations ?? [];
+    violations.forEach(violation => violation.vertices.forEach(v => (mark[v] = 2)));
+    const label = new Map((o.labelVertices ?? []).map((v, i) => [v, o.labelTexts[i]]));
+    const alarmEdges = [...new Set(violations.flatMap(violation => violation.edges))];
+    for (const e of alarmEdges) { mark[es[e]] = Math.max(mark[es[e]], 1); mark[et[e]] = Math.max(mark[et[e]], 1); }
+    return { ...o, key: `overlay:${o.name}`, mark, group, label, alarmEdges, groupCount: (o.groups ?? []).length };
+  });
+
   // ---------- Palette -------------------------------------------------------------------------------------------
   const hues = ["#b9a6ff", "#f6a5c0", "#b7e36f", "#ffc857", "#6ee7f0", "#ff9e6d", "#5fd3a6", "#e7b6ff", "#7fb4ff", "#f2e27a"];
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -533,14 +554,23 @@ void main() {
     { key: "tree", name: "Spanning tree", available: m > 0 },
     { key: "coloring", name: "Coloring", available: n > 0 && !!a.colors, why: "A graph with a self-loop has no proper coloring." },
     { key: "communities", name: "Communities", available: n > 0 },
+    ...overlays.map(o => ({ key: o.key, name: o.name, available: true, overlay: o })),
   ];
-  let lens = "structure";
+  // A page with overlays opens on the first one: it was made to show that result.
+  let lens = overlays.length ? overlays[0].key : "structure";
+  const currentOverlay = () => lenses.find(l => l.key === lens)?.overlay ?? null;
 
   function sizeByDegree(v) { return 3 + Math.sqrt(degree[v]) * 1.6; }
   function applyLens() {
+    const overlay = currentOverlay();
     for (let v = 0; v < n; v++) {
       let c = QUIET, r = sizeByDegree(v), vis = 1;
-      switch (lens) {
+      if (overlay) {
+        const mark = overlay.mark[v], g = overlay.group[v];
+        c = mark === 2 ? ALARM : g >= 0 ? palette[g % palette.length] : mark ? SIGNAL : DIM;
+        vis = mark ? 1 : 0.45; r = mark === 2 ? r + 3 : mark ? r + 1.5 : r;
+      }
+      else switch (lens) {
         case "components": c = a.componentCount === 1 ? SONAR : palette[a.components[v] % palette.length]; break;
         case "cycles": c = cyclic[v] ? palette[a.strong[v] % palette.length] : DIM; vis = cyclic[v] ? 1 : 0.45; break;
         case "influence": { const t = maxRank > minRank ? Math.sqrt((a.pageRank[v] - minRank) / (maxRank - minRank)) : 0.5; c = heat(t); r = 2 + t * 18; break; }
@@ -587,8 +617,35 @@ void main() {
       coloring: () => `<strong>${plural(a.colorCount, "colour", "colours")}.</strong> No edge joins two vertices of the same colour (greedy, not always the minimum).${swatches(a.colorCount)}`,
       communities: () => `<strong>${plural(a.communityCount, "community", "communities")}</strong>, modularity ${a.modularity.toFixed(3)}. Each colour is a group of vertices more connected to each other than to the rest (Louvain${data.directed ? ", edge direction ignored" : ""}); grey vertices stand alone.${swatches(a.communityCount)}`,
     };
-    const text = legends[lens]();
-    el.innerHTML = text;
+    const overlay = currentOverlay();
+    el.innerHTML = overlay ? overlayLegend(overlay, plural, swatches) : legends[lens]();
+  }
+
+  /** The legend of an overlay: what it marks, its labels, and its verdict as a badge or as the violations. */
+  function overlayLegend(o, plural, swatches) {
+    const marked = o.mark.reduce((count, mark) => count + (mark ? 1 : 0), 0);
+    const what = {
+      path: `A path through ${plural(marked, "vertex", "vertices")}, ${plural(o.edges.length, "edge", "edges")}.`,
+      cycle: `A cycle through ${plural(marked, "vertex", "vertices")}.`,
+      cut: `A cut of ${plural(o.edges.length, "edge", "edges")} between ${plural(o.groupCount, "side", "sides")}.`,
+      partition: `${plural(o.groupCount, "group", "groups")} of vertices; each colour is one group.`,
+      highlight: `${plural(marked, "vertex", "vertices")} and ${plural(o.edges.length, "edge", "edges")} marked.`,
+    }[o.kind] ?? "";
+    let html = `<strong>${escapeHtml(o.name)}.</strong> ${what}`;
+    if (o.groupCount) html += swatches(o.groupCount);
+    if (o.label.size) {
+      const shown = [...o.label].slice(0, 8).map(([v, text]) => `${escapeHtml(data.labels[v])} ${escapeHtml(text)}`);
+      html += `<div class="marks">${shown.join(" · ")}${o.label.size > 8 ? ` · and ${num(o.label.size - 8)} more` : ""}</div>`;
+    }
+    const verification = o.verification;
+    if (verification && verification.valid && verification.claim !== "unverifiable") {
+      html += `<div><span class="badge">verified: ${escapeHtml(verification.claim)}</span></div>`;
+    } else if (verification && !verification.valid) {
+      const list = verification.violations.slice(0, 5).map(violation => `<li>${escapeHtml(violation.message)}</li>`).join("");
+      const more = verification.violations.length > 5 ? `<li>and ${num(verification.violations.length - 5)} more</li>` : "";
+      html += `<div class="violations"><strong>Not verified (${escapeHtml(verification.claim)}):</strong><ul>${list}${more}</ul></div>`;
+    }
+    return html;
   }
 
   /** Switches to an available view; returns false, changing nothing, for an unknown or unavailable key. */
@@ -602,9 +659,10 @@ void main() {
   function buildLensButtons() {
     const nav = document.getElementById("lenses");
     lenses.forEach((l, i) => {
+      if (l.overlay && l === lenses.find(candidate => candidate.overlay)) nav.appendChild(Object.assign(document.createElement("div"), { className: "divider" }));
       const b = document.createElement("button");
       b.type = "button"; b.dataset.lens = l.key; b.disabled = !l.available;
-      b.innerHTML = `<kbd>${i + 1}</kbd>${l.name}`;
+      b.innerHTML = `<kbd>${i < 9 ? i + 1 : ""}</kbd>${escapeHtml(l.name)}`;
       if (!l.available) b.title = l.why ?? "";
       b.addEventListener("click", () => setLens(l.key));
       nav.appendChild(b);
@@ -707,7 +765,8 @@ void main() {
     if (window.parent !== window) window.parent.postMessage(state, "*");
     if (location.protocol === "about:") return; // srcdoc frames have no URL of their own to update
     const params = new URLSearchParams();
-    if (state.view !== "structure") params.set("view", state.view);
+    // With overlays the page opens on the first one, so the plain view must be named to be linked to.
+    if (state.view !== "structure" || overlays.length) params.set("view", state.view);
     if (state.from !== null) params.set("from", state.from);
     if (state.to !== null) params.set("to", state.to);
     const hash = params.toString();
@@ -870,6 +929,11 @@ void main() {
     if (lens === "tree") layers.push({ list: a.spanningTree, color: FOAM, alpha: 0.85, width: 2 });
     if (lens === "weak" && a.bridges.length) layers.push({ list: a.bridges, color: ALARM, alpha: 0.95, width: 2.6 });
     if (lens === "cycles") layers.push({ list: cycleEdges, color: FOAM, alpha: 0.35, width: 1.4 });
+    const overlay = currentOverlay();
+    if (overlay) {
+      layers.push({ list: overlay.edges, color: SIGNAL, alpha: 0.95, width: 3 });
+      if (overlay.alarmEdges.length) layers.push({ list: overlay.alarmEdges, color: ALARM, alpha: 1, width: 3.6 });
+    }
     if (neighbourhood && !wave) layers.push({ list: adjacency[focus], color: SONAR, alpha: 0.7, width: 1.6 });
     // The wave: tree edges light up from parent to child as the front passes.
     let waveSegments = null;
@@ -888,7 +952,7 @@ void main() {
     // Thousands of overlapping wave edges would flood the drawing, so they fade as the graph grows.
     const waveAlpha = 0.75 * Math.min(1, Math.max(0.2, 53 / Math.sqrt(n + 1)));
     const quietAlpha = Math.max(0.05, Math.min(0.28, 60 / Math.sqrt(m + 1) * 0.03 + 0.06)) * (wave ? 0.55 : 1);
-    return { front, focus, neighbourhood, routeList, routePath, layers, waveSegments, waveAlpha, quietAlpha: lens === "tree" ? 0.07 : quietAlpha, px: 1 / camera.k };
+    return { front, focus, neighbourhood, routeList, routePath, layers, waveSegments, waveAlpha, quietAlpha: lens === "tree" || overlay ? 0.07 : quietAlpha, px: 1 / camera.k };
   }
 
   /** The colour, opacity and radius of every vertex this frame, as emit(v, r, g, b, alpha, radius). */
@@ -1050,6 +1114,11 @@ void main() {
     const onScreen = v => { const [sx, sy] = toScreen(x[v], y[v]); return sx > -50 && sx < width + 50 && sy > -20 && sy < height + 20; };
     for (const v of [selected, routeTo, hovered]) if (v >= 0) wanted.add(v);
     if (lens === "weak") for (const v of a.cutVertices) if (wanted.size < budget && onScreen(v)) wanted.add(v);
+    const overlay = currentOverlay();
+    if (overlay) {
+      for (const v of overlay.label.keys()) if (wanted.size < budget && onScreen(v)) wanted.add(v);
+      for (let v = 0; v < n && wanted.size < budget; v++) if (overlay.mark[v] && onScreen(v)) wanted.add(v);
+    }
     if (s.routePath) for (const v of s.routePath) wanted.add(v);
     if (neighbourhood && neighbourhood.size < 30) neighbourhood.forEach(v => wanted.add(v));
     const labelAll = n < 40 || n * camera.k * camera.k < 120;
@@ -1070,7 +1139,8 @@ void main() {
       ctx.textAlign = "start";
     }
     for (const v of wanted) {
-      const text = data.labels[v]; if (!text) continue;
+      const extra = overlay?.label.get(v);
+      const text = extra === undefined ? data.labels[v] : `${data.labels[v]} · ${extra}`; if (!text) continue;
       const tx = x[v] + drawn(v) + 5 * px, ty = y[v];
       const w = ctx.measureText(text).width;
       const box = [tx, ty - fontSize / 2, tx + w, ty + fontSize / 2];
@@ -1208,7 +1278,7 @@ void main() {
     else if (ev.key === "Escape") select(-1);
     else if (ev.key === "f" || ev.key === "F") flyTo(fitTarget());
     else if (ev.key === "?") document.getElementById("keys").showModal();
-    else if (/^[1-9]$/.test(ev.key)) setLens(lenses[+ev.key - 1].key);
+    else if (/^[1-9]$/.test(ev.key) && lenses[+ev.key - 1]) setLens(lenses[+ev.key - 1].key);
   });
   document.getElementById("fit").addEventListener("click", () => flyTo(fitTarget()));
   document.getElementById("help").addEventListener("click", () => document.getElementById("keys").showModal());
