@@ -57,8 +57,16 @@ pairs joined by a path, 1,962 distinct first edges):
 | `--json --verify` | 45.7 MB (45,707,584 bytes) | 6.8 MB (6,810,934 bytes) |
 
 The matrix costs about what `distances` costs, because the tool writes indented JSON with one number per line; the
-certificate went from about 15 times the answer to a little more than its size. Run times are left out: the machine
-was under load from parallel builds, and the builder does the same `TryGetPath` walk as before.
+certificate went from about 15 times the answer to a little more than its size. Run times are left out: they varied
+too much between runs to record (`--json` alone took from about 1 s to 6 s); the builder does the same `TryGetPath`
+walk as before.
+
+## Schema version
+
+The versioning policy of `cli-json-output` ties `schemaVersion` to incompatible payload changes, and removing
+`firstEdges` is one. It does not apply here: `run all-pairs` and its schema are listed under Unreleased and were never
+published, so no released payload changes. `schemaVersion` stays 1 and `docs/schemas/v1/run-all-pairs.json` is
+regenerated in place.
 
 ## Risks
 
