@@ -129,6 +129,9 @@ contradicts it:
 - Regenerate the tool files with `openspec update`, never by hand.
 ```
 
+Claude Code reads `CLAUDE.md`, not `AGENTS.md`. Unless the rules already reach it another way (netpdf's APM build
+writes them to `.claude/rules/`), add a `CLAUDE.md` that contains only `@AGENTS.md`.
+
 If `AGENTS.md` is generated (netpdf generates it with APM from `.apm/` sources), edit the source and recompile
 instead.
 
