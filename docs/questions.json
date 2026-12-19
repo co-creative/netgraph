@@ -1,0 +1,880 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "key": "shortest-path",
+      "title": "Shortest path",
+      "problems": [
+        "The cheapest route between two places"
+      ],
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "target",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false,
+          "default": "weight"
+        },
+        {
+          "name": "heuristic-key",
+          "kind": "attribute",
+          "required": false
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "dijkstra",
+          "command": "run shortest-path",
+          "arguments": [
+            "--algorithm",
+            "dijkstra"
+          ]
+        },
+        {
+          "algorithm": "bellman-ford",
+          "command": "run shortest-path",
+          "arguments": [
+            "--algorithm",
+            "bellman-ford"
+          ]
+        },
+        {
+          "algorithm": "astar",
+          "command": "run shortest-path",
+          "arguments": [
+            "--algorithm",
+            "astar"
+          ]
+        },
+        {
+          "algorithm": "bidirectional",
+          "command": "run shortest-path",
+          "arguments": [
+            "--algorithm",
+            "bidirectional"
+          ]
+        }
+      ],
+      "docs": [
+        "graph-theory/shortest-paths.md",
+        "SHORTEST_PATHS.md"
+      ],
+      "playgroundAsk": "path"
+    },
+    {
+      "key": "alternative-routes",
+      "title": "Alternative routes",
+      "problems": [
+        "Alternative routes when the best one is closed or full"
+      ],
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "target",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "k",
+          "kind": "number",
+          "required": false,
+          "default": "3"
+        },
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false,
+          "default": "weight"
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "yen",
+          "command": "run k-shortest-paths",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/shortest-paths.md",
+        "SHORTEST_PATHS.md"
+      ],
+      "playgroundAsk": "routes"
+    },
+    {
+      "key": "reachability",
+      "title": "Reachable vertices",
+      "problems": [
+        "Everything a service depends on, or that one step leads to"
+      ],
+      "inputs": [
+        {
+          "name": "start",
+          "kind": "vertex",
+          "required": true
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "breadth-first",
+          "command": "run traversal",
+          "arguments": [
+            "--strategy",
+            "bfs"
+          ]
+        },
+        {
+          "algorithm": "depth-first",
+          "command": "run traversal",
+          "arguments": [
+            "--strategy",
+            "dfs"
+          ]
+        }
+      ],
+      "docs": [
+        "graph-theory/traversal-and-reachability.md",
+        "TRAVERSAL.md"
+      ],
+      "playgroundAsk": "bfs"
+    },
+    {
+      "key": "depth-first-order",
+      "title": "Depth-first order",
+      "problems": [
+        "Visiting every vertex reachable from a start, one branch at a time"
+      ],
+      "inputs": [
+        {
+          "name": "start",
+          "kind": "vertex",
+          "required": true
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "depth-first",
+          "command": "run traversal",
+          "arguments": [
+            "--strategy",
+            "dfs"
+          ]
+        }
+      ],
+      "docs": [
+        "graph-theory/traversal-and-reachability.md",
+        "TRAVERSAL.md"
+      ],
+      "playgroundAsk": "dfs"
+    },
+    {
+      "key": "dependents",
+      "title": "Vertices that depend on a vertex",
+      "problems": [
+        "What stops working when one component fails"
+      ],
+      "inputs": [
+        {
+          "name": "start",
+          "kind": "vertex",
+          "required": true
+        }
+      ],
+      "appliesTo": "directed",
+      "candidates": [
+        {
+          "algorithm": "reverse-breadth-first",
+          "command": "run traversal",
+          "arguments": [
+            "--reverse"
+          ]
+        }
+      ],
+      "docs": [
+        "graph-theory/traversal-and-reachability.md",
+        "TRAVERSAL.md"
+      ]
+    },
+    {
+      "key": "order",
+      "title": "Topological order",
+      "problems": [
+        "An order in which to build, install or run steps"
+      ],
+      "inputs": [],
+      "appliesTo": "directed",
+      "candidates": [
+        {
+          "algorithm": "topological-sort",
+          "command": "run topological-sort",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/walks-paths-and-cycles.md",
+        "STRUCTURE_ANALYSIS.md"
+      ],
+      "playgroundAsk": "order"
+    },
+    {
+      "key": "cycles",
+      "title": "Directed cycles",
+      "problems": [
+        "Why a pipeline or a set of dependencies never finishes"
+      ],
+      "inputs": [],
+      "appliesTo": "directed",
+      "candidates": [
+        {
+          "algorithm": "strong-components",
+          "command": "run components",
+          "arguments": [
+            "--kind",
+            "strong"
+          ]
+        }
+      ],
+      "docs": [
+        "graph-theory/walks-paths-and-cycles.md",
+        "STRUCTURE_ANALYSIS.md"
+      ],
+      "playgroundAsk": "cycles"
+    },
+    {
+      "key": "condensation",
+      "title": "Condensation",
+      "problems": [
+        "How the cyclic knots of a dependency graph depend on each other"
+      ],
+      "inputs": [],
+      "appliesTo": "directed",
+      "candidates": [
+        {
+          "algorithm": "condensation",
+          "command": "run condensation",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/walks-paths-and-cycles.md",
+        "STRUCTURE_ANALYSIS.md"
+      ]
+    },
+    {
+      "key": "transitive-reduction",
+      "title": "Transitive reduction",
+      "problems": [
+        "Which dependencies are direct, and which only follow from others"
+      ],
+      "inputs": [],
+      "appliesTo": "directed",
+      "candidates": [
+        {
+          "algorithm": "transitive-reduction",
+          "command": "run transitive-reduction",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "STRUCTURE_ANALYSIS.md"
+      ]
+    },
+    {
+      "key": "transitive-closure",
+      "title": "Transitive closure",
+      "problems": [
+        "Everything each vertex reaches, as one edge per pair"
+      ],
+      "inputs": [],
+      "appliesTo": "directed",
+      "candidates": [
+        {
+          "algorithm": "transitive-closure",
+          "command": "run transitive-closure",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "STRUCTURE_ANALYSIS.md"
+      ]
+    },
+    {
+      "key": "lowest-common-ancestor",
+      "title": "Lowest common ancestor",
+      "problems": [
+        "The nearest manager, folder or ancestor that two items share"
+      ],
+      "inputs": [
+        {
+          "name": "root",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "first",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "second",
+          "kind": "vertex",
+          "required": true
+        }
+      ],
+      "appliesTo": "directed",
+      "candidates": [
+        {
+          "algorithm": "tarjan",
+          "command": "run lowest-common-ancestor",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "STRUCTURE_ANALYSIS.md"
+      ]
+    },
+    {
+      "key": "components",
+      "title": "Connected components",
+      "problems": [
+        "Which groups are connected, and which parts are cut off"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "weak-components",
+          "command": "run components",
+          "arguments": [
+            "--kind",
+            "weak"
+          ]
+        },
+        {
+          "algorithm": "strong-components",
+          "command": "run components",
+          "arguments": [
+            "--kind",
+            "strong"
+          ]
+        }
+      ],
+      "docs": [
+        "graph-theory/measurements-and-connectivity.md",
+        "STRUCTURE_ANALYSIS.md"
+      ],
+      "playgroundAsk": "components"
+    },
+    {
+      "key": "critical-points",
+      "title": "Cut vertices and bridges",
+      "problems": [
+        "Single points of failure in a network"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "cut-vertices",
+          "command": "run cut-vertices",
+          "arguments": []
+        },
+        {
+          "algorithm": "bridges",
+          "command": "run bridges",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/weak-points-and-matchings.md",
+        "STRUCTURE_ANALYSIS.md"
+      ],
+      "playgroundAsk": "weak"
+    },
+    {
+      "key": "resilience",
+      "title": "Edge and vertex connectivity",
+      "problems": [
+        "How many links or sites can fail before the network splits"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "connectivity",
+          "command": "run resilience",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/measurements-and-connectivity.md",
+        "MEASUREMENTS.md"
+      ]
+    },
+    {
+      "key": "matching",
+      "title": "Matching",
+      "problems": [
+        "Pairing people with shifts, or suppliers with customers"
+      ],
+      "inputs": [
+        {
+          "name": "left-key",
+          "kind": "attribute",
+          "required": false
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "hopcroft-karp",
+          "command": "run bipartite-matching",
+          "arguments": []
+        },
+        {
+          "algorithm": "greedy-maximal",
+          "command": "run maximal-matching",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/weak-points-and-matchings.md",
+        "MATCHING_AND_COLORING.md"
+      ],
+      "playgroundAsk": "matching"
+    },
+    {
+      "key": "bipartite",
+      "title": "Two sides",
+      "problems": [
+        "Whether people, tasks or items split into two groups with every link between the groups"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "two-coloring",
+          "command": "run bipartite",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/types-of-graphs.md",
+        "STRUCTURE_ANALYSIS.md"
+      ]
+    },
+    {
+      "key": "coloring",
+      "title": "Coloring",
+      "problems": [
+        "A timetable without clashes, such as exams that share students"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "greedy-coloring",
+          "command": "run coloring",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/types-of-graphs.md",
+        "MATCHING_AND_COLORING.md"
+      ],
+      "playgroundAsk": "coloring"
+    },
+    {
+      "key": "spanning-tree",
+      "title": "Minimum spanning tree",
+      "problems": [
+        "Connecting every site for the lowest total cost"
+      ],
+      "inputs": [
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false,
+          "default": "weight"
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "kruskal",
+          "command": "run spanning-tree",
+          "arguments": [
+            "--algorithm",
+            "kruskal"
+          ]
+        },
+        {
+          "algorithm": "prim",
+          "command": "run spanning-tree",
+          "arguments": [
+            "--algorithm",
+            "prim"
+          ]
+        }
+      ],
+      "docs": [
+        "graph-theory/beyond-the-basics.md",
+        "MINIMUM_SPANNING_TREES.md"
+      ],
+      "playgroundAsk": "tree"
+    },
+    {
+      "key": "max-flow",
+      "title": "Maximum flow",
+      "problems": [
+        "The most that can travel through a network, and its bottleneck"
+      ],
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "target",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "capacity-key",
+          "kind": "attribute",
+          "required": false,
+          "default": "capacity"
+        }
+      ],
+      "appliesTo": "directed",
+      "candidates": [
+        {
+          "algorithm": "edmonds-karp",
+          "command": "run max-flow",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/beyond-the-basics.md",
+        "MAX_FLOW_MIN_CUT.md"
+      ]
+    },
+    {
+      "key": "communities",
+      "title": "Communities",
+      "problems": [
+        "Groups of people, modules or documents that belong together"
+      ],
+      "inputs": [
+        {
+          "name": "resolution",
+          "kind": "number",
+          "required": false,
+          "default": "1"
+        },
+        {
+          "name": "seed",
+          "kind": "seed",
+          "required": false
+        },
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "leiden",
+          "command": "run communities",
+          "arguments": [
+            "--algorithm",
+            "leiden"
+          ]
+        },
+        {
+          "algorithm": "louvain",
+          "command": "run communities",
+          "arguments": [
+            "--algorithm",
+            "louvain"
+          ]
+        },
+        {
+          "algorithm": "label-propagation",
+          "command": "run communities",
+          "arguments": [
+            "--algorithm",
+            "label-propagation"
+          ]
+        }
+      ],
+      "docs": [
+        "COMMUNITIES.md"
+      ],
+      "playgroundAsk": "communities"
+    },
+    {
+      "key": "rank",
+      "title": "PageRank",
+      "problems": [
+        "The most important pages, accounts or junctions"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "pagerank",
+          "command": "run pagerank",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/beyond-the-basics.md",
+        "RANKING.md"
+      ],
+      "playgroundAsk": "rank"
+    },
+    {
+      "key": "centrality",
+      "title": "Centrality",
+      "problems": [
+        "The vertices that lie closest to the rest, or on the most shortest paths"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "closeness-and-betweenness",
+          "command": "run centrality",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/beyond-the-basics.md",
+        "RANKING.md"
+      ]
+    },
+    {
+      "key": "all-pairs",
+      "title": "All-pairs shortest paths",
+      "problems": [
+        "A table of travel times between every pair of places"
+      ],
+      "inputs": [
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false,
+          "default": "weight"
+        },
+        {
+          "name": "max-vertices",
+          "kind": "number",
+          "required": false,
+          "default": "500"
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "floyd-warshall",
+          "command": "run all-pairs",
+          "arguments": [
+            "--algorithm",
+            "floyd-warshall"
+          ]
+        },
+        {
+          "algorithm": "johnson",
+          "command": "run all-pairs",
+          "arguments": [
+            "--algorithm",
+            "johnson"
+          ]
+        }
+      ],
+      "docs": [
+        "graph-theory/shortest-paths.md",
+        "SHORTEST_PATHS.md"
+      ]
+    },
+    {
+      "key": "eulerian",
+      "title": "Eulerian trail",
+      "problems": [
+        "A route that uses every street exactly once"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "hierholzer",
+          "command": "run eulerian",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "graph-theory/beyond-the-basics.md",
+        "STRUCTURE_ANALYSIS.md"
+      ]
+    },
+    {
+      "key": "tour",
+      "title": "Traveling salesman tour",
+      "problems": [
+        "A short delivery route through every customer and back"
+      ],
+      "inputs": [
+        {
+          "name": "start",
+          "kind": "vertex",
+          "required": false
+        },
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "nearest-neighbor-2-opt",
+          "command": "run tour",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "TOURS_AND_PARTITIONS.md"
+      ]
+    },
+    {
+      "key": "bisection",
+      "title": "Bisection",
+      "problems": [
+        "Splitting services or tasks over two machines with little traffic between them"
+      ],
+      "inputs": [
+        {
+          "name": "seed",
+          "kind": "seed",
+          "required": false
+        },
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "kernighan-lin",
+          "command": "run bisection",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "TOURS_AND_PARTITIONS.md"
+      ]
+    },
+    {
+      "key": "cliques",
+      "title": "Cliques",
+      "problems": [
+        "Tight-knit groups in which everyone knows everyone"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "bron-kerbosch",
+          "command": "run cliques",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "CLIQUES.md"
+      ]
+    },
+    {
+      "key": "vertex-cover",
+      "title": "Vertex cover",
+      "problems": [
+        "The fewest checkpoints that watch every road or link"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "matching-cover",
+          "command": "run vertex-cover",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "CLIQUES.md"
+      ]
+    },
+    {
+      "key": "random-walk",
+      "title": "Random walk",
+      "problems": [
+        "Sampling a large network, or simulating someone browsing it"
+      ],
+      "inputs": [
+        {
+          "name": "start",
+          "kind": "vertex",
+          "required": true
+        },
+        {
+          "name": "steps",
+          "kind": "number",
+          "required": false,
+          "default": "10"
+        },
+        {
+          "name": "seed",
+          "kind": "seed",
+          "required": false
+        },
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "random-walk",
+          "command": "run random-walk",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "TRAVERSAL.md"
+      ]
+    }
+  ]
+}

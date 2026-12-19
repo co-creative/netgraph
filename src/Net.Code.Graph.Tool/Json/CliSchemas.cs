@@ -32,6 +32,7 @@ internal static class CliSchemas
         ["convert"] = typeof(GraphTextPayload),
         ["import dotnet"] = typeof(ImportDotnetPayload),
         ["schema"] = typeof(SchemaPayload),
+        ["questions"] = typeof(QuestionsPayload),
         [ErrorName] = typeof(ErrorPayload),
         ["run shortest-path"] = typeof(ShortestPathPayload),
         ["run k-shortest-paths"] = typeof(KShortestPathsPayload),
@@ -106,7 +107,8 @@ internal static class CliSchemas
 
     /// <summary>
     /// Gives the string fields with a fixed set of values the list of those values: <see cref="ErrorDetail.Code"/>,
-    /// <see cref="VerificationPayload.Claim"/> and <see cref="ViolationPayload.Kind"/>.
+    /// <see cref="VerificationPayload.Claim"/>, <see cref="ViolationPayload.Kind"/>, and a question's
+    /// <see cref="Catalog.Question.AppliesTo"/> and input <see cref="Catalog.QuestionInput.Kind"/>.
     /// </summary>
     private static JsonNode ListValues(JsonSchemaExporterContext context, JsonNode schema)
     {
@@ -116,6 +118,8 @@ internal static class CliSchemas
                 Enum.GetValues<GraphCli.CliErrorCode>().Select(GraphCli.ErrorCodeName),
             { Name: "claim" } property when property.DeclaringType == typeof(VerificationPayload) => VerificationPayload.Claims,
             { Name: "kind" } property when property.DeclaringType == typeof(ViolationPayload) => VerificationPayload.Kinds,
+            { Name: "kind" } property when property.DeclaringType == typeof(Catalog.QuestionInput) => Catalog.QuestionInput.Kinds,
+            { Name: "appliesTo" } property when property.DeclaringType == typeof(Catalog.Question) => Catalog.Question.AppliesToValues,
             _ => null,
         };
         if (values is not null && schema is JsonObject field)

@@ -51,6 +51,22 @@ Each row's "Graph question" cell starts with the key as a code span followed by 
 `` `graph solve shortest-path` ``, so a reader goes from a problem to a runnable command in one step. The consistency
 test reads these keys, which is more robust than matching course links.
 
+### Decided while implementing
+- **Which problems get a question.** The catalogue has a question for every `PROBLEMS.md` row that a `graph run`
+  command answers on one `--input` graph: 29 questions. Five rows have none: incremental components (a library data
+  structure), the center of a graph and implicit search (no command), the assignment problem (`run assignment` reads
+  a cost matrix, not a graph) and isomorphism (`run isomorphism` takes two graphs). Their rows keep no key.
+- **One ask key per question.** The playground asks breadth-first and depth-first order separately, so they are two
+  questions: `reachability` (ask `bfs`) and `depth-first-order` (ask `dfs`). Rows that cover two questions show both
+  keys, for example `` `graph solve rank`, `graph solve centrality` ``.
+- **Candidate shape.** A candidate is `{ algorithm, command, arguments }`: the algorithm name the advisor reports,
+  the command words such as `run shortest-path`, and the fixed options that select the algorithm as separate words.
+  An input's `default` is written as the text the option takes (`"3"`, `"weight"`), so one type covers every kind.
+- **Linked sources and the test project.** The unit tests see both the tool and the playground, so a linked type
+  exists twice (CS0433). The test project references the playground with `Aliases="PlaygroundApp"`, and the
+  playground tests name it through `extern alias PlaygroundApp`. The catalogue model has its own source-generated JSON
+  context, because the playground runs trimmed.
+
 ## Risks / Trade-offs
 
 - [Catalogue drift as features land] → the consistency test fails on any unknown command, ask key or broken link.

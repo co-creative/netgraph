@@ -16,6 +16,15 @@
     <EmbeddedResource Include="..\..\docs\graph-theory\dot\*.dot" LogicalName="samples/%(Filename)%(Extension)" Link="Samples\%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!--
+    The question catalogue and the algorithm advisor are the tool's own source files, compiled here as well so both
+    use one implementation without the browser app depending on the tool.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\questions.json" LogicalName="questions.json" Link="Catalog\questions.json" />
+    <Compile Include="..\Net.Code.Graph.Tool\Catalog\*.cs" Link="Catalog\%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
     <ProjectReference Include="..\Net.Code.Graph.Visualization\Net.Code.Graph.Visualization.csproj" />

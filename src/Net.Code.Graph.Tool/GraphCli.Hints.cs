@@ -42,6 +42,9 @@ internal static partial class GraphCli
         /// <summary>For a schema asked for a command that has none.</summary>
         public static string SchemaList { get; } = "Run 'graph schema --list' to see the commands that have a schema.";
 
+        /// <summary>For a question key that is not in the catalogue.</summary>
+        public static string QuestionList { get; } = "Run 'graph questions' to list the question keys.";
+
         /// <summary>For <c>--verify</c> on a command that has no checker.</summary>
         public static string Verify { get; } =
             $"Only these commands check their result with '--verify': {string.Join(", ", VerifiableCommands)}.";

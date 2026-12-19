@@ -1,4 +1,6 @@
-using Net.Code.Graph.Playground;
+extern alias PlaygroundApp;
+
+using PlaygroundApp::Net.Code.Graph.Playground;
 
 namespace Net.Code.Graph.UnitTests.Playground;
 

@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\\Net.Code.Graph.Msagl\\Net.Code.Graph.Msagl.csproj" />
-    <ProjectReference Include="..\\Net.Code.Graph.Playground\\Net.Code.Graph.Playground.csproj" />
+    <ProjectReference Include="..\\Net.Code.Graph.Playground\\Net.Code.Graph.Playground.csproj" Aliases="PlaygroundApp" />
     <ProjectReference Include="..\\Net.Code.Graph.Site\\Net.Code.Graph.Site.csproj" />
     <ProjectReference Include="..\\Net.Code.Graph.Tool\\Net.Code.Graph.Tool.csproj" />
     <ProjectReference Include="..\\Net.Code.Graph.Visualization\\Net.Code.Graph.Visualization.csproj" />

@@ -30,4 +30,9 @@
     <PackageReference Include="System.CommandLine" Version="3.0.0" />
   </ItemGroup>
 
+  <!-- The question catalogue. Catalog/*.cs is also compiled into the playground (linked), so it uses only Net.Code.Graph. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\questions.json" LogicalName="questions.json" Link="Catalog\questions.json" />
+  </ItemGroup>
+
 </Project>

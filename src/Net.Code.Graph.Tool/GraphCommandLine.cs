@@ -30,6 +30,7 @@ internal static partial class GraphCommandLine
             Generate(runtime),
             Import(runtime),
             Run(runtime),
+            Questions(runtime),
             Schema(runtime),
         };
         AddInputOptions(root);

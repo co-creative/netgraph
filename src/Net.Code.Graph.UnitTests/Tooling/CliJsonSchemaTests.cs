@@ -98,6 +98,8 @@ public sealed class CliJsonSchemaTests
     [InlineData("view --input route-map.dot --output OUT --no-open")]
     [InlineData("schema run shortest-path")]
     [InlineData("schema --list")]
+    [InlineData("questions")]
+    [InlineData("questions shortest-path")]
     public async Task Payloads_of_the_other_commands_validate(string commandLine)
     {
         using var temp = new TempDirectory();

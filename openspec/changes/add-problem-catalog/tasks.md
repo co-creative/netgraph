@@ -1,10 +1,10 @@
 ## 1. Catalogue
 
-- [ ] 1.1 Catalogue model and loader with tests for loading, unique keys and input kinds (`QuestionCatalogTests`);
+- [x] 1.1 Catalogue model and loader with tests for loading, unique keys and input kinds (`QuestionCatalogTests`);
   write `docs/questions.json` covering every `PROBLEMS.md` question and every playground ask key
-- [ ] 1.2 Consistency tests: catalogue against `PROBLEMS.md`, playground keys, `run` commands and docs links
+- [x] 1.2 Consistency tests: catalogue against `PROBLEMS.md`, playground keys, `run` commands and docs links
   (`QuestionCatalogConsistencyTests`); fix what they find
-- [ ] 1.3 Embed in the tool; `graph questions` and `graph questions <key>` with `--json` and schema (`CliQuestionsTests`)
+- [x] 1.3 Embed in the tool; `graph questions` and `graph questions <key>` with `--json` and schema (`CliQuestionsTests`)
 
 ## 2. Advice
 

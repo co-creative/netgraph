@@ -1,3 +1,5 @@
+extern alias PlaygroundApp;
+
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Markdig;
@@ -101,12 +103,12 @@ public sealed partial class DocumentationSnippetTests
     public void Every_program_the_playground_writes_compiles_and_runs()
     {
         var problems = new List<string>();
-        foreach (var name in Net.Code.Graph.Playground.Samples.Names)
+        foreach (var name in PlaygroundApp::Net.Code.Graph.Playground.Samples.Names)
         {
-            var graph = Net.Code.Graph.Playground.GraphPlayground.Load(Net.Code.Graph.Playground.Samples.Read(name));
-            foreach (var analysis in Net.Code.Graph.Playground.Analyses.All)
+            var graph = PlaygroundApp::Net.Code.Graph.Playground.GraphPlayground.Load(PlaygroundApp::Net.Code.Graph.Playground.Samples.Read(name));
+            foreach (var analysis in PlaygroundApp::Net.Code.Graph.Playground.Analyses.All)
             {
-                var code = Net.Code.Graph.Playground.Analyses.Run(analysis, graph, null, null).CSharp;
+                var code = PlaygroundApp::Net.Code.Graph.Playground.Analyses.Run(analysis, graph, null, null).CSharp;
                 if (code.Length == 0)
                 {
                     continue;
