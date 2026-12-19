@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Net.Code.Graph.Tool;
 using Net.Code.Graph.Tool.Json;
 
@@ -237,17 +238,52 @@ public sealed class CliVerifyTests
     [Theory]
     [InlineData("floyd-warshall")]
     [InlineData("johnson")]
-    public async Task All_pairs_distances_are_proved_optimal_with_the_first_edge_of_each_path(string algorithm)
+    public async Task All_pairs_distances_are_proved_optimal_with_a_matrix_of_first_edges(string algorithm)
     {
         var (_, payload) = await RunJsonAsync($"run all-pairs --input g.dot --algorithm {algorithm} --verify", ("g.dot", RouteMap));
 
         Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
         Assert.Equal("optimal", payload.GetProperty("verification").GetProperty("claim").GetString());
-        var firstEdges = payload.GetProperty("certificate").GetProperty("firstEdges").EnumerateArray().ToArray();
-        Assert.Equal(15, firstEdges.Length);
-        var toF = Assert.Single(firstEdges, entry => entry.GetProperty("from").GetString() == "A" && entry.GetProperty("to").GetString() == "F");
-        AssertEdge(toF.GetProperty("edge"), "A", "B", 0);
-        Assert.DoesNotContain(firstEdges, entry => entry.GetProperty("from").GetString() == entry.GetProperty("to").GetString());
+        var certificate = payload.GetProperty("certificate");
+        Assert.Equal([0, 2, 3, 4, 6, 8], certificate.GetProperty("edges").EnumerateArray().Select(edge => edge.GetProperty("index").GetInt32()));
+        var firstEdge = FirstEdgeMatrix(certificate);
+        Assert.Equal(6, firstEdge.Length);
+        Assert.All(firstEdge, row => Assert.Equal(6, row.Length));
+        Assert.Equal(15, firstEdge.Sum(row => row.Count(cell => cell is not null)));
+        Assert.Equal([null, 0, 0, 0, 0, 0], firstEdge[0]);
+        Assert.Equal([null, null, null, null, null, 5], firstEdge[4]);
+        Assert.Empty(CheckAllPairsCertificate(payload, directed: true, RouteMapEdges));
+    }
+
+    [Fact]
+    public async Task All_pairs_certificate_is_rejected_by_an_independent_checker_when_a_cell_is_changed()
+    {
+        var (_, payload) = await RunJsonAsync("run all-pairs --input g.dot --verify", ("g.dot", RouteMap));
+        var tampered = JsonNode.Parse(payload.GetRawText())!;
+
+        // From B to F the tool starts with B -> D (position 2); B -> C (position 1) leads to a path of cost 6, not 4,
+        // and the path from A to F, which continues from B, breaks with it.
+        tampered["certificate"]!["firstEdge"]![1]![5] = 1;
+
+        Assert.Empty(CheckAllPairsCertificate(payload, directed: true, RouteMapEdges));
+        var problems = CheckAllPairsCertificate(JsonDocument.Parse(tampered.ToJsonString()).RootElement, directed: true, RouteMapEdges);
+        Assert.Equal(["A to F", "B to F"], problems.Select(problem => problem[..6]));
+    }
+
+    [Fact]
+    public async Task All_pairs_certificate_of_an_undirected_graph_points_at_file_edges_in_either_direction()
+    {
+        var (_, payload) = await RunJsonAsync("run all-pairs --input g.dot --verify", ("g.dot", "graph { a -- b [weight=1]; b -- c [weight=2]; }"));
+
+        var certificate = payload.GetProperty("certificate");
+        var edges = certificate.GetProperty("edges").EnumerateArray().ToArray();
+        Assert.Equal(2, edges.Length);
+        AssertEdge(edges[0], "a", "b", 0);
+        AssertEdge(edges[1], "b", "c", 1);
+        var firstEdge = FirstEdgeMatrix(certificate);
+        Assert.Equal([null, 0, 0], firstEdge[0]);
+        Assert.Equal([1, 1, null], firstEdge[2]);
+        Assert.Empty(CheckAllPairsCertificate(payload, directed: false, ("a", "b", 1), ("b", "c", 2)));
     }
 
     [Fact]
@@ -257,8 +293,10 @@ public sealed class CliVerifyTests
 
         Assert.True(payload.GetProperty("verification").GetProperty("valid").GetBoolean());
         Assert.Equal("witnessed", payload.GetProperty("verification").GetProperty("claim").GetString());
-        Assert.Equal(3, payload.GetProperty("certificate").GetProperty("negativeCycle").GetArrayLength());
-        Assert.Equal(0, payload.GetProperty("certificate").GetProperty("firstEdges").GetArrayLength());
+        var certificate = payload.GetProperty("certificate");
+        Assert.Equal(3, certificate.GetProperty("negativeCycle").GetArrayLength());
+        Assert.Equal(0, certificate.GetProperty("edges").GetArrayLength());
+        Assert.Equal(0, certificate.GetProperty("firstEdge").GetArrayLength());
     }
 
     [Theory]
@@ -365,6 +403,103 @@ public sealed class CliVerifyTests
 
         Assert.False(payload.TryGetProperty("certificate", out _));
         Assert.False(payload.TryGetProperty("verification", out _));
+    }
+
+    /// <summary>The edges of <see cref="RouteMap"/> in file order, with their weights.</summary>
+    private static readonly (string Source, string Target, double Weight)[] RouteMapEdges =
+    [
+        ("A", "B", 2), ("A", "C", 6), ("B", "C", 2), ("B", "D", 2), ("C", "D", 2),
+        ("C", "E", 4), ("D", "E", 1), ("D", "F", 7), ("E", "F", 1),
+    ];
+
+    private static int?[][] FirstEdgeMatrix(JsonElement certificate) =>
+        [
+            .. certificate.GetProperty("firstEdge").EnumerateArray()
+                .Select(row => row.EnumerateArray().Select(cell => cell.ValueKind == JsonValueKind.Null ? (int?)null : cell.GetInt32()).ToArray()),
+        ];
+
+    /// <summary>
+    /// Checks an all-pairs certificate from its JSON and the file's edges alone, sharing no code with the tool: the
+    /// cells are <see langword="null"/> exactly on the diagonal and for unreachable pairs, every listed edge is the
+    /// file edge at its index, following the first edges from a vertex reaches the target at the reported distance,
+    /// and no edge gives a shorter path. Returns the problems found.
+    /// </summary>
+    private static List<string> CheckAllPairsCertificate(JsonElement payload, bool directed, params (string Source, string Target, double Weight)[] file)
+    {
+        var problems = new List<string>();
+        var vertices = payload.GetProperty("vertices").EnumerateArray().Select(vertex => vertex.GetString()!).ToArray();
+        var position = vertices.Select((vertex, index) => (vertex, index)).ToDictionary(pair => pair.vertex, pair => pair.index, StringComparer.Ordinal);
+        var distances = payload.GetProperty("distances").EnumerateArray()
+            .Select(row => row.EnumerateArray().Select(cell => cell.ValueKind == JsonValueKind.Null ? (double?)null : cell.GetDouble()).ToArray())
+            .ToArray();
+        var certificate = payload.GetProperty("certificate");
+        var edges = certificate.GetProperty("edges").EnumerateArray()
+            .Select(edge => (Source: edge.GetProperty("source").GetString()!, Target: edge.GetProperty("target").GetString()!, Index: edge.GetProperty("index").GetInt32()))
+            .ToArray();
+        var firstEdge = FirstEdgeMatrix(certificate);
+        var n = vertices.Length;
+
+        foreach (var edge in edges.Where(edge => edge.Index < 0 || edge.Index >= file.Length || file[edge.Index].Source != edge.Source || file[edge.Index].Target != edge.Target))
+        {
+            problems.Add($"edge {edge.Index} is not in the file");
+        }
+
+        for (var i = 0; i < n; i++)
+        {
+            if (distances[i][i] != 0)
+            {
+                problems.Add($"the distance from {vertices[i]} to itself is not 0");
+            }
+
+            for (var j = 0; j < n; j++)
+            {
+                if (i == j || distances[i][j] is null)
+                {
+                    if (firstEdge[i][j] is not null)
+                    {
+                        problems.Add($"{vertices[i]} to {vertices[j]} has a first edge but no path");
+                    }
+
+                    continue;
+                }
+
+                var current = i;
+                var cost = 0d;
+                for (var hop = 0; hop < n && current != j; hop++)
+                {
+                    if (firstEdge[current][j] is not { } cell || cell < 0 || cell >= edges.Length)
+                    {
+                        break;
+                    }
+
+                    var (source, target, index) = edges[cell];
+                    var next = source == vertices[current] ? target : !directed && target == vertices[current] ? source : null;
+                    if (next is null)
+                    {
+                        break;
+                    }
+
+                    cost += file[index].Weight;
+                    current = position[next];
+                }
+
+                if (current != j || cost != distances[i][j])
+                {
+                    problems.Add($"{vertices[i]} to {vertices[j]}: the first edges do not lead to the target at distance {distances[i][j]}");
+                }
+            }
+
+            var arcs = directed ? file : [.. file, .. file.Select(edge => (edge.Target, edge.Source, edge.Weight))];
+            foreach (var (source, target, weight) in arcs)
+            {
+                if (distances[i][position[source]] is { } toSource && (distances[i][position[target]] is not { } toTarget || toSource + weight < toTarget))
+                {
+                    problems.Add($"{source} -> {target} gives a shorter path from {vertices[i]} to {target}");
+                }
+            }
+        }
+
+        return problems;
     }
 
     private static void AssertEdge(JsonElement edge, string source, string target, int index)

@@ -228,23 +228,43 @@ internal static partial class GraphCli
             return left;
         }
 
-        /// <summary>The certificate of an all-pairs run: the first edge of every shortest path, or the negative cycle alone.</summary>
+        /// <summary>
+        /// The certificate of an all-pairs run: the first edge of every shortest path as a position in the list of
+        /// those edges, or the negative cycle alone.
+        /// </summary>
         private static AllPairsCertificate AllPairsCertificate(
             AllPairsShortestPathResult<string, AttributedEdge, double> table,
             IReadOnlyDictionary<AttributedEdge, EdgeReference> references)
         {
             if (table.HasNegativeCycle)
             {
-                return new AllPairsCertificate([], [.. table.NegativeCycle.Select(edge => references[edge])]);
+                return new AllPairsCertificate([], [], [.. table.NegativeCycle.Select(edge => references[edge])]);
             }
 
             var vertices = table.Vertices;
+            var first = new EdgeReference?[vertices.Count, vertices.Count];
+            var used = new SortedDictionary<int, EdgeReference>();
+            for (var row = 0; row < vertices.Count; row++)
+            {
+                for (var column = 0; column < vertices.Count; column++)
+                {
+                    if (row != column && table.TryGetPath(vertices[row], vertices[column], out var path))
+                    {
+                        var reference = references[path.Edges[0]];
+                        first[row, column] = reference;
+                        used.TryAdd(reference.Index, reference);
+                    }
+                }
+            }
+
+            var position = used.Keys.Select((index, at) => (index, at)).ToDictionary(pair => pair.index, pair => pair.at);
             return new AllPairsCertificate(
+                [.. used.Values],
                 [
-                    .. vertices.SelectMany(from => vertices
-                        .Where(to => !string.Equals(from, to, StringComparison.Ordinal))
-                        .Select(to => table.TryGetPath(from, to, out var path) ? new FirstEdgePayload(from, to, references[path.Edges[0]]) : null)
-                        .OfType<FirstEdgePayload>()),
+                    .. Enumerable.Range(0, vertices.Count).Select(row => (IReadOnlyList<int?>)
+                    [
+                        .. Enumerable.Range(0, vertices.Count).Select(column => first[row, column] is { } reference ? position[reference.Index] : (int?)null),
+                    ]),
                 ],
                 []);
         }

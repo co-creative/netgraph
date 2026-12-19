@@ -101,19 +101,23 @@ internal sealed record AllPairsPayload : VerifiablePayload<AllPairsCertificate>
     public required IReadOnlyList<EdgeReference> NegativeCycle { get; init; }
 }
 
-/// <summary>The certificate of <c>run all-pairs</c>: the first edge of every shortest path, or a negative cycle.</summary>
-/// <param name="FirstEdges">
-/// The first edge of a shortest path for every pair of different vertices joined by a path, by source and then
-/// target in the order of <c>vertices</c>; empty when there is a negative cycle.
+/// <summary>
+/// The certificate of <c>run all-pairs</c>: the first edge of a shortest path for every pair, as a matrix of positions
+/// in one list of edges, or a negative cycle.
+/// </summary>
+/// <param name="Edges">
+/// Each edge that is the first edge of some shortest path, once, in file order; empty when there is a negative cycle.
+/// </param>
+/// <param name="FirstEdge">
+/// A row per vertex and a column per vertex, in the order of <c>vertices</c>: the position in <paramref name="Edges"/>
+/// of the first edge of a shortest path from the row vertex to the column vertex, <see langword="null"/> on the
+/// diagonal and when there is no path; empty when there is a negative cycle.
 /// </param>
 /// <param name="NegativeCycle">The edges of one negative cycle, in order; empty when there is none.</param>
-internal sealed record AllPairsCertificate(IReadOnlyList<FirstEdgePayload> FirstEdges, IReadOnlyList<EdgeReference> NegativeCycle);
-
-/// <summary>The first edge of a shortest path between two vertices.</summary>
-/// <param name="From">The start of the path.</param>
-/// <param name="To">The end of the path.</param>
-/// <param name="Edge">The first edge of the path.</param>
-internal sealed record FirstEdgePayload(string From, string To, EdgeReference Edge);
+internal sealed record AllPairsCertificate(
+    IReadOnlyList<EdgeReference> Edges,
+    IReadOnlyList<IReadOnlyList<int?>> FirstEdge,
+    IReadOnlyList<EdgeReference> NegativeCycle);
 
 /// <summary>The payload of <c>graph run assignment</c>.</summary>
 internal sealed record AssignmentPayload : VerifiablePayload<AssignmentCertificate>

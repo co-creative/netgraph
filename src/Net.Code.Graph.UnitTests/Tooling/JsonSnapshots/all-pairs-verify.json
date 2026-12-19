@@ -63,142 +63,87 @@
   ],
   "negativeCycle": [],
   "certificate": {
-    "firstEdges": [
+    "edges": [
       {
-        "from": "A",
-        "to": "B",
-        "edge": {
-          "source": "A",
-          "target": "B",
-          "index": 0
-        }
+        "source": "A",
+        "target": "B",
+        "index": 0
       },
       {
-        "from": "A",
-        "to": "C",
-        "edge": {
-          "source": "A",
-          "target": "B",
-          "index": 0
-        }
+        "source": "B",
+        "target": "C",
+        "index": 2
       },
       {
-        "from": "A",
-        "to": "D",
-        "edge": {
-          "source": "A",
-          "target": "B",
-          "index": 0
-        }
+        "source": "B",
+        "target": "D",
+        "index": 3
       },
       {
-        "from": "A",
-        "to": "E",
-        "edge": {
-          "source": "A",
-          "target": "B",
-          "index": 0
-        }
+        "source": "C",
+        "target": "D",
+        "index": 4
       },
       {
-        "from": "A",
-        "to": "F",
-        "edge": {
-          "source": "A",
-          "target": "B",
-          "index": 0
-        }
+        "source": "D",
+        "target": "E",
+        "index": 6
       },
       {
-        "from": "B",
-        "to": "C",
-        "edge": {
-          "source": "B",
-          "target": "C",
-          "index": 2
-        }
-      },
-      {
-        "from": "B",
-        "to": "D",
-        "edge": {
-          "source": "B",
-          "target": "D",
-          "index": 3
-        }
-      },
-      {
-        "from": "B",
-        "to": "E",
-        "edge": {
-          "source": "B",
-          "target": "D",
-          "index": 3
-        }
-      },
-      {
-        "from": "B",
-        "to": "F",
-        "edge": {
-          "source": "B",
-          "target": "D",
-          "index": 3
-        }
-      },
-      {
-        "from": "C",
-        "to": "D",
-        "edge": {
-          "source": "C",
-          "target": "D",
-          "index": 4
-        }
-      },
-      {
-        "from": "C",
-        "to": "E",
-        "edge": {
-          "source": "C",
-          "target": "D",
-          "index": 4
-        }
-      },
-      {
-        "from": "C",
-        "to": "F",
-        "edge": {
-          "source": "C",
-          "target": "D",
-          "index": 4
-        }
-      },
-      {
-        "from": "D",
-        "to": "E",
-        "edge": {
-          "source": "D",
-          "target": "E",
-          "index": 6
-        }
-      },
-      {
-        "from": "D",
-        "to": "F",
-        "edge": {
-          "source": "D",
-          "target": "E",
-          "index": 6
-        }
-      },
-      {
-        "from": "E",
-        "to": "F",
-        "edge": {
-          "source": "E",
-          "target": "F",
-          "index": 8
-        }
+        "source": "E",
+        "target": "F",
+        "index": 8
       }
+    ],
+    "firstEdge": [
+      [
+        null,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        null,
+        null,
+        1,
+        2,
+        2,
+        2
+      ],
+      [
+        null,
+        null,
+        null,
+        3,
+        3,
+        3
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        4,
+        4
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        5
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
     ],
     "negativeCycle": []
   },

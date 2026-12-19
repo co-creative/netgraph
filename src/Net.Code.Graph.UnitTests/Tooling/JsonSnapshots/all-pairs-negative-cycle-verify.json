@@ -27,7 +27,8 @@
     }
   ],
   "certificate": {
-    "firstEdges": [],
+    "edges": [],
+    "firstEdge": [],
     "negativeCycle": [
       {
         "source": "a",
