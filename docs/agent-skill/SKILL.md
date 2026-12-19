@@ -1,6 +1,6 @@
 ---
 name: net-code-graph
-description: Answer graph questions (shortest paths, build orders, cycles, components, cut vertices, rankings, communities) on graph files with the graph tool of Net.Code.Graph instead of writing the algorithm yourself.
+description: Answer graph questions (shortest paths, build orders, cycles, components, cut vertices, rankings, communities) on graph files with the graph tool of Net.Code.Graph instead of writing the algorithm yourself, and check the answers with certificates.
 ---
 
 # Net.Code.Graph graph tool
@@ -11,20 +11,24 @@ The tool is a .NET global tool. If `graph --version` fails, install it with `dot
 
 ## The loop
 
-1. **Get the graph into a file the tool reads.** The tool reads GraphML, DOT, Graph Modelling Language (GML), JSON Graph Format (`.json`) and comma- or tab-separated edge lists (`.csv`, `.tsv`) whose header row names a `source` and a `target` column. It detects the format from the file name or the content. An edge list is read as a directed graph, and every other column becomes an edge attribute, such as `weight`. A graph you build in memory needs no file: pipe it in with `--input -`, and add `--input-format graphml`, `dot` or `gml` if the tool cannot detect the format.
+1. **Get the graph into a file the tool reads.** The tool reads GraphML, DOT, Graph Modelling Language (GML), JSON Graph Format (`.json`) and comma- or tab-separated edge lists (`.csv`, `.tsv`) whose header row names a `source` and a `target` column. It detects the format from the file name or the content. An edge list is read as a directed graph unless you add `--undirected`, every other column becomes an edge attribute, such as `weight`, and `--vertices <file>` adds a vertex table with an `id` column. For the projects of a .NET solution, `graph import dotnet <solution> --output deps.dot` writes the project reference graph. A graph you build in memory needs no file: pipe it in with `--input -`, and add `--input-format graphml`, `dot`, `gml`, `json` or `edge-list` if the tool cannot detect the format.
 2. **Choose the command.** `graph run` lists the algorithms, and the reference above says what each one answers. `graph inspect --input <file> --json` tells you whether the graph is directed and how many vertices and edges it has.
-3. **Run it with `--json`.** The tool then writes exactly one JSON (JavaScript Object Notation) object to standard output. It starts with `schemaVersion` (1) and `command`, and the answer follows. The same input and options always give the same bytes.
+3. **Run it with `--json`, and with `--verify` where it is supported.** The tool then writes exactly one JSON (JavaScript Object Notation) object to standard output. It starts with `schemaVersion` (1) and `command`, and the answer follows. The same input and options always give the same bytes. `--verify` works on `run shortest-path`, `topological-sort`, `components`, `maximal-matching`, `coloring`, `isomorphism` and `bipartite`, and adds a `certificate` (the evidence) and a `verification` object to the answer. On other `run` commands it is a usage error whose hint lists these; drop `--verify` and run again.
 4. **Check the exit code before reading the answer.** 0 is success. On failure the object holds `error` instead of the answer, with a `code`, the `exitCode`, a `message` and a `hint` that names the next step (or `null`); a parse error adds a `location` with the `line`. Follow the hint, for example to list the vertex ids when a vertex was not found, instead of guessing.
-5. **Report the answer with what it rests on.** Name the input file, the command and the fields you used, such as `path` and `distance`, or `hasCycle` and `cycleVertices`. An answer such as "no path" or "has a cycle" is a result, not an error.
-6. **Offer a view.** Suggest `graph view <file>` so that the person can see the graph and click the route or the components themselves. It opens a browser, so offer it rather than running it unasked.
+5. **Check `verification.valid`.** A certificate that fails does not change the exit code, so exit code 0 alone does not mean the answer holds. When `valid` is false, read `violations` (each has a `kind`, a `message` and the `vertices` and `edges` involved) and report the problem instead of the answer; a `path-cost` violation on `--algorithm astar` means the heuristic overestimates, and the default Dijkstra gives the right path. `claim` says what a valid certificate proves: `optimal` (the best answer, or a correct order or partition), `feasible` (obeys the rules but may not be the best, as for greedy matching and coloring), or `witnessed` (a "no" with its evidence, such as a cycle). `unverifiable` comes with `valid` false: a "not isomorphic" answer has no short proof, so say that it is unproved.
+6. **Report the answer with what it rests on.** Name the input file, the command and the fields you used, such as `path` and `distance`, or `hasCycle` and `cycleVertices`, and the verification claim. An answer such as "no path" or "has a cycle" is a result, not an error.
+7. **Offer a view.** Suggest `graph view <file>` so that the person can see the graph and click the route or the components themselves. It opens a browser, so offer it rather than running it unasked.
 
 ## Commands
 
 ```bash
 graph inspect --input deps.dot --json
-graph run topological-sort --input deps.dot --json
-graph run shortest-path --input routes.dot --source A --target F --json
-graph run components --input deps.dot --kind strong --json
+graph import dotnet MySolution.slnx --output deps.dot
+graph run topological-sort --input deps.dot --json --verify
+graph run shortest-path --input routes.dot --source A --target F --json --verify
+graph run components --input deps.dot --kind strong --json --verify
+graph run bipartite --input people.dot --json --verify
+graph run coloring --input network.dot --json --verify
 graph run cut-vertices --input network.dot --json
 graph run bridges --input network.dot --json
 graph run pagerank --input links.dot --json
