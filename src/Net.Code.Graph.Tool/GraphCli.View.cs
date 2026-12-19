@@ -19,8 +19,8 @@ internal static partial class GraphCli
 
     internal sealed partial class CommandRuntime
     {
-        public Task<int> ViewAsync(ViewRequest request, CancellationToken cancellationToken) =>
-            ExecuteCommonAsync(async () =>
+        public Task<int> ViewAsync(Invocation invocation, ViewRequest request, CancellationToken cancellationToken) =>
+            ExecuteCommonAsync(invocation, async () =>
             {
                 var input = ResolveViewInput(request.File, request.Input);
                 var renderer = ParseRenderer(request.Renderer);

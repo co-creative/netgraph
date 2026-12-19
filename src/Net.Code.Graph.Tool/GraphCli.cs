@@ -110,12 +110,41 @@ internal static partial class GraphCli
                         new InvocationConfiguration { Output = configuration.Error, Error = configuration.Error },
                         cancellationToken)
                     .ConfigureAwait(false);
+                if (beforeSeparator.Contains("--json"))
+                {
+                    var command = CommandPath(parseResult.CommandResult);
+                    var message = string.Join(Environment.NewLine, parseResult.Errors.Select(error => error.Message));
+                    await configuration.Output.WriteLineAsync(SerializeJson(new ErrorPayload
+                    {
+                        Command = command,
+                        Error = new ErrorDetail(ErrorCodeName(CliErrorCode.UsageError), commandLineError, message, CliHints.CommandHelp(command)),
+                    })).ConfigureAwait(false);
+                }
+
                 return commandLineError;
 
             default:
                 return await parseResult.InvokeAsync(configuration, cancellationToken).ConfigureAwait(false);
         }
     }
+
+    /// <summary>The words of a command, such as <c>run shortest-path</c>; empty for the tool itself.</summary>
+    internal static string CommandPath(CommandResult result)
+    {
+        var names = new List<string>();
+        for (var current = result; current.Command is not RootCommand; current = (CommandResult)current.Parent!)
+        {
+            names.Add(current.Command.Name);
+        }
+
+        names.Reverse();
+        return string.Join(' ', names);
+    }
+
+    /// <summary>A payload as indented JSON, through the source-generated <see cref="GraphCliJsonContext"/>.</summary>
+    private static string SerializeJson<T>(T payload)
+        where T : CliPayload =>
+        JsonSerializer.Serialize(payload, (JsonTypeInfo<T>)GraphCliJsonContext.Default.GetTypeInfo(typeof(T))!);
 
     private static ShortestPathPayload ComputeShortestPath(
         DirectedAdjacencyGraph<string, AttributedEdge> graph,
@@ -387,7 +416,8 @@ internal static partial class GraphCli
             {
                 throw new CliException(
                     CliErrorCode.DependencyMissing,
-                    "Graphviz 'dot' executable was not found. Install Graphviz and ensure 'dot' is available on PATH.");
+                    "Graphviz 'dot' executable was not found. Install Graphviz and ensure 'dot' is available on PATH.",
+                    CliHints.InstallGraphviz);
             }
 
             if (result.ExitCode != 0)
@@ -468,7 +498,15 @@ internal static partial class GraphCli
             throw CliException.Usage($"Input file was not found: {fullPath}");
         }
 
-        return GraphReader.Read(File.ReadAllText(fullPath), fullPath);
+        var text = File.ReadAllText(fullPath);
+        try
+        {
+            return GraphReader.Read(text, fullPath);
+        }
+        catch (FormatException exception)
+        {
+            throw new CliException(CliErrorCode.GraphParseError, exception.Message) { Location = FindErrorLocation(exception, text) };
+        }
     }
 
     /// <summary>A map written with its keys in ordinal order, so that the JSON output is the same on every run.</summary>
@@ -524,7 +562,7 @@ internal static partial class GraphCli
         private readonly IBrowserLauncher _browser = browser;
 
         public int Inspect(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
 
@@ -560,6 +598,7 @@ internal static partial class GraphCli
             });
 
         public Task<int> RenderAsync(
+            Invocation invocation,
             string input,
             string format,
             string? output,
@@ -568,7 +607,7 @@ internal static partial class GraphCli
             string? edgeLabelKey,
             string layout,
             CancellationToken cancellationToken) =>
-            ExecuteCommonAsync(async () =>
+            ExecuteCommonAsync(invocation, async () =>
             {
                 if (!IsSupportedRenderFormat(format))
                 {
@@ -622,13 +661,14 @@ internal static partial class GraphCli
         }
 
         public int Convert(
+            Invocation invocation,
             string input,
             string to,
             string? output,
             string graphName,
             string? vertexLabelKey,
             string? edgeLabelKey) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var (format, extension) = to.ToLowerInvariant() switch
                 {
@@ -657,21 +697,30 @@ internal static partial class GraphCli
             string algorithm,
             string weightKey,
             string? heuristicKey) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var directedGraph = AsDirectedGraph(graph);
-                RequireVertex(directedGraph.ContainsVertex(source), "Source", source);
-                RequireVertex(directedGraph.ContainsVertex(target), "Target", target);
+                RequireVertex(directedGraph.ContainsVertex(source), "Source", source, input);
+                RequireVertex(directedGraph.ContainsVertex(target), "Target", target, input);
 
-                var result = ComputeShortestPath(
-                    directedGraph,
-                    graph.VertexAttributes,
-                    source,
-                    target,
-                    algorithm.ToLowerInvariant(),
-                    weightKey,
-                    heuristicKey);
+                ShortestPathPayload result;
+                try
+                {
+                    result = ComputeShortestPath(
+                        directedGraph,
+                        graph.VertexAttributes,
+                        source,
+                        target,
+                        algorithm.ToLowerInvariant(),
+                        weightKey,
+                        heuristicKey);
+                }
+                catch (ArgumentOutOfRangeException exception)
+                {
+                    // Every algorithm but Bellman-Ford rejects a negative weight; ReadWeight has already rejected the rest.
+                    throw CliException.Algorithm(exception.Message, CliHints.NegativeWeight);
+                }
 
                 if (invocation.Json)
                 {
@@ -707,7 +756,7 @@ internal static partial class GraphCli
             int k,
             string weightKey,
             CancellationToken cancellationToken) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 if (k <= 0)
                 {
@@ -715,8 +764,8 @@ internal static partial class GraphCli
                 }
 
                 var graph = LoadGraph(input);
-                RequireVertex(graph.Vertices.Contains(source, StringComparer.Ordinal), "Source", source);
-                RequireVertex(graph.Vertices.Contains(target, StringComparer.Ordinal), "Target", target);
+                RequireVertex(graph.Vertices.Contains(source, StringComparer.Ordinal), "Source", source, input);
+                RequireVertex(graph.Vertices.Contains(target, StringComparer.Ordinal), "Target", target, input);
 
                 var paths = graph.IsDirected
                     ? graph.DirectedGraph!.KShortestPaths(source, target, k, edge => ReadWeight(edge, weightKey), cancellationToken)
@@ -750,7 +799,7 @@ internal static partial class GraphCli
             });
 
         public int RunTraversal(Invocation invocation, string input, string start, string strategy, bool reverse) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var directedGraph = AsDirectedGraph(graph);
@@ -765,7 +814,7 @@ internal static partial class GraphCli
                     }
                 }
 
-                RequireVertex(directedGraph.ContainsVertex(start), "Start", start);
+                RequireVertex(directedGraph.ContainsVertex(start), "Start", start, input);
 
                 var normalizedStrategy = strategy.ToLowerInvariant();
                 IReadOnlyList<string> visitOrder = normalizedStrategy switch
@@ -799,7 +848,7 @@ internal static partial class GraphCli
             });
 
         public int RunTopologicalSort(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 if (!graph.IsDirected)
@@ -837,7 +886,7 @@ internal static partial class GraphCli
             });
 
         public int RunComponents(Invocation invocation, string input, string kind) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var directedGraph = AsDirectedGraph(graph);
@@ -884,7 +933,7 @@ internal static partial class GraphCli
             });
 
         public int RunCutVertices(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var analysis = AnalyzeUndirectedConnectivity(graph);
@@ -907,7 +956,7 @@ internal static partial class GraphCli
             });
 
         public int RunBridges(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var analysis = AnalyzeUndirectedConnectivity(graph);
@@ -934,7 +983,7 @@ internal static partial class GraphCli
             });
 
         public int RunMaximalMatching(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var matching = ComputeGreedyMaximalMatching(graph);
@@ -963,7 +1012,7 @@ internal static partial class GraphCli
             });
 
         public int RunColoring(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);
@@ -992,7 +1041,7 @@ internal static partial class GraphCli
             });
 
         public int RunResilience(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);
@@ -1019,7 +1068,7 @@ internal static partial class GraphCli
             });
 
         public int RunPageRank(Invocation invocation, string input, int maxIterations, double damping, double tolerance) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 if (maxIterations <= 0)
                 {
@@ -1073,7 +1122,7 @@ internal static partial class GraphCli
             });
 
         public int RunCentrality(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var centrality = graph.IsDirected
@@ -1104,7 +1153,7 @@ internal static partial class GraphCli
             });
 
         public int RunIsomorphism(Invocation invocation, string first, string second) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var firstGraph = LoadGraph(first);
                 var secondGraph = LoadGraph(second);
@@ -1146,7 +1195,7 @@ internal static partial class GraphCli
             double resolution,
             int? seed,
             string? weightKey) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var name = algorithm.ToLowerInvariant();
                 if (name is not ("louvain" or "leiden" or "label-propagation"))
@@ -1202,20 +1251,20 @@ internal static partial class GraphCli
         private void WriteJson<T>(Invocation invocation, T payload)
             where T : CliPayload
         {
-            var typeInfo = (JsonTypeInfo<T>)GraphCliJsonContext.Default.GetTypeInfo(typeof(T))!;
-            _console.WriteLine(JsonSerializer.Serialize((T)payload.ForCommand(invocation.Command), typeInfo));
+            _console.WriteLine(SerializeJson((T)payload.ForCommand(invocation.Command)));
         }
 
         /// <summary>Fails with an algorithm error when a vertex that an option names is not in the graph.</summary>
-        private static void RequireVertex(bool found, string role, string vertex)
+        private static void RequireVertex(bool found, string role, string vertex, string input)
         {
             if (!found)
             {
-                throw CliException.Algorithm($"{role} vertex '{vertex}' was not found.");
+                throw CliException.Algorithm($"{role} vertex '{vertex}' was not found.", CliHints.UnknownVertex(input));
             }
         }
 
-        private int ExecuteCommon(Func<int> execute)
+        /// <summary>Runs a command, and reports a failure as <see cref="Fail"/> does.</summary>
+        private int ExecuteCommon(Invocation invocation, Func<int> execute)
         {
             try
             {
@@ -1223,11 +1272,12 @@ internal static partial class GraphCli
             }
             catch (Exception exception) when (TryClassify(exception, out var code))
             {
-                return Fail(exception, code);
+                return Fail(invocation, exception, code);
             }
         }
 
-        private async Task<int> ExecuteCommonAsync(Func<Task<int>> execute)
+        /// <summary>Runs an asynchronous command, and reports a failure as <see cref="Fail"/> does.</summary>
+        private async Task<int> ExecuteCommonAsync(Invocation invocation, Func<Task<int>> execute)
         {
             try
             {
@@ -1235,14 +1285,26 @@ internal static partial class GraphCli
             }
             catch (Exception exception) when (TryClassify(exception, out var code))
             {
-                return Fail(exception, code);
+                return Fail(invocation, exception, code);
             }
         }
 
-        /// <summary>Reports a failure on standard error and returns its exit code.</summary>
-        private int Fail(Exception exception, CliErrorCode code)
+        /// <summary>
+        /// Writes the message of a failure to standard error and, with <c>--json</c>, an error payload to standard
+        /// output; returns the exit code of the failure.
+        /// </summary>
+        private int Fail(Invocation invocation, Exception exception, CliErrorCode code)
         {
             _console.WriteErrorLine(exception.Message);
+            if (invocation.Json)
+            {
+                var cli = exception as CliException;
+                WriteJson(invocation, new ErrorPayload
+                {
+                    Error = new ErrorDetail(ErrorCodeName(code), (int)code, exception.Message, cli?.Hint) { Location = cli?.Location },
+                });
+            }
+
             return (int)code;
         }
 

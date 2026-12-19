@@ -8,7 +8,7 @@ internal static partial class GraphCli
     internal sealed partial class CommandRuntime
     {
         public int RunRandomWalk(Invocation invocation, string input, string start, int steps, int? seed, string? weightKey) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 if (steps < 0)
                 {
@@ -18,7 +18,7 @@ internal static partial class GraphCli
                 var graph = LoadGraph(input);
                 if (!graph.Vertices.Contains(start, StringComparer.Ordinal))
                 {
-                    throw CliException.Algorithm($"Start vertex '{start}' was not found.");
+                    throw CliException.Algorithm($"Start vertex '{start}' was not found.", CliHints.UnknownVertex(input));
                 }
 
                 IReadOnlyList<string> walk;
@@ -49,14 +49,14 @@ internal static partial class GraphCli
             });
 
         public int RunLowestCommonAncestor(Invocation invocation, string input, string root, string first, string second) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 foreach (var (vertex, role) in new[] { (root, "Root"), (first, "First"), (second, "Second") })
                 {
                     if (!graph.Vertices.Contains(vertex, StringComparer.Ordinal))
                     {
-                        throw CliException.Algorithm($"{role} vertex '{vertex}' was not found.");
+                        throw CliException.Algorithm($"{role} vertex '{vertex}' was not found.", CliHints.UnknownVertex(input));
                     }
                 }
 

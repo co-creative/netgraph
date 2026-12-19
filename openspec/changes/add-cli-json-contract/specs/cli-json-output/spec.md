@@ -55,8 +55,14 @@ plain message SHALL still be written to stderr, and the exit code SHALL be the s
 
 #### Scenario: Unknown vertex
 - **WHEN** `graph run shortest-path --input g.dot --source A --target Z --json` runs and `Z` is not a vertex
-- **THEN** stdout holds `error.code` `"usage-error"`, `error.exitCode` 1, a message naming `Z`, and a hint that
-  `graph inspect --input g.dot` lists the vertices; the process exits with 1
+- **THEN** stdout holds `error.code` `"algorithm-error"`, `error.exitCode` 4 (the 1.0.0 exit code for a vertex the
+  graph lacks), a message naming `Z`, and a hint that `graph convert --input g.dot --to dot --json` prints the graph
+  with every vertex id; the process exits with 4
+
+#### Scenario: Command-line error
+- **WHEN** `graph run shortest-path --input g.dot --source A --json` runs without the required `--target`
+- **THEN** stdout holds `error.code` `"usage-error"` and `error.exitCode` 1, with a hint naming
+  `graph run shortest-path --help`; an unknown option gives `error.exitCode` 129, as its exit code is
 
 #### Scenario: Parse error location
 - **WHEN** a DOT file has a syntax error on line 3 and a command runs on it with `--json`

@@ -15,9 +15,9 @@
 
 ## 3. Errors
 
-- [ ] 3.1 Tests per error code, with exit code, message, hint and parse location (`CliJsonErrorTests`); implement
+- [x] 3.1 Tests per error code, with exit code, message, hint and parse location (`CliJsonErrorTests`); implement
   the JSON error payload in `ExecuteCommon` and fold the inline try/catch blocks into it
-- [ ] 3.2 Test: every hinted command exists (`CliJsonErrorTests.HintsNameRealCommands`)
+- [x] 3.2 Test: every hinted command exists (`CliJsonErrorTests.HintsNameRealCommands`)
 
 ## 4. Coverage and input
 

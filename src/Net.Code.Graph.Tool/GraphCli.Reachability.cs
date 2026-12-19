@@ -9,7 +9,7 @@ internal static partial class GraphCli
     internal sealed partial class CommandRuntime
     {
         public int RunEulerian(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var traversal = graph.IsDirected
@@ -37,7 +37,7 @@ internal static partial class GraphCli
             });
 
         public int RunCondensation(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var condensation = AsDirectedGraph(graph).Condensation();
@@ -71,7 +71,7 @@ internal static partial class GraphCli
             });
 
         public int RunTransitiveClosure(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var directed = AsDirectedGraph(graph);
@@ -101,7 +101,7 @@ internal static partial class GraphCli
             });
 
         public int RunTransitiveReduction(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 if (!graph.IsDirected)
@@ -117,7 +117,9 @@ internal static partial class GraphCli
                 }
                 catch (InvalidOperationException)
                 {
-                    throw CliException.Algorithm("The graph has a cycle; run 'graph run condensation' to see its strongly connected components.");
+                    throw CliException.Algorithm(
+                        "The graph has a cycle; run 'graph run condensation' to see its strongly connected components.",
+                        CliHints.FindCycle(input));
                 }
 
                 var kept = new HashSet<AttributedEdge>(reduction.Edges, ReferenceEqualityComparer.Instance);

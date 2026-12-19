@@ -8,7 +8,7 @@ internal static partial class GraphCli
     internal sealed partial class CommandRuntime
     {
         public int RunCliques(Invocation invocation, string input, bool maximum, CancellationToken cancellationToken) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);
@@ -42,7 +42,7 @@ internal static partial class GraphCli
             });
 
         public int RunVertexCover(Invocation invocation, string input) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var cover = AsUndirectedGraph(graph).ApproximateMinimumVertexCover();

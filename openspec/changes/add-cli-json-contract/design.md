@@ -39,6 +39,20 @@ The two private exception types, plus the library's argument and invalid-operati
 Dijkstra → `--algorithm bellman-ford`, cycle in a DAG-only algorithm → `graph run topological-sort` to find it,
 undetectable stdin → `--input-format`. Unknown failures get `hint: null` rather than a guess.
 
+### Measured exit codes win over the first draft
+A vertex the graph lacks exits with 4 in 1.0.0 (`algorithm-error`), not 1, so the scenario was corrected: exit codes
+don't change. `graph inspect` doesn't list vertices, so the hint names `graph convert --to dot --json`, which prints
+every vertex id. Failures that 1.0.0 did not catch in most commands (the library's `ArgumentException` and
+`InvalidOperationException`, which shortest-path, k-shortest-paths and traversal already mapped to 4) now map to
+`algorithm-error` everywhere instead of escaping as an unhandled exception. With `--json`, a command line that does not
+parse also writes an error payload (`usage-error`, with the exit code it already had: 1, or 129 for an unknown option).
+
+### Parse locations from the readers as they are
+The readers don't expose a location as data. The tool takes it from what they do give: the line and column of the
+`XmlException` inside a GraphML error, the `line N` an edge-list error names, and the character `position N` a DOT
+error names, converted to a line and column against the text it read. A DOT error without a position (an unclosed
+brace) has no `location`. Changing the readers to carry a location belongs to the library, not this change.
+
 ### stdin and format
 `LoadGraph` treats `-` as stdin and reads it to the end (graphs are small enough to buffer; the readers need the
 whole text). `--input-format` (named so it does not clash with `render --format`) maps to `GraphFormat` and calls `GraphReader.Read(text, format)`. The extension-then-content

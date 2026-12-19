@@ -11,14 +11,14 @@ internal static partial class GraphCli
     internal sealed partial class CommandRuntime
     {
         public int RunTour(Invocation invocation, string input, string? start, string? weightKey, CancellationToken cancellationToken) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);
                 Func<AttributedEdge, double> weight = weightKey is null ? static _ => 1d : edge => ReadNonNegativeWeight(edge, weightKey);
                 if (start is not null && !undirected.ContainsVertex(start))
                 {
-                    throw CliException.Algorithm($"Start vertex '{start}' was not found.");
+                    throw CliException.Algorithm($"Start vertex '{start}' was not found.", CliHints.UnknownVertex(input));
                 }
 
                 TourResult<string, AttributedEdge> tour;
@@ -54,7 +54,7 @@ internal static partial class GraphCli
             });
 
         public int RunBisection(Invocation invocation, string input, int? seed, string? weightKey, CancellationToken cancellationToken) =>
-            ExecuteCommon(() =>
+            ExecuteCommon(invocation, () =>
             {
                 var graph = LoadGraph(input);
                 var undirected = AsUndirectedGraph(graph);

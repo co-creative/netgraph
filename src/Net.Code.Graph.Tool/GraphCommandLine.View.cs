@@ -26,6 +26,7 @@ internal static partial class GraphCommandLine
             file, input, output, noOpen, title, weightKey, vertexLabelKey, live, renderer,
         };
         command.SetAction((parseResult, cancellationToken) => runtime.ViewAsync(
+            Invocation(parseResult),
             new GraphCli.ViewRequest(
                 parseResult.GetValue(file),
                 parseResult.GetValue(input),

@@ -65,8 +65,8 @@ internal static partial class GraphCommandLine
         var (output, graphName) = OutputOptions();
         var command = new Command(name, description) { vertices, isDirected, output, graphName };
         command.SetAction(parseResult => parseResult.GetValue(isDirected)
-            ? runtime.Generate(directed(parseResult.GetRequiredValue(vertices)), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName))
-            : runtime.Generate(undirected(parseResult.GetRequiredValue(vertices)), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName)));
+            ? runtime.Generate(Invocation(parseResult), directed(parseResult.GetRequiredValue(vertices)), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName))
+            : runtime.Generate(Invocation(parseResult), undirected(parseResult.GetRequiredValue(vertices)), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName)));
         return command;
     }
 
@@ -81,6 +81,7 @@ internal static partial class GraphCommandLine
         var (output, graphName) = OutputOptions();
         var command = new Command(name, description) { vertices, output, graphName };
         command.SetAction(parseResult => runtime.Generate(
+            Invocation(parseResult),
             generate(parseResult.GetRequiredValue(vertices)),
             parseResult.GetValue(output),
             parseResult.GetRequiredValue(graphName)));
@@ -101,6 +102,7 @@ internal static partial class GraphCommandLine
         var (output, graphName) = OutputOptions();
         var command = new Command(name, description) { first, second, output, graphName };
         command.SetAction(parseResult => runtime.Generate(
+            Invocation(parseResult),
             generate(parseResult.GetRequiredValue(first), parseResult.GetRequiredValue(second)),
             parseResult.GetValue(output),
             parseResult.GetRequiredValue(graphName)));
@@ -126,8 +128,8 @@ internal static partial class GraphCommandLine
             var p = parseResult.GetRequiredValue(probability);
             var s = parseResult.GetValue(seed);
             return parseResult.GetValue(directed)
-                ? runtime.Generate(() => GraphGenerators.RandomDirected(count, p, s), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName))
-                : runtime.Generate(() => GraphGenerators.ErdosRenyi(count, p, s), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName));
+                ? runtime.Generate(Invocation(parseResult), () => GraphGenerators.RandomDirected(count, p, s), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName))
+                : runtime.Generate(Invocation(parseResult), () => GraphGenerators.ErdosRenyi(count, p, s), parseResult.GetValue(output), parseResult.GetRequiredValue(graphName));
         });
         return command;
     }
@@ -145,6 +147,7 @@ internal static partial class GraphCommandLine
             vertices, probability, seed, output, graphName,
         };
         command.SetAction(parseResult => runtime.Generate(
+            Invocation(parseResult),
             () => GraphGenerators.RandomDag(parseResult.GetRequiredValue(vertices), parseResult.GetRequiredValue(probability), parseResult.GetValue(seed)),
             parseResult.GetValue(output),
             parseResult.GetRequiredValue(graphName)));
@@ -164,6 +167,7 @@ internal static partial class GraphCommandLine
             vertices, edgesPerVertex, seed, output, graphName,
         };
         command.SetAction(parseResult => runtime.Generate(
+            Invocation(parseResult),
             () => GraphGenerators.BarabasiAlbert(parseResult.GetRequiredValue(vertices), parseResult.GetRequiredValue(edgesPerVertex), parseResult.GetValue(seed)),
             parseResult.GetValue(output),
             parseResult.GetRequiredValue(graphName)));
@@ -184,6 +188,7 @@ internal static partial class GraphCommandLine
             vertices, neighbors, rewiring, seed, output, graphName,
         };
         command.SetAction(parseResult => runtime.Generate(
+            Invocation(parseResult),
             () => GraphGenerators.WattsStrogatz(
                 parseResult.GetRequiredValue(vertices),
                 parseResult.GetRequiredValue(neighbors),

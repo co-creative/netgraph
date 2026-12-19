@@ -50,6 +50,7 @@ internal static partial class GraphCommandLine
             input, format, output, graphName, vertexLabelKey, edgeLabelKey, layout,
         };
         command.SetAction((parseResult, cancellationToken) => runtime.RenderAsync(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(format),
             parseResult.GetValue(output),
@@ -74,6 +75,7 @@ internal static partial class GraphCommandLine
             input, to, output, graphName, vertexLabelKey, edgeLabelKey,
         };
         command.SetAction(parseResult => runtime.Convert(
+            Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(to),
             parseResult.GetValue(output),
@@ -257,15 +259,8 @@ internal static partial class GraphCommandLine
     /// <summary>The path of the parsed command, such as <c>run shortest-path</c>, and the value of its <c>--json</c> flag.</summary>
     private static GraphCli.Invocation Invocation(ParseResult parseResult)
     {
-        var names = new List<string>();
-        for (var result = parseResult.CommandResult; result.Command is not RootCommand; result = (CommandResult)result.Parent!)
-        {
-            names.Add(result.Command.Name);
-        }
-
-        names.Reverse();
         var json = parseResult.CommandResult.Command.Options.OfType<Option<bool>>().FirstOrDefault(option => option.Name == "--json");
-        return new GraphCli.Invocation(string.Join(' ', names), json is not null && parseResult.GetValue(json));
+        return new GraphCli.Invocation(GraphCli.CommandPath(parseResult.CommandResult), json is not null && parseResult.GetValue(json));
     }
 
     /// <summary>A group such as <c>run</c>, typed without a command, lists its commands and exits with 0, as in 1.0.0.</summary>

@@ -41,13 +41,13 @@ internal static partial class GraphCli
 
     internal sealed partial class CommandRuntime
     {
-        public int Generate(Func<UndirectedGraph<int, Edge<int>>> generate, string? output, string graphName) =>
-            ExecuteCommon(() => WriteGenerated(
+        public int Generate(Invocation invocation, Func<UndirectedGraph<int, Edge<int>>> generate, string? output, string graphName) =>
+            ExecuteCommon(invocation, () => WriteGenerated(
                 DotSerializer.WriteUndirected(CreateGenerated(generate), FormatVertex, new DotWriteOptions<int, Edge<int>> { GraphName = graphName }),
                 output));
 
-        public int Generate(Func<DirectedAdjacencyGraph<int, Edge<int>>> generate, string? output, string graphName) =>
-            ExecuteCommon(() => WriteGenerated(
+        public int Generate(Invocation invocation, Func<DirectedAdjacencyGraph<int, Edge<int>>> generate, string? output, string graphName) =>
+            ExecuteCommon(invocation, () => WriteGenerated(
                 DotSerializer.WriteDirected(CreateGenerated(generate), FormatVertex, new DotWriteOptions<int, Edge<int>> { GraphName = graphName }),
                 output));
 
