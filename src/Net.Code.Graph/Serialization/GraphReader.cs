@@ -2,19 +2,22 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using Net.Code.Graph.Serialization.GraphMl;
+using Net.Code.Graph.Serialization.Json;
 
 namespace Net.Code.Graph.Serialization;
 
 /// <summary>
-/// Reads GraphML, DOT and GML text into a <see cref="GraphDocument"/>, with string vertex ids and every attribute of
-/// the file. The <c>graph</c> tool and the playground read files with it.
+/// Reads GraphML, DOT, GML and JSON Graph Format text into a <see cref="GraphDocument"/>, with string vertex ids and
+/// every attribute of the file. The <c>graph</c> tool and the playground read files with it.
 /// </summary>
 /// <remarks>
 /// DOT support covers the graph language of Graphviz: <c>graph</c> and <c>digraph</c>, <c>strict</c>, node and edge
 /// statements with attribute lists, edge chains such as <c>a -&gt; b -&gt; c</c>, quoted, numeric and HTML ids,
 /// comments, and default <c>node</c>/<c>edge</c> attributes. Subgraphs contribute their vertices and edges. GML support
 /// covers <c>graph</c> with <c>node</c> (<c>id</c>, <c>label</c>) and <c>edge</c> (<c>source</c>, <c>target</c>) records
-/// and their scalar attributes.
+/// and their scalar attributes. JSON Graph Format support covers version 2 documents with a single <c>graph</c> object:
+/// node labels and metadata become vertex attributes, edge ids, labels, relations and metadata become edge attributes,
+/// and nested metadata values are kept as their JSON text.
 /// </remarks>
 public static class GraphReader
 {
@@ -23,8 +26,8 @@ public static class GraphReader
     /// </summary>
     /// <param name="text">The graph text.</param>
     /// <param name="fileName">
-    /// The file the text came from, whose extension (<c>.graphml</c>, <c>.xml</c>, <c>.dot</c>, <c>.gv</c>, <c>.gml</c>)
-    /// decides the format; <see langword="null"/> to detect it from the text alone.
+    /// The file the text came from, whose extension (<c>.graphml</c>, <c>.xml</c>, <c>.dot</c>, <c>.gv</c>, <c>.gml</c>,
+    /// <c>.json</c>) decides the format; <see langword="null"/> to detect it from the text alone.
     /// </param>
     /// <returns>The graph and its attributes.</returns>
     /// <exception cref="NotSupportedException">The format cannot be determined.</exception>
@@ -47,6 +50,7 @@ public static class GraphReader
             GraphFormat.GraphMl => LoadGraphFromGraphMl(text),
             GraphFormat.Dot => LoadGraphFromDot(text),
             GraphFormat.Gml => LoadGraphFromGml(text),
+            GraphFormat.Json => LoadGraphFromJson(text),
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown graph format."),
         };
     }
@@ -68,7 +72,11 @@ public static class GraphReader
     /// <param name="text">The graph text.</param>
     /// <param name="fileName">The file the text came from, or <see langword="null"/>.</param>
     /// <returns>The format.</returns>
-    /// <exception cref="NotSupportedException">The text is not GraphML, DOT or GML.</exception>
+    /// <exception cref="NotSupportedException">The text is not in a supported format.</exception>
+    /// <remarks>
+    /// Text that starts with <c>&lt;</c> is GraphML, and a JSON object with a top-level <c>graph</c> property is JSON
+    /// Graph Format; otherwise the text is GML or DOT by its first keyword and bracket.
+    /// </remarks>
     public static GraphFormat DetectFormat(string text, string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -91,10 +99,20 @@ public static class GraphReader
             return GraphFormat.Gml;
         }
 
+        if (extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
+        {
+            return GraphFormat.Json;
+        }
+
         var trimmed = text.TrimStart();
         if (trimmed.StartsWith('<'))
         {
             return GraphFormat.GraphMl;
+        }
+
+        if (trimmed.StartsWith('{') && JsonGraphSerializer.LooksLikeJsonGraph(trimmed))
+        {
+            return GraphFormat.Json;
         }
 
         if (LooksLikeGml(trimmed))
@@ -108,9 +126,11 @@ public static class GraphReader
         }
 
         throw new NotSupportedException(fileName is null
-            ? "Unable to determine the input format. Supported formats are GraphML, DOT, and GML."
-            : $"Unable to determine input format for '{fileName}'. Supported formats are GraphML, DOT, and GML.");
+            ? $"Unable to determine the input format. {SupportedFormats}"
+            : $"Unable to determine input format for '{fileName}'. {SupportedFormats}");
     }
+
+    private const string SupportedFormats = "Supported formats are GraphML, DOT, GML, and JSON Graph Format.";
 
     internal static IReadOnlyDictionary<string, string> CopyAttributes(IReadOnlyDictionary<string, string>? attributes)
     {
@@ -234,6 +254,17 @@ public static class GraphReader
         var parsed = GmlDocumentParser.Parse(gml);
         return CreateGraphDocument(
             GraphFormat.Gml,
+            parsed.IsDirected,
+            parsed.VertexDataById,
+            parsed.Edges,
+            parsed.GraphData);
+    }
+
+    private static GraphDocument LoadGraphFromJson(string json)
+    {
+        var parsed = JsonGraphSerializer.Read(json);
+        return CreateGraphDocument(
+            GraphFormat.Json,
             parsed.IsDirected,
             parsed.VertexDataById,
             parsed.Edges,

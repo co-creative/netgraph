@@ -1,12 +1,13 @@
 using Net.Code.Graph.Serialization.Dot;
 using Net.Code.Graph.Serialization.Gml;
 using Net.Code.Graph.Serialization.GraphMl;
+using Net.Code.Graph.Serialization.Json;
 
 namespace Net.Code.Graph.Serialization;
 
 /// <summary>
-/// Writes a <see cref="GraphDocument"/> as GraphML, DOT or GML, with every attribute it carries; together with
-/// <see cref="GraphReader"/> it converts between the formats.
+/// Writes a <see cref="GraphDocument"/> as GraphML, DOT, GML or JSON Graph Format, with every attribute it carries;
+/// together with <see cref="GraphReader"/> it converts between the formats.
 /// </summary>
 public static class GraphWriter
 {
@@ -19,7 +20,9 @@ public static class GraphWriter
     /// <remarks>
     /// GraphML declares one string key per attribute name and element kind. DOT writes every attribute in the
     /// attribute list of its vertex or edge; the graph is named by its <c>name</c> attribute, or <c>G</c>. GML writes
-    /// attributes whose names GML allows and skips the others.
+    /// attributes whose names GML allows and skips the others. JSON Graph Format writes vertex labels and edge ids,
+    /// labels and relations as their own properties and every other attribute as <c>metadata</c>; values that are JSON
+    /// numbers or booleans are written as such, all others as strings, so the output reads back to the same text.
     /// </remarks>
     public static string Write(GraphDocument document, GraphFormat format)
     {
@@ -29,6 +32,7 @@ public static class GraphWriter
             GraphFormat.GraphMl => WriteGraphMl(document),
             GraphFormat.Dot => WriteDot(document),
             GraphFormat.Gml => WriteGml(document),
+            GraphFormat.Json => JsonGraphSerializer.Write(document),
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unknown graph format."),
         };
     }

@@ -474,8 +474,10 @@ M:Property:System.Int32 VertexCount
 M:Property:System.Collections.Generic.IReadOnlyList<System.String> Vertices
 T:Net.Code.Graph.Serialization.GraphFormat
 M:Field:Net.Code.Graph.Serialization.GraphFormat Dot
+M:Field:Net.Code.Graph.Serialization.GraphFormat EdgeList
 M:Field:Net.Code.Graph.Serialization.GraphFormat Gml
 M:Field:Net.Code.Graph.Serialization.GraphFormat GraphMl
+M:Field:Net.Code.Graph.Serialization.GraphFormat Json
 M:Field:System.Int32 value__
 T:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey
 M:Constructor:Net.Code.Graph.Serialization.GraphMl.GraphMlDataKey(System.String id, Net.Code.Graph.Serialization.GraphMl.GraphMlDataKeyTarget target, System.String attributeName, System.String attributeType)

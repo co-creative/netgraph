@@ -13,4 +13,13 @@ public enum GraphFormat
 
     /// <summary>Graph Modelling Language (GML).</summary>
     Gml,
+
+    /// <summary>JSON Graph Format (JGF) version 2: a JSON document with a single <c>graph</c> object.</summary>
+    Json,
+
+    /// <summary>
+    /// An edge list: a comma- or tab-separated table (RFC 4180) with a header row that names a <c>source</c> and a
+    /// <c>target</c> column; every other column is an edge attribute.
+    /// </summary>
+    EdgeList,
 }

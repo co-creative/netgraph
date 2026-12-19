@@ -49,7 +49,7 @@ public sealed class GraphDocument
     /// <summary>Gets the attributes of the graph itself.</summary>
     public IReadOnlyDictionary<string, string> GraphAttributes { get; }
 
-    /// <summary>Gets the GraphML data keys of the file; empty for DOT and GML.</summary>
+    /// <summary>Gets the GraphML data keys of the file; empty for every other format.</summary>
     public IReadOnlyList<GraphMlDataKey> DataKeys { get; }
 
     /// <summary>Gets the number of vertices.</summary>

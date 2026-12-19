@@ -1,8 +1,8 @@
 ## 1. JSON Graph Format
 
-- [ ] 1.1 Tests: read nodes, labels, metadata, edges, direction, missing node error, nested metadata as JSON text
+- [x] 1.1 Tests: read nodes, labels, metadata, edges, direction, missing node error, nested metadata as JSON text
   (`JsonGraphSerializerTests`); implement `GraphFormat.Json` reading
-- [ ] 1.2 Tests: write and round-trip from DOT, GraphML and GML, and detection by extension and content
+- [x] 1.2 Tests: write and round-trip from DOT, GraphML and GML, and detection by extension and content
   (`JsonGraphRoundTripTests`); implement writing and detection
 
 ## 2. Edge lists
