@@ -30,5 +30,5 @@
 - [x] 4.1c Agent guide (`docs/AI_AGENTS.md`) and skill (`docs/agent-skill/SKILL.md`): `graph mcp`, Claude Code
   `.mcp.json` and VS Code `.vscode/mcp.json` examples, `MCP` in `docs/ACRONYMS.md` if missing; `AgentSkillTests` green
   (moved here from `add-agent-docs` when this change was deferred)
-- [ ] 4.2 Pack and install dry run: `graph mcp` starts from the installed tool
-- [ ] 4.3 `dotnet build` and `dotnet test` green
+- [x] 4.2 Pack and install dry run: `graph mcp` starts from the installed tool
+- [x] 4.3 `dotnet build` and `dotnet test` green
