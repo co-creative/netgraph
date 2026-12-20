@@ -2,7 +2,7 @@
 
 A coding agent can answer a graph question by calling the `graph` tool and reading its JavaScript Object Notation (JSON) output, instead of writing the algorithm. This page shows how to set that up.
 
-An agent that meets a graph question, such as the build order of a set of projects or the cheapest route between two services, tends to write a breadth-first search or a Dijkstra on the spot. That code usually works on the example and fails on the cases that matter: a cycle, a vertex that cannot be reached, two parallel edges, a negative weight. The `graph` tool and the library behind it handle those cases and are tested against them, and the tool answers in a JSON format that is versioned and documented, so the agent reads fields instead of parsing text. This page covers when to call the tool and when to write C#, the JSON contract, how an agent checks an answer with a certificate, how the tool chooses the algorithm for a question, how a person sees a result on the graph, the plain-text documentation for agents, and a skill file that teaches an agent the loop.
+An agent that meets a graph question, such as the build order of a set of projects or the cheapest route between two services, tends to write a breadth-first search or a Dijkstra on the spot. That code usually works on the example and fails on the cases that matter: a cycle, a vertex that cannot be reached, two parallel edges, a negative weight. The `graph` tool and the library behind it handle those cases and are tested against them, and the tool answers in a JSON format that is versioned and documented, so the agent reads fields instead of parsing text. This page covers when to call the tool and when to write C#, the JSON contract, how an agent checks an answer with a certificate, how the tool chooses the algorithm for a question, how a person sees a result on the graph, the Model Context Protocol (MCP) server that lets an agent call the tool without a shell, the plain-text documentation for agents, and a skill file that teaches an agent the loop.
 
 ## The tool or C#
 
@@ -138,6 +138,8 @@ echo 'digraph { A [h=0]; B [h=10]; C [h=0]; D [h=0]; A -> B [weight=1]; B -> D [
 
 The same command with the default Dijkstra algorithm returns the path A, B, D with distance 2 and `"valid": true`. [Checking results](CHECKING_RESULTS.md#on-the-command-line) shows the text output and explains every claim and the checks behind it.
 
+An agent can also check an answer that another agent, or an earlier run, produced. `graph verify --input <graph> --payload <result.json> --json` rebuilds the answer from the result's `certificate`, checks it against the graph and returns `verifiedCommand` and a fresh `verification`, without running the algorithm and without trusting the `verification` written in the result. A reviewer agent that receives `path.json` from another one runs it on the same graph and reports the verdict; a result that was edited after it was written fails. It works on results of `run` written with `--verify --json`; [The graph tool](GRAPH_CLI.md#checking-an-answer) lists the commands.
+
 ## Asking a question
 
 An agent that knows the question but not the algorithm should not have to pick one. `graph questions` lists the graph questions the tool answers, each with a key such as `shortest-path`, `order` or `matching` and a title, and `graph questions <key> --json` gives one question in full: the practical problems it answers, its inputs, whether it applies to directed or undirected graphs, the `graph run` commands that can answer it and the pages that explain it. The same catalogue is published as [questions.json](questions.json), and [Typical graph problems](PROBLEMS.md) shows the key of each practical problem's question.
@@ -231,6 +233,40 @@ graph view route-map.dot --highlight "A->B,B->D" --no-open --output marked.html
 
 Results that name parts of the graph have a view: `shortest-path`, `k-shortest-paths`, `traversal`, `topological-sort`, `components`, `cut-vertices`, `bridges`, `maximal-matching`, `coloring`, `communities`, `bipartite`, `cliques`, `vertex-cover`, `tour`, `bisection`, `eulerian`, `condensation`, `transitive-reduction`, `lowest-common-ancestor`, `random-walk`, `max-flow`, `spanning-tree` and `bipartite-matching`, and `graph solve` when it runs one of them. Results that are numbers or tables, such as `pagerank` or `all-pairs`, have none: `--view` is a usage error (exit code 1) whose message lists the commands above, and the agent drops `--view` and reports the numbers. A result that names a vertex or edge the input doesn't have is a usage error too, since it was most likely written for another file. `--output`, `--no-open` and `--live` without `--view` are usage errors as well. [Checking a result visually](VISUALIZATION.md#checking-a-result-visually) describes the page.
 
+## The MCP server
+
+An agent host that speaks the Model Context Protocol (MCP), such as Claude Code, Visual Studio Code with GitHub Copilot, or Codex, can call the tool directly instead of through a shell. `graph mcp` runs the server: the host starts it, lists its tools with their inputs, and calls them with JSON. Each tool matches a command and returns the JSON object that command prints with `--json`, so everything on this page applies unchanged: `questions`, `inspect`, `solve`, `run`, `verify`, `convert`, `generate` and `schema`, and `view` when writing is allowed. A tool takes the graph as `graph` text, which spares the agent a temporary file, or as the `path` of a file in the workspace, and an error comes back as the same `error` object with its code and hint. The server also offers the command reference, the question catalogue, the JSON schemas and [Checking results](CHECKING_RESULTS.md) as resources, and a prompt, `analyze-graph`, that sets the loop of this page.
+
+For Claude Code, register the installed tool with `claude mcp add graph -- graph mcp`, or commit a `.mcp.json` file at the root of the repository so that everyone who works on it gets the server:
+
+```json
+{
+  "mcpServers": {
+    "graph": {
+      "type": "stdio",
+      "command": "graph",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
+
+For Visual Studio Code, the same server goes into `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "graph": {
+      "type": "stdio",
+      "command": "graph",
+      "args": ["mcp", "--root", "${workspaceFolder}"]
+    }
+  }
+}
+```
+
+The server reads only below `--root`, by default the directory it starts in, and refuses a path that leads outside it, through `..` or through a link. It writes nothing unless `--allow-write` is given; then the `view` tool writes HTML pages under the root and replaces an existing file only when the call sets `force`. It never opens a browser: the agent gives the person the page's path. `--max-vertices` (100,000 by default) refuses larger graphs before any algorithm runs, and `--timeout` (30 seconds) ends a call that takes longer with a `runtime-error`. [The graph tool](GRAPH_CLI.md#mcp) lists the options.
+
 ## Documentation as plain text
 
 The documentation site publishes every page as Markdown next to its HTML page, so `https://jhgbrt.github.io/graph/GRAPH_CLI.md` is the clean text of [The graph tool](GRAPH_CLI.md). Two files follow the `llms.txt` convention for large language model (LLM) tools: [llms.txt](https://jhgbrt.github.io/graph/llms.txt) lists every page with a one-line summary and every sample graph, and [llms-full.txt](https://jhgbrt.github.io/graph/llms-full.txt) holds all pages in one file. Point an agent at `llms.txt` and it can fetch the pages it needs. The sample graphs it lists, such as [route-map.dot](graph-theory/dot/route-map.dot), are ready-made inputs for trying a command.
@@ -251,4 +287,4 @@ true, quote the fields and the reasons the answer rests on, and add
 https://jhgbrt.github.io/graph/GRAPH_CLI.md.
 ```
 
-[What's next](ROADMAP.md#working-with-coding-agents) describes the planned additions for coding agents.
+An agent host that speaks MCP can use [the server](#the-mcp-server) instead of the shell; the skill's loop is the same with the tools in place of the commands.

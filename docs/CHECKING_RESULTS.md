@@ -180,6 +180,20 @@ With `--json`, the output gains two fields. `certificate` holds the evidence the
 
 `--verify` works on `shortest-path`, `all-pairs`, `topological-sort`, `components`, `maximal-matching`, `bipartite-matching`, `coloring`, `isomorphism`, `bipartite`, `max-flow`, `spanning-tree` and `assignment`. For `--algorithm astar` and `bidirectional`, which return only a path, the certificate comes from a full Dijkstra run from the source, and the tool adds a `path-cost` violation when the reported path's cost differs from the certified distance; an A* heuristic that overestimates shows up this way. The greedy matching and coloring of the tool are `feasible`, never `optimal`; `bipartite-matching` is `optimal`, proved by its vertex cover. The certificates of the newer commands are `{flows, sourceSide}` for `max-flow`, `{forest}` for `spanning-tree`, `{matching, vertexCover}` for `bipartite-matching`, `{edges, firstEdge, negativeCycle}` for `all-pairs`, and the row and column potentials for `assignment`, whose violations name a cell as an edge reference from its row to its column. The `all-pairs` certificate is a matrix laid out like `distances`: each cell holds the position in `edges` of the first edge of a shortest path from the row vertex to the column vertex, or `null` on the diagonal and where there is no path, so each edge is written once and the certificate stays about the size of the answer. Following the first edges from a vertex, with the weights from the input file, leads to each target at its reported distance, which anyone can check without the tool. On any other `run` command, `--verify` is a usage error (exit code 1) whose hint lists these commands. A certificate that fails doesn't change the exit code: the command ran, and the verdict is in `verification`.
 
+Because the certificate is in the JSON output, a result can be checked again later, or by someone who did not run it, without the algorithm. `graph verify` reads the graph and a saved result, rebuilds the answer from its `certificate` and checks it with the same checkers, ignoring the `verification` the result carries:
+
+```bash
+graph run shortest-path --input route-map.dot --source A --target F --verify --json > path.json
+graph verify --input route-map.dot --payload path.json
+```
+
+```text
+verifiedCommand: run shortest-path
+verification: valid (optimal)
+```
+
+It checks the results of every command above except `isomorphism` and `assignment`, whose inputs are not one graph. [The graph tool](GRAPH_CLI.md#checking-an-answer) shows a result that fails it.
+
 ## Seeing a result on the graph
 
 A verdict is quickest to check on the graph itself. `graph view --overlay` draws a JSON result over its graph, with the verdict as a badge such as "verified: optimal", or with the violations listed and their vertices and edges drawn in red. `--view` on the `run` command does both steps at once:

@@ -2,10 +2,6 @@
 
 This page lists planned work. It has no dates, and the order can change; the [release notes](RELEASE_NOTES.md) list what has shipped. If something you need is missing, open an issue on [GitHub](https://github.com/jhgbrt/graph/issues).
 
-## Working with coding agents
-
-The library and the `graph` tool will be made easier to use for coding agents. A Model Context Protocol (MCP) server, `graph mcp`, will give agents direct access to the tool, including the question catalogue and `graph solve`.
-
 ## Algorithms
 
 Exact answers to hard problems, such as a Hamiltonian cycle or the smallest number of colors, need a contract that general algorithms do not: a time limit and a best answer so far. They will be added only with that contract. For other hard problems the library already offers fast heuristics, such as traveling salesman tours, Kernighan–Lin bisection and an approximate vertex cover, and a maximum clique search that can be cancelled.

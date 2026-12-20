@@ -21,9 +21,11 @@ graph view route-map.dot
 | `graph run <algorithm>` | Runs an algorithm and prints its answer. |
 | `graph questions [<key>]` | Lists the graph questions the tool answers, or shows one with its inputs and candidate commands. |
 | `graph solve <question>` | Chooses the algorithm for a question from facts about the graph, says why, runs it and checks the result. |
+| `graph verify` | Checks a saved result of `graph run --verify` against its graph, without running the algorithm again. |
 | `graph schema <command>` | Prints the JSON Schema of a command's `--json` output. |
+| `graph mcp` | Runs a Model Context Protocol (MCP) server, so that coding agents call the tool directly. |
 
-Every command except `generate`, `import`, `questions` and `schema` takes the input file with `--input`; `graph view` also accepts it as its first argument, `graph run isomorphism` takes its two files as arguments, `graph run assignment` reads a cost matrix with `--matrix` instead of a graph, and `graph import dotnet` takes the solution or project as its argument. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
+Every command except `generate`, `import`, `questions`, `schema` and `mcp` takes the input file with `--input`; `graph view` also accepts it as its first argument, `graph run isomorphism` takes its two files as arguments, `graph run assignment` reads a cost matrix with `--matrix` instead of a graph, and `graph import dotnet` takes the solution or project as its argument. `--input -` reads the graph from standard input, and `--input-format` names its format when it is not clear from the file name or the content. Every command except `mcp` prints one JSON object instead of text with `--json`, as [JSON output](#json-output) describes. Numbers in options are written with a dot, such as `--damping 0.9`, on every machine.
 
 JGF files and edge lists are read like the other formats, by their extension (`.json`, `.csv` or `.tsv`) or by their content; [Reading and writing files](FILES.md) describes both formats. A table can't say whether its edges have a direction, so an edge list is read as directed unless `--undirected` is given. `--vertices` names its vertex table, a CSV file with an `id` column that adds vertex attributes and vertices without edges. Both options are usage errors on any other format, since a GraphML, DOT, GML or JGF file states its own vertices and direction; `graph run isomorphism` takes `--undirected` but not `--vertices`. The A* search of the example below reads the heuristic `h` from the vertex table that `convert` wrote:
 
@@ -195,6 +197,20 @@ The [algorithm catalog](ALGORITHMS.md) describes every algorithm in detail.
 
 `--verify` on `shortest-path`, `all-pairs`, `topological-sort`, `components`, `maximal-matching`, `bipartite-matching`, `coloring`, `isomorphism`, `bipartite`, `max-flow`, `spanning-tree` and `assignment` checks the answer with a certificate, the evidence that proves it, and ends the text output with one line such as `verification: valid (optimal)`. With `--json`, the object gains `certificate`, the evidence with edges written as edge references, and `verification`, with `valid`, the `claim` (`optimal`, `feasible`, `witnessed` or `unverifiable`) and the `violations` found. `astar` and `bidirectional` return only a path, so their certificate comes from a full Dijkstra run from the source, and a path whose cost differs from the certified distance is a `path-cost` violation. A certificate that fails doesn't change the exit code; on the other `run` commands `--verify` is a usage error. [Checking results](CHECKING_RESULTS.md#on-the-command-line) shows the output and explains each claim.
 
+`graph verify` checks a result that was saved earlier, or that another program or agent produced, without running the algorithm again. It reads the graph with `--input` and the JSON result with `--payload`, rebuilds the answer from the result's `certificate` and checks it against the graph. It ignores the result's own `verification`, so a result whose verdict was edited still fails. Give it the `--weight-key` or `--capacity-key` that the run used, when they were not the defaults. It checks the results of `shortest-path`, `all-pairs`, `topological-sort`, `components`, `maximal-matching`, `bipartite-matching`, `coloring`, `bipartite`, `max-flow` and `spanning-tree` that were written with `--verify --json`; `isomorphism` and `assignment` take inputs other than one graph and are checked with `--verify` only. In the result below, the distance of D was changed from 4 to 3:
+
+```bash
+graph run shortest-path --input route-map.dot --source A --target F --verify --json > path.json
+graph verify --input route-map.dot --payload path.json
+```
+
+```text
+verifiedCommand: run shortest-path
+verification: invalid (optimal), 3 violations: The parent edge B -> D is not tight: d(D) = 3, but d(B) + w = 2 + 2 = 4.
+```
+
+The unchanged result prints `verification: valid (optimal)`. As with `--verify`, an invalid result does not change the exit code; with `--json` the object holds `verifiedCommand` and the `verification`. A result without a certificate, such as one written without `--verify`, the result of another command or the output of `graph solve`, is a usage error whose hint says what to check instead: for `solve`, the command in its `choice.runCommand`, run with `--verify`.
+
 ## questions and solve
 
 `graph questions` lists the graph questions the tool answers, each with a key such as `shortest-path` and a title, and `graph questions <key>` shows one question in full: the practical problems it answers, its inputs, the graphs it applies to, the `graph run` commands that can answer it and the pages that explain it. The same catalogue is published as [questions.json](questions.json), so an agent or a script can read it without the tool, and [Typical graph problems](PROBLEMS.md) shows the key of each problem's question.
@@ -248,6 +264,23 @@ The rules choose between candidates by facts alone, so the same graph always get
 | `communities` | Louvain, the method of `graph run communities` and of the graph view; `--algorithm leiden` on `graph run communities` refines each community so that it is connected. |
 
 Every other question has one command, which `graph questions <key>` names.
+
+## mcp
+
+`graph mcp` runs a Model Context Protocol (MCP) server, the interface through which agent hosts such as Claude Code and Visual Studio Code call local tools. The host starts the server and talks to it over standard input and output, until it closes standard input; the server writes protocol messages to standard output and one line about its settings to standard error. A person does not run it by hand: [Using Net.Code.Graph with coding agents](AI_AGENTS.md#the-mcp-server) shows how to register it with a host.
+
+```bash
+graph mcp --root . --max-vertices 50000 --timeout 10
+```
+
+The server offers one tool per command, and each returns the JSON object that the command prints with `--json`, errors included: `questions`, `inspect`, `solve`, `run` (with the algorithm and its options), `verify`, `convert`, `generate`, `schema` and `view`. A tool takes the graph as text, in any format the tool reads, or as the path of a file. It also offers this page, the question catalogue, the JSON schemas and [Checking results](CHECKING_RESULTS.md) as resources, and a prompt, `analyze-graph`, that walks an agent through choosing a question, solving it and checking the answer.
+
+| Option | Default | Does |
+|---|---|---|
+| `--root <dir>` | `.` | The directory the server may read graphs from. A path outside it, through `..` or through a link, is refused before anything is read. |
+| `--allow-write` | off | Offers the `view` tool, which writes HTML pages under the root and never overwrites a file unless the call asks for it. Without the option, the server writes nothing. |
+| `--max-vertices <n>` | 100000 | The most vertices a graph may have. A larger graph is refused before any algorithm runs. |
+| `--timeout <seconds>` | 30 | The most time one call may take. A longer call returns an error with the code `runtime-error` that names the limit. |
 
 ## Graphs from .NET solutions
 
@@ -372,7 +405,7 @@ The tool also exits with a non-zero code when it cannot read a file or a command
 
 ## JSON output
 
-With `--json`, every command writes exactly one JSON object to standard output and nothing else; progress messages, such as those of a live view, go to standard error. The object starts with two fields that every command writes: `schemaVersion`, the version of the output contract, which is `1`, and `command`, the command that wrote it, such as `"run shortest-path"`. The fields after them are the command's answer. `inspect` and the `run` commands keep the fields they had in 1.0.0, so a script that reads `.hasCycle` keeps working. `generate` and `convert` return the graph text with its `format`, `vertexCount`, `edgeCount` and the `outputPath` they wrote, or `null` when they wrote no file. `render` returns the `outputPath` it wrote, and `view` the `outputPath` of the page, or the `url` of a live view. With `--verify`, the `run` commands that have a checker add `certificate` and `verification` ([Checking an answer](#checking-an-answer)).
+With `--json`, every command writes exactly one JSON object to standard output and nothing else (`graph mcp`, which speaks the MCP protocol there, has no `--json`); progress messages, such as those of a live view, go to standard error. The object starts with two fields that every command writes: `schemaVersion`, the version of the output contract, which is `1`, and `command`, the command that wrote it, such as `"run shortest-path"`. The fields after them are the command's answer. `inspect` and the `run` commands keep the fields they had in 1.0.0, so a script that reads `.hasCycle` keeps working. `generate` and `convert` return the graph text with its `format`, `vertexCount`, `edgeCount` and the `outputPath` they wrote, or `null` when they wrote no file. `render` returns the `outputPath` it wrote, and `view` the `outputPath` of the page, or the `url` of a live view. With `--verify`, the `run` commands that have a checker add `certificate` and `verification` ([Checking an answer](#checking-an-answer)).
 
 ```bash
 graph run topological-sort --input dependency-dag.dot --json
