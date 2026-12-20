@@ -12,7 +12,7 @@
     <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
 
     <!-- One version for every package; see docs/RELEASE_NOTES.md. -->
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <PackageReleaseNotes>https://github.com/jhgbrt/graph/blob/master/docs/RELEASE_NOTES.md</PackageReleaseNotes>
   </PropertyGroup>
 </Project>

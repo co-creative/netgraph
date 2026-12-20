@@ -55,4 +55,4 @@ dotnet build
 dotnet test
 ```
 
-Net.Code.Graph follows semantic versioning from 1.0.0 on: breaking changes to the public API come only with a new major version. Every change in behavior is recorded in [`dev/decisions/`](dev/decisions/).
+Net.Code.Graph follows semantic versioning from 1.0.0 on: breaking changes to the public API come only with a new major version. The [release notes](docs/RELEASE_NOTES.md) list what each version changes.

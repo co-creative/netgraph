@@ -4,7 +4,9 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 # Release notes
 
-## Unreleased
+## 1.1.0
+
+1.1.0 adds to 1.0.0 without breaking code that compiles against it: every change to the public API is an addition. The `graph` tool keeps its 1.0.0 commands, options and exit codes; the command-line mistakes it now refuses are listed below.
 
 The `graph` tool now parses its command line with System.CommandLine, Microsoft's command-line library, instead of Cocona. Every command, option, default and exit code stays as it was, including 129 for help and for an unknown option. The tool gains shell completion through `dotnet-suggest` and response files, so `graph @args.rsp` runs the command line stored in `args.rsp` ([The graph tool](GRAPH_CLI.md#response-files)).
 
