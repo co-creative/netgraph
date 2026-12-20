@@ -368,6 +368,9 @@ internal sealed class GraphMcpTools
         var console = new McpConsole(standardInput);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(_options.Timeout);
+
+        // Read once: the source is disposed when the call returns at the limit, which can be before the work starts.
+        var token = limit.Token;
         int exitCode;
         try
         {
@@ -376,13 +379,13 @@ internal sealed class GraphMcpTools
                 {
                     if (BeforeRun is { } beforeRun)
                     {
-                        await beforeRun(limit.Token).ConfigureAwait(false);
+                        await beforeRun(token).ConfigureAwait(false);
                     }
 
-                    return await command(console, limit.Token).ConfigureAwait(false);
+                    return await command(console, token).ConfigureAwait(false);
                 },
                 CancellationToken.None);
-            exitCode = await work.WaitAsync(limit.Token).ConfigureAwait(false);
+            exitCode = await work.WaitAsync(token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
