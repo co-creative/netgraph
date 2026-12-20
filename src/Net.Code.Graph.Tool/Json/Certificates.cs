@@ -156,3 +156,16 @@ internal sealed record IsomorphismCertificate(ImmutableSortedDictionary<string, 
 
 /// <summary>The certificate of <c>run bipartite</c>: the two sides, or one cycle of odd length.</summary>
 internal sealed record BipartiteCertificate(IReadOnlyList<string> Left, IReadOnlyList<string> Right, IReadOnlyList<string> OddCycle);
+
+/// <summary>
+/// The payload of <c>graph verify</c>: the command whose payload was checked, and what the checker found when it
+/// rebuilt the result from the payload's certificate.
+/// </summary>
+internal sealed record VerifyPayload : CliPayload
+{
+    /// <summary>The command that wrote the checked payload, such as <c>run shortest-path</c>.</summary>
+    public required string VerifiedCommand { get; init; }
+
+    /// <summary>What the checker found; the checked payload's own <c>verification</c> is not used.</summary>
+    public required VerificationPayload Verification { get; init; }
+}

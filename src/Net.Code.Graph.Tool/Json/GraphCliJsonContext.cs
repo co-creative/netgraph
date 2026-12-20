@@ -48,5 +48,6 @@ namespace Net.Code.Graph.Tool.Json;
 [JsonSerializable(typeof(SchemaPayload))]
 [JsonSerializable(typeof(QuestionsPayload))]
 [JsonSerializable(typeof(SolvePayload))]
+[JsonSerializable(typeof(VerifyPayload))]
 [JsonSerializable(typeof(ErrorPayload))]
 internal sealed partial class GraphCliJsonContext : JsonSerializerContext;

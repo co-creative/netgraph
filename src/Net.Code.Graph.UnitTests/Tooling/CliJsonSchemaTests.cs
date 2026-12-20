@@ -61,8 +61,9 @@ public sealed class CliJsonSchemaTests
     {
         var root = Root();
 
+        // 'graph mcp' writes protocol messages, not a payload.
         Assert.Equal(
-            LeafPaths(root, prefix: null).Append("error").Order(StringComparer.Ordinal),
+            LeafPaths(root, prefix: null).Where(path => path != "mcp").Append("error").Order(StringComparer.Ordinal),
             CliSchemas.Names(root).Order(StringComparer.Ordinal));
     }
 

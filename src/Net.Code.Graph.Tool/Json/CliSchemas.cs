@@ -34,6 +34,7 @@ internal static class CliSchemas
         ["schema"] = typeof(SchemaPayload),
         ["questions"] = typeof(QuestionsPayload),
         ["solve"] = typeof(SolvePayload),
+        ["verify"] = typeof(VerifyPayload),
         [ErrorName] = typeof(ErrorPayload),
         ["run shortest-path"] = typeof(ShortestPathPayload),
         ["run k-shortest-paths"] = typeof(KShortestPathsPayload),
@@ -67,11 +68,17 @@ internal static class CliSchemas
         ["run assignment"] = typeof(AssignmentPayload),
     };
 
-    /// <summary>The names that have a schema: every command of the tree, by its words, and <see cref="ErrorName"/>, sorted.</summary>
+    /// <summary>The commands that write no result: <c>mcp</c> speaks the Model Context Protocol instead.</summary>
+    private static readonly HashSet<string> WithoutPayload = new(StringComparer.Ordinal) { "mcp" };
+
+    /// <summary>
+    /// The names that have a schema: every command of the tree that writes a result, by its words, and
+    /// <see cref="ErrorName"/>, sorted.
+    /// </summary>
     public static IReadOnlyList<string> Names(Command root)
     {
         ArgumentNullException.ThrowIfNull(root);
-        return [.. Commands(root, prefix: null).Append(ErrorName).Order(StringComparer.Ordinal)];
+        return [.. Commands(root, prefix: null).Where(name => !WithoutPayload.Contains(name)).Append(ErrorName).Order(StringComparer.Ordinal)];
     }
 
     /// <summary>The file a schema is committed and published as, such as <c>run-shortest-path.json</c>.</summary>

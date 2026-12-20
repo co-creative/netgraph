@@ -33,6 +33,8 @@ internal static partial class GraphCommandLine
             Questions(runtime),
             Solve(runtime),
             Schema(runtime),
+            Verify(runtime),
+            Mcp(runtime),
         };
         AddInputOptions(root);
         AddVerify(root.Subcommands.Single(command => command.Name == "run"));

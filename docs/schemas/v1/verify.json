@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jhgbrt.github.io/graph/schemas/v1/verify.json",
+  "title": "graph verify payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "verifiedCommand": {
+      "type": "string"
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "claim": {
+          "type": "string",
+          "enum": [
+            "optimal",
+            "feasible",
+            "witnessed",
+            "unverifiable"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "no-certificate",
+                  "missing-edge",
+                  "source-distance",
+                  "missing-parent",
+                  "detached-parent",
+                  "parent-not-tight",
+                  "edge-constraint",
+                  "negative-weight",
+                  "frontier",
+                  "not-a-cycle",
+                  "cycle-property",
+                  "partition",
+                  "backward-edge",
+                  "not-connected",
+                  "not-maximal",
+                  "capacity",
+                  "conservation",
+                  "cut-not-saturated",
+                  "value",
+                  "not-a-forest",
+                  "cycle-rule",
+                  "shared-vertex",
+                  "cover",
+                  "coloring",
+                  "mapping",
+                  "potential",
+                  "same-side",
+                  "overflow",
+                  "path-cost"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "vertices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "index": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "target",
+                    "index"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "message",
+              "vertices",
+              "edges"
+            ]
+          }
+        }
+      },
+      "required": [
+        "valid",
+        "claim",
+        "violations"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "verifiedCommand",
+    "verification"
+  ]
+}

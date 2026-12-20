@@ -20,7 +20,8 @@ public sealed class CliJsonCoverageTests
     {
         var root = GraphCommandLine.Create(new RecordingConsole(), new FakeProcessRunner(), new RecordingBrowser());
 
-        Assert.All(Leaves(root), command => Assert.Contains(command.Options, option => option.Name == "--json"));
+        // 'graph mcp' speaks the Model Context Protocol on standard output instead.
+        Assert.All(Leaves(root).Where(command => command.Name != "mcp"), command => Assert.Contains(command.Options, option => option.Name == "--json"));
     }
 
     [Fact]

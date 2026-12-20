@@ -19,6 +19,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Net.Code.Graph.UnitTests" />
     <InternalsVisibleTo Include="Net.Code.Graph.Benchmarks" />
+    <!-- The tool package ships this same build; its MCP 'verify' rebuilds results from payload certificates. -->
+    <InternalsVisibleTo Include="Net.Code.Graph.Tool" />
   </ItemGroup>
 
   <ItemGroup>

@@ -34,7 +34,10 @@ the whole engine.
     stops algorithms that accept a `CancellationToken`.
 - **Docs:** the agent guide (in `add-agent-docs`) shows how to register the server in Claude Code and VS Code.
 
-**Public library API:** unchanged; only the tool gets the MCP dependency. **CLI:** one new command (`mcp`).
+- **`graph verify`:** the CLI command behind the `verify` tool, which checks a saved result payload against its graph.
+
+**Public library API:** unchanged; only the tool gets the MCP dependency. The library grants `InternalsVisibleTo`
+to the tool so that `verify` can rebuild results from payloads. **CLI:** two new commands (`mcp`, `verify`).
 **Non-breaking.**
 
 **QuikGraph divergence:** none.
@@ -57,12 +60,12 @@ the whole engine.
 
 ## Impact
 
-- `src/Net.Code.Graph.Tool`: `Mcp/` (server setup and tool handlers that call the same command implementations as
-  the CLI and return the same payload records), and the `mcp` command.
+- `src/Net.Code.Graph.Tool`: `Mcp/` (server setup and tool handlers that run the CLI's commands in-process and
+  return their JSON payloads), and the `mcp` and `verify` commands.
 - **Dependency:** `ModelContextProtocol.Core` 2.5.0 (Apache-2.0, `net11.0`, depending only on two MIT
   `Microsoft.Extensions` abstractions), in the tool only, pinned. No Generic Host.
 - Repository: `.mcp.json` at the root runs the server from source for agents working on this repository.
-- Docs: `GRAPH_CLI.md` (`mcp`), the agent guide, release notes.
+- Docs: `GRAPH_CLI.md` (`mcp`, `verify`), `CHECKING_RESULTS.md`, the agent guide and skill, release notes.
 - Package size: the SDK and its dependencies are added to the tool package only.
 
 ## Order

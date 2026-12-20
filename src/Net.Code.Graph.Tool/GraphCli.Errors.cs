@@ -46,6 +46,10 @@ internal static partial class GraphCli
         public static CliException Algorithm(string message, string? hint = null) => new(CliErrorCode.AlgorithmError, message, hint);
     }
 
+    /// <summary>The error payload a command writes with <c>--json</c>, for a failure found before the command runs.</summary>
+    internal static string ErrorJson(string command, CliErrorCode code, string message, string? hint) =>
+        SerializeJson(new ErrorPayload { Command = command, Error = new ErrorDetail(ErrorCodeName(code), (int)code, message, hint) });
+
     /// <summary>The name of an error code in the JSON error payload, such as <c>usage-error</c>.</summary>
     internal static string ErrorCodeName(CliErrorCode code) => code switch
     {

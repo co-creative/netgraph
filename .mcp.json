@@ -1,5 +1,18 @@
 {
   "mcpServers": {
+    "graph": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "src/Net.Code.Graph.Tool",
+        "--",
+        "mcp",
+        "--root",
+        "."
+      ]
+    },
     "roslynk": {
       "type": "stdio",
       "command": "dnx",

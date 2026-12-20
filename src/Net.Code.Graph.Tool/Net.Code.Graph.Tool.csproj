@@ -27,12 +27,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" />
     <PackageReference Include="System.CommandLine" Version="3.0.0" />
   </ItemGroup>
 
   <!-- The question catalogue. Catalog/*.cs is also compiled into the playground (linked), so it uses only Net.Code.Graph. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\docs\questions.json" LogicalName="questions.json" Link="Catalog\questions.json" />
+    <!-- Pages the MCP server ('graph mcp') serves as resources. -->
+    <EmbeddedResource Include="..\..\docs\GRAPH_CLI.md" LogicalName="docs/GRAPH_CLI.md" Link="Mcp\GRAPH_CLI.md" />
+    <EmbeddedResource Include="..\..\docs\CHECKING_RESULTS.md" LogicalName="docs/CHECKING_RESULTS.md" Link="Mcp\CHECKING_RESULTS.md" />
     <!-- The documentation's samples, so that 'graph solve' can link the playground when the input is one of them. -->
     <EmbeddedResource Include="..\..\docs\graph-theory\dot\*.dot" LogicalName="samples/%(Filename)%(Extension)" Link="Samples\%(Filename)%(Extension)" />
   </ItemGroup>
