@@ -5,3 +5,6 @@
 /.claude/skills/roslynk/references/tools.md linguist-generated
 # END apm generated files: /
 docs/install.sh text eol=lf
+
+# Shell scripts run in bash, also from Git Bash on Windows: LF in every checkout.
+*.sh text eol=lf

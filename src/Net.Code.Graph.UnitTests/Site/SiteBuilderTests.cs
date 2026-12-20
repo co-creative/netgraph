@@ -139,7 +139,80 @@ public sealed class SiteBuilderTests : IDisposable
         Assert.Contains(Build().Errors, error => error.Contains("stray.md", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void The_playground_gets_the_site_header_with_its_tab_current()
+    {
+        WriteSite(("index.md", "# Home\n"), ("learn/one.md", "# One\n"));
+        WritePlayground("<body>\n<!-- site:header --><p>fallback</p><!-- /site:header -->\n<div id=\"app\"></div>\n</body>");
+
+        var result = BuildWithPlayground();
+        var playground = File.ReadAllText(Path.Combine(_root, "out", "playground", "index.html"));
+
+        Assert.Empty(result.Errors);
+        Assert.DoesNotContain("fallback", playground, StringComparison.Ordinal);
+        Assert.Contains("<header class=\"site-header\">", playground, StringComparison.Ordinal);
+        Assert.Contains("<a href=\"../\">Main</a><a href=\"./\" aria-current=\"true\">Playground</a>", playground, StringComparison.Ordinal);
+        Assert.Contains("<dialog class=\"search\"", playground, StringComparison.Ordinal);
+        Assert.Contains("<!-- site:header -->", playground, StringComparison.Ordinal);
+
+        // A second build replaces the header instead of adding another.
+        Assert.Empty(BuildWithPlayground().Errors);
+        playground = File.ReadAllText(Path.Combine(_root, "out", "playground", "index.html"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(playground, "<header "));
+    }
+
+    [Fact]
+    public void A_playground_without_the_header_block_fails_the_build()
+    {
+        WriteSite(("index.md", "# Home\n"), ("learn/one.md", "# One\n"));
+        WritePlayground("<body><div id=\"app\"></div></body>");
+
+        Assert.Contains(BuildWithPlayground().Errors, error => error.StartsWith("playground/index.html: has no", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_version_is_shown_next_to_the_title_and_put_in_place_of_the_placeholder()
+    {
+        WriteSite(("index.md", "# Home\n\n```xml\n<PackageReference Include=\"Net.Code.Graph\" Version=\"{{version}}\" />\n```\n"), ("learn/one.md", "# One\n"), ("RELEASE_NOTES.md", "# Release notes\n"));
+        var siteJson = Path.Combine(_root, "docs", "site.json");
+        File.WriteAllText(siteJson, File.ReadAllText(siteJson).Replace("\"learn/one.md\" ]", "\"learn/one.md\", \"RELEASE_NOTES.md\" ]", StringComparison.Ordinal));
+        WritePlayground("<body>\n<!-- site:header --><!-- /site:header -->\n</body>");
+
+        var result = SiteBuilder.Build(Path.Combine(_root, "docs"), Path.Combine(_root, "out"), ["playground"], "1.2.3");
+        var index = File.ReadAllText(Path.Combine(_root, "out", "index.html"));
+        var playground = File.ReadAllText(Path.Combine(_root, "out", "playground", "index.html"));
+
+        Assert.Empty(result.Errors);
+        Assert.Contains("Version=&quot;1.2.3&quot;", index, StringComparison.Ordinal);
+        Assert.DoesNotContain("{{version}}", index, StringComparison.Ordinal);
+        Assert.Contains("<a class=\"version\" href=\"RELEASE_NOTES.html\"", index, StringComparison.Ordinal);
+        Assert.Contains("<a class=\"version\" href=\"../RELEASE_NOTES.html\"", playground, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_page_with_the_version_placeholder_fails_a_build_without_a_version()
+    {
+        WriteSite(("index.md", "# Home\n\nVersion {{version}}.\n"));
+
+        Assert.Contains(Build().Errors, error => error.StartsWith("index.md: uses {{version}}", StringComparison.Ordinal));
+    }
+
     private SiteBuildResult Build() => SiteBuilder.Build(Path.Combine(_root, "docs"), Path.Combine(_root, "out"));
+
+    private SiteBuildResult BuildWithPlayground() => SiteBuilder.Build(Path.Combine(_root, "docs"), Path.Combine(_root, "out"), ["playground"]);
+
+    /// <summary>Puts a published playground in the output, with header tabs for the section and the playground in <c>site.json</c>.</summary>
+    private void WritePlayground(string html)
+    {
+        var playground = Path.Combine(_root, "out", "playground");
+        Directory.CreateDirectory(playground);
+        File.WriteAllText(Path.Combine(playground, "index.html"), html);
+        var config = Path.Combine(_root, "docs", "site.json");
+        File.WriteAllText(config, File.ReadAllText(config).Replace(
+            "\"sections\":",
+            "\"tabs\": [ { \"title\": \"Main\", \"section\": \"main\" }, { \"title\": \"Playground\", \"url\": \"playground/\" } ],\n  \"sections\":",
+            StringComparison.Ordinal));
+    }
 
     private void WriteSite(params (string Path, string Text)[] pages)
     {

@@ -8,6 +8,10 @@ context: |
   with a Blazor WebAssembly playground (src/Net.Code.Graph.Playground). Tests: xUnit in src/Net.Code.Graph.UnitTests,
   benchmarks in src/Net.Code.Graph.Benchmarks. QuikGraph is a behavioural reference and test oracle, not a template.
   Rules: see AGENTS.md. Earlier decisions are in dev/decisions/ (history, read only; new decisions are OpenSpec changes).
+  Delivery: no branches or pull requests; commits go straight to master, and every push deploys the site and playground.
+  A release is an explicit step (tools/release.sh <version>, RELEASING.md): it dates the '## Unreleased' section of
+  docs/RELEASE_NOTES.md, tags v<version>, and release.yml publishes to nuget.org. Changes users notice go under
+  '## Unreleased'; docs write {{version}} instead of a version number.
 
 rules:
   proposal:

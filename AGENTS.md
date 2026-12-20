@@ -75,7 +75,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - For bug fixes, reproduce first with a failing test before fixing when technically feasible.
 - Pragmatic exception: for trivial scaffolding/wiring (for example namespace moves, project file wiring, mechanical renames), test-after is acceptable if tests are added in the same change set.
 - Run targeted tests during development and run the relevant full test project before considering a slice done.
-- If a behavior cannot be tested immediately, document why in the PR/commit notes and add a clear follow-up test task.
+- If a behavior cannot be tested immediately, document why in the commit message and add a clear follow-up test task.
 
 ## Suggested Execution Plan
 1. Write `dev/ARCHITECTURE.md` (modules, namespaces, package boundaries).
@@ -129,10 +129,21 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Public API breaks were acceptable while the package was `0.x-alpha`; from 1.0.0 on they need a major version (see the 1.0.0 section below). Record every behavioural divergence in the OpenSpec change that introduces it.
 - No speed claim in README or package metadata without a BenchmarkDotNet result in `docs/` that backs it.
 - Replaced algorithm implementations stay available as test oracles (randomized differential tests) until the new core has proven parity.
-- Never push or publish packages to nuget.org without explicit user approval.
+- Never release (`tools/release.sh`, a `v*` tag) or publish packages to nuget.org without explicit user approval.
 - Code quality bar: clean, canonical .NET library C# (framework design guidelines naming, `Try*` patterns, argument validation with `ArgumentNullException.ThrowIfNull`/`ArgumentOutOfRangeException.Throw*`, no dead code, XML docs on every public member).
 - Algorithm extension methods live in the root `Net.Code.Graph` namespace so `using Net.Code.Graph;` is enough for the common path; result types stay in their `Algorithms.*` namespaces.
 - Build a super user-friendly graph visualization experience with a strong "wow" factor (interactive, animated, algorithm overlays), reachable from the `graph` tool with one command. Track it as phase `P20`.
+
+## Delivery
+- No branches and no pull requests: commit on `master` and push to `master`. Run the tests before every push; a red
+  CI run is yours to fix first, with a new commit (never rewrite pushed history).
+- Every push to `master` runs CI (`ci.yml`) and deploys the documentation site and the playground (`pages.yml`).
+- A release is a separate, explicit step, only when the user asks for it: `bash tools/release.sh <version>`
+  (`RELEASING.md`). It sets the version, dates the release notes, tags `v<version>` and pushes; `release.yml` then
+  publishes to nuget.org and deploys the site again with the new version.
+- Between releases, record every change users notice under `## Unreleased` at the top of `docs/RELEASE_NOTES.md`, in
+  the commit that makes it. Never write the package version by hand in `docs/`: write `{{version}}`, which the site
+  build replaces with the latest version on nuget.org.
 
 ## User Workflow Overrides (2026-12-13, website)
 - Publish documentation as a GitHub Pages site built from `docs/` by the .NET site builder `src/Net.Code.Graph.Site` (not Jekyll, not the GitHub wiki), deployed by `.github/workflows/pages.yml` (Pages source: GitHub Actions). Navigation lives in `docs/site.json`; every page must be listed there or marked unlisted, and the build fails on any broken link or anchor.
@@ -154,7 +165,7 @@ Treat QuikGraph as a behavioral reference and test oracle, not as a code templat
 - Every new feature, behaviour change or material decision starts as a change in `openspec/changes/<kebab-name>/` (`proposal.md`, `design.md` when there is a real trade-off, delta specs under `specs/`, `tasks.md`). Trivial fixes, mechanical refactors and doc typos don't need one.
 - Decisions that used to be ADRs go in the change's `design.md`. `dev/decisions/` and the planning files in `dev/` (`IMPLEMENTATION_CHECKLIST.json`, `POST_MVP_PLAN.md`, `IMPLEMENTATION_PLAN.md`, `GRAPH_TOOL_PLAN.md`, `PERFORMANCE_BRIEF.md`, `PARITY_MATRIX.md`, `P13_ALGORITHM_PRIORITIZATION.md`) are frozen history: read them, link to them, don't add to them. Where an earlier rule in this file says to record something there, record it in the OpenSpec change instead. `dev/RELEASE_CHECKLIST.md` and `dev/ARCHITECTURE.md` stay maintained.
 - `openspec/specs/` holds the current behaviour as requirements with scenarios. It starts empty: specs grow from archived changes, and are not backfilled for the 1.0 surface unless a change touches it.
-- Tick tasks in `tasks.md` as they are done and commit with them. When a change is implemented, archive it (`openspec archive <name>`, which merges its delta specs into `openspec/specs/`) in the same pull request; run `openspec validate --all` before committing OpenSpec files.
+- Tick tasks in `tasks.md` as they are done and commit with them. When a change is implemented, archive it (`openspec archive <name>`, which merges its delta specs into `openspec/specs/`) in the commit that finishes it; run `openspec validate --all` before committing OpenSpec files.
 - `docs/ROADMAP.md` stays the plain-language, user-facing roadmap; keep it in step with open changes, without change names.
 - Regenerate the tool files (`.claude/`, `.github/prompts/`, `.github/skills/`, `.codex/`, `.opencode/`) with `openspec update`, never by hand. How other repositories adopt the same setup: `dev/OPENSPEC_ADOPTION.md`.
 

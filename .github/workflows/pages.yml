@@ -1,18 +1,15 @@
 name: Pages
 
-# Builds the documentation site from docs/ with src/Net.Code.Graph.Site, adds the Blazor WebAssembly playground under
-# /playground/, and deploys both to GitHub Pages. The site build fails on any broken link, missing page or live graph
-# that does not render. Requires Settings > Pages > Source: GitHub Actions.
+# Builds the documentation site and deploys it to GitHub Pages: tools/build-site.sh publishes the playground into
+# _site/playground, then builds the pages from docs/ with src/Net.Code.Graph.Site, which gives the playground the
+# site's header and fails on any broken link or missing page. Requires Settings > Pages > Source: GitHub Actions.
 on:
   push:
-    branches:
-      - master
+    branches: [master]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -21,45 +18,27 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Configure Pages
-        id: pages
-        uses: actions/configure-pages@v5
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 11.0.x
-
-      - name: Publish playground
-        run: dotnet publish src/Net.Code.Graph.Playground/Net.Code.Graph.Playground.csproj --configuration Release --output playground
-
-      - name: Add playground to site
-        run: |
-          mkdir -p _site
-          cp -r playground/wwwroot _site/playground
-          sed -i 's|<base href="/" />|<base href="${{ steps.pages.outputs.base_path }}/playground/" />|' _site/playground/index.html
-          grep -q '<base href="${{ steps.pages.outputs.base_path }}/playground/" />' _site/playground/index.html
-
-      # Runs after the playground is in place: the build keeps the playground folder and checks links into it.
-      - name: Build documentation
-        run: dotnet run --project src/Net.Code.Graph.Site --configuration Release -- docs _site --keep playground
-
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+          global-json-file: global.json
+      - name: Build the site
+        run: bash tools/build-site.sh _site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

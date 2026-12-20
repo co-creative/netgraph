@@ -4,7 +4,7 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 # Release notes
 
-## 1.1.0
+## Unreleased
 
 1.1.0 adds to 1.0.0 without breaking code that compiles against it: every change to the public API is an addition. The `graph` tool keeps its 1.0.0 commands, options and exit codes; the command-line mistakes it now refuses are listed below.
 

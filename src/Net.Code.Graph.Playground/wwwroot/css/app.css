@@ -1,5 +1,6 @@
-/* The playground in the jhgbrt design system: the tokens and header of the documentation site (Theme/site.css).
-   Light and dark follow the reader's setting, or the choice made with the toggle on the documentation site.
+/* The playground in the jhgbrt design system. The header, its menu and the theme toggle come from the documentation
+   site (../assets/site.css and site.js); the tokens below match its Theme/site.css.
+   Light and dark follow the reader's setting, or the choice made with the theme toggle in the header.
    The editor and code samples are code panels, dark in both themes. The graph view in the frame keeps its own palette. */
 :root, [data-theme="light"] {
     color-scheme: light;
@@ -56,36 +57,19 @@
 * { box-sizing: border-box; }
 
 html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; }
 body {
     background: var(--bg); color: var(--text);
     font: 17px/1.65 "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
 }
 
-#app { height: 100%; display: flex; flex-direction: column; }
+#app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
 a:hover { color: var(--accent-strong); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 a:focus-visible { border-radius: 4px; }
-
-/* ---------- Header, kept in step with Theme/site.css ---------- */
-.site-header {
-    display: flex; align-items: center; gap: 1.5rem; flex: none;
-    height: var(--header); padding: 0 1.25rem;
-    background: var(--panel); border-bottom: 1px solid var(--line);
-}
-.brand-group { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.06rem; letter-spacing: -.02em; white-space: nowrap; }
-.home-link, .brand { display: flex; align-items: center; gap: .6rem; min-height: 2.5rem; color: var(--heading); text-decoration: none; }
-.home-link:hover, .brand:hover { color: var(--accent); }
-.mark { width: 1.75rem; height: 1.75rem; flex: none; }
-.brand-group .slash { color: var(--muted); font-weight: 400; }
-.site-nav { flex: 1; display: flex; align-items: center; gap: .2rem; overflow-x: auto; scrollbar-width: none; }
-.site-nav a { display: flex; align-items: center; min-height: 2.5rem; color: var(--text); text-decoration: none; padding: .5rem .75rem; border-radius: 8px; white-space: nowrap; font-size: .9rem; font-weight: 500; }
-.site-nav a:hover { color: var(--heading); background: var(--raised); }
-.site-nav a[aria-current="page"] { color: var(--accent-strong); background: var(--accent-soft); font-weight: 700; }
-.site-nav .external { margin-left: auto; color: var(--muted); border: 1px solid var(--line); }
-.site-nav .external:hover { border-color: var(--line-strong); background: none; }
 
 /* ---------- Playground ---------- */
 .playground { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(340px, 440px) 1fr; }
@@ -104,14 +88,14 @@ a:focus-visible { border-radius: 4px; }
     color: var(--muted); margin: 0; min-width: 3.2rem;
 }
 
-select, button {
+.playground select, .playground button {
     font: inherit; font-size: .9rem; color: var(--text); background: var(--panel);
     border: 1px solid var(--line-strong); border-radius: 8px; padding: .45rem .7rem; min-height: 2.5rem;
 }
-select { flex: 1; min-width: 0; }
+.playground select { flex: 1; min-width: 0; }
 option:disabled { color: var(--muted); }
-button { cursor: pointer; font-weight: 700; color: var(--heading); }
-button:hover, select:hover { border-color: var(--accent); }
+.playground button { cursor: pointer; font-weight: 700; color: var(--heading); }
+.playground button:hover, .playground select:hover { border-color: var(--accent); }
 
 textarea {
     font: .84rem/1.6 var(--mono); font-variant-ligatures: none; tab-size: 2;
@@ -143,19 +127,19 @@ textarea::selection { background: #3a3670; }
 .verdict.invalid a::before { content: "\2717  "; }
 
 /* C# and command line samples: one code panel with tabs. */
-.tabs {
+.sample-tabs {
     display: flex; align-items: center; gap: .15rem; padding: 0 .5rem;
     background: var(--code-bg); border-bottom: 1px solid var(--code-line); border-radius: 14px 14px 0 0;
 }
-.tabs button {
+.sample-tabs button {
     font: 400 .8rem var(--mono); font-variant-ligatures: none; min-height: 0;
     color: var(--code-dim); background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
     padding: .6rem .8rem .55rem;
 }
-.tabs button:hover { color: var(--code-text); }
-.tabs button[aria-selected="true"] { color: var(--code-text); border-bottom-color: var(--tok-k); }
-.tabs .copy { margin-left: auto; padding: .45rem .65rem; border: 0; border-radius: 6px; color: var(--code-text); background: var(--code-raised); }
-.tabs .copy:hover { color: #ffffff; background: #3a3670; }
+.sample-tabs button:hover { color: var(--code-text); }
+.sample-tabs button[aria-selected="true"] { color: var(--code-text); border-bottom-color: var(--tok-k); }
+.sample-tabs .sample-copy { margin-left: auto; padding: .45rem .65rem; border: 0; border-radius: 6px; color: var(--code-text); background: var(--code-raised); }
+.sample-tabs .sample-copy:hover { color: #ffffff; background: #3a3670; }
 pre.code {
     margin: 0; padding: .9rem 1rem; overflow-x: auto;
     font: .78rem/1.6 var(--mono); font-variant-ligatures: none;
