@@ -93,7 +93,7 @@ public sealed class McpCliParityTests : IDisposable
 
         await Assert.That(payload["outputPath"]).IsNull();
         await Assert.That(payload["text"]!.GetValue<string>()).Contains("graph [");
-        await Assert.That(Directory.GetFiles(_root.Path).Select(Path.GetFileName)).IsEquivalentTo(["route.dot"], CollectionOrdering.Matching);
+        await Assert.That(Directory.GetFiles(_root.Path).Select(path => Path.GetFileName(path))).IsEquivalentTo(["route.dot"], CollectionOrdering.Matching);
     }
 
     [Test]

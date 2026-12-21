@@ -48,7 +48,7 @@ public sealed class CliViewOverlayTests
         var view = await Run(["view", input, "--overlay", path, "--overlay", other, "--overlay", tree, "--no-open", "--output", output]);
 
         await Assert.That(view.ExitCode).IsEqualTo(0);
-        await Assert.That(Overlays(output).Select(o => o.GetProperty("name").GetString())).IsEquivalentTo(["shortest-path", "shortest-path-2", "spanning-tree"], CollectionOrdering.Matching);
+        await Assert.That(Overlays(output).Select(o => o.GetProperty("name").GetString()!)).IsEquivalentTo(["shortest-path", "shortest-path-2", "spanning-tree"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -89,7 +89,7 @@ public sealed class CliViewOverlayTests
 
         await Assert.That(view.ExitCode).IsEqualTo(0);
         var overlays = Overlays(output);
-        await Assert.That(overlays.Select(o => o.GetProperty("name").GetString())).IsEquivalentTo(["highlight", "highlight-2"], CollectionOrdering.Matching);
+        await Assert.That(overlays.Select(o => o.GetProperty("name").GetString()!)).IsEquivalentTo(["highlight", "highlight-2"], CollectionOrdering.Matching);
         await Assert.That(overlays[0].GetProperty("edges").EnumerateArray().Select(e => e.GetInt32())).IsEquivalentTo([0, 3], CollectionOrdering.Matching);
         await Assert.That(overlays[0].GetProperty("vertices").GetArrayLength()).IsEqualTo(3);
         await Assert.That(overlays[1].GetProperty("vertices").GetArrayLength()).IsEqualTo(1);

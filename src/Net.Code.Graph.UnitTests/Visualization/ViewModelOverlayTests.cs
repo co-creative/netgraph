@@ -103,7 +103,7 @@ public sealed class ViewModelOverlayTests
         await Assert.That(overlay.GetProperty("kind").GetString()).IsEqualTo("partition");
         await SequenceAssert.AreEqual<int>([[0], [1, 2]], overlay.GetProperty("groups").EnumerateArray().Select(Ints));
         await Assert.That(Ints(overlay.GetProperty("labelVertices"))).IsEquivalentTo([2], CollectionOrdering.Matching);
-        await Assert.That(overlay.GetProperty("labelTexts").EnumerateArray().Select(text => text.GetString())).IsEquivalentTo(["far"], CollectionOrdering.Matching);
+        await Assert.That(overlay.GetProperty("labelTexts").EnumerateArray().Select(text => text.GetString()!)).IsEquivalentTo(["far"], CollectionOrdering.Matching);
         var verification = overlay.GetProperty("verification");
         await Assert.That(verification.GetProperty("valid").GetBoolean()).IsFalse();
         await Assert.That(verification.GetProperty("claim").GetString()).IsEqualTo("optimal");

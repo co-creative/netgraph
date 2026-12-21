@@ -37,7 +37,7 @@ public sealed class CliJsonSchemaTests
             }
         }
 
-        await Assert.That(Directory.GetFiles(SchemaFolder, "*.json").Select(Path.GetFileName).Order(StringComparer.Ordinal)).IsEquivalentTo(generated.Keys.Order(StringComparer.Ordinal), CollectionOrdering.Matching);
+        await Assert.That(Directory.GetFiles(SchemaFolder, "*.json").Select(path => Path.GetFileName(path)).Order(StringComparer.Ordinal)).IsEquivalentTo(generated.Keys.Order(StringComparer.Ordinal), CollectionOrdering.Matching);
         foreach (var pair in generated)
         {
             await Assert.That(File.ReadAllText(Path.Combine(SchemaFolder, pair.Key)).ReplaceLineEndings("\n")).IsEqualTo(pair.Value);

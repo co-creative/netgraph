@@ -21,8 +21,8 @@ public sealed class CliAssignmentCommandTests
         await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(payload.GetProperty("command").GetString()).IsEqualTo("run assignment");
         await Assert.That(payload.GetProperty("maximize").GetBoolean()).IsFalse();
-        await Assert.That(payload.GetProperty("rows").EnumerateArray().Select(row => row.GetString())).IsEquivalentTo(["ann", "ben", "cleo"], CollectionOrdering.Matching);
-        await Assert.That(payload.GetProperty("columns").EnumerateArray().Select(column => column.GetString())).IsEquivalentTo(["paint", "plumb", "wire", "tile"], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("rows").EnumerateArray().Select(row => row.GetString()!)).IsEquivalentTo(["ann", "ben", "cleo"], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("columns").EnumerateArray().Select(column => column.GetString()!)).IsEquivalentTo(["paint", "plumb", "wire", "tile"], CollectionOrdering.Matching);
         await Assert.That(payload.GetProperty("pairs").EnumerateArray().Select(pair => $"{pair.GetProperty("row").GetString()}:{pair.GetProperty("column").GetString()}:{pair.GetProperty("cost").GetDouble()}")).IsEquivalentTo(["ann:paint:4", "ben:plumb:3", "cleo:wire:2"], CollectionOrdering.Matching);
         await Assert.That(payload.GetProperty("totalCost").GetDouble()).IsEqualTo(9d);
         await Assert.That(payload.TryGetProperty("verification", out _)).IsFalse();
@@ -66,8 +66,8 @@ public sealed class CliAssignmentCommandTests
         var (exitCode, payload) = await CliVerifyTests.RunJsonAsync("run assignment --matrix m.csv", ("m.csv", Matrix));
 
         await Assert.That(exitCode).IsEqualTo(0);
-        await Assert.That(payload.GetProperty("columns").EnumerateArray().Select(column => column.GetString())).IsEquivalentTo(["tile, floor", "say \"hi\""], CollectionOrdering.Matching);
-        await Assert.That(payload.GetProperty("rows").EnumerateArray().Select(row => row.GetString())).IsEquivalentTo(["ann\nlee", "ben"], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("columns").EnumerateArray().Select(column => column.GetString()!)).IsEquivalentTo(["tile, floor", "say \"hi\""], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("rows").EnumerateArray().Select(row => row.GetString()!)).IsEquivalentTo(["ann\nlee", "ben"], CollectionOrdering.Matching);
         await Assert.That(payload.GetProperty("totalCost").GetDouble()).IsEqualTo(1.5d);
     }
 

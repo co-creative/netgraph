@@ -22,7 +22,7 @@ public sealed class CliStdinTests
 
         using var document = JsonDocument.Parse(console.OutputText);
         await Assert.That(exitCode).IsEqualTo(0);
-        await Assert.That(document.RootElement.GetProperty("order").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["a", "b"], CollectionOrdering.Matching);
+        await Assert.That(document.RootElement.GetProperty("order").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["a", "b"], CollectionOrdering.Matching);
     }
 
     [Test]

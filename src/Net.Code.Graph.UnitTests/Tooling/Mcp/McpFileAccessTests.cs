@@ -82,7 +82,7 @@ public sealed class McpFileAccessTests : IDisposable
 
         await Assert.That(tools.Tools).DoesNotContain(tool => tool.Name == "view");
         await Assert.ThrowsExactlyAsync<ModelContextProtocol.McpProtocolException>(() => tools.CallAsync("view", """{ "path": "graph.dot", "output": "graph.html" }"""));
-        await Assert.That(Directory.GetFiles(_root).Select(Path.GetFileName)).IsEquivalentTo(["graph.dot"], CollectionOrdering.Matching);
+        await Assert.That(Directory.GetFiles(_root).Select(path => Path.GetFileName(path))).IsEquivalentTo(["graph.dot"], CollectionOrdering.Matching);
     }
 
     [Test]

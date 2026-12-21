@@ -50,7 +50,7 @@ public sealed partial class GraphCliTests
     {
         var (_, payload) = await CliVerifyTests.RunJsonAsync("run bipartite --input square.dot --verify", ("square.dot", "graph { a -- b; b -- c; c -- d; d -- a; }"));
 
-        await Assert.That(payload.GetProperty("certificate").GetProperty("left").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["a", "c"], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("certificate").GetProperty("left").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["a", "c"], CollectionOrdering.Matching);
         await Assert.That(payload.GetProperty("verification").GetProperty("claim").GetString()).IsEqualTo("optimal");
         await Assert.That(payload.GetProperty("verification").GetProperty("valid").GetBoolean()).IsTrue();
     }

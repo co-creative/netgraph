@@ -63,7 +63,7 @@ public sealed class CliFlowAndTreeCommandTests
         await Assert.That(payload.GetProperty("maxFlow").GetDouble()).IsEqualTo(14d);
         var cut = payload.GetProperty("minCut");
         await Assert.That(cut.GetProperty("edges").EnumerateArray().Select(edge => edge.GetProperty("index").GetInt32())).IsEquivalentTo([3, 4], CollectionOrdering.Matching);
-        await Assert.That(cut.GetProperty("sinkSide").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["Store"], CollectionOrdering.Matching);
+        await Assert.That(cut.GetProperty("sinkSide").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["Store"], CollectionOrdering.Matching);
         await Assert.That(cut.GetProperty("sourceSide").GetArrayLength()).IsEqualTo(3);
         var flows = payload.GetProperty("edgeFlows").EnumerateArray().ToArray();
         foreach (var flow in flows)
@@ -205,7 +205,7 @@ public sealed class CliFlowAndTreeCommandTests
         await Assert.That(payload.GetProperty("size").GetInt32()).IsEqualTo(3);
         await Assert.That(payload.GetProperty("edges").GetArrayLength()).IsEqualTo(3);
         await Assert.That(payload.GetProperty("vertexCover").GetArrayLength()).IsEqualTo(3);
-        await Assert.That(payload.GetProperty("left").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["U1", "U2", "U3"], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("left").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["U1", "U2", "U3"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -216,8 +216,8 @@ public sealed class CliFlowAndTreeCommandTests
         var (exitCode, payload) = await CliVerifyTests.RunJsonAsync("run bipartite-matching --input g.dot --left-key side", ("g.dot", Graph));
 
         await Assert.That(exitCode).IsEqualTo(0);
-        await Assert.That(payload.GetProperty("left").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["V1", "V2"], CollectionOrdering.Matching);
-        await Assert.That(payload.GetProperty("right").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["U1", "U2"], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("left").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["V1", "V2"], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("right").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["U1", "U2"], CollectionOrdering.Matching);
         await Assert.That(payload.GetProperty("size").GetInt32()).IsEqualTo(2);
     }
 
@@ -276,7 +276,7 @@ public sealed class CliFlowAndTreeCommandTests
 
         await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(payload.GetProperty("algorithm").GetString()).IsEqualTo(algorithm);
-        await Assert.That(payload.GetProperty("vertices").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["a", "b", "c", "d"], CollectionOrdering.Matching);
+        await Assert.That(payload.GetProperty("vertices").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["a", "b", "c", "d"], CollectionOrdering.Matching);
         var distances = payload.GetProperty("distances");
         await Assert.That(distances[0][2].GetDouble()).IsEqualTo(1d);
         await Assert.That(distances[3][3].GetDouble()).IsEqualTo(0d);

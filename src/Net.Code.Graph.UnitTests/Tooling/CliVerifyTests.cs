@@ -70,7 +70,7 @@ public sealed class CliVerifyTests
         var violation = await Assert.That(verification.GetProperty("violations").EnumerateArray()).HasSingleItem();
         await Assert.That(violation.GetProperty("kind").GetString()).IsEqualTo("path-cost");
         await Assert.That(violation.GetProperty("message").GetString()).Contains("10");
-        await Assert.That(violation.GetProperty("vertices").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["g"], CollectionOrdering.Matching);
+        await Assert.That(violation.GetProperty("vertices").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["g"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -132,7 +132,7 @@ public sealed class CliVerifyTests
         var (_, cyclic) = await RunJsonAsync("run topological-sort --input g.dot --verify", ("g.dot", "digraph { a -> b; b -> c; c -> a; c -> d; }"));
 
         await Assert.That(acyclic.GetProperty("verification").GetProperty("claim").GetString()).IsEqualTo("optimal");
-        await Assert.That(acyclic.GetProperty("certificate").GetProperty("order").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
+        await Assert.That(acyclic.GetProperty("certificate").GetProperty("order").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
         await Assert.That(acyclic.GetProperty("certificate").GetProperty("cycle").GetArrayLength()).IsEqualTo(0);
         await Assert.That(cyclic.GetProperty("verification").GetProperty("valid").GetBoolean()).IsTrue();
         await Assert.That(cyclic.GetProperty("verification").GetProperty("claim").GetString()).IsEqualTo("witnessed");

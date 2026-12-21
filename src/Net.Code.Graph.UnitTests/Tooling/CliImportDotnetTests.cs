@@ -317,7 +317,7 @@ public sealed class CliImportDotnetTests
 
         using var document = JsonDocument.Parse(order.OutputText);
         await Assert.That(exitCode).IsEqualTo(0);
-        await Assert.That(document.RootElement.GetProperty("order").EnumerateArray().Select(vertex => vertex.GetString())).IsEquivalentTo(["App.Tests", "App", "Lib", "Core"], CollectionOrdering.Matching);
+        await Assert.That(document.RootElement.GetProperty("order").EnumerateArray().Select(vertex => vertex.GetString()!)).IsEquivalentTo(["App.Tests", "App", "Lib", "Core"], CollectionOrdering.Matching);
     }
 
     [Test]

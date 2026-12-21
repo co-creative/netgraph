@@ -33,6 +33,6 @@ public sealed class RepositoryMcpConfigTests
         var roslynk = config.RootElement.GetProperty("mcpServers").GetProperty("roslynk");
 
         await Assert.That(roslynk.GetProperty("command").GetString()).IsEqualTo("dnx");
-        await Assert.That(roslynk.GetProperty("args").EnumerateArray().Select(arg => arg.GetString())).IsEquivalentTo(["Roslynk", "--yes", "--", "stdio"], CollectionOrdering.Matching);
+        await Assert.That(roslynk.GetProperty("args").EnumerateArray().Select(arg => arg.GetString()!)).IsEquivalentTo(["Roslynk", "--yes", "--", "stdio"], CollectionOrdering.Matching);
     }
 }
