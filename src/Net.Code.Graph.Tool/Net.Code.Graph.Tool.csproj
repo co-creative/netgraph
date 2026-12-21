@@ -1,22 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <IsPackable>true</IsPackable>
     <OutputType>Exe</OutputType>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>graph</ToolCommandName>
 
     <PackageId>Net.Code.Graph.Tool</PackageId>
-    <Authors>Net.Code.Graph Contributors</Authors>
     <Description>CLI tooling for Net.Code.Graph: view graphs interactively in the browser, inspect, render, convert, and run algorithms on GraphML, DOT, GML, JSON Graph Format and CSV or TSV edge-list files; import .NET solutions as graphs.</Description>
     <PackageTags>graph;graphml;graphviz;dotnet-tool</PackageTags>
-    <RepositoryType>git</RepositoryType>
-    <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/jhgbrt/graph</PackageProjectUrl>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>

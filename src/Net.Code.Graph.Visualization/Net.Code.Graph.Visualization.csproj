@@ -1,19 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
 
     <PackageId>Net.Code.Graph.Visualization</PackageId>
-    <Authors>Net.Code.Graph Contributors</Authors>
     <Description>Interactive, self-contained HTML views of Net.Code.Graph graphs, with algorithm results computed by the library.</Description>
     <PackageTags>graph;visualization;html;dotnet</PackageTags>
-    <RepositoryType>git</RepositoryType>
-    <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/jhgbrt/graph</PackageProjectUrl>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>

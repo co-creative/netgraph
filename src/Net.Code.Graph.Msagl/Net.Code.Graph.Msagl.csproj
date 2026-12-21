@@ -1,19 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
 
     <PackageId>Net.Code.Graph.Msagl</PackageId>
-    <Authors>Net.Code.Graph Contributors</Authors>
     <Description>Lays out Net.Code.Graph graphs with Microsoft Automatic Graph Layout (MSAGL): layered, MDS and force-directed layouts read back as vertex positions and edge routes, with an SVG writer.</Description>
     <PackageTags>graph;layout;msagl;svg;dotnet</PackageTags>
-    <RepositoryType>git</RepositoryType>
-    <RepositoryUrl>https://github.com/jhgbrt/graph</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/jhgbrt/graph</PackageProjectUrl>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>

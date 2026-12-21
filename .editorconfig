@@ -1,3 +1,4 @@
+# Managed by co-creative/library-kit (kit sync): change the template there, not this file.
 root = true
 
 [*.cs]

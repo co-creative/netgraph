@@ -1,18 +1,11 @@
 <Project>
+  <Import Project="build/Kit.props" />
+
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <LangVersion>latest</LangVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <AnalysisLevel>latest</AnalysisLevel>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <Deterministic>true</Deterministic>
-    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
 
-    <!-- One version for every package; see docs/RELEASE_NOTES.md. -->
+    <!-- One version for every package: kit release sets it (RELEASING.md). -->
     <Version>1.1.0</Version>
-    <PackageReleaseNotes>https://github.com/jhgbrt/graph/blob/master/docs/RELEASE_NOTES.md</PackageReleaseNotes>
   </PropertyGroup>
 </Project>

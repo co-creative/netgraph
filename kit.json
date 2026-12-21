@@ -1,0 +1,12 @@
+{
+  "repository": "co-creative/netgraph",
+  "defaultBranch": "master",
+  "solution": "Net.Code.Graph.slnx",
+  "packages": ["Net.Code.Graph", "Net.Code.Graph.Visualization", "Net.Code.Graph.Tool", "Net.Code.Graph.Msagl"],
+  "versionProject": "src/Net.Code.Graph/Net.Code.Graph.csproj",
+  "site": {
+    "host": "src/Net.Code.Graph.Site/Net.Code.Graph.Site.csproj",
+    "playground": "src/Net.Code.Graph.Playground/Net.Code.Graph.Playground.csproj"
+  },
+  "formerRepositories": ["jhgbrt/graph", "co-creative/graph"]
+}

@@ -3,7 +3,6 @@
   <!-- Builds the documentation website from docs/ (see Program.cs for usage). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <IsPackable>false</IsPackable>
     <RootNamespace>Net.Code.Graph.Site</RootNamespace>
   </PropertyGroup>
 
