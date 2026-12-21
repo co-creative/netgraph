@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The packages. -->
+    <PackageVersion Include="Msagl" Version="1.2.1" />
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.5.0" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.0" />
+    <!-- The playground. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Gateway" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
+    <!-- The documentation site and the tests. -->
+    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- Benchmarks (QuikGraph is the comparison). -->
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageVersion Include="QuikGraph" Version="2.5.0" />
+  </ItemGroup>
+</Project>

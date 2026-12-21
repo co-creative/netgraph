@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
-    <PackageReference Include="Msagl" Version="1.2.1" />
+    <PackageReference Include="Msagl" />
     <None Include="..\PACKAGE_README.md" Pack="true" PackagePath="\README.md" />
   </ItemGroup>
 

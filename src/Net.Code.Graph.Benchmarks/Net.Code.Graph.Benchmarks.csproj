@@ -9,8 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-    <PackageReference Include="QuikGraph" Version="2.5.0" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="QuikGraph" />
   </ItemGroup>
 
   <ItemGroup>
