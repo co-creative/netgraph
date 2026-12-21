@@ -46,7 +46,7 @@ public sealed class McpServerTests : IDisposable
     {
         var tools = McpTestSupport.Tools(_root.Path);
         var run = tools.Tools.Single(tool => tool.Name == "run");
-        var algorithms = run.InputSchema.GetProperty("properties").GetProperty("algorithm").GetProperty("enum").EnumerateArray().Select(value => value.GetString());
+        var algorithms = run.InputSchema.GetProperty("properties").GetProperty("algorithm").GetProperty("enum").EnumerateArray().Select(value => value.GetString()!);
 
         var tree = tools.CommandTree.Subcommands.Single(command => command.Name == "run").Subcommands.Select(command => command.Name);
 
