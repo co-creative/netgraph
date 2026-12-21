@@ -10,7 +10,7 @@ targets:
   - opencode
 dependencies:
   apm:
-    - co-creative/agent-harness/packages/co-creative-library#v0.7.1
+    - co-creative/agent-harness/packages/co-creative-library#v0.7.2
   mcp:
     # This repository's own `graph mcp`, run from source.
     - name: graph

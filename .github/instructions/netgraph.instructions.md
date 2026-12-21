@@ -29,6 +29,13 @@ one version; repository `co-creative/netgraph`.
 
 ## Rules
 
+- Top priority: the best .NET graph library on two axes at once, measured performance and API ergonomics.
+- Test first: a failing test for the smallest behaviour (for a bug, one that reproduces it), then the code, then the
+  refactoring. Mechanical changes may add their tests afterwards, in the same change. A new feature has tests for
+  success, failure and edge cases, and a runnable example in the docs.
+- Clean, canonical .NET library C#: framework design guidelines naming, `Try*` patterns, `ThrowIfNull`-style argument
+  validation, XML docs on every public member, no dead code.
+- `net11.0` only: no older target frameworks or compatibility layers unless the user asks.
 - QuikGraph is a behavioural reference and test oracle, not a code template. Record every behavioural divergence from
   it, and why, in the OpenSpec change.
 - Prefer scenario-first APIs: explicit result objects over delegate-heavy styles, advanced control behind overloads
