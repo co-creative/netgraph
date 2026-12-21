@@ -6,7 +6,7 @@ namespace Net.Code.Graph.UnitTests.Tooling;
 
 public sealed partial class GraphCliTests
 {
-    [Fact]
+    [Test]
     public async Task Inspect_json_outputs_graph_summary()
     {
         using var temp = new TempDirectory();
@@ -18,16 +18,16 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.ErrorLines).IsEmpty();
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("isDirected").GetBoolean());
-        Assert.Equal(3, document.RootElement.GetProperty("vertexCount").GetInt32());
-        Assert.Equal(3, document.RootElement.GetProperty("edgeCount").GetInt32());
+        await Assert.That(document.RootElement.GetProperty("isDirected").GetBoolean()).IsTrue();
+        await Assert.That(document.RootElement.GetProperty("vertexCount").GetInt32()).IsEqualTo(3);
+        await Assert.That(document.RootElement.GetProperty("edgeCount").GetInt32()).IsEqualTo(3);
     }
 
-    [Fact]
+    [Test]
     public async Task Inspect_json_outputs_graph_summary_for_dot_input()
     {
         using var temp = new TempDirectory();
@@ -39,16 +39,16 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.ErrorLines).IsEmpty();
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("isDirected").GetBoolean());
-        Assert.Equal(3, document.RootElement.GetProperty("vertexCount").GetInt32());
-        Assert.Equal(3, document.RootElement.GetProperty("edgeCount").GetInt32());
+        await Assert.That(document.RootElement.GetProperty("isDirected").GetBoolean()).IsTrue();
+        await Assert.That(document.RootElement.GetProperty("vertexCount").GetInt32()).IsEqualTo(3);
+        await Assert.That(document.RootElement.GetProperty("edgeCount").GetInt32()).IsEqualTo(3);
     }
 
-    [Fact]
+    [Test]
     public async Task Inspect_json_outputs_graph_summary_for_gml_input()
     {
         using var temp = new TempDirectory();
@@ -60,16 +60,16 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.ErrorLines).IsEmpty();
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("isDirected").GetBoolean());
-        Assert.Equal(3, document.RootElement.GetProperty("vertexCount").GetInt32());
-        Assert.Equal(3, document.RootElement.GetProperty("edgeCount").GetInt32());
+        await Assert.That(document.RootElement.GetProperty("isDirected").GetBoolean()).IsTrue();
+        await Assert.That(document.RootElement.GetProperty("vertexCount").GetInt32()).IsEqualTo(3);
+        await Assert.That(document.RootElement.GetProperty("edgeCount").GetInt32()).IsEqualTo(3);
     }
 
-    [Fact]
+    [Test]
     public async Task Render_dot_writes_output_file()
     {
         using var temp = new TempDirectory();
@@ -82,14 +82,14 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.True(File.Exists(outputPath));
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(File.Exists(outputPath)).IsTrue();
         var dot = File.ReadAllText(outputPath);
-        Assert.Contains("digraph \"G\" {", dot, StringComparison.Ordinal);
-        Assert.Contains("\"A\" -> \"B\";", dot, StringComparison.Ordinal);
+        await Assert.That(dot).Contains("digraph \"G\" {");
+        await Assert.That(dot).Contains("\"A\" -> \"B\";");
     }
 
-    [Fact]
+    [Test]
     public async Task Render_svg_invokes_graphviz_process_runner()
     {
         using var temp = new TempDirectory();
@@ -112,14 +112,14 @@ public sealed partial class GraphCliTests
             console,
             processRunner);
 
-        Assert.Equal(0, exitCode);
-        Assert.True(File.Exists(outputPath));
-        Assert.Single(processRunner.Invocations);
-        Assert.Equal("dot", processRunner.Invocations[0].FileName);
-        Assert.Contains("-Tsvg", processRunner.Invocations[0].Arguments);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(File.Exists(outputPath)).IsTrue();
+        await Assert.That(processRunner.Invocations).HasSingleItem();
+        await Assert.That(processRunner.Invocations[0].FileName).IsEqualTo("dot");
+        await Assert.That(processRunner.Invocations[0].Arguments).Contains("-Tsvg");
     }
 
-    [Fact]
+    [Test]
     public async Task Render_svg_returns_dependency_missing_when_dot_is_unavailable()
     {
         using var temp = new TempDirectory();
@@ -135,11 +135,11 @@ public sealed partial class GraphCliTests
             console,
             processRunner);
 
-        Assert.Equal(5, exitCode);
-        Assert.Contains("Graphviz 'dot' executable was not found", console.ErrorText, StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(5);
+        await Assert.That(console.ErrorText).Contains("Graphviz 'dot' executable was not found");
     }
 
-    [Fact]
+    [Test]
     public async Task Render_svg_with_msagl_layout_needs_no_graphviz()
     {
         using var temp = new TempDirectory();
@@ -156,17 +156,17 @@ public sealed partial class GraphCliTests
             console,
             processRunner);
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(processRunner.Invocations);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(processRunner.Invocations).IsEmpty();
         var svg = System.Xml.Linq.XDocument.Load(outputPath);
-        Assert.Equal("svg", svg.Root!.Name.LocalName);
-        Assert.NotEmpty(svg.Descendants(svg.Root.Name.Namespace + "rect"));
+        await Assert.That(svg.Root!.Name.LocalName).IsEqualTo("svg");
+        await Assert.That(svg.Descendants(svg.Root.Name.Namespace + "rect")).IsNotEmpty();
     }
 
-    [Theory]
-    [InlineData("msagl", "png")]
-    [InlineData("msagl", "dot")]
-    [InlineData("circo", "svg")]
+    [Test]
+    [Arguments("msagl", "png")]
+    [Arguments("msagl", "dot")]
+    [Arguments("circo", "svg")]
     public async Task Render_rejects_an_unsupported_layout_and_format(string layout, string format)
     {
         using var temp = new TempDirectory();
@@ -178,11 +178,11 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(1, exitCode);
-        Assert.Contains("layout", console.ErrorText, StringComparison.OrdinalIgnoreCase);
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(console.ErrorText).Contains("layout", StringComparison.OrdinalIgnoreCase);
     }
 
-    [Fact]
+    [Test]
     public async Task Convert_graphml_to_dot_writes_output_file()
     {
         using var temp = new TempDirectory();
@@ -195,12 +195,12 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.True(File.Exists(outputPath));
-        Assert.Contains("digraph", File.ReadAllText(outputPath), StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(File.Exists(outputPath)).IsTrue();
+        await Assert.That(File.ReadAllText(outputPath)).Contains("digraph");
     }
 
-    [Fact]
+    [Test]
     public async Task Run_shortest_path_dijkstra_outputs_deterministic_json()
     {
         using var temp = new TempDirectory();
@@ -226,19 +226,19 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.ErrorLines).IsEmpty();
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal("dijkstra", document.RootElement.GetProperty("algorithm").GetString());
-        Assert.True(document.RootElement.GetProperty("reachable").GetBoolean());
-        Assert.Equal(3d, document.RootElement.GetProperty("distance").GetDouble());
+        await Assert.That(document.RootElement.GetProperty("algorithm").GetString()).IsEqualTo("dijkstra");
+        await Assert.That(document.RootElement.GetProperty("reachable").GetBoolean()).IsTrue();
+        await Assert.That(document.RootElement.GetProperty("distance").GetDouble()).IsEqualTo(3d);
 
         var path = document.RootElement.GetProperty("path").EnumerateArray().Select(value => value.GetString()!).ToArray();
-        Assert.Equal(["A", "B", "C"], path);
+        await Assert.That(path).IsEquivalentTo(["A", "B", "C"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_shortest_path_returns_algorithm_error_for_missing_weight_key()
     {
         using var temp = new TempDirectory();
@@ -250,11 +250,11 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(4, exitCode);
-        Assert.Contains("missing required weight key 'weight'", console.ErrorText, StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(4);
+        await Assert.That(console.ErrorText).Contains("missing required weight key 'weight'");
     }
 
-    [Fact]
+    [Test]
     public async Task Run_shortest_path_supports_undirected_input_by_projection()
     {
         using var temp = new TempDirectory();
@@ -280,13 +280,13 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("reachable").GetBoolean());
-        Assert.Equal(5d, document.RootElement.GetProperty("distance").GetDouble());
+        await Assert.That(document.RootElement.GetProperty("reachable").GetBoolean()).IsTrue();
+        await Assert.That(document.RootElement.GetProperty("distance").GetDouble()).IsEqualTo(5d);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_shortest_path_supports_dot_input()
     {
         using var temp = new TempDirectory();
@@ -298,13 +298,13 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("reachable").GetBoolean());
-        Assert.Equal(3d, document.RootElement.GetProperty("distance").GetDouble());
+        await Assert.That(document.RootElement.GetProperty("reachable").GetBoolean()).IsTrue();
+        await Assert.That(document.RootElement.GetProperty("distance").GetDouble()).IsEqualTo(3d);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_shortest_path_supports_gml_input()
     {
         using var temp = new TempDirectory();
@@ -316,13 +316,13 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("reachable").GetBoolean());
-        Assert.Equal(3d, document.RootElement.GetProperty("distance").GetDouble());
+        await Assert.That(document.RootElement.GetProperty("reachable").GetBoolean()).IsTrue();
+        await Assert.That(document.RootElement.GetProperty("distance").GetDouble()).IsEqualTo(3d);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_traversal_supports_bfs()
     {
         using var temp = new TempDirectory();
@@ -334,14 +334,14 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal("bfs", document.RootElement.GetProperty("strategy").GetString());
+        await Assert.That(document.RootElement.GetProperty("strategy").GetString()).IsEqualTo("bfs");
         var order = document.RootElement.GetProperty("visitOrder").EnumerateArray().Select(value => value.GetString()!).ToArray();
-        Assert.Equal(["A", "B", "C"], order);
+        await Assert.That(order).IsEquivalentTo(["A", "B", "C"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_traversal_reverse_follows_edges_backwards()
     {
         using var temp = new TempDirectory();
@@ -353,14 +353,14 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("reverse").GetBoolean());
+        await Assert.That(document.RootElement.GetProperty("reverse").GetBoolean()).IsTrue();
         var order = document.RootElement.GetProperty("visitOrder").EnumerateArray().Select(value => value.GetString()!).ToArray();
-        Assert.Equal(["Domain", "Api", "Auth", "WebApp"], order);
+        await Assert.That(order).IsEquivalentTo(["Domain", "Api", "Auth", "WebApp"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_topological_sort_outputs_order_for_dag()
     {
         using var temp = new TempDirectory();
@@ -372,13 +372,13 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.False(document.RootElement.GetProperty("hasCycle").GetBoolean());
-        Assert.Equal(5, document.RootElement.GetProperty("order").GetArrayLength());
+        await Assert.That(document.RootElement.GetProperty("hasCycle").GetBoolean()).IsFalse();
+        await Assert.That(document.RootElement.GetProperty("order").GetArrayLength()).IsEqualTo(5);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_components_supports_weak_and_strong_modes()
     {
         using var temp = new TempDirectory();
@@ -395,20 +395,20 @@ public sealed partial class GraphCliTests
             strongConsole,
             new FakeProcessRunner());
 
-        Assert.Equal(0, weakExitCode);
-        Assert.Equal(0, strongExitCode);
+        await Assert.That(weakExitCode).IsEqualTo(0);
+        await Assert.That(strongExitCode).IsEqualTo(0);
 
         using var weakDocument = JsonDocument.Parse(weakConsole.OutputText);
         using var strongDocument = JsonDocument.Parse(strongConsole.OutputText);
 
-        Assert.Equal("weak", weakDocument.RootElement.GetProperty("kind").GetString());
-        Assert.Equal(2, weakDocument.RootElement.GetProperty("components").GetArrayLength());
+        await Assert.That(weakDocument.RootElement.GetProperty("kind").GetString()).IsEqualTo("weak");
+        await Assert.That(weakDocument.RootElement.GetProperty("components").GetArrayLength()).IsEqualTo(2);
 
-        Assert.Equal("strong", strongDocument.RootElement.GetProperty("kind").GetString());
-        Assert.Equal(4, strongDocument.RootElement.GetProperty("components").GetArrayLength());
+        await Assert.That(strongDocument.RootElement.GetProperty("kind").GetString()).IsEqualTo("strong");
+        await Assert.That(strongDocument.RootElement.GetProperty("components").GetArrayLength()).IsEqualTo(4);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_cut_vertices_returns_articulation_points()
     {
         using var temp = new TempDirectory();
@@ -420,16 +420,16 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
         var vertices = document.RootElement.GetProperty("vertices").EnumerateArray().Select(value => value.GetString()!).ToArray();
-        Assert.Equal(["B", "C", "E"], vertices);
+        await Assert.That(vertices).IsEquivalentTo(["B", "C", "E"], CollectionOrdering.Matching);
     }
 
-    [Theory]
-    [InlineData("shortest-path", "--source", "A", "--target", "B", "--algorithm", "nonsense")]
-    [InlineData("traversal", "--start", "A", "--strategy", "nonsense")]
-    [InlineData("components", "--kind", "nonsense")]
+    [Test]
+    [Arguments("shortest-path", "--source", "A", "--target", "B", "--algorithm", "nonsense")]
+    [Arguments("traversal", "--start", "A", "--strategy", "nonsense")]
+    [Arguments("components", "--kind", "nonsense")]
     public async Task Run_with_an_unknown_option_value_is_a_usage_error(string command, params string[] options)
     {
         using var temp = new TempDirectory();
@@ -441,10 +441,10 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(1, exitCode);
+        await Assert.That(exitCode).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_bridges_never_reports_a_parallel_edge()
     {
         using var temp = new TempDirectory();
@@ -456,17 +456,17 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
         var bridges = document.RootElement
             .GetProperty("bridges")
             .EnumerateArray()
             .Select(value => $"{value.GetProperty("source").GetString()}-{value.GetProperty("target").GetString()}")
             .ToArray();
-        Assert.Equal(["B-C"], bridges);
+        await Assert.That(bridges).IsEquivalentTo(["B-C"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_cut_vertices_handles_a_long_chain()
     {
         using var temp = new TempDirectory();
@@ -479,12 +479,12 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(199_999, document.RootElement.GetProperty("vertices").GetArrayLength());
+        await Assert.That(document.RootElement.GetProperty("vertices").GetArrayLength()).IsEqualTo(199_999);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_bridges_returns_cut_edges()
     {
         using var temp = new TempDirectory();
@@ -496,17 +496,17 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
         var bridges = document.RootElement
             .GetProperty("bridges")
             .EnumerateArray()
             .Select(value => $"{value.GetProperty("source").GetString()}-{value.GetProperty("target").GetString()}")
             .ToArray();
-        Assert.Equal(["A-B", "B-C", "C-D", "C-E", "E-F"], bridges);
+        await Assert.That(bridges).IsEquivalentTo(["A-B", "B-C", "C-D", "C-E", "E-F"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_maximal_matching_returns_greedy_matching()
     {
         using var temp = new TempDirectory();
@@ -518,17 +518,17 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
         var matches = document.RootElement
             .GetProperty("edges")
             .EnumerateArray()
             .Select(value => $"{value.GetProperty("source").GetString()}-{value.GetProperty("target").GetString()}")
             .ToArray();
-        Assert.Equal(["U1-V1", "U2-V2"], matches);
+        await Assert.That(matches).IsEquivalentTo(["U1-V1", "U2-V2"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_isomorphism_prints_the_vertex_mapping()
     {
         using var temp = new TempDirectory();
@@ -541,12 +541,12 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(console.ErrorLines);
-        Assert.Equal(["inputDirected: true", "isIsomorphic: true", "map: a -> 1", "map: b -> 3", "map: c -> 2"], console.OutputLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.ErrorLines).IsEmpty();
+        await Assert.That(console.OutputLines).IsEquivalentTo(["inputDirected: true", "isIsomorphic: true", "map: a -> 1", "map: b -> 3", "map: c -> 2"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_isomorphism_json_reports_graphs_that_differ()
     {
         using var temp = new TempDirectory();
@@ -559,14 +559,14 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.False(document.RootElement.GetProperty("inputDirected").GetBoolean());
-        Assert.False(document.RootElement.GetProperty("isIsomorphic").GetBoolean());
-        Assert.Empty(document.RootElement.GetProperty("mapping").EnumerateObject());
+        await Assert.That(document.RootElement.GetProperty("inputDirected").GetBoolean()).IsFalse();
+        await Assert.That(document.RootElement.GetProperty("isIsomorphic").GetBoolean()).IsFalse();
+        await Assert.That(document.RootElement.GetProperty("mapping").EnumerateObject()).IsEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Run_isomorphism_rejects_a_directed_and_an_undirected_graph()
     {
         using var temp = new TempDirectory();
@@ -579,11 +579,11 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(4, exitCode);
-        Assert.Contains("Both graphs must be directed, or both undirected.", console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(4);
+        await Assert.That(console.ErrorLines).Contains("Both graphs must be directed, or both undirected.");
     }
 
-    [Fact]
+    [Test]
     public async Task Run_coloring_returns_deterministic_greedy_coloring()
     {
         using var temp = new TempDirectory();
@@ -595,12 +595,12 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(2, document.RootElement.GetProperty("colorCount").GetInt32());
+        await Assert.That(document.RootElement.GetProperty("colorCount").GetInt32()).IsEqualTo(2);
         var colors = document.RootElement.GetProperty("colors");
-        Assert.Equal(colors.GetProperty("A").GetInt32(), colors.GetProperty("C").GetInt32());
-        Assert.NotEqual(colors.GetProperty("A").GetInt32(), colors.GetProperty("B").GetInt32());
+        await Assert.That(colors.GetProperty("C").GetInt32()).IsEqualTo(colors.GetProperty("A").GetInt32());
+        await Assert.That(colors.GetProperty("B").GetInt32()).IsNotEqualTo(colors.GetProperty("A").GetInt32());
     }
 
     private const string TwoTrianglesDot = """
@@ -611,9 +611,9 @@ public sealed partial class GraphCliTests
         }
         """;
 
-    [Theory]
-    [InlineData("louvain")]
-    [InlineData("leiden")]
+    [Test]
+    [Arguments("louvain")]
+    [Arguments("leiden")]
     public async Task Run_communities_splits_two_triangles_at_the_bridge(string algorithm)
     {
         using var temp = new TempDirectory();
@@ -625,19 +625,19 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.ErrorLines).IsEmpty();
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(algorithm, document.RootElement.GetProperty("algorithm").GetString());
-        Assert.False(document.RootElement.GetProperty("inputDirected").GetBoolean());
-        Assert.Equal(5d / 14d, document.RootElement.GetProperty("modularity").GetDouble(), 1e-12);
+        await Assert.That(document.RootElement.GetProperty("algorithm").GetString()).IsEqualTo(algorithm);
+        await Assert.That(document.RootElement.GetProperty("inputDirected").GetBoolean()).IsFalse();
+        await Assert.That(document.RootElement.GetProperty("modularity").GetDouble()).IsEqualTo(5d / 14d).Within(1e-12);
         var communities = document.RootElement.GetProperty("communities").EnumerateArray()
             .Select(community => string.Join(",", community.EnumerateArray().Select(vertex => vertex.GetString())))
             .ToArray();
-        Assert.Equal(["a,b,c", "d,e,f"], communities);
+        await Assert.That(communities).IsEquivalentTo(["a,b,c", "d,e,f"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_communities_with_label_propagation_splits_two_cliques()
     {
         using var temp = new TempDirectory();
@@ -655,15 +655,15 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
         var communities = document.RootElement.GetProperty("communities").EnumerateArray()
             .Select(community => string.Join(",", community.EnumerateArray().Select(vertex => vertex.GetString())))
             .ToArray();
-        Assert.Equal(["a,b,c,d", "e,f,g,h"], communities);
+        await Assert.That(communities).IsEquivalentTo(["a,b,c,d", "e,f,g,h"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_communities_prints_text_with_seed_and_resolution()
     {
         using var temp = new TempDirectory();
@@ -675,14 +675,14 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Contains("algorithm: louvain", console.OutputLines);
-        Assert.Contains("communityCount: 2", console.OutputLines);
-        Assert.Contains("community: 0 -> a, b, c", console.OutputLines);
-        Assert.Contains("community: 1 -> d, e, f", console.OutputLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.OutputLines).Contains("algorithm: louvain");
+        await Assert.That(console.OutputLines).Contains("communityCount: 2");
+        await Assert.That(console.OutputLines).Contains("community: 0 -> a, b, c");
+        await Assert.That(console.OutputLines).Contains("community: 1 -> d, e, f");
     }
 
-    [Fact]
+    [Test]
     public async Task Run_communities_reads_weights_from_the_weight_key()
     {
         using var temp = new TempDirectory();
@@ -698,15 +698,15 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
         var communities = document.RootElement.GetProperty("communities").EnumerateArray()
             .Select(community => string.Join(",", community.EnumerateArray().Select(vertex => vertex.GetString())))
             .ToArray();
-        Assert.Equal(["a,b", "c,d"], communities);
+        await Assert.That(communities).IsEquivalentTo(["a,b", "c,d"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_communities_reads_the_weight_attribute_without_an_option()
     {
         using var temp = new TempDirectory();
@@ -722,17 +722,17 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
         var communities = document.RootElement.GetProperty("communities").EnumerateArray()
             .Select(community => string.Join(",", community.EnumerateArray().Select(vertex => vertex.GetString())))
             .ToArray();
-        Assert.Equal(["a,d", "b,c"], communities);
+        await Assert.That(communities).IsEquivalentTo(["a,d", "b,c"], CollectionOrdering.Matching);
     }
 
-    [Theory]
-    [InlineData("--algorithm", "girvan-newman")]
-    [InlineData("--resolution", "-1")]
+    [Test]
+    [Arguments("--algorithm", "girvan-newman")]
+    [Arguments("--resolution", "-1")]
     public async Task Run_communities_rejects_bad_options_with_a_usage_error(string option, string value)
     {
         using var temp = new TempDirectory();
@@ -744,14 +744,14 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(1, exitCode);
-        Assert.NotEmpty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(console.ErrorLines).IsNotEmpty();
     }
 
-    [Theory]
-    [InlineData("w", "-2")]
-    [InlineData("w", "heavy")]
-    [InlineData("missing", "1")]
+    [Test]
+    [Arguments("w", "-2")]
+    [Arguments("w", "heavy")]
+    [Arguments("missing", "1")]
     public async Task Run_communities_reports_bad_weights_as_an_algorithm_error(string weightKey, string weight)
     {
         using var temp = new TempDirectory();
@@ -763,11 +763,11 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(4, exitCode);
-        Assert.NotEmpty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(4);
+        await Assert.That(console.ErrorLines).IsNotEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Run_resilience_returns_connectivity_metrics()
     {
         using var temp = new TempDirectory();
@@ -779,14 +779,14 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("isConnected").GetBoolean());
-        Assert.Equal(1, document.RootElement.GetProperty("edgeConnectivity").GetInt32());
-        Assert.Equal(1, document.RootElement.GetProperty("vertexConnectivity").GetInt32());
+        await Assert.That(document.RootElement.GetProperty("isConnected").GetBoolean()).IsTrue();
+        await Assert.That(document.RootElement.GetProperty("edgeConnectivity").GetInt32()).IsEqualTo(1);
+        await Assert.That(document.RootElement.GetProperty("vertexConnectivity").GetInt32()).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task Decimal_options_use_a_dot_whatever_the_culture()
     {
         using var temp = new TempDirectory();
@@ -801,7 +801,7 @@ public sealed partial class GraphCliTests
                 console,
                 new FakeProcessRunner());
 
-            Assert.Equal(0, exitCode);
+            await Assert.That(exitCode).IsEqualTo(0);
         }
         finally
         {
@@ -809,7 +809,7 @@ public sealed partial class GraphCliTests
         }
     }
 
-    [Fact]
+    [Test]
     public async Task Render_without_output_never_overwrites_a_dot_input()
     {
         using var temp = new TempDirectory();
@@ -819,15 +819,15 @@ public sealed partial class GraphCliTests
 
         var exitCode = await GraphCli.RunAsync(["render", "--input", inputPath], console, new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Equal(original, File.ReadAllText(inputPath));
-        Assert.True(File.Exists(temp.GetPath("graph.out.dot")));
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(File.ReadAllText(inputPath)).IsEqualTo(original);
+        await Assert.That(File.Exists(temp.GetPath("graph.out.dot"))).IsTrue();
     }
 
-    [Theory]
-    [InlineData("gml", "graph.gml")]
-    [InlineData("graphml", "graph.graphml")]
-    [InlineData("dot", "graph.dot")]
+    [Test]
+    [Arguments("gml", "graph.gml")]
+    [Arguments("graphml", "graph.graphml")]
+    [Arguments("dot", "graph.dot")]
     public async Task Convert_writes_every_format_and_keeps_attributes(string to, string expectedFile)
     {
         using var temp = new TempDirectory();
@@ -837,15 +837,15 @@ public sealed partial class GraphCliTests
 
         var exitCode = await GraphCli.RunAsync(["convert", "--input", inputPath, "--to", to, "--output", outputPath], console, new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         var copy = Net.Code.Graph.Serialization.GraphReader.ReadFile(outputPath);
-        Assert.True(copy.IsDirected);
-        Assert.Equal(["A", "B"], copy.Vertices);
-        Assert.Equal("2.5", copy.Edges[0].Attributes["weight"]);
-        Assert.Equal("red", copy.VertexAttributes["A"]["color"]);
+        await Assert.That(copy.IsDirected).IsTrue();
+        await Assert.That(copy.Vertices).IsEquivalentTo(["A", "B"], CollectionOrdering.Matching);
+        await Assert.That(copy.Edges[0].Attributes["weight"]).IsEqualTo("2.5");
+        await Assert.That(copy.VertexAttributes["A"]["color"]).IsEqualTo("red");
     }
 
-    [Fact]
+    [Test]
     public async Task Convert_rejects_an_unknown_format()
     {
         using var temp = new TempDirectory();
@@ -854,11 +854,11 @@ public sealed partial class GraphCliTests
 
         var exitCode = await GraphCli.RunAsync(["convert", "--input", inputPath, "--to", "png"], console, new FakeProcessRunner());
 
-        Assert.Equal(1, exitCode);
-        Assert.Contains("Unknown format 'png'", console.ErrorText, StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(console.ErrorText).Contains("Unknown format 'png'");
     }
 
-    [Fact]
+    [Test]
     public async Task Convert_without_output_never_overwrites_a_dot_input()
     {
         using var temp = new TempDirectory();
@@ -868,12 +868,12 @@ public sealed partial class GraphCliTests
 
         var exitCode = await GraphCli.RunAsync(["convert", "--input", inputPath], console, new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Equal(original, File.ReadAllText(inputPath));
-        Assert.True(File.Exists(temp.GetPath("graph.out.dot")));
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(File.ReadAllText(inputPath)).IsEqualTo(original);
+        await Assert.That(File.Exists(temp.GetPath("graph.out.dot"))).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task Run_pagerank_outputs_scores()
     {
         using var temp = new TempDirectory();
@@ -885,16 +885,16 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.True(document.RootElement.GetProperty("converged").GetBoolean());
+        await Assert.That(document.RootElement.GetProperty("converged").GetBoolean()).IsTrue();
         var scores = document.RootElement.GetProperty("scores");
         var a = scores.GetProperty("A").GetDouble();
         var b = scores.GetProperty("B").GetDouble();
-        Assert.True(a > b);
+        await Assert.That(a > b).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task Run_centrality_outputs_closeness_and_betweenness()
     {
         using var temp = new TempDirectory();
@@ -906,15 +906,15 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
         var closeness = document.RootElement.GetProperty("closeness");
         var betweenness = document.RootElement.GetProperty("betweenness");
-        Assert.True(closeness.GetProperty("C").GetDouble() > closeness.GetProperty("A").GetDouble());
-        Assert.True(betweenness.GetProperty("C").GetDouble() > betweenness.GetProperty("A").GetDouble());
+        await Assert.That(closeness.GetProperty("C").GetDouble() > closeness.GetProperty("A").GetDouble()).IsTrue();
+        await Assert.That(betweenness.GetProperty("C").GetDouble() > betweenness.GetProperty("A").GetDouble()).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task Unknown_command_returns_usage_error()
     {
         var console = new RecordingConsole();
@@ -924,7 +924,7 @@ public sealed partial class GraphCliTests
             console,
             new FakeProcessRunner());
 
-        Assert.Equal(1, exitCode);
+        await Assert.That(exitCode).IsEqualTo(1);
     }
 
     private const string DirectedWeightedGraphMl = """

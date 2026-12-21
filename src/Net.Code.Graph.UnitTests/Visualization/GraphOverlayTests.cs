@@ -13,35 +13,35 @@ public sealed class GraphOverlayTests
         new("C", "E", 4), new("D", "E", 1), new("D", "F", 7), new("E", "F", 1),
     ];
 
-    [Fact]
-    public void Overlay_copies_what_it_marks()
+    [Test]
+    public async Task Overlay_copies_what_it_marks()
     {
         List<string> vertices = ["a", "b"];
         var overlay = new GraphOverlay<string, Edge<string>>("mine", GraphOverlayKind.Highlight, vertices, []);
 
         vertices.Add("c");
 
-        Assert.Equal("mine", overlay.Name);
-        Assert.Equal(GraphOverlayKind.Highlight, overlay.Kind);
-        Assert.Equal(["a", "b"], overlay.Vertices);
-        Assert.Empty(overlay.Edges);
-        Assert.Empty(overlay.Groups);
-        Assert.Empty(overlay.VertexLabels);
-        Assert.Null(overlay.Verification);
+        await Assert.That(overlay.Name).IsEqualTo("mine");
+        await Assert.That(overlay.Kind).IsEqualTo(GraphOverlayKind.Highlight);
+        await Assert.That(overlay.Vertices).IsEquivalentTo(["a", "b"], CollectionOrdering.Matching);
+        await Assert.That(overlay.Edges).IsEmpty();
+        await Assert.That(overlay.Groups).IsEmpty();
+        await Assert.That(overlay.VertexLabels).IsEmpty();
+        await Assert.That(overlay.Verification).IsNull();
     }
 
-    [Fact]
+    [Test]
     public void Overlay_arguments_are_validated()
     {
-        Assert.Throws<ArgumentException>(() => new GraphOverlay<int, Edge<int>>(" ", GraphOverlayKind.Path, [], []));
-        Assert.Throws<ArgumentNullException>(() => new GraphOverlay<int, Edge<int>>(null!, GraphOverlayKind.Path, [], []));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new GraphOverlay<int, Edge<int>>("x", (GraphOverlayKind)42, [], []));
-        Assert.Throws<ArgumentNullException>(() => new GraphOverlay<int, Edge<int>>("x", GraphOverlayKind.Path, null!, []));
-        Assert.Throws<ArgumentNullException>(() => new GraphOverlay<int, Edge<int>>("x", GraphOverlayKind.Path, [], null!));
+        Assert.ThrowsExactly<ArgumentException>(() => new GraphOverlay<int, Edge<int>>(" ", GraphOverlayKind.Path, [], []));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new GraphOverlay<int, Edge<int>>(null!, GraphOverlayKind.Path, [], []));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new GraphOverlay<int, Edge<int>>("x", (GraphOverlayKind)42, [], []));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new GraphOverlay<int, Edge<int>>("x", GraphOverlayKind.Path, null!, []));
+        Assert.ThrowsExactly<ArgumentNullException>(() => new GraphOverlay<int, Edge<int>>("x", GraphOverlayKind.Path, [], null!));
     }
 
-    [Fact]
-    public void Duplicate_overlay_names_are_rejected_by_the_page()
+    [Test]
+    public async Task Duplicate_overlay_names_are_rejected_by_the_page()
     {
         var graph = Graph.CreateDirected<int>([(1, 2)]);
         var options = new GraphViewOptions<int, Edge<int>>
@@ -53,13 +53,13 @@ public sealed class GraphOverlayTests
             ],
         };
 
-        var exception = Assert.Throws<ArgumentException>(() => GraphView.ToHtml(graph, options));
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => GraphView.ToHtml(graph, options));
 
-        Assert.Contains("'same'", exception.Message, StringComparison.Ordinal);
+        await Assert.That(exception.Message).Contains("'same'");
     }
 
-    [Fact]
-    public void Unknown_vertex_names_the_overlay_and_the_vertex()
+    [Test]
+    public async Task Unknown_vertex_names_the_overlay_and_the_vertex()
     {
         var graph = Graph.CreateDirected<string>([("A", "B")]);
         var options = new GraphViewOptions<string, Edge<string>>
@@ -67,13 +67,13 @@ public sealed class GraphOverlayTests
             Overlays = [new("path", GraphOverlayKind.Path, ["A", "Z"], [])],
         };
 
-        var exception = Assert.Throws<ArgumentException>(() => GraphView.ToHtml(graph, options));
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => GraphView.ToHtml(graph, options));
 
-        Assert.Contains("'path'", exception.Message, StringComparison.Ordinal);
-        Assert.Contains("'Z'", exception.Message, StringComparison.Ordinal);
+        await Assert.That(exception.Message).Contains("'path'");
+        await Assert.That(exception.Message).Contains("'Z'");
     }
 
-    [Fact]
+    [Test]
     public void Unknown_edge_is_rejected_by_the_page_and_the_live_server()
     {
         var graph = Graph.CreateDirected<string>([("A", "B")]);
@@ -82,11 +82,11 @@ public sealed class GraphOverlayTests
             Overlays = [new("cut", GraphOverlayKind.Cut, [], [new Edge<string>("B", "A")])],
         };
 
-        Assert.Throws<ArgumentException>(() => GraphView.ToHtml(graph, options));
-        Assert.Throws<ArgumentException>(() => GraphViewServer.Start(graph, options));
+        Assert.ThrowsExactly<ArgumentException>(() => GraphView.ToHtml(graph, options));
+        Assert.ThrowsExactly<ArgumentException>(() => GraphViewServer.Start(graph, options));
     }
 
-    [Fact]
+    [Test]
     public void Unknown_vertices_in_groups_labels_and_violations_are_rejected()
     {
         var graph = Graph.CreateUndirected<string>([("A", "B")]);
@@ -102,106 +102,106 @@ public sealed class GraphOverlayTests
 
         foreach (var overlay in overlays)
         {
-            Assert.Throws<ArgumentException>(() => GraphView.ToHtml(graph, new GraphViewOptions<string, Edge<string>> { Overlays = [overlay] }));
+            Assert.ThrowsExactly<ArgumentException>(() => GraphView.ToHtml(graph, new GraphViewOptions<string, Edge<string>> { Overlays = [overlay] }));
         }
     }
 
-    [Fact]
-    public void FromPath_marks_the_path_and_labels_the_cost_at_each_vertex()
+    [Test]
+    public async Task FromPath_marks_the_path_and_labels_the_cost_at_each_vertex()
     {
         var graph = Graph.CreateDirected<string, Road>(RouteMap);
         var path = graph.ShortestPath("A", "F", road => road.Km)!;
 
         var overlay = GraphOverlay.FromPath("route", path, road => road.Km);
 
-        Assert.Equal(GraphOverlayKind.Path, overlay.Kind);
-        Assert.Equal(path.Vertices, overlay.Vertices);
-        Assert.Equal(path.Edges, overlay.Edges);
-        Assert.Equal("0", overlay.VertexLabels["A"]);
-        Assert.Equal("6", overlay.VertexLabels["F"]);
-        Assert.Equal(path.Vertices.Count, overlay.VertexLabels.Count);
+        await Assert.That(overlay.Kind).IsEqualTo(GraphOverlayKind.Path);
+        await Assert.That(overlay.Vertices).IsEquivalentTo(path.Vertices, CollectionOrdering.Matching);
+        await Assert.That(overlay.Edges).IsEquivalentTo(path.Edges, CollectionOrdering.Matching);
+        await Assert.That(overlay.VertexLabels["A"]).IsEqualTo("0");
+        await Assert.That(overlay.VertexLabels["F"]).IsEqualTo("6");
+        await Assert.That(overlay.VertexLabels.Count).IsEqualTo(path.Vertices.Count);
     }
 
-    [Fact]
-    public void FromPath_without_edge_costs_labels_the_source_and_the_target()
+    [Test]
+    public async Task FromPath_without_edge_costs_labels_the_source_and_the_target()
     {
         var graph = Graph.CreateDirected<string, Road>(RouteMap);
         var path = graph.ShortestPath("A", "F", road => road.Km)!;
 
         var overlay = GraphOverlay.FromPath("route", path);
 
-        Assert.Equal(2, overlay.VertexLabels.Count);
-        Assert.Equal("0", overlay.VertexLabels["A"]);
-        Assert.Equal("6", overlay.VertexLabels["F"]);
+        await Assert.That(overlay.VertexLabels.Count).IsEqualTo(2);
+        await Assert.That(overlay.VertexLabels["A"]).IsEqualTo("0");
+        await Assert.That(overlay.VertexLabels["F"]).IsEqualTo("6");
     }
 
-    [Fact]
-    public void FromCycle_takes_vertices_or_edges_in_order()
+    [Test]
+    public async Task FromCycle_takes_vertices_or_edges_in_order()
     {
         var byVertices = GraphOverlay.FromCycle<string, Edge<string>>("cycle", ["a", "b", "c"]);
         var edges = new[] { new Edge<string>("a", "b"), new Edge<string>("b", "a") };
         var byEdges = GraphOverlay.FromCycle<string, Edge<string>>("cycle", edges);
 
-        Assert.Equal(GraphOverlayKind.Cycle, byVertices.Kind);
-        Assert.Equal(["a", "b", "c"], byVertices.Vertices);
-        Assert.Empty(byVertices.Edges);
-        Assert.Equal(["a", "b"], byEdges.Vertices);
-        Assert.Equal(edges, byEdges.Edges);
+        await Assert.That(byVertices.Kind).IsEqualTo(GraphOverlayKind.Cycle);
+        await Assert.That(byVertices.Vertices).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
+        await Assert.That(byVertices.Edges).IsEmpty();
+        await Assert.That(byEdges.Vertices).IsEquivalentTo(["a", "b"], CollectionOrdering.Matching);
+        await Assert.That(byEdges.Edges).IsEquivalentTo(edges, CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void FromMaxFlow_shows_the_min_cut_and_its_two_sides()
+    [Test]
+    public async Task FromMaxFlow_shows_the_min_cut_and_its_two_sides()
     {
         var graph = Graph.CreateDirected<string, Road>(RouteMap);
         var result = graph.EdmondsKarpMaxFlow("A", "F", road => road.Km);
 
         var overlay = GraphOverlay.FromMaxFlow("cut", result);
 
-        Assert.Equal(GraphOverlayKind.Cut, overlay.Kind);
-        Assert.Equal(result.MinCutEdges, overlay.Edges);
-        Assert.Equal(2, overlay.Groups.Count);
-        Assert.Equal(result.SourcePartition.Order(), overlay.Groups[0].Order());
-        Assert.Equal(result.SinkPartition.Order(), overlay.Groups[1].Order());
+        await Assert.That(overlay.Kind).IsEqualTo(GraphOverlayKind.Cut);
+        await Assert.That(overlay.Edges).IsEquivalentTo(result.MinCutEdges, CollectionOrdering.Matching);
+        await Assert.That(overlay.Groups.Count).IsEqualTo(2);
+        await Assert.That(overlay.Groups[0].Order()).IsEquivalentTo(result.SourcePartition.Order(), CollectionOrdering.Matching);
+        await Assert.That(overlay.Groups[1].Order()).IsEquivalentTo(result.SinkPartition.Order(), CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void FromPartition_FromSpanningForest_and_FromVerification()
+    [Test]
+    public async Task FromPartition_FromSpanningForest_and_FromVerification()
     {
         var graph = Graph.CreateUndirected<string, Road>(RouteMap);
 
         var partition = GraphOverlay.FromPartition<string, Road>("sides", [["A", "B"], ["C"]]);
-        Assert.Equal(GraphOverlayKind.Partition, partition.Kind);
-        Assert.Equal(["A", "B", "C"], partition.Vertices);
-        Assert.Equal(2, partition.Groups.Count);
+        await Assert.That(partition.Kind).IsEqualTo(GraphOverlayKind.Partition);
+        await Assert.That(partition.Vertices).IsEquivalentTo(["A", "B", "C"], CollectionOrdering.Matching);
+        await Assert.That(partition.Groups.Count).IsEqualTo(2);
 
         var forest = graph.KruskalMinimumSpanningForest(road => road.Km);
         var tree = GraphOverlay.FromSpanningForest("tree", forest);
-        Assert.Equal(GraphOverlayKind.Highlight, tree.Kind);
-        Assert.Equal(forest.Edges, tree.Edges);
+        await Assert.That(tree.Kind).IsEqualTo(GraphOverlayKind.Highlight);
+        await Assert.That(tree.Edges).IsEquivalentTo(forest.Edges, CollectionOrdering.Matching);
 
         // The forest no longer fits a graph in which one of its edges is heavier.
         var heavier = Graph.CreateUndirected<string, Road>([.. RouteMap.Select(road => road with { Km = road.Km + (road == forest.Edges[0] ? 100 : 0) })]);
         var verification = forest.Verify(heavier, road => road.Km);
-        Assert.False(verification.IsValid);
+        await Assert.That(verification.IsValid).IsFalse();
 
         var failed = GraphOverlay.FromVerification("check", verification);
-        Assert.Equal(GraphOverlayKind.Highlight, failed.Kind);
-        Assert.False(failed.Verification!.IsValid);
-        Assert.Equal(verification.Violations.Count, failed.Verification.Violations.Count);
-        Assert.Equal(verification.Violations.SelectMany(violation => violation.Edges), failed.Edges);
-        Assert.Equal(verification.Violations[0].Message, failed.Verification.Violations[0].Message);
+        await Assert.That(failed.Kind).IsEqualTo(GraphOverlayKind.Highlight);
+        await Assert.That(failed.Verification!.IsValid).IsFalse();
+        await Assert.That(failed.Verification.Violations.Count).IsEqualTo(verification.Violations.Count);
+        await Assert.That(failed.Edges).IsEquivalentTo(verification.Violations.SelectMany(violation => violation.Edges), CollectionOrdering.Matching);
+        await Assert.That(failed.Verification.Violations[0].Message).IsEqualTo(verification.Violations[0].Message);
     }
 
-    [Fact]
-    public void Overlay_verification_wraps_a_library_result()
+    [Test]
+    public async Task Overlay_verification_wraps_a_library_result()
     {
         var dag = Graph.CreateDirected<string>([("a", "b")]);
         var result = dag.TopologicalSort().Verify(dag);
 
         var verification = GraphOverlayVerification<string, Edge<string>>.From(result);
 
-        Assert.True(verification.IsValid);
-        Assert.Equal(CertificateClaim.Optimal, verification.Claim);
-        Assert.Empty(verification.Violations);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Optimal);
+        await Assert.That(verification.Violations).IsEmpty();
     }
 }

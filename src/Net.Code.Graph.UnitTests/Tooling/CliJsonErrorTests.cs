@@ -17,97 +17,97 @@ public sealed partial class CliJsonErrorTests
         }
         """;
 
-    [Fact]
+    [Test]
     public async Task Usage_error_has_code_exit_code_and_message()
     {
         var (exitCode, error, console) = await RunAsync("run pagerank --input g.dot --damping 2");
 
-        Assert.Equal(1, exitCode);
-        Assert.Equal("usage-error", error.GetProperty("code").GetString());
-        Assert.Equal(1, error.GetProperty("exitCode").GetInt32());
-        Assert.Equal("damping must be between 0 and 1.", error.GetProperty("message").GetString());
-        Assert.Equal(JsonValueKind.Null, error.GetProperty("hint").ValueKind);
-        Assert.False(error.TryGetProperty("location", out _));
-        Assert.Equal("damping must be between 0 and 1.", console.ErrorText);
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("usage-error");
+        await Assert.That(error.GetProperty("exitCode").GetInt32()).IsEqualTo(1);
+        await Assert.That(error.GetProperty("message").GetString()).IsEqualTo("damping must be between 0 and 1.");
+        await Assert.That(error.GetProperty("hint").ValueKind).IsEqualTo(JsonValueKind.Null);
+        await Assert.That(error.TryGetProperty("location", out _)).IsFalse();
+        await Assert.That(console.ErrorText).IsEqualTo("damping must be between 0 and 1.");
     }
 
-    [Fact]
+    [Test]
     public async Task Unknown_vertex_is_an_algorithm_error_with_a_hint()
     {
         var (exitCode, error, console) = await RunAsync("run shortest-path --input g.dot --source A --target Z");
 
-        Assert.Equal(4, exitCode);
-        Assert.Equal("algorithm-error", error.GetProperty("code").GetString());
-        Assert.Equal(4, error.GetProperty("exitCode").GetInt32());
-        Assert.Contains("'Z'", error.GetProperty("message").GetString(), StringComparison.Ordinal);
-        Assert.Contains("graph run components --input ", error.GetProperty("hint").GetString(), StringComparison.Ordinal);
-        Assert.Equal("Target vertex 'Z' was not found.", console.ErrorText);
+        await Assert.That(exitCode).IsEqualTo(4);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("algorithm-error");
+        await Assert.That(error.GetProperty("exitCode").GetInt32()).IsEqualTo(4);
+        await Assert.That(error.GetProperty("message").GetString()).Contains("'Z'");
+        await Assert.That(error.GetProperty("hint").GetString()).Contains("graph run components --input ");
+        await Assert.That(console.ErrorText).IsEqualTo("Target vertex 'Z' was not found.");
     }
 
-    [Fact]
+    [Test]
     public async Task Negative_weight_with_dijkstra_hints_at_bellman_ford()
     {
         var (exitCode, error, _) = await RunAsync("run shortest-path --input g.dot --source A --target C");
 
-        Assert.Equal(4, exitCode);
-        Assert.Equal("algorithm-error", error.GetProperty("code").GetString());
-        Assert.Contains("--algorithm bellman-ford", error.GetProperty("hint").GetString(), StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(4);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("algorithm-error");
+        await Assert.That(error.GetProperty("hint").GetString()).Contains("--algorithm bellman-ford");
     }
 
-    [Fact]
+    [Test]
     public async Task Cycle_in_a_transitive_reduction_hints_at_topological_sort()
     {
         var (exitCode, error, _) = await RunAsync("run transitive-reduction --input cycle.dot");
 
-        Assert.Equal(4, exitCode);
-        Assert.Contains("graph run topological-sort --input ", error.GetProperty("hint").GetString(), StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(4);
+        await Assert.That(error.GetProperty("hint").GetString()).Contains("graph run topological-sort --input ");
     }
 
-    [Fact]
+    [Test]
     public async Task Parse_error_in_dot_names_the_line()
     {
         var (exitCode, error, console) = await RunAsync("inspect --input broken.dot");
 
-        Assert.Equal(3, exitCode);
-        Assert.Equal("graph-parse-error", error.GetProperty("code").GetString());
-        Assert.Equal(3, error.GetProperty("exitCode").GetInt32());
-        Assert.Equal(4, error.GetProperty("location").GetProperty("line").GetInt32());
-        Assert.Equal(8, error.GetProperty("location").GetProperty("column").GetInt32());
-        Assert.Equal(error.GetProperty("message").GetString(), console.ErrorText);
+        await Assert.That(exitCode).IsEqualTo(3);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("graph-parse-error");
+        await Assert.That(error.GetProperty("exitCode").GetInt32()).IsEqualTo(3);
+        await Assert.That(error.GetProperty("location").GetProperty("line").GetInt32()).IsEqualTo(4);
+        await Assert.That(error.GetProperty("location").GetProperty("column").GetInt32()).IsEqualTo(8);
+        await Assert.That(console.ErrorText).IsEqualTo(error.GetProperty("message").GetString());
     }
 
-    [Fact]
+    [Test]
     public async Task Parse_error_in_graphml_names_the_line_and_column()
     {
         var (exitCode, error, _) = await RunAsync("inspect --input broken.graphml");
 
-        Assert.Equal(3, exitCode);
-        Assert.Equal("graph-parse-error", error.GetProperty("code").GetString());
+        await Assert.That(exitCode).IsEqualTo(3);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("graph-parse-error");
         // The XML reader notices the unclosed <node> at the end tag on line 4.
-        Assert.Equal(4, error.GetProperty("location").GetProperty("line").GetInt32());
-        Assert.True(error.GetProperty("location").GetProperty("column").GetInt32() > 0);
+        await Assert.That(error.GetProperty("location").GetProperty("line").GetInt32()).IsEqualTo(4);
+        await Assert.That(error.GetProperty("location").GetProperty("column").GetInt32() > 0).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task Parse_error_in_an_edge_list_names_the_line_only()
     {
         var (exitCode, error, _) = await RunAsync("inspect --input broken.csv");
 
-        Assert.Equal(3, exitCode);
-        Assert.Equal(3, error.GetProperty("location").GetProperty("line").GetInt32());
-        Assert.False(error.GetProperty("location").TryGetProperty("column", out _));
+        await Assert.That(exitCode).IsEqualTo(3);
+        await Assert.That(error.GetProperty("location").GetProperty("line").GetInt32()).IsEqualTo(3);
+        await Assert.That(error.GetProperty("location").TryGetProperty("column", out _)).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task Parse_error_without_a_known_place_has_no_location()
     {
         var (exitCode, error, _) = await RunAsync("inspect --input unclosed.dot");
 
-        Assert.Equal(3, exitCode);
-        Assert.False(error.TryGetProperty("location", out _));
+        await Assert.That(exitCode).IsEqualTo(3);
+        await Assert.That(error.TryGetProperty("location", out _)).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task Unreadable_input_is_an_io_error()
     {
         using var temp = new TempDirectory();
@@ -120,12 +120,12 @@ public sealed partial class CliJsonErrorTests
         }
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(2, exitCode);
-        Assert.Equal("io-error", document.RootElement.GetProperty("error").GetProperty("code").GetString());
-        Assert.Equal(2, document.RootElement.GetProperty("error").GetProperty("exitCode").GetInt32());
+        await Assert.That(exitCode).IsEqualTo(2);
+        await Assert.That(document.RootElement.GetProperty("error").GetProperty("code").GetString()).IsEqualTo("io-error");
+        await Assert.That(document.RootElement.GetProperty("error").GetProperty("exitCode").GetInt32()).IsEqualTo(2);
     }
 
-    [Fact]
+    [Test]
     public async Task Error_payload_is_versioned_and_names_the_command()
     {
         using var temp = new TempDirectory();
@@ -134,27 +134,27 @@ public sealed partial class CliJsonErrorTests
         await GraphCli.RunAsync(["run", "topological-sort", "--input", temp.GetPath("missing.dot"), "--json"], console, new FakeProcessRunner());
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(["schemaVersion", "command", "error"], document.RootElement.EnumerateObject().Select(property => property.Name));
-        Assert.Equal(1, document.RootElement.GetProperty("schemaVersion").GetInt32());
-        Assert.Equal("run topological-sort", document.RootElement.GetProperty("command").GetString());
+        await Assert.That(document.RootElement.EnumerateObject().Select(property => property.Name)).IsEquivalentTo(["schemaVersion", "command", "error"], CollectionOrdering.Matching);
+        await Assert.That(document.RootElement.GetProperty("schemaVersion").GetInt32()).IsEqualTo(1);
+        await Assert.That(document.RootElement.GetProperty("command").GetString()).IsEqualTo("run topological-sort");
     }
 
-    [Theory]
-    [InlineData(1, "run shortest-path --input g.dot --source A")]
-    [InlineData(1, "run pagerank --input g.dot --max-iterations many")]
-    [InlineData(129, "run pagerank --input g.dot --colour")]
+    [Test]
+    [Arguments(1, "run shortest-path --input g.dot --source A")]
+    [Arguments(1, "run pagerank --input g.dot --max-iterations many")]
+    [Arguments(129, "run pagerank --input g.dot --colour")]
     public async Task Command_line_error_with_json_writes_an_error_payload(int expected, string commandLine)
     {
         var (exitCode, error, console) = await RunAsync(commandLine);
 
-        Assert.Equal(expected, exitCode);
-        Assert.Equal("usage-error", error.GetProperty("code").GetString());
-        Assert.Equal(expected, error.GetProperty("exitCode").GetInt32());
-        Assert.Contains("graph run ", error.GetProperty("hint").GetString(), StringComparison.Ordinal);
-        Assert.NotEmpty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(expected);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("usage-error");
+        await Assert.That(error.GetProperty("exitCode").GetInt32()).IsEqualTo(expected);
+        await Assert.That(error.GetProperty("hint").GetString()).Contains("graph run ");
+        await Assert.That(console.ErrorLines).IsNotEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Without_json_a_failure_writes_nothing_to_standard_output()
     {
         using var temp = new TempDirectory();
@@ -163,13 +163,13 @@ public sealed partial class CliJsonErrorTests
 
         var exitCode = await GraphCli.RunAsync(["run", "shortest-path", "--input", input, "--source", "A", "--target", "Z"], console, new FakeProcessRunner());
 
-        Assert.Equal(4, exitCode);
-        Assert.Empty(console.OutputLines);
-        Assert.Equal("Target vertex 'Z' was not found.", console.ErrorText);
+        await Assert.That(exitCode).IsEqualTo(4);
+        await Assert.That(console.OutputLines).IsEmpty();
+        await Assert.That(console.ErrorText).IsEqualTo("Target vertex 'Z' was not found.");
     }
 
-    [Fact]
-    public void HintsNameRealCommands()
+    [Test]
+    public async Task HintsNameRealCommands()
     {
         var root = GraphCommandLine.Create(new RecordingConsole(), new FakeProcessRunner(), new RecordingBrowser());
         var hints = typeof(GraphCli).GetNestedType("CliHints", BindingFlags.NonPublic)!
@@ -180,18 +180,19 @@ public sealed partial class CliJsonErrorTests
                 .Select(property => (string)property.GetValue(null)!))
             .ToArray();
 
-        Assert.NotEmpty(hints);
+        await Assert.That(hints).IsNotEmpty();
         foreach (var hint in hints)
         {
             var commands = QuotedCommand().Matches(hint).Select(match => match.Groups[1].Value).ToArray();
-            Assert.True(commands.Length > 0 || hint.Contains("'--", StringComparison.Ordinal), $"The hint names no command or option: {hint}");
+            await Assert.That(commands.Length > 0 || hint.Contains("'--", StringComparison.Ordinal)).IsTrue().Because($"The hint names no command or option: {hint}");
             foreach (var command in commands)
             {
                 var parse = root.Parse(command);
-                Assert.True(parse.UnmatchedTokens.Count == 0, $"'{command}' in the hint '{hint}' is not a command of the tool.");
-                Assert.All(
-                    command.Split(' ').Where(word => word.StartsWith("--", StringComparison.Ordinal) && word != "--help"),
-                    option => Assert.Contains(parse.CommandResult.Command.Options, known => known.Name == option));
+                await Assert.That(parse.UnmatchedTokens.Count == 0).IsTrue().Because($"'{command}' in the hint '{hint}' is not a command of the tool.");
+                foreach (var option in command.Split(' ').Where(word => word.StartsWith("--", StringComparison.Ordinal) && word != "--help"))
+                {
+                    await Assert.That(parse.CommandResult.Command.Options).Contains(known => known.Name == option);
+                }
             }
         }
     }
@@ -227,7 +228,7 @@ public sealed partial class CliJsonErrorTests
 
         var schema = JsonNode.Parse(File.ReadAllText(Path.Combine(CliJsonSchemaTests.SchemaFolder, "error.json")))!.AsObject();
         var problems = JsonSchemaValidator.Validate(schema, JsonNode.Parse(console.OutputText));
-        Assert.True(problems.Count == 0, string.Join("; ", problems));
+        await Assert.That(problems.Count == 0).IsTrue();
 
         using var document = JsonDocument.Parse(console.OutputText);
         return (exitCode, document.RootElement.GetProperty("error").Clone(), console);

@@ -14,7 +14,7 @@ namespace Net.Code.Graph.UnitTests.Documentation;
 /// a line such as <c>Console.WriteLine(path); // A -> B (cost 2)</c> states what it prints, the program is also run
 /// and must print exactly that, in the invariant culture. A block marked <c>```csharp fragment</c> is skipped: it continues an earlier block.
 /// </summary>
-[Collection(ConsoleCollection.Name)]
+[NotInParallel]
 public sealed partial class DocumentationSnippetTests
 {
     private static readonly string Docs = FindDocs();
@@ -42,9 +42,9 @@ public sealed partial class DocumentationSnippetTests
         global using System.Threading.Tasks;
         """;
 
-    public static TheoryData<string> Pages()
+    public static List<string> Pages()
     {
-        var data = new TheoryData<string>();
+        var data = new List<string>();
         foreach (var page in Directory.EnumerateFiles(Docs, "*.md", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(Docs, path).Replace('\\', '/'))
             .Where(path => File.ReadAllText(Path.Combine(Docs, path)).Contains("```csharp", StringComparison.Ordinal))
@@ -56,9 +56,9 @@ public sealed partial class DocumentationSnippetTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(Pages))]
-    public void Every_CSharp_example_compiles_and_prints_what_it_says(string page)
+    [Test]
+    [MethodDataSource(nameof(Pages))]
+    public async Task Every_CSharp_example_compiles_and_prints_what_it_says(string page)
     {
         var markdown = File.ReadAllText(Path.Combine(Docs, page));
         var document = Markdown.Parse(markdown, new MarkdownPipelineBuilder().UseYamlFrontMatter().Build());
@@ -96,11 +96,11 @@ public sealed partial class DocumentationSnippetTests
             }
         }
 
-        Assert.True(problems.Count == 0, string.Join(Environment.NewLine + Environment.NewLine, problems));
+        await Assert.That(problems.Count == 0).IsTrue();
     }
 
-    [Fact]
-    public void Every_program_the_playground_writes_compiles_and_runs()
+    [Test]
+    public async Task Every_program_the_playground_writes_compiles_and_runs()
     {
         var problems = new List<string>();
         foreach (var name in PlaygroundApp::Net.Code.Graph.Playground.Samples.Names)
@@ -126,16 +126,16 @@ public sealed partial class DocumentationSnippetTests
             }
         }
 
-        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+        await Assert.That(problems.Count == 0).IsTrue();
     }
 
     /// <summary>Graphs on which the playground's advisor chooses an algorithm that no sample leads it to.</summary>
-    [Theory]
-    [InlineData("path", "digraph G { A -> B [weight=2]; B -> C [weight=-1]; }")]
-    [InlineData("path", "digraph G { A -> B [weight=1]; B -> A [weight=-2]; B -> C [weight=1]; }")]
-    [InlineData("tree", "graph G { A -- B [weight=1]; A -- C [weight=2]; B -- C [weight=3]; A -- B [weight=4]; B -- C [weight=1]; A -- C [weight=1]; }")]
-    [InlineData("matching", "graph G { U1 -- V1; U1 -- V2; U2 -- V1; }")]
-    public void The_programs_of_the_advisors_other_choices_compile_and_run(string key, string text)
+    [Test]
+    [Arguments("path", "digraph G { A -> B [weight=2]; B -> C [weight=-1]; }")]
+    [Arguments("path", "digraph G { A -> B [weight=1]; B -> A [weight=-2]; B -> C [weight=1]; }")]
+    [Arguments("tree", "graph G { A -- B [weight=1]; A -- C [weight=2]; B -- C [weight=3]; A -- B [weight=4]; B -- C [weight=1]; A -- C [weight=1]; }")]
+    [Arguments("matching", "graph G { U1 -- V1; U1 -- V2; U2 -- V1; }")]
+    public async Task The_programs_of_the_advisors_other_choices_compile_and_run(string key, string text)
     {
         var graph = PlaygroundApp::Net.Code.Graph.Playground.GraphPlayground.Load(text);
         var analysis = PlaygroundApp::Net.Code.Graph.Playground.Analyses.Find(key)!;
@@ -143,8 +143,8 @@ public sealed partial class DocumentationSnippetTests
         var code = PlaygroundApp::Net.Code.Graph.Playground.Analyses.Run(analysis, graph, null, null).CSharp;
 
         var (image, errors) = Compile(code);
-        Assert.Empty(errors);
-        Assert.NotEqual([""], Run(image!));
+        await Assert.That(errors).IsEmpty();
+        await Assert.That(Run(image!)).IsNotEquivalentTo([""], CollectionOrdering.Matching);
     }
 
     /// <summary>Compiles a complete program with the library and the implicit usings of a console project.</summary>
@@ -164,10 +164,13 @@ public sealed partial class DocumentationSnippetTests
     /// <summary>Runs a compiled program and returns the lines it printed, in the invariant culture.</summary>
     internal static List<string> Run(byte[] image)
     {
-        var entry = Assembly.Load(image).EntryPoint!;
+        var entry = System.Reflection.Assembly.Load(image).EntryPoint!;
         var original = Console.Out;
         var culture = System.Globalization.CultureInfo.CurrentCulture;
         using var output = new StringWriter();
+        // The program prints to the console: these tests capture it, one at a time ([NotInParallel]), and put TUnit's
+        // writer back afterwards.
+#pragma warning disable TUnit0055
         Console.SetOut(output);
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         try
@@ -177,6 +180,7 @@ public sealed partial class DocumentationSnippetTests
         finally
         {
             Console.SetOut(original);
+#pragma warning restore TUnit0055
             System.Globalization.CultureInfo.CurrentCulture = culture;
         }
 
@@ -199,11 +203,4 @@ public sealed partial class DocumentationSnippetTests
 
     [GeneratedRegex(@"^\s*Console\.WriteLine\(.*\);\s*//\s*(?<output>.+)$")]
     private static partial Regex PrintsComment();
-}
-
-/// <summary>Tests that redirect the console run one at a time.</summary>
-[CollectionDefinition(Name, DisableParallelization = true)]
-public sealed class ConsoleCollection
-{
-    public const string Name = "Console";
 }

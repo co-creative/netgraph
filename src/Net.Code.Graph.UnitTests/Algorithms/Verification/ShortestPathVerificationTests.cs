@@ -25,41 +25,41 @@ public sealed class ShortestPathVerificationTests
         new("A", "B", 4), new("A", "C", 1), new("C", "B", 2), new("B", "D", 1), new("C", "D", 5), new("D", "E", 3),
     ]);
 
-    [Fact]
-    public void Dijkstra_result_is_proved_optimal()
+    [Test]
+    public async Task Dijkstra_result_is_proved_optimal()
     {
         var graph = Network();
 
         var verification = graph.Dijkstra("A", e => e.Weight).Verify(graph, e => e.Weight);
 
-        Assert.True(verification.IsValid);
-        Assert.Empty(verification.Violations);
-        Assert.Equal(CertificateClaim.Optimal, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Violations).IsEmpty();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Optimal);
     }
 
-    [Fact]
-    public void Undirected_dijkstra_with_double_weights_is_proved_optimal()
+    [Test]
+    public async Task Undirected_dijkstra_with_double_weights_is_proved_optimal()
     {
         var graph = Graph.CreateUndirected<string, Road>([new("A", "B", 0.1), new("B", "C", 0.2), new("A", "C", 0.3), new("C", "D", 0.7)]);
 
         var verification = graph.Dijkstra("D", e => e.Length).Verify(graph, e => e.Length);
 
-        Assert.True(verification.IsValid, verification.ToString());
-        Assert.Equal(CertificateClaim.Optimal, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Optimal);
     }
 
-    [Fact]
-    public void Unweighted_shortest_paths_are_verified_with_unit_weights()
+    [Test]
+    public async Task Unweighted_shortest_paths_are_verified_with_unit_weights()
     {
         var graph = Network();
 
         var verification = graph.ShortestPaths("A").Verify(graph, _ => 1);
 
-        Assert.True(verification.IsValid);
+        await Assert.That(verification.IsValid).IsTrue();
     }
 
-    [Fact]
-    public void A_weight_lowered_after_the_computation_is_reported_on_its_edge()
+    [Test]
+    public async Task A_weight_lowered_after_the_computation_is_reported_on_its_edge()
     {
         var shortcut = new Road("A", "D", 10);
         var graph = Graph.CreateDirected<string, Road>([new("A", "B", 1), new("B", "C", 1), new("C", "D", 1), shortcut]);
@@ -68,28 +68,28 @@ public sealed class ShortestPathVerificationTests
         shortcut.Length = 1;
         var verification = result.Verify(graph, e => e.Length);
 
-        Assert.False(verification.IsValid);
-        var violation = Assert.Single(verification.Violations);
-        Assert.Equal(CertificateViolationKind.EdgeConstraint, violation.Kind);
-        Assert.Equal([shortcut], violation.Edges);
-        Assert.Equal(["A", "D"], violation.Vertices);
+        await Assert.That(verification.IsValid).IsFalse();
+        var violation = await Assert.That(verification.Violations).HasSingleItem();
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.EdgeConstraint);
+        await Assert.That(violation.Edges).IsEquivalentTo([shortcut], CollectionOrdering.Matching);
+        await Assert.That(violation.Vertices).IsEquivalentTo(["A", "D"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void A_distance_one_too_low_is_reported_on_the_edges_of_that_vertex()
+    [Test]
+    public async Task A_distance_one_too_low_is_reported_on_the_edges_of_that_vertex()
     {
         var graph = Network();
         var result = Tamper(graph, graph.Dijkstra("A", e => e.Weight), (topology, cost, _, _) => cost[Id(topology, "B")]--);
 
         var verification = result.Verify(graph, e => e.Weight);
 
-        Assert.False(verification.IsValid);
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.ParentNotTight && v.Vertices.Contains("B"));
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.EdgeConstraint && v.Vertices.SequenceEqual(["B", "D"]));
+        await Assert.That(verification.IsValid).IsFalse();
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.ParentNotTight && v.Vertices.Contains("B"));
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.EdgeConstraint && v.Vertices.SequenceEqual(["B", "D"]));
     }
 
-    [Fact]
-    public void A_detached_zero_weight_parent_cycle_is_reported()
+    [Test]
+    public async Task A_detached_zero_weight_parent_cycle_is_reported()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("s", "a", 1), new("a", "x", 0), new("x", "y", 0), new("y", "x", 0)]);
         var result = Tamper(graph, graph.Dijkstra("s", e => e.Weight), (topology, _, parent, _) =>
@@ -97,24 +97,24 @@ public sealed class ShortestPathVerificationTests
 
         var verification = result.Verify(graph, e => e.Weight);
 
-        var violation = Assert.Single(verification.Violations);
-        Assert.Equal(CertificateViolationKind.DetachedParent, violation.Kind);
-        Assert.Equal(["x", "y"], violation.Vertices.Order(StringComparer.Ordinal));
+        var violation = await Assert.That(verification.Violations).HasSingleItem();
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.DetachedParent);
+        await Assert.That(violation.Vertices.Order(StringComparer.Ordinal)).IsEquivalentTo(["x", "y"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void A_source_distance_other_than_zero_is_reported()
+    [Test]
+    public async Task A_source_distance_other_than_zero_is_reported()
     {
         var graph = Network();
         var result = Tamper(graph, graph.Dijkstra("A", e => e.Weight), (topology, cost, _, _) => cost[Id(topology, "A")] = 1);
 
         var verification = result.Verify(graph, e => e.Weight);
 
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.SourceDistance);
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.SourceDistance);
     }
 
-    [Fact]
-    public void A_parent_edge_that_is_not_in_the_graph_is_reported()
+    [Test]
+    public async Task A_parent_edge_that_is_not_in_the_graph_is_reported()
     {
         var graph = Network();
         var result = graph.Dijkstra("A", e => e.Weight);
@@ -122,35 +122,35 @@ public sealed class ShortestPathVerificationTests
 
         var verification = result.Verify(other, e => e.Weight);
 
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.MissingEdge && v.Edges.SequenceEqual([new Arc("B", "D", 1)]));
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.MissingEdge && v.Edges.SequenceEqual([new Arc("B", "D", 1)]));
     }
 
-    [Fact]
-    public void A_point_to_point_search_is_proved_optimal_for_the_settled_vertices()
+    [Test]
+    public async Task A_point_to_point_search_is_proved_optimal_for_the_settled_vertices()
     {
         var graph = Network();
 
         var result = graph.AStar("A", "B", e => e.Weight, _ => 0);
         var verification = result.Verify(graph, e => e.Weight);
 
-        Assert.False(result.IsReachable("E"));
-        Assert.True(verification.IsValid, verification.ToString());
-        Assert.Equal(CertificateClaim.Optimal, verification.Claim);
+        await Assert.That(result.IsReachable("E")).IsFalse();
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Optimal);
     }
 
-    [Fact]
-    public void An_early_stop_needs_non_negative_weights()
+    [Test]
+    public async Task An_early_stop_needs_non_negative_weights()
     {
         var graph = Network();
         var result = graph.AStar("A", "B", e => e.Weight, _ => 0);
 
         var verification = result.Verify(graph, e => e.Target == "E" ? -1 : e.Weight);
 
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.NegativeWeight && v.Vertices.SequenceEqual(["D", "E"]));
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.NegativeWeight && v.Vertices.SequenceEqual(["D", "E"]));
     }
 
-    [Fact]
-    public void An_early_stop_that_settled_out_of_distance_order_cannot_be_proved()
+    [Test]
+    public async Task An_early_stop_that_settled_out_of_distance_order_cannot_be_proved()
     {
         // A consistent heuristic steers A* to g first; the result is correct, but the cheap edge to the dead end a
         // leaves the settled vertices below d(g), and the checker cannot see past it.
@@ -159,62 +159,62 @@ public sealed class ShortestPathVerificationTests
 
         var verification = result.Verify(graph, e => e.Weight);
 
-        Assert.Equal(10, result.DistanceTo("g"));
-        var violation = Assert.Single(verification.Violations);
-        Assert.Equal(CertificateViolationKind.Frontier, violation.Kind);
-        Assert.Equal(["s", "a"], violation.Vertices);
+        await Assert.That(result.DistanceTo("g")).IsEqualTo(10);
+        var violation = await Assert.That(verification.Violations).HasSingleItem();
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.Frontier);
+        await Assert.That(violation.Vertices).IsEquivalentTo(["s", "a"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Parent_edges_are_available_in_constant_time_for_reached_vertices()
+    [Test]
+    public async Task Parent_edges_are_available_in_constant_time_for_reached_vertices()
     {
         var graph = Network();
         var result = graph.AStar("A", "B", e => e.Weight, _ => 0);
 
-        Assert.True(result.TryGetParentEdge("B", out var edge));
-        Assert.Equal(new Arc("C", "B", 2), edge);
-        Assert.False(result.TryGetParentEdge("A", out _));
-        Assert.False(result.TryGetParentEdge("E", out _));
-        Assert.False(result.TryGetParentEdge("missing", out _));
+        await Assert.That(result.TryGetParentEdge("B", out var edge)).IsTrue();
+        await Assert.That(edge).IsEqualTo(new Arc("C", "B", 2));
+        await Assert.That(result.TryGetParentEdge("A", out _)).IsFalse();
+        await Assert.That(result.TryGetParentEdge("E", out _)).IsFalse();
+        await Assert.That(result.TryGetParentEdge("missing", out _)).IsFalse();
     }
 
-    [Fact]
-    public void Bellman_ford_without_a_negative_cycle_is_proved_optimal()
+    [Test]
+    public async Task Bellman_ford_without_a_negative_cycle_is_proved_optimal()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("A", "B", 4), new("A", "C", 5), new("B", "C", -2), new("C", "D", 3)]);
 
         var verification = graph.BellmanFord("A", e => e.Weight).Verify(graph, e => e.Weight);
 
-        Assert.True(verification.IsValid);
-        Assert.Equal(CertificateClaim.Optimal, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Optimal);
     }
 
-    [Fact]
-    public void Bellman_ford_negative_cycle_is_witnessed()
+    [Test]
+    public async Task Bellman_ford_negative_cycle_is_witnessed()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("A", "B", 1), new("B", "C", 1), new("C", "D", 1), new("D", "B", -3)]);
 
         var verification = graph.BellmanFord("A", e => e.Weight).Verify(graph, e => e.Weight);
 
-        Assert.True(verification.IsValid);
-        Assert.Equal(CertificateClaim.Witnessed, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Witnessed);
     }
 
-    [Fact]
-    public void A_cycle_that_is_not_negative_under_the_given_weights_is_reported()
+    [Test]
+    public async Task A_cycle_that_is_not_negative_under_the_given_weights_is_reported()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("A", "B", 1), new("B", "C", 1), new("C", "D", 1), new("D", "B", -3)]);
         var result = graph.BellmanFord("A", e => e.Weight);
 
         var verification = result.Verify(graph, e => Math.Abs(e.Weight));
 
-        var violation = Assert.Single(verification.Violations);
-        Assert.Equal(CertificateViolationKind.CycleProperty, violation.Kind);
-        Assert.Equal(3, violation.Edges.Count);
+        var violation = await Assert.That(verification.Violations).HasSingleItem();
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.CycleProperty);
+        await Assert.That(violation.Edges.Count).IsEqualTo(3);
     }
 
-    [Fact]
-    public void A_bellman_ford_result_must_reach_every_vertex_its_reached_vertices_lead_to()
+    [Test]
+    public async Task A_bellman_ford_result_must_reach_every_vertex_its_reached_vertices_lead_to()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("A", "B", 1)]);
         var result = graph.BellmanFord("A", e => e.Weight);
@@ -222,65 +222,65 @@ public sealed class ShortestPathVerificationTests
 
         var verification = result.Verify(graph, e => e.Weight);
 
-        var violation = Assert.Single(verification.Violations);
-        Assert.Equal(CertificateViolationKind.Frontier, violation.Kind);
+        var violation = await Assert.That(verification.Violations).HasSingleItem();
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.Frontier);
     }
 
-    [Fact]
-    public void All_pairs_results_are_proved_optimal()
+    [Test]
+    public async Task All_pairs_results_are_proved_optimal()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("A", "B", 4), new("A", "C", 5), new("B", "C", -2), new("C", "D", 3), new("D", "A", 1)]);
 
-        Assert.Equal(CertificateClaim.Optimal, AssertValid(graph.FloydWarshall(e => e.Weight).Verify(graph, e => e.Weight)));
-        Assert.Equal(CertificateClaim.Optimal, AssertValid(graph.Johnson(e => e.Weight).Verify(graph, e => e.Weight)));
+        await Assert.That(AssertValid(graph.FloydWarshall(e => e.Weight).Verify(graph, e => e.Weight))).IsEqualTo(CertificateClaim.Optimal);
+        await Assert.That(AssertValid(graph.Johnson(e => e.Weight).Verify(graph, e => e.Weight))).IsEqualTo(CertificateClaim.Optimal);
     }
 
-    [Fact]
-    public void All_pairs_negative_cycle_is_witnessed()
+    [Test]
+    public async Task All_pairs_negative_cycle_is_witnessed()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("A", "B", 1), new("B", "A", -2)]);
 
-        Assert.Equal(CertificateClaim.Witnessed, AssertValid(graph.FloydWarshall(e => e.Weight).Verify(graph, e => e.Weight)));
+        await Assert.That(AssertValid(graph.FloydWarshall(e => e.Weight).Verify(graph, e => e.Weight))).IsEqualTo(CertificateClaim.Witnessed);
     }
 
-    [Fact]
-    public void An_all_pairs_distance_beaten_by_a_changed_weight_is_reported()
+    [Test]
+    public async Task An_all_pairs_distance_beaten_by_a_changed_weight_is_reported()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("A", "B", 4), new("A", "C", 1), new("C", "B", 2)]);
         var result = graph.FloydWarshall(e => e.Weight);
 
         var verification = result.Verify(graph, e => e.Source == "A" && e.Target == "B" ? 1 : e.Weight);
 
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.EdgeConstraint && v.Edges.SequenceEqual([new Arc("A", "B", 4)]));
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.EdgeConstraint && v.Edges.SequenceEqual([new Arc("A", "B", 4)]));
     }
 
-    [Fact]
+    [Test]
     public void Arguments_are_validated()
     {
         var graph = Network();
         var result = graph.Dijkstra("A", e => e.Weight);
         var smaller = Graph.CreateDirected<string, Arc>([new("A", "B", 4)]);
 
-        Assert.Throws<ArgumentNullException>(() => result.Verify((IReadOnlyDirectedGraph<string, Arc>)null!, e => e.Weight));
-        Assert.Throws<ArgumentNullException>(() => result.Verify(graph, null!));
-        Assert.Throws<ArgumentException>(() => result.Verify(smaller, e => e.Weight));
-        Assert.Throws<ArgumentOutOfRangeException>(() => result.Verify(graph, e => e.Weight, -1));
+        Assert.ThrowsExactly<ArgumentNullException>(() => result.Verify((IReadOnlyDirectedGraph<string, Arc>)null!, e => e.Weight));
+        Assert.ThrowsExactly<ArgumentNullException>(() => result.Verify(graph, null!));
+        Assert.ThrowsExactly<ArgumentException>(() => result.Verify(smaller, e => e.Weight));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => result.Verify(graph, e => e.Weight, -1));
     }
 
-    [Fact]
-    public void Integer_overflow_in_a_check_is_a_violation()
+    [Test]
+    public async Task Integer_overflow_in_a_check_is_a_violation()
     {
         var graph = Graph.CreateDirected<string, Arc>([new("A", "B", int.MaxValue), new("B", "C", 0)]);
         var result = graph.Dijkstra("A", e => e.Weight);
 
         var verification = result.Verify(graph, e => e.Target == "C" ? 1 : e.Weight);
 
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.Overflow);
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.Overflow);
     }
 
-    public static TheoryData<int> Seeds()
+    public static List<int> Seeds()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < 100; seed++)
         {
             data.Add(seed);
@@ -289,15 +289,15 @@ public sealed class ShortestPathVerificationTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Random_results_verify_and_tampered_ones_do_not(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Random_results_verify_and_tampered_ones_do_not(int seed)
     {
         var graph = GraphShape.Create(seed).ToDirected(VertexKinds.String);
         var source = graph.Vertices.First();
         var result = graph.Dijkstra(source, e => e.Weight);
 
-        Assert.True(result.Verify(graph, e => e.Weight).IsValid);
+        await Assert.That(result.Verify(graph, e => e.Weight).IsValid).IsTrue();
 
         // Lower the distance of one reached vertex other than the source by one: its parent edge is no longer tight.
         var victim = result.Distances.Keys.Skip(1).FirstOrDefault();
@@ -305,14 +305,14 @@ public sealed class ShortestPathVerificationTests
         {
             var tampered = Tamper(graph, result, (topology, cost, _, _) => cost[Id(topology, victim)]--);
             var verification = tampered.Verify(graph, e => e.Weight);
-            Assert.False(verification.IsValid);
-            Assert.Contains(verification.Violations, v => v.Vertices.Contains(victim));
+            await Assert.That(verification.IsValid).IsFalse();
+            await Assert.That(verification.Violations).Contains(v => v.Vertices.Contains(victim));
         }
     }
 
-    private static CertificateClaim AssertValid<TVertex, TEdge>(VerificationResult<TVertex, TEdge> verification)
+    private static async Task<CertificateClaim> AssertValid<TVertex, TEdge>(VerificationResult<TVertex, TEdge> verification)
     {
-        Assert.True(verification.IsValid, verification.ToString());
+        await Assert.That(verification.IsValid).IsTrue();
         return verification.Claim;
     }
 

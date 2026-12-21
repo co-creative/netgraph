@@ -2,8 +2,8 @@ namespace Net.Code.Graph.UnitTests.Site;
 
 public sealed partial class LlmsTxtTests
 {
-    [Fact]
-    public void Samples_are_listed_under_optional_with_their_url_and_leading_comment()
+    [Test]
+    public async Task Samples_are_listed_under_optional_with_their_url_and_leading_comment()
     {
         _site.Write(Sections, """ "sampleFolder": "learn/dot", """,
             ("index.md", "# Home\n"),
@@ -14,38 +14,36 @@ public sealed partial class LlmsTxtTests
             ("learn/dot/bare.dot", "digraph Bare { A -> B; }\n"),
             ("learn/dot/picture.png", "not a sample"));
 
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
 
-        Assert.EndsWith(
-            """
+        await Assert.That(_site.Read("llms.txt")).EndsWith("""
             ## Optional
 
             - [bare.dot](https://example.github.io/test/learn/dot/bare.dot): bare.dot
             - [roads.dot](https://example.github.io/test/learn/dot/roads.dot): Roads between towns, weighted by kilometres.
 
-            """.ReplaceLineEndings("\n"),
-            _site.Read("llms.txt"),
-            StringComparison.Ordinal);
+            """.ReplaceLineEndings("\n"));
     }
 
-    [Fact]
-    public void Samples_are_left_out_when_the_site_has_no_sample_folder()
+    [Test]
+    public async Task Samples_are_left_out_when_the_site_has_no_sample_folder()
     {
         _site.Write(Sections, string.Empty,
             ("index.md", "# Home\n"), ("INSTALL.md", "# Install\n"), ("learn/README.md", "# Learn\n"), ("learn/one.md", "# One\n"));
 
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
 
-        Assert.DoesNotContain("## Optional", _site.Read("llms.txt"), StringComparison.Ordinal);
+        await Assert.That(_site.Read("llms.txt")).DoesNotContain("## Optional");
     }
 
-    [Fact]
-    public void Samples_in_the_documentation_all_open_with_a_comment()
+    [Test]
+    public async Task Samples_in_the_documentation_all_open_with_a_comment()
     {
         var folder = Path.Combine(FindDocs(), "graph-theory", "dot");
 
-        Assert.All(
-            Directory.EnumerateFiles(folder, "*.dot"),
-            file => Assert.StartsWith("// ", File.ReadAllText(file), StringComparison.Ordinal));
+        foreach (var file in Directory.EnumerateFiles(folder, "*.dot"))
+        {
+            await Assert.That(File.ReadAllText(file)).StartsWith("// ");
+        }
     }
 }

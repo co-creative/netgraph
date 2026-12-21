@@ -24,8 +24,8 @@ public sealed class DotSerializerTests
 
     private readonly record struct StructEdge(ClassVertex Source, ClassVertex Target, int Weight) : IEdge<ClassVertex>;
 
-    [Fact]
-    public void Write_directed_emits_expected_dot_with_labels_and_attributes()
+    [Test]
+    public async Task Write_directed_emits_expected_dot_with_labels_and_attributes()
     {
         var a = new StructVertex(1, "Alpha");
         var b = new StructVertex(2, "Beta");
@@ -50,15 +50,15 @@ public sealed class DotSerializerTests
 
         var dot = DotSerializer.WriteDirected(graph, vertex => vertex.Id.ToString(), options);
 
-        Assert.Contains("digraph \"Routes\" {", dot, StringComparison.Ordinal);
-        Assert.Contains("\"1\" [label=\"Alpha\"];", dot, StringComparison.Ordinal);
-        Assert.Contains("\"2\" [label=\"Beta\"];", dot, StringComparison.Ordinal);
-        Assert.Contains("\"1\" -> \"2\" [color=\"red\", label=\"road\"];", dot, StringComparison.Ordinal);
-        Assert.Contains("rankdir=\"LR\";", dot, StringComparison.Ordinal);
+        await Assert.That(dot).Contains("digraph \"Routes\" {");
+        await Assert.That(dot).Contains("\"1\" [label=\"Alpha\"];");
+        await Assert.That(dot).Contains("\"2\" [label=\"Beta\"];");
+        await Assert.That(dot).Contains("\"1\" -> \"2\" [color=\"red\", label=\"road\"];");
+        await Assert.That(dot).Contains("rankdir=\"LR\";");
     }
 
-    [Fact]
-    public void Write_undirected_uses_double_dash_operator()
+    [Test]
+    public async Task Write_undirected_uses_double_dash_operator()
     {
         var a = new ClassVertex("A", "Alpha");
         var b = new ClassVertex("B", "Beta");
@@ -75,24 +75,24 @@ public sealed class DotSerializerTests
                 EdgeLabelSelector = edge => edge.Weight.ToString()
             });
 
-        Assert.Contains("graph \"G\" {", dot, StringComparison.Ordinal);
-        Assert.Contains("\"A\" -- \"B\" [label=\"5\"];", dot, StringComparison.Ordinal);
+        await Assert.That(dot).Contains("graph \"G\" {");
+        await Assert.That(dot).Contains("\"A\" -- \"B\" [label=\"5\"];");
     }
 
-    [Fact]
+    [Test]
     public void Write_directed_throws_for_blank_vertex_id()
     {
         var graph = Graph.FromEdges(
             new Edge<int>(1, 2),
             new Edge<int>(2, 3));
 
-        Assert.Throws<ArgumentException>(() => DotSerializer.WriteDirected(
+        Assert.ThrowsExactly<ArgumentException>(() => DotSerializer.WriteDirected(
             graph,
             value => value == 2 ? " " : value.ToString()));
     }
 
-    [Fact]
-    public void Write_directed_is_deterministic_for_same_graph_and_options()
+    [Test]
+    public async Task Write_directed_is_deterministic_for_same_graph_and_options()
     {
         var graph = Graph.FromEdges(
             new Edge<int>(1, 2),
@@ -108,6 +108,6 @@ public sealed class DotSerializerTests
         var first = DotSerializer.WriteDirected(graph, value => value.ToString(), options);
         var second = DotSerializer.WriteDirected(graph, value => value.ToString(), options);
 
-        Assert.Equal(first, second);
+        await Assert.That(second).IsEqualTo(first);
     }
 }

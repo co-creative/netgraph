@@ -7,8 +7,8 @@ public sealed class CondensationTests
 {
     private readonly record struct Link(string Source, string Target, int Id) : IEdge<string>;
 
-    [Fact]
-    public void Condensation_merges_each_strong_component_into_one_vertex()
+    [Test]
+    public async Task Condensation_merges_each_strong_component_into_one_vertex()
     {
         var graph = Graph.CreateDirected<string, Link>(
         [
@@ -18,21 +18,21 @@ public sealed class CondensationTests
 
         var result = graph.Condensation();
 
-        Assert.Equal(3, result.ComponentCount);
-        Assert.Equal(["a", "b"], result.Components[0].Order());
-        Assert.Equal(["c", "d"], result.Components[1].Order());
-        Assert.Equal(["e"], result.Components[2]);
-        Assert.Equal([0, 1, 2], result.Graph.Vertices);
+        await Assert.That(result.ComponentCount).IsEqualTo(3);
+        await Assert.That(result.Components[0].Order()).IsEquivalentTo(["a", "b"], CollectionOrdering.Matching);
+        await Assert.That(result.Components[1].Order()).IsEquivalentTo(["c", "d"], CollectionOrdering.Matching);
+        await Assert.That(result.Components[2]).IsEquivalentTo(["e"], CollectionOrdering.Matching);
+        await Assert.That(result.Graph.Vertices).IsEquivalentTo([0, 1, 2], CollectionOrdering.Matching);
         var edges = result.Graph.Edges.ToArray();
-        Assert.Equal(2, edges.Length);
-        Assert.Equal((0, 1), (edges[0].Source, edges[0].Target));
-        Assert.Equal([3, 6], edges[0].Edges.Select(edge => edge.Id));
-        Assert.Equal((1, 2), (edges[1].Source, edges[1].Target));
-        Assert.Equal([7], edges[1].Edges.Select(edge => edge.Id));
+        await Assert.That(edges.Length).IsEqualTo(2);
+        await Assert.That((edges[0].Source, edges[0].Target)).IsEqualTo((0, 1));
+        await Assert.That(edges[0].Edges.Select(edge => edge.Id)).IsEquivalentTo([3, 6], CollectionOrdering.Matching);
+        await Assert.That((edges[1].Source, edges[1].Target)).IsEqualTo((1, 2));
+        await Assert.That(edges[1].Edges.Select(edge => edge.Id)).IsEquivalentTo([7], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Component_indexes_match_strongly_connected_components()
+    [Test]
+    public async Task Component_indexes_match_strongly_connected_components()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 3), (3, 1), (3, 4), (5, 4), (4, 6), (6, 4)]);
         graph.AddVertex(7);
@@ -40,82 +40,82 @@ public sealed class CondensationTests
         var condensation = graph.Condensation();
         var components = graph.StronglyConnectedComponents();
 
-        Assert.Equal(components.ComponentCount, condensation.ComponentCount);
+        await Assert.That(condensation.ComponentCount).IsEqualTo(components.ComponentCount);
         for (var i = 0; i < components.ComponentCount; i++)
         {
-            Assert.Equal(components.Components[i], condensation.Components[i]);
+            await Assert.That(condensation.Components[i]).IsEquivalentTo(components.Components[i], CollectionOrdering.Matching);
         }
 
         foreach (var vertex in graph.Vertices)
         {
-            Assert.Equal(components.GetComponentIndex(vertex), condensation.GetComponentIndex(vertex));
+            await Assert.That(condensation.GetComponentIndex(vertex)).IsEqualTo(components.GetComponentIndex(vertex));
         }
     }
 
-    [Fact]
-    public void Condensed_graph_is_acyclic_with_edges_from_lower_to_higher_components()
+    [Test]
+    public async Task Condensed_graph_is_acyclic_with_edges_from_lower_to_higher_components()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 1), (2, 3), (3, 4), (4, 3), (4, 1)]);
 
         var result = graph.Condensation();
 
-        Assert.Equal(1, result.ComponentCount);
-        Assert.Empty(result.Graph.Edges);
-        Assert.False(result.Graph.TopologicalSort().HasCycle);
+        await Assert.That(result.ComponentCount).IsEqualTo(1);
+        await Assert.That(result.Graph.Edges).IsEmpty();
+        await Assert.That(result.Graph.TopologicalSort().HasCycle).IsFalse();
     }
 
-    [Fact]
-    public void Self_loops_and_edges_inside_a_component_are_not_condensed_edges()
+    [Test]
+    public async Task Self_loops_and_edges_inside_a_component_are_not_condensed_edges()
     {
         var graph = Graph.CreateDirected<string>([("a", "a"), ("a", "b"), ("b", "b")]);
 
         var result = graph.Condensation();
 
-        Assert.Equal(2, result.ComponentCount);
-        var edge = Assert.Single(result.Graph.Edges);
-        Assert.Equal((0, 1), (edge.Source, edge.Target));
-        Assert.Equal(("a", "b"), (edge.Edges.Single().Source, edge.Edges.Single().Target));
+        await Assert.That(result.ComponentCount).IsEqualTo(2);
+        var edge = await Assert.That(result.Graph.Edges).HasSingleItem();
+        await Assert.That((edge.Source, edge.Target)).IsEqualTo((0, 1));
+        await Assert.That((edge.Edges.Single().Source, edge.Edges.Single().Target)).IsEqualTo(("a", "b"));
     }
 
-    [Fact]
-    public void Empty_graph_condenses_to_an_empty_graph()
+    [Test]
+    public async Task Empty_graph_condenses_to_an_empty_graph()
     {
         var result = Graph.CreateDirected<int>().Condensation();
 
-        Assert.Equal(0, result.ComponentCount);
-        Assert.Empty(result.Components);
-        Assert.Equal(0, result.Graph.VertexCount);
+        await Assert.That(result.ComponentCount).IsEqualTo(0);
+        await Assert.That(result.Components).IsEmpty();
+        await Assert.That(result.Graph.VertexCount).IsEqualTo(0);
     }
 
-    [Fact]
-    public void Lookup_of_an_unknown_vertex()
+    [Test]
+    public async Task Lookup_of_an_unknown_vertex()
     {
         var result = Graph.CreateDirected<string>([("a", "b")]).Condensation();
 
-        Assert.False(result.TryGetComponentIndex("x", out var index));
-        Assert.Equal(-1, index);
-        Assert.Throws<KeyNotFoundException>(() => result.GetComponentIndex("x"));
-        Assert.Throws<ArgumentNullException>(() => result.GetComponentIndex(null!));
+        await Assert.That(result.TryGetComponentIndex("x", out var index)).IsFalse();
+        await Assert.That(index).IsEqualTo(-1);
+        Assert.ThrowsExactly<KeyNotFoundException>(() => result.GetComponentIndex("x"));
+        Assert.ThrowsExactly<ArgumentNullException>(() => result.GetComponentIndex(null!));
     }
 
-    [Fact]
-    public void Null_graph_throws()
+    [Test]
+    public async Task Null_graph_throws()
     {
-        Assert.Throws<ArgumentNullException>(() => ((IReadOnlyDirectedGraph<int, Edge<int>>)null!).Condensation());
+        Assert.ThrowsExactly<ArgumentNullException>(() => ((IReadOnlyDirectedGraph<int, Edge<int>>)null!).Condensation());
     }
 
-    [Fact]
-    public void Results_cannot_be_mutated_through_a_cast()
+    [Test]
+    public async Task Results_cannot_be_mutated_through_a_cast()
     {
         var result = Graph.CreateDirected<string>([("a", "b"), ("b", "a"), ("b", "c"), ("a", "c")]).Condensation();
 
-        ReadOnlyAssert.Collection(result.Components);
-        ReadOnlyAssert.Collection(result.Components[0]);
-        ReadOnlyAssert.Collection(result.Graph.Edges.Single().Edges);
+        await ReadOnlyAssert.Collection(result.Components);
+        await ReadOnlyAssert.Collection(result.Components[0]);
+        await ReadOnlyAssert.Collection(result.Graph.Edges.Single().Edges);
     }
 
-    [Fact]
-    public void Works_with_class_vertices_and_a_comparer()
+    [Test]
+    public async Task Works_with_class_vertices_and_a_comparer()
     {
         var graph = Graph.CreateDirected<Node>(NodeNameComparer.Instance);
         graph.AddEdge((new Node("a"), new Node("B")));
@@ -124,31 +124,31 @@ public sealed class CondensationTests
 
         var result = graph.Condensation();
 
-        Assert.Equal(2, result.ComponentCount);
-        Assert.Equal(result.GetComponentIndex(new Node("A")), result.GetComponentIndex(new Node("b")));
+        await Assert.That(result.ComponentCount).IsEqualTo(2);
+        await Assert.That(result.GetComponentIndex(new Node("b"))).IsEqualTo(result.GetComponentIndex(new Node("A")));
     }
 
-    [Fact]
-    public void Facade_exposes_condensation()
+    [Test]
+    public async Task Facade_exposes_condensation()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 1), (2, 3)]);
 
-        Assert.Equal(2, graph.Algorithms().Structure().Condensation().ComponentCount);
+        await Assert.That(graph.Algorithms().Structure().Condensation().ComponentCount).IsEqualTo(2);
     }
 
-    public static TheoryData<int> Seeds() => DifferentialTests.SeedData();
+    public static List<int> Seeds() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Agrees_with_mutual_reachability(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Agrees_with_mutual_reachability(int seed)
     {
-        AssertAgreesWithOracle(ShapeGraphs.Directed(GraphShape.Create(seed), VertexKinds.Int));
-        AssertAgreesWithOracle(ShapeGraphs.Directed(GraphShape.Create(seed), VertexKinds.String));
-        AssertAgreesWithOracle(ShapeGraphs.Directed(GraphShape.Create(seed), VertexKinds.Struct));
-        AssertAgreesWithOracle(ShapeGraphs.Directed(GraphShape.Create(seed), VertexKinds.Class));
+        await AssertAgreesWithOracle(ShapeGraphs.Directed(GraphShape.Create(seed), VertexKinds.Int));
+        await AssertAgreesWithOracle(ShapeGraphs.Directed(GraphShape.Create(seed), VertexKinds.String));
+        await AssertAgreesWithOracle(ShapeGraphs.Directed(GraphShape.Create(seed), VertexKinds.Struct));
+        await AssertAgreesWithOracle(ShapeGraphs.Directed(GraphShape.Create(seed), VertexKinds.Class));
     }
 
-    private static void AssertAgreesWithOracle<TVertex>(DirectedAdjacencyGraph<TVertex, WEdge<TVertex>> graph)
+    private static async Task AssertAgreesWithOracle<TVertex>(DirectedAdjacencyGraph<TVertex, WEdge<TVertex>> graph)
         where TVertex : notnull
     {
         var vertices = graph.Vertices.ToList();
@@ -160,22 +160,22 @@ public sealed class CondensationTests
             for (var v = 0; v < vertices.Count; v++)
             {
                 var together = u == v || (reach[u, v] && reach[v, u]);
-                Assert.Equal(together, result.GetComponentIndex(vertices[u]) == result.GetComponentIndex(vertices[v]));
+                await Assert.That(result.GetComponentIndex(vertices[u]) == result.GetComponentIndex(vertices[v])).IsEqualTo(together);
             }
         }
 
-        Assert.Equal(vertices.Count, result.Components.Sum(component => component.Count));
+        await Assert.That(result.Components.Sum(component => component.Count)).IsEqualTo(vertices.Count);
         var expected = graph.Edges
             .Select(edge => (Source: result.GetComponentIndex(edge.Source), Target: result.GetComponentIndex(edge.Target), Edge: edge))
             .Where(item => item.Source != item.Target)
             .GroupBy(item => (item.Source, item.Target))
             .ToDictionary(group => group.Key, group => group.Select(item => item.Edge).ToArray());
         var actual = result.Graph.Edges.ToArray();
-        Assert.Equal(expected.Count, actual.Length);
+        await Assert.That(actual.Length).IsEqualTo(expected.Count);
         foreach (var edge in actual)
         {
-            Assert.True(edge.Source < edge.Target);
-            Assert.Equal(expected[(edge.Source, edge.Target)], edge.Edges);
+            await Assert.That(edge.Source < edge.Target).IsTrue();
+            await Assert.That(edge.Edges).IsEquivalentTo(expected[(edge.Source, edge.Target)], CollectionOrdering.Matching);
         }
     }
 }

@@ -15,8 +15,8 @@ public sealed class CliJsonSchemaTests
 {
     internal static string SchemaFolder { get; } = Path.Combine(Site.LlmsTxtTests.FindDocs(), "schemas", "v1");
 
-    [Fact]
-    public void Committed_schemas_equal_the_generated_ones()
+    [Test]
+    public async Task Committed_schemas_equal_the_generated_ones()
     {
         var generated = CliSchemas.Names(Root()).ToDictionary(
             name => CliSchemas.FileName(name),
@@ -37,50 +37,50 @@ public sealed class CliJsonSchemaTests
             }
         }
 
-        Assert.Equal(
-            generated.Keys.Order(StringComparer.Ordinal),
-            Directory.GetFiles(SchemaFolder, "*.json").Select(Path.GetFileName).Order(StringComparer.Ordinal));
-        Assert.All(generated, pair => Assert.Equal(pair.Value, File.ReadAllText(Path.Combine(SchemaFolder, pair.Key)).ReplaceLineEndings("\n")));
+        await Assert.That(Directory.GetFiles(SchemaFolder, "*.json").Select(Path.GetFileName).Order(StringComparer.Ordinal)).IsEquivalentTo(generated.Keys.Order(StringComparer.Ordinal), CollectionOrdering.Matching);
+        foreach (var pair in generated)
+        {
+            await Assert.That(File.ReadAllText(Path.Combine(SchemaFolder, pair.Key)).ReplaceLineEndings("\n")).IsEqualTo(pair.Value);
+        }
     }
 
-    [Fact]
-    public void The_built_site_publishes_every_schema()
+    [Test]
+    public async Task The_built_site_publishes_every_schema()
     {
         using var site = new Site.TemporarySite();
 
         var result = SiteBuilder.Build(Site.LlmsTxtTests.FindDocs(), site.Output);
 
-        Assert.Empty(result.Errors);
-        Assert.All(
-            Directory.GetFiles(SchemaFolder, "*.json"),
-            file => Assert.Equal(File.ReadAllText(file).ReplaceLineEndings("\n"), site.Read(Path.Combine("schemas", "v1", Path.GetFileName(file)))));
+        await Assert.That(result.Errors).IsEmpty();
+        foreach (var file in Directory.GetFiles(SchemaFolder, "*.json"))
+        {
+            await Assert.That(site.Read(Path.Combine("schemas", "v1", Path.GetFileName(file)))).IsEqualTo(File.ReadAllText(file).ReplaceLineEndings("\n"));
+        }
     }
 
-    [Fact]
-    public void Every_command_has_a_schema()
+    [Test]
+    public async Task Every_command_has_a_schema()
     {
         var root = Root();
 
         // 'graph mcp' writes protocol messages, not a payload.
-        Assert.Equal(
-            LeafPaths(root, prefix: null).Where(path => path != "mcp").Append("error").Order(StringComparer.Ordinal),
-            CliSchemas.Names(root).Order(StringComparer.Ordinal));
+        await Assert.That(CliSchemas.Names(root).Order(StringComparer.Ordinal)).IsEquivalentTo(LeafPaths(root, prefix: null).Where(path => path != "mcp").Append("error").Order(StringComparer.Ordinal), CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Schemas_use_draft_2020_12_and_allow_added_fields()
+    [Test]
+    public async Task Schemas_use_draft_2020_12_and_allow_added_fields()
     {
         var schema = CliSchemas.Generate("run shortest-path");
 
-        Assert.Equal("https://json-schema.org/draft/2020-12/schema", schema["$schema"]!.GetValue<string>());
-        Assert.Equal("https://jhgbrt.github.io/graph/schemas/v1/run-shortest-path.json", schema["$id"]!.GetValue<string>());
-        Assert.Null(schema["additionalProperties"]);
-        Assert.Equal(["schemaVersion", "command"], schema["required"]!.AsArray().Take(2).Select(node => node!.GetValue<string>()));
-        Assert.Equal(1, schema["properties"]!["schemaVersion"]!["const"]!.GetValue<int>());
+        await Assert.That(schema["$schema"]!.GetValue<string>()).IsEqualTo("https://json-schema.org/draft/2020-12/schema");
+        await Assert.That(schema["$id"]!.GetValue<string>()).IsEqualTo("https://jhgbrt.github.io/graph/schemas/v1/run-shortest-path.json");
+        await Assert.That(schema["additionalProperties"]).IsNull();
+        await Assert.That(schema["required"]!.AsArray().Take(2).Select(node => node!.GetValue<string>())).IsEquivalentTo(["schemaVersion", "command"], CollectionOrdering.Matching);
+        await Assert.That(schema["properties"]!["schemaVersion"]!["const"]!.GetValue<int>()).IsEqualTo(1);
     }
 
-    [Theory]
-    [MemberData(nameof(CliJsonSnapshotTests.Cases), MemberType = typeof(CliJsonSnapshotTests))]
+    [Test]
+    [MethodDataSource(typeof(CliJsonSnapshotTests), nameof(CliJsonSnapshotTests.Cases))]
     public async Task Every_payload_validates_against_its_schema(string name, string commandLine)
     {
         using var temp = new TempDirectory();
@@ -88,21 +88,21 @@ public sealed class CliJsonSchemaTests
 
         await GraphCli.RunAsync([.. CliJsonSnapshotTests.Arguments(commandLine, temp), "--json"], console, new FakeProcessRunner());
 
-        AssertValid(CliJsonContractTests.CommandPath(commandLine), console.OutputText, name);
+        await AssertValid(CliJsonContractTests.CommandPath(commandLine), console.OutputText, name);
     }
 
-    [Theory]
-    [InlineData("generate cycle --vertices 4")]
-    [InlineData("generate grid --rows 2 --columns 3")]
-    [InlineData("convert --input route-map.dot --to gml --output OUT")]
-    [InlineData("render --input route-map.dot --output OUT")]
-    [InlineData("view --input route-map.dot --output OUT --no-open")]
-    [InlineData("schema run shortest-path")]
-    [InlineData("schema --list")]
-    [InlineData("questions")]
-    [InlineData("questions shortest-path")]
-    [InlineData("solve shortest-path --input route-map.dot --source A --target F")]
-    [InlineData("solve order --input dependency-dag.dot --explain-only")]
+    [Test]
+    [Arguments("generate cycle --vertices 4")]
+    [Arguments("generate grid --rows 2 --columns 3")]
+    [Arguments("convert --input route-map.dot --to gml --output OUT")]
+    [Arguments("render --input route-map.dot --output OUT")]
+    [Arguments("view --input route-map.dot --output OUT --no-open")]
+    [Arguments("schema run shortest-path")]
+    [Arguments("schema --list")]
+    [Arguments("questions")]
+    [Arguments("questions shortest-path")]
+    [Arguments("solve shortest-path --input route-map.dot --source A --target F")]
+    [Arguments("solve order --input dependency-dag.dot --explain-only")]
     public async Task Payloads_of_the_other_commands_validate(string commandLine)
     {
         using var temp = new TempDirectory();
@@ -111,37 +111,37 @@ public sealed class CliJsonSchemaTests
 
         var exitCode = await GraphCli.RunAsync(args, console, new FakeProcessRunner(), browser: new RecordingBrowser());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         var command = string.Join(' ', commandLine.Split(' ').Take(commandLine.StartsWith("generate", StringComparison.Ordinal) ? 2 : 1));
-        AssertValid(command, console.OutputText, commandLine);
+        await AssertValid(command, console.OutputText, commandLine);
     }
 
-    [Fact]
+    [Test]
     public async Task Error_payloads_validate()
     {
         var console = new RecordingConsole();
 
         await GraphCli.RunAsync(["inspect", "--input", "missing.dot", "--json"], console, new FakeProcessRunner());
 
-        AssertValid("error", console.OutputText, "missing input");
+        await AssertValid("error", console.OutputText, "missing input");
     }
 
-    [Fact]
-    public void Validator_rejects_a_payload_that_breaks_its_schema()
+    [Test]
+    public async Task Validator_rejects_a_payload_that_breaks_its_schema()
     {
         var schema = CliSchemas.Generate("run topological-sort");
 
-        Assert.NotEmpty(JsonSchemaValidator.Validate(schema, JsonNode.Parse("""{"schemaVersion":1,"command":"x","hasCycle":"no","order":[],"cycleVertices":[]}""")));
-        Assert.NotEmpty(JsonSchemaValidator.Validate(schema, JsonNode.Parse("""{"schemaVersion":1,"command":"x","order":[]}""")));
-        Assert.Empty(JsonSchemaValidator.Validate(schema, JsonNode.Parse("""{"schemaVersion":1,"command":"x","hasCycle":false,"order":["a"],"cycleVertices":[],"later":1}""")));
+        await Assert.That(JsonSchemaValidator.Validate(schema, JsonNode.Parse("""{"schemaVersion":1,"command":"x","hasCycle":"no","order":[],"cycleVertices":[]}"""))).IsNotEmpty();
+        await Assert.That(JsonSchemaValidator.Validate(schema, JsonNode.Parse("""{"schemaVersion":1,"command":"x","order":[]}"""))).IsNotEmpty();
+        await Assert.That(JsonSchemaValidator.Validate(schema, JsonNode.Parse("""{"schemaVersion":1,"command":"x","hasCycle":false,"order":["a"],"cycleVertices":[],"later":1}"""))).IsEmpty();
     }
 
-    private static void AssertValid(string schemaName, string payload, string label)
+    private static async Task AssertValid(string schemaName, string payload, string label)
     {
         var schema = JsonNode.Parse(File.ReadAllText(Path.Combine(SchemaFolder, CliSchemas.FileName(schemaName))))!.AsObject();
         var problems = JsonSchemaValidator.Validate(schema, JsonNode.Parse(payload));
 
-        Assert.True(problems.Count == 0, $"{label}: {string.Join("; ", problems)}");
+        await Assert.That(problems.Count == 0).IsTrue().Because($"{label}: {string.Join("; ", problems)}");
     }
 
     private static System.CommandLine.RootCommand Root() =>

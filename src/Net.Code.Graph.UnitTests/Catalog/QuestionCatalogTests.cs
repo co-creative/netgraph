@@ -9,88 +9,101 @@ public sealed partial class QuestionCatalogTests
 {
     private static QuestionCatalog Catalog => QuestionCatalog.Default;
 
-    [Fact]
-    public void The_embedded_catalogue_is_the_published_file()
+    [Test]
+    public async Task The_embedded_catalogue_is_the_published_file()
     {
         var published = QuestionCatalog.Parse(File.ReadAllText(Path.Combine(Site.LlmsTxtTests.FindDocs(), "questions.json")));
 
-        Assert.Equal(1, Catalog.Version);
-        Assert.Equal(published.ToJson(), Catalog.ToJson());
-        Assert.NotEmpty(Catalog.Questions);
+        await Assert.That(Catalog.Version).IsEqualTo(1);
+        await Assert.That(Catalog.ToJson()).IsEqualTo(published.ToJson());
+        await Assert.That(Catalog.Questions).IsNotEmpty();
     }
 
-    [Fact]
-    public void The_built_site_publishes_the_catalogue()
+    [Test]
+    public async Task The_built_site_publishes_the_catalogue()
     {
         using var site = new Site.TemporarySite();
         var docs = Site.LlmsTxtTests.FindDocs();
 
         var result = SiteBuilder.Build(docs, site.Output);
 
-        Assert.Empty(result.Errors);
-        Assert.Equal(File.ReadAllText(Path.Combine(docs, "questions.json")).ReplaceLineEndings("\n"), site.Read("questions.json"));
+        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(site.Read("questions.json")).IsEqualTo(File.ReadAllText(Path.Combine(docs, "questions.json")).ReplaceLineEndings("\n"));
     }
 
-    [Fact]
-    public void Keys_are_unique_and_kebab_case()
+    [Test]
+    public async Task Keys_are_unique_and_kebab_case()
     {
-        Assert.Equal(Catalog.Questions.Count, Catalog.Questions.Select(question => question.Key).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(Catalog.Questions, question => Assert.Matches(KebabCase(), question.Key));
-    }
-
-    [Fact]
-    public void Every_question_is_complete()
-    {
-        Assert.All(Catalog.Questions, question =>
+        await Assert.That(Catalog.Questions.Select(question => question.Key).Distinct(StringComparer.Ordinal).Count()).IsEqualTo(Catalog.Questions.Count);
+        foreach (var question in Catalog.Questions)
         {
-            Assert.False(string.IsNullOrWhiteSpace(question.Title), question.Key);
-            Assert.NotEmpty(question.Problems);
-            Assert.NotEmpty(question.Candidates);
-            Assert.NotEmpty(question.Docs);
-            Assert.Contains(question.AppliesTo, Question.AppliesToValues);
-            Assert.Equal(question.Candidates.Count, question.Candidates.Select(candidate => candidate.Algorithm).Distinct(StringComparer.Ordinal).Count());
-        });
+            await Assert.That(question.Key).Matches(KebabCase());
+        }
     }
 
-    [Fact]
-    public void Inputs_have_a_known_kind_and_unique_names()
+    [Test]
+    public async Task Every_question_is_complete()
     {
-        Assert.All(Catalog.Questions, question =>
+        foreach (var question in Catalog.Questions)
         {
-            Assert.All(question.Inputs, input => Assert.Contains(input.Kind, QuestionInput.Kinds));
-            Assert.All(question.Inputs, input => Assert.Matches(KebabCase(), input.Name));
-            Assert.All(question.Inputs, input => Assert.False(input.Required && input.Default is not null, $"{question.Key}: {input.Name}"));
-            Assert.Equal(question.Inputs.Count, question.Inputs.Select(input => input.Name).Distinct(StringComparer.Ordinal).Count());
-        });
+            await Assert.That(string.IsNullOrWhiteSpace(question.Title)).IsFalse();
+            await Assert.That(question.Problems).IsNotEmpty();
+            await Assert.That(question.Candidates).IsNotEmpty();
+            await Assert.That(question.Docs).IsNotEmpty();
+            await Assert.That(Question.AppliesToValues).Contains(question.AppliesTo);
+            await Assert.That(question.Candidates.Select(candidate => candidate.Algorithm).Distinct(StringComparer.Ordinal).Count()).IsEqualTo(question.Candidates.Count);
+        }
     }
 
-    [Fact]
-    public void Shortest_path_has_its_inputs_candidates_and_playground_key()
+    [Test]
+    public async Task Inputs_have_a_known_kind_and_unique_names()
+    {
+        foreach (var question in Catalog.Questions)
+        {
+            foreach (var input in question.Inputs)
+            {
+                await Assert.That(QuestionInput.Kinds).Contains(input.Kind);
+            }
+            foreach (var input in question.Inputs)
+            {
+                await Assert.That(input.Name).Matches(KebabCase());
+            }
+            foreach (var input in question.Inputs)
+            {
+                await Assert.That(input.Required && input.Default is not null).IsFalse().Because($"{question.Key}: {input.Name}");
+            }
+            await Assert.That(question.Inputs.Select(input => input.Name).Distinct(StringComparer.Ordinal).Count()).IsEqualTo(question.Inputs.Count);
+        }
+    }
+
+    [Test]
+    public async Task Shortest_path_has_its_inputs_candidates_and_playground_key()
     {
         var question = Catalog.Find("shortest-path")!;
 
-        Assert.Equal(["source", "target"], question.Inputs.Where(input => input.Required).Select(input => input.Name));
+        await Assert.That(question.Inputs.Where(input => input.Required).Select(input => input.Name)).IsEquivalentTo(["source", "target"], CollectionOrdering.Matching);
         var weightKey = question.Inputs.Single(input => input.Name == "weight-key");
-        Assert.False(weightKey.Required);
-        Assert.Equal("weight", weightKey.Default);
-        Assert.All(question.Candidates, candidate => Assert.Equal("run shortest-path", candidate.Command));
-        Assert.Equal(
-            ["--algorithm dijkstra", "--algorithm bellman-ford", "--algorithm astar", "--algorithm bidirectional"],
-            question.Candidates.Select(candidate => string.Join(' ', candidate.Arguments)));
-        Assert.Equal("path", question.PlaygroundAsk);
-        Assert.Same(question, Catalog.FindByPlaygroundAsk("path"));
+        await Assert.That(weightKey.Required).IsFalse();
+        await Assert.That(weightKey.Default).IsEqualTo("weight");
+        foreach (var candidate in question.Candidates)
+        {
+            await Assert.That(candidate.Command).IsEqualTo("run shortest-path");
+        }
+        await Assert.That(question.Candidates.Select(candidate => string.Join(' ', candidate.Arguments))).IsEquivalentTo(["--algorithm dijkstra", "--algorithm bellman-ford", "--algorithm astar", "--algorithm bidirectional"], CollectionOrdering.Matching);
+        await Assert.That(question.PlaygroundAsk).IsEqualTo("path");
+        await Assert.That(Catalog.FindByPlaygroundAsk("path")).IsSameReferenceAs(question);
     }
 
-    [Fact]
-    public void Unknown_keys_are_not_found()
+    [Test]
+    public async Task Unknown_keys_are_not_found()
     {
-        Assert.Null(Catalog.Find("flows"));
-        Assert.Null(Catalog.FindByPlaygroundAsk("flows"));
-        Assert.Throws<InvalidOperationException>(() => Catalog.Find("order")!.Candidate("dijkstra"));
+        await Assert.That(Catalog.Find("flows")).IsNull();
+        await Assert.That(Catalog.FindByPlaygroundAsk("flows")).IsNull();
+        Assert.ThrowsExactly<InvalidOperationException>(() => Catalog.Find("order")!.Candidate("dijkstra"));
     }
 
-    [Fact]
-    public void Parse_rejects_a_duplicate_key_and_invalid_json()
+    [Test]
+    public async Task Parse_rejects_a_duplicate_key_and_invalid_json()
     {
         const string Duplicate = """
             {"version":1,"questions":[
@@ -98,9 +111,9 @@ public sealed partial class QuestionCatalogTests
               {"key":"a","title":"B","problems":["p"],"inputs":[],"appliesTo":"both","candidates":[],"docs":[]}]}
             """;
 
-        Assert.Contains("'a'", Assert.Throws<FormatException>(() => QuestionCatalog.Parse(Duplicate)).Message, StringComparison.Ordinal);
-        Assert.Throws<FormatException>(() => QuestionCatalog.Parse("{"));
-        Assert.Throws<FormatException>(() => QuestionCatalog.Parse("{\"version\":1}"));
+        await Assert.That(Assert.ThrowsExactly<FormatException>(() => QuestionCatalog.Parse(Duplicate)).Message).Contains("'a'");
+        Assert.ThrowsExactly<FormatException>(() => QuestionCatalog.Parse("{"));
+        Assert.ThrowsExactly<FormatException>(() => QuestionCatalog.Parse("{\"version\":1}"));
     }
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]

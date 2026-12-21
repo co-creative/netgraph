@@ -8,139 +8,139 @@ namespace Net.Code.Graph.UnitTests.Algorithms.Verification;
 
 public sealed class MatchingColoringIsomorphismVerificationTests
 {
-    [Fact]
-    public void Hopcroft_karp_matching_is_proved_maximum_by_its_cover()
+    [Test]
+    public async Task Hopcroft_karp_matching_is_proved_maximum_by_its_cover()
     {
         var graph = Graph.CreateUndirected<string>([("l1", "r1"), ("l2", "r1"), ("l3", "r1"), ("l3", "r2")]);
 
         var result = graph.HopcroftKarpMaximumBipartiteMatching(v => v.StartsWith('l'));
         var verification = result.Verify(graph);
 
-        Assert.True(verification.IsValid);
-        Assert.Equal(CertificateClaim.Optimal, verification.Claim);
-        Assert.Equal(result.Size, result.VertexCover!.Count);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Optimal);
+        await Assert.That(result.VertexCover!.Count).IsEqualTo(result.Size);
     }
 
-    [Fact]
-    public void Greedy_matching_is_only_feasible()
+    [Test]
+    public async Task Greedy_matching_is_only_feasible()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("c", "d")]);
 
         var verification = graph.GreedyMaximalMatching().Verify(graph);
 
-        Assert.True(verification.IsValid);
-        Assert.Equal(CertificateClaim.Feasible, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Feasible);
     }
 
-    [Fact]
-    public void Matched_edges_that_share_a_vertex_are_reported()
+    [Test]
+    public async Task Matched_edges_that_share_a_vertex_are_reported()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
         var tampered = new MatchingResult<string, Edge<string>>([new("a", "b"), new("b", "c")], ["a", "b", "b", "c"], vertexCover: null);
 
-        var violation = Assert.Single(tampered.Verify(graph).Violations);
+        var violation = await Assert.That(tampered.Verify(graph).Violations).HasSingleItem();
 
-        Assert.Equal(CertificateViolationKind.SharedVertex, violation.Kind);
-        Assert.Equal(["b"], violation.Vertices);
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.SharedVertex);
+        await Assert.That(violation.Vertices).IsEquivalentTo(["b"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void A_cover_that_misses_an_edge_added_later_is_reported()
+    [Test]
+    public async Task A_cover_that_misses_an_edge_added_later_is_reported()
     {
         var graph = Graph.CreateUndirected<string>([("l1", "r1"), ("l2", "r2")]);
         var result = graph.HopcroftKarpMaximumBipartiteMatching(v => v.StartsWith('l'));
         graph.AddEdge(new Edge<string>("l3", "r3"));
 
-        var violation = Assert.Single(result.Verify(graph).Violations);
+        var violation = await Assert.That(result.Verify(graph).Violations).HasSingleItem();
 
-        Assert.Equal(CertificateViolationKind.Cover, violation.Kind);
-        Assert.Equal([new Edge<string>("l3", "r3")], violation.Edges);
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.Cover);
+        await Assert.That(violation.Edges).IsEquivalentTo([new Edge<string>("l3", "r3")], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void A_cover_larger_than_the_matching_is_reported()
+    [Test]
+    public async Task A_cover_larger_than_the_matching_is_reported()
     {
         var graph = Graph.CreateUndirected<string>([("l1", "r1"), ("l2", "r1")]);
         var tampered = new MatchingResult<string, Edge<string>>([new("l1", "r1")], ["l1", "r1"], ["l1", "l2"]);
 
-        var violation = Assert.Single(tampered.Verify(graph).Violations);
+        var violation = await Assert.That(tampered.Verify(graph).Violations).HasSingleItem();
 
-        Assert.Equal(CertificateViolationKind.Cover, violation.Kind);
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.Cover);
     }
 
-    [Fact]
-    public void Greedy_coloring_is_only_feasible()
+    [Test]
+    public async Task Greedy_coloring_is_only_feasible()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("c", "a"), ("c", "d")]);
 
         var verification = graph.GreedyColoring().Verify(graph);
 
-        Assert.True(verification.IsValid);
-        Assert.Equal(CertificateClaim.Feasible, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Feasible);
     }
 
-    [Fact]
-    public void Adjacent_vertices_with_the_same_color_are_reported()
+    [Test]
+    public async Task Adjacent_vertices_with_the_same_color_are_reported()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
         var result = graph.GreedyColoring();
         graph.AddEdge(new Edge<string>("a", "c"));
 
-        var violation = Assert.Single(result.Verify(graph).Violations);
+        var violation = await Assert.That(result.Verify(graph).Violations).HasSingleItem();
 
-        Assert.Equal(CertificateViolationKind.Coloring, violation.Kind);
-        Assert.Equal(["a", "c"], violation.Vertices);
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.Coloring);
+        await Assert.That(violation.Vertices).IsEquivalentTo(["a", "c"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Uncolored_vertices_are_reported()
+    [Test]
+    public async Task Uncolored_vertices_are_reported()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b")]);
         var tampered = new GraphColoringResult<string>(new Dictionary<string, int> { ["a"] = 0, ["b"] = 3 }, 2);
 
-        var violation = Assert.Single(tampered.Verify(graph).Violations);
+        var violation = await Assert.That(tampered.Verify(graph).Violations).HasSingleItem();
 
-        Assert.Equal(["b"], violation.Vertices);
+        await Assert.That(violation.Vertices).IsEquivalentTo(["b"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void An_isomorphism_mapping_is_witnessed()
+    [Test]
+    public async Task An_isomorphism_mapping_is_witnessed()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("c", "a"), ("a", "b")]);
         var other = Graph.CreateDirected<string>([("y", "z"), ("x", "y"), ("z", "x"), ("x", "y")]);
 
         var verification = graph.FindIsomorphism(other).Verify(graph, other);
 
-        Assert.True(verification.IsValid, verification.ToString());
-        Assert.Equal(CertificateClaim.Witnessed, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Witnessed);
     }
 
-    [Fact]
-    public void An_undirected_isomorphism_mapping_is_witnessed()
+    [Test]
+    public async Task An_undirected_isomorphism_mapping_is_witnessed()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
         var other = Graph.CreateUndirected<string>([("z", "y"), ("x", "y")]);
 
         var verification = graph.FindIsomorphism(other).Verify(graph, other);
 
-        Assert.True(verification.IsValid);
+        await Assert.That(verification.IsValid).IsTrue();
     }
 
-    [Fact]
-    public void Not_isomorphic_is_unverifiable_and_never_valid()
+    [Test]
+    public async Task Not_isomorphic_is_unverifiable_and_never_valid()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
         var other = Graph.CreateUndirected<string>([("x", "y"), ("y", "z"), ("z", "x")]);
 
         var verification = graph.FindIsomorphism(other).Verify(graph, other);
 
-        Assert.False(verification.IsValid);
-        Assert.Equal(CertificateClaim.Unverifiable, verification.Claim);
-        Assert.Equal(CertificateViolationKind.NoCertificate, Assert.Single(verification.Violations).Kind);
+        await Assert.That(verification.IsValid).IsFalse();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Unverifiable);
+        await Assert.That((await Assert.That(verification.Violations).HasSingleItem()).Kind).IsEqualTo(CertificateViolationKind.NoCertificate);
     }
 
-    [Fact]
-    public void A_mapping_that_does_not_preserve_edges_is_reported()
+    [Test]
+    public async Task A_mapping_that_does_not_preserve_edges_is_reported()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c")]);
         var other = Graph.CreateDirected<string>([("x", "y"), ("y", "z")]);
@@ -148,12 +148,15 @@ public sealed class MatchingColoringIsomorphismVerificationTests
 
         var violations = tampered.Verify(graph, other).Violations;
 
-        Assert.NotEmpty(violations);
-        Assert.All(violations, v => Assert.Equal(CertificateViolationKind.Mapping, v.Kind));
+        await Assert.That(violations).IsNotEmpty();
+        foreach (var v in violations)
+        {
+            await Assert.That(v.Kind).IsEqualTo(CertificateViolationKind.Mapping);
+        }
     }
 
-    [Fact]
-    public void A_mapping_that_is_not_a_bijection_is_reported()
+    [Test]
+    public async Task A_mapping_that_is_not_a_bijection_is_reported()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b")]);
         var other = Graph.CreateUndirected<string>([("x", "y")]);
@@ -161,28 +164,28 @@ public sealed class MatchingColoringIsomorphismVerificationTests
 
         var violations = tampered.Verify(graph, other).Violations;
 
-        Assert.Contains(violations, v => v.Vertices.SequenceEqual(["a", "b"]));
-        Assert.Contains(violations, v => v.Vertices.SequenceEqual(["y"]));
+        await Assert.That(violations).Contains(v => v.Vertices.SequenceEqual(["a", "b"]));
+        await Assert.That(violations).Contains(v => v.Vertices.SequenceEqual(["y"]));
     }
 
-    [Fact]
+    [Test]
     public void Arguments_are_validated()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b")]);
         var other = Graph.CreateUndirected<string>([("x", "y")]);
         var isomorphism = graph.FindIsomorphism(other);
 
-        Assert.Throws<ArgumentNullException>(() => ((MatchingResult<string, Edge<string>>)null!).Verify(graph));
-        Assert.Throws<ArgumentNullException>(() => graph.GreedyMaximalMatching().Verify(null!));
-        Assert.Throws<ArgumentException>(() => graph.GreedyMaximalMatching().Verify(other));
-        Assert.Throws<ArgumentException>(() => graph.GreedyColoring().Verify(other));
-        Assert.Throws<ArgumentNullException>(() => isomorphism.Verify(graph, (IReadOnlyUndirectedGraph<string, Edge<string>>)null!));
-        Assert.Throws<ArgumentException>(() => isomorphism.Verify(other, graph));
+        Assert.ThrowsExactly<ArgumentNullException>(() => ((MatchingResult<string, Edge<string>>)null!).Verify(graph));
+        Assert.ThrowsExactly<ArgumentNullException>(() => graph.GreedyMaximalMatching().Verify(null!));
+        Assert.ThrowsExactly<ArgumentException>(() => graph.GreedyMaximalMatching().Verify(other));
+        Assert.ThrowsExactly<ArgumentException>(() => graph.GreedyColoring().Verify(other));
+        Assert.ThrowsExactly<ArgumentNullException>(() => isomorphism.Verify(graph, (IReadOnlyUndirectedGraph<string, Edge<string>>)null!));
+        Assert.ThrowsExactly<ArgumentException>(() => isomorphism.Verify(other, graph));
     }
 
-    public static TheoryData<int> Seeds()
+    public static List<int> Seeds()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < 100; seed++)
         {
             data.Add(seed);
@@ -191,28 +194,28 @@ public sealed class MatchingColoringIsomorphismVerificationTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Random_results_verify(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Random_results_verify(int seed)
     {
         var (bipartite, leftCount) = GraphShape.Bipartite(seed);
         var graph = bipartite.ToUndirected(VertexKinds.Int);
         bool IsLeft(int vertex) => vertex / 3 < leftCount;
         if (!graph.Edges.Any(edge => IsLeft(edge.Source) == IsLeft(edge.Target)))
         {
-            Assert.Equal(CertificateClaim.Optimal, AssertValid(graph.HopcroftKarpMaximumBipartiteMatching(IsLeft).Verify(graph)));
+            await Assert.That(AssertValid(graph.HopcroftKarpMaximumBipartiteMatching(IsLeft).Verify(graph))).IsEqualTo(CertificateClaim.Optimal);
         }
 
         var shape = GraphShape.Create(seed);
         var undirected = shape.ToUndirected(VertexKinds.String);
-        Assert.Equal(CertificateClaim.Feasible, AssertValid(undirected.GreedyMaximalMatching().Verify(undirected)));
+        await Assert.That(AssertValid(undirected.GreedyMaximalMatching().Verify(undirected))).IsEqualTo(CertificateClaim.Feasible);
         var loopless = shape.WithoutSelfLoops().ToUndirected(VertexKinds.String);
-        Assert.Equal(CertificateClaim.Feasible, AssertValid(loopless.GreedyColoring().Verify(loopless)));
+        await Assert.That(AssertValid(loopless.GreedyColoring().Verify(loopless))).IsEqualTo(CertificateClaim.Feasible);
     }
 
-    private static CertificateClaim AssertValid<TVertex, TEdge>(VerificationResult<TVertex, TEdge> verification)
+    private static async Task<CertificateClaim> AssertValid<TVertex, TEdge>(VerificationResult<TVertex, TEdge> verification)
     {
-        Assert.True(verification.IsValid, verification.ToString());
+        await Assert.That(verification.IsValid).IsTrue();
         return verification.Claim;
     }
 }

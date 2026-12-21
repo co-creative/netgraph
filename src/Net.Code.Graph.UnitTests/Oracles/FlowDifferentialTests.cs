@@ -8,35 +8,34 @@ namespace Net.Code.Graph.UnitTests.Oracles;
 /// </summary>
 public sealed class FlowDifferentialTests
 {
-    public static TheoryData<int> SeedData() => DifferentialTests.SeedData();
+    public static List<int> SeedData() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Int_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Int);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Int_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Int);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void String_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.String);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task String_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.String);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Struct_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Struct);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Struct_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Struct);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Class_vertices_with_comparer_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Class);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Class_vertices_with_comparer_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Class);
 
-    [Fact]
-    public void A_canceled_token_stops_the_search()
+    [Test]
+    public async Task A_canceled_token_stops_the_search()
     {
         var graph = Graph.CreateDirected<int>([(0, 1), (1, 2)]);
 
-        Assert.ThrowsAny<OperationCanceledException>(
-            () => graph.EdmondsKarpMaxFlow(0, 2, _ => 1d, new CancellationToken(canceled: true)));
+        await Assert.That(() => graph.EdmondsKarpMaxFlow(0, 2, _ => 1d, new CancellationToken(canceled: true))).Throws<OperationCanceledException>();
     }
 
-    [Fact]
-    public void Partitions_use_the_graph_comparer_for_an_equal_but_distinct_source()
+    [Test]
+    public async Task Partitions_use_the_graph_comparer_for_an_equal_but_distinct_source()
     {
         var graph = Graph.CreateDirected<Node, WEdge<Node>>(NodeNameComparer.Instance);
         var a = new Node("a");
@@ -47,13 +46,13 @@ public sealed class FlowDifferentialTests
 
         var result = graph.EdmondsKarpMaxFlow(new Node("A"), c, e => e.Weight);
 
-        Assert.Equal(1d, result.MaxFlow);
-        Assert.Equal([a], result.SourcePartition);
-        Assert.Equal([b, c], result.SinkPartition);
-        Assert.Equal([new WEdge<Node>(a, b, 1)], result.MinCutEdges);
+        await Assert.That(result.MaxFlow).IsEqualTo(1d);
+        await Assert.That(result.SourcePartition).IsEquivalentTo([a], CollectionOrdering.Matching);
+        await Assert.That(result.SinkPartition).IsEquivalentTo([b, c], CollectionOrdering.Matching);
+        await Assert.That(result.MinCutEdges).IsEquivalentTo([new WEdge<Node>(a, b, 1)], CollectionOrdering.Matching);
     }
 
-    private static void AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
+    private static async Task AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var shape = GraphShape.Create(seed);
@@ -70,16 +69,16 @@ public sealed class FlowDifferentialTests
             _ => e => e.Weight / 3d,
         };
 
-        Outcome.AssertSame(
+        await Outcome.AssertSame(
             () => LegacyFlow.EdmondsKarpMaxFlow(graph, source, sink, capacity),
             () => graph.EdmondsKarpMaxFlow(source, sink, capacity),
-            (expected, actual) =>
+            async (expected, actual) =>
             {
-                Assert.Equal(expected.MaxFlow, actual.MaxFlow);
-                Assert.Equal(expected.EdgeFlows, actual.EdgeFlows);
-                Assert.Equal(expected.MinCutEdges, actual.MinCutEdges);
-                Assert.Equal(expected.SourcePartition, actual.SourcePartition, kind.Comparer);
-                Assert.Equal(expected.SinkPartition, actual.SinkPartition, kind.Comparer);
+                await Assert.That(actual.MaxFlow).IsEqualTo(expected.MaxFlow);
+                await Assert.That(actual.EdgeFlows).IsEquivalentTo(expected.EdgeFlows, CollectionOrdering.Matching);
+                await Assert.That(actual.MinCutEdges).IsEquivalentTo(expected.MinCutEdges, CollectionOrdering.Matching);
+                await Assert.That(actual.SourcePartition).IsEquivalentTo(expected.SourcePartition, kind.Comparer, CollectionOrdering.Matching);
+                await Assert.That(actual.SinkPartition).IsEquivalentTo(expected.SinkPartition, kind.Comparer, CollectionOrdering.Matching);
             });
     }
 }

@@ -4,33 +4,33 @@ namespace Net.Code.Graph.UnitTests.Algorithms;
 
 public sealed class IncrementalConnectedComponentsTests
 {
-    [Fact]
-    public void Edges_join_components_as_they_are_added()
+    [Test]
+    public async Task Edges_join_components_as_they_are_added()
     {
         var components = new IncrementalConnectedComponents<string>();
         components.AddVertex("a");
         components.AddVertex("b");
         components.AddVertex("c");
-        Assert.Equal(3, components.ComponentCount);
+        await Assert.That(components.ComponentCount).IsEqualTo(3);
 
-        Assert.True(components.AddEdge("a", "b"));
-        Assert.False(components.AddEdge("b", "a"));
-        Assert.True(components.AreConnected("a", "b"));
-        Assert.False(components.AreConnected("a", "c"));
-        Assert.Equal(2, components.ComponentCount);
+        await Assert.That(components.AddEdge("a", "b")).IsTrue();
+        await Assert.That(components.AddEdge("b", "a")).IsFalse();
+        await Assert.That(components.AreConnected("a", "b")).IsTrue();
+        await Assert.That(components.AreConnected("a", "c")).IsFalse();
+        await Assert.That(components.ComponentCount).IsEqualTo(2);
 
-        Assert.True(components.AddEdge(new Edge<string>("c", "d")));
-        Assert.Equal(4, components.VertexCount);
-        Assert.Equal(2, components.ComponentCount);
-        Assert.Equal(2, components.GetComponentSize("d"));
-        Assert.True(components.AddEdge("d", "a"));
-        Assert.Equal(1, components.ComponentCount);
-        Assert.Equal(4, components.GetComponentSize("b"));
-        Assert.True(components.AreConnected("a", "a"));
+        await Assert.That(components.AddEdge(new Edge<string>("c", "d"))).IsTrue();
+        await Assert.That(components.VertexCount).IsEqualTo(4);
+        await Assert.That(components.ComponentCount).IsEqualTo(2);
+        await Assert.That(components.GetComponentSize("d")).IsEqualTo(2);
+        await Assert.That(components.AddEdge("d", "a")).IsTrue();
+        await Assert.That(components.ComponentCount).IsEqualTo(1);
+        await Assert.That(components.GetComponentSize("b")).IsEqualTo(4);
+        await Assert.That(components.AreConnected("a", "a")).IsTrue();
     }
 
-    [Fact]
-    public void Starts_from_a_graph_and_does_not_follow_it()
+    [Test]
+    public async Task Starts_from_a_graph_and_does_not_follow_it()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("c", "b")]);
         graph.AddVertex("d");
@@ -38,51 +38,51 @@ public sealed class IncrementalConnectedComponentsTests
         var components = graph.IncrementalConnectedComponents();
         graph.AddEdge(("d", "a"));
 
-        Assert.Equal(2, components.ComponentCount);
-        Assert.True(components.AreConnected("a", "c"));
-        Assert.False(components.AreConnected("a", "d"));
-        Assert.Equal(2, Graph.CreateUndirected<int>([(1, 2), (3, 4)]).IncrementalConnectedComponents().ComponentCount);
+        await Assert.That(components.ComponentCount).IsEqualTo(2);
+        await Assert.That(components.AreConnected("a", "c")).IsTrue();
+        await Assert.That(components.AreConnected("a", "d")).IsFalse();
+        await Assert.That(Graph.CreateUndirected<int>([(1, 2), (3, 4)]).IncrementalConnectedComponents().ComponentCount).IsEqualTo(2);
     }
 
-    [Fact]
-    public void Uses_the_vertex_comparer()
+    [Test]
+    public async Task Uses_the_vertex_comparer()
     {
         var graph = Graph.CreateUndirected<string>(StringComparer.OrdinalIgnoreCase);
         graph.AddEdge(("a", "B"));
 
         var components = graph.IncrementalConnectedComponents();
 
-        Assert.Same(StringComparer.OrdinalIgnoreCase, components.VertexComparer);
-        Assert.True(components.AreConnected("A", "b"));
-        Assert.True(components.ContainsVertex("A"));
-        Assert.False(components.AddVertex("b"));
+        await Assert.That(components.VertexComparer).IsSameReferenceAs(StringComparer.OrdinalIgnoreCase);
+        await Assert.That(components.AreConnected("A", "b")).IsTrue();
+        await Assert.That(components.ContainsVertex("A")).IsTrue();
+        await Assert.That(components.AddVertex("b")).IsFalse();
     }
 
-    [Fact]
-    public void Arguments_are_checked()
+    [Test]
+    public async Task Arguments_are_checked()
     {
         var components = new IncrementalConnectedComponents<string>();
         components.AddVertex("a");
 
-        Assert.Throws<ArgumentException>(() => components.AreConnected("a", "x"));
-        Assert.Throws<ArgumentException>(() => components.GetComponentSize("x"));
-        Assert.Throws<ArgumentNullException>(() => components.AddVertex(null!));
-        Assert.Throws<ArgumentNullException>(() => components.AddEdge("a", null!));
-        Assert.Throws<ArgumentNullException>(() => ((IReadOnlyDirectedGraph<int, Edge<int>>)null!).IncrementalConnectedComponents());
+        Assert.ThrowsExactly<ArgumentException>(() => components.AreConnected("a", "x"));
+        Assert.ThrowsExactly<ArgumentException>(() => components.GetComponentSize("x"));
+        Assert.ThrowsExactly<ArgumentNullException>(() => components.AddVertex(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => components.AddEdge("a", null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => ((IReadOnlyDirectedGraph<int, Edge<int>>)null!).IncrementalConnectedComponents());
     }
 
-    public static TheoryData<int> Seeds() => DifferentialTests.SeedData();
+    public static List<int> Seeds() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Agrees_with_connected_components_after_every_edge(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Agrees_with_connected_components_after_every_edge(int seed)
     {
-        AssertAgrees(GraphShape.Create(seed), VertexKinds.Int);
-        AssertAgrees(GraphShape.Create(seed), VertexKinds.Struct);
-        AssertAgrees(GraphShape.Create(seed), VertexKinds.Class);
+        await AssertAgrees(GraphShape.Create(seed), VertexKinds.Int);
+        await AssertAgrees(GraphShape.Create(seed), VertexKinds.Struct);
+        await AssertAgrees(GraphShape.Create(seed), VertexKinds.Class);
     }
 
-    private static void AssertAgrees<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
+    private static async Task AssertAgrees<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var full = ShapeGraphs.Undirected(shape, kind);
@@ -99,16 +99,14 @@ public sealed class IncrementalConnectedComponentsTests
             growing.AddEdge(edge);
             var before = components.ComponentCount;
             var joined = components.AddEdge(edge);
-            Assert.Equal(joined, components.ComponentCount == before - 1);
+            await Assert.That(components.ComponentCount == before - 1).IsEqualTo(joined);
 
             var expected = growing.ConnectedComponents();
-            Assert.Equal(expected.ComponentCount, components.ComponentCount);
+            await Assert.That(components.ComponentCount).IsEqualTo(expected.ComponentCount);
             foreach (var vertex in growing.Vertices)
             {
-                Assert.Equal(
-                    expected.GetComponentIndex(vertex) == expected.GetComponentIndex(edge.Source),
-                    components.AreConnected(vertex, edge.Source));
-                Assert.Equal(expected.Components[expected.GetComponentIndex(vertex)].Count, components.GetComponentSize(vertex));
+                await Assert.That(components.AreConnected(vertex, edge.Source)).IsEqualTo(expected.GetComponentIndex(vertex) == expected.GetComponentIndex(edge.Source));
+                await Assert.That(components.GetComponentSize(vertex)).IsEqualTo(expected.Components[expected.GetComponentIndex(vertex)].Count);
             }
         }
     }

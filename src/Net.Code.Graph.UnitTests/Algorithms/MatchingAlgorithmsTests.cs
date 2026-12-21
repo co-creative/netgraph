@@ -17,8 +17,8 @@ public sealed class MatchingAlgorithmsTests
         public VertexNode Target { get; } = target;
     }
 
-    [Fact]
-    public void Greedy_maximal_matching_returns_deterministic_result_for_record_struct_models()
+    [Test]
+    public async Task Greedy_maximal_matching_returns_deterministic_result_for_record_struct_models()
     {
         var v1 = new VertexId(1);
         var v2 = new VertexId(2);
@@ -43,13 +43,13 @@ public sealed class MatchingAlgorithmsTests
 
         var result = graph.GreedyMaximalMatching();
 
-        Assert.Equal([e1, e3], result.Edges);
-        Assert.Equal(2, result.Size);
-        Assert.Equal([v1, v2, v3, v4], result.MatchedVertices);
+        await Assert.That(result.Edges).IsEquivalentTo([e1, e3], CollectionOrdering.Matching);
+        await Assert.That(result.Size).IsEqualTo(2);
+        await Assert.That(result.MatchedVertices).IsEquivalentTo([v1, v2, v3, v4], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Greedy_maximal_matching_supports_class_vertices_and_edges_through_facade()
+    [Test]
+    public async Task Greedy_maximal_matching_supports_class_vertices_and_edges_through_facade()
     {
         var u1 = new VertexNode("U1");
         var u2 = new VertexNode("U2");
@@ -70,14 +70,12 @@ public sealed class MatchingAlgorithmsTests
 
         var result = graph.Algorithms().Matching().GreedyMaximal();
 
-        Assert.Equal(3, result.Size);
-        Assert.Equal(
-            ["U1-V1", "U2-V2", "U3-V3"],
-            result.Edges.Select(edge => $"{edge.Source.Id}-{edge.Target.Id}").ToArray());
+        await Assert.That(result.Size).IsEqualTo(3);
+        await Assert.That(result.Edges.Select(edge => $"{edge.Source.Id}-{edge.Target.Id}").ToArray()).IsEquivalentTo(["U1-V1", "U2-V2", "U3-V3"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Hopcroft_karp_returns_maximum_bipartite_matching_for_record_struct_models()
+    [Test]
+    public async Task Hopcroft_karp_returns_maximum_bipartite_matching_for_record_struct_models()
     {
         var v1 = new VertexId(1);
         var v2 = new VertexId(2);
@@ -98,14 +96,12 @@ public sealed class MatchingAlgorithmsTests
 
         var result = graph.HopcroftKarpMaximumBipartiteMatching(vertex => vertex.Value <= 3);
 
-        Assert.Equal(3, result.Size);
-        Assert.Equal(
-            ["1-4", "2-6", "3-5"],
-            result.Edges.Select(edge => $"{edge.Source.Value}-{edge.Target.Value}").ToArray());
+        await Assert.That(result.Size).IsEqualTo(3);
+        await Assert.That(result.Edges.Select(edge => $"{edge.Source.Value}-{edge.Target.Value}").ToArray()).IsEquivalentTo(["1-4", "2-6", "3-5"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Hopcroft_karp_supports_class_vertices_and_edges_through_facade()
+    [Test]
+    public async Task Hopcroft_karp_supports_class_vertices_and_edges_through_facade()
     {
         var u1 = new VertexNode("U1");
         var u2 = new VertexNode("U2");
@@ -129,13 +125,11 @@ public sealed class MatchingAlgorithmsTests
             .Matching()
             .HopcroftKarp(vertex => vertex.Id.StartsWith("U", StringComparison.Ordinal));
 
-        Assert.Equal(3, result.Size);
-        Assert.Equal(
-            ["U1-V1", "U2-V2", "U3-V3"],
-            result.Edges.Select(edge => $"{edge.Source.Id}-{edge.Target.Id}").ToArray());
+        await Assert.That(result.Size).IsEqualTo(3);
+        await Assert.That(result.Edges.Select(edge => $"{edge.Source.Id}-{edge.Target.Id}").ToArray()).IsEquivalentTo(["U1-V1", "U2-V2", "U3-V3"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public void Hopcroft_karp_rejects_non_bipartite_partition_definition()
     {
         var graph = Graph.CreateUndirected<VertexId, StructEdge>(
@@ -144,6 +138,6 @@ public sealed class MatchingAlgorithmsTests
             new(new VertexId(2), new VertexId(3))
         ]);
 
-        Assert.Throws<ArgumentException>(() => graph.HopcroftKarpMaximumBipartiteMatching(_ => true));
+        Assert.ThrowsExactly<ArgumentException>(() => graph.HopcroftKarpMaximumBipartiteMatching(_ => true));
     }
 }

@@ -3,14 +3,14 @@ using Net.Code.Graph.UnitTests.Oracles;
 
 namespace Net.Code.Graph.UnitTests.Algorithms;
 
-[Collection(ParallelismCollection.Name)]
+[NotInParallel]
 public sealed class AllPairsParallelTests
 {
-    public static TheoryData<int> Seeds() => [.. Enumerable.Range(0, 60)];
+    public static List<int> Seeds() => [.. Enumerable.Range(0, 60)];
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Parallel_all_pairs_equals_sequential_all_pairs(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Parallel_all_pairs_equals_sequential_all_pairs(int seed)
     {
         var shape = GraphShape.Create(seed, maxVertices: 40);
         var random = new Random(seed);
@@ -24,8 +24,8 @@ public sealed class AllPairsParallelTests
         var sequential = Run(int.MaxValue);
         var parallel = Run(0);
 
-        Assert.Equal(sequential.Floyd, parallel.Floyd);
-        Assert.Equal(sequential.Johnson, parallel.Johnson);
+        await Assert.That(parallel.Floyd).IsEqualTo(sequential.Floyd);
+        await Assert.That(parallel.Johnson).IsEqualTo(sequential.Johnson);
 
         (string Floyd, string Johnson) Run(int threshold)
         {
@@ -71,9 +71,9 @@ public sealed class AllPairsParallelTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Parallel_all_pairs_with_int_costs_equals_sequential_on_negative_cycles_and_overflow(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Parallel_all_pairs_with_int_costs_equals_sequential_on_negative_cycles_and_overflow(int seed)
     {
         var shape = GraphShape.Create(seed, maxVertices: 12);
         var random = new Random(seed);
@@ -85,7 +85,7 @@ public sealed class AllPairsParallelTests
                 _ => random.Next(-3, 4),
             })));
 
-        Assert.Equal(Run(int.MaxValue), Run(0));
+        await Assert.That(Run(0)).IsEqualTo(Run(int.MaxValue));
 
         string Run(int threshold)
         {
@@ -129,10 +129,10 @@ public sealed class AllPairsParallelTests
         }
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(int.MaxValue)]
-    public void All_pairs_honours_a_cancelled_token(int threshold)
+    [Test]
+    [Arguments(0)]
+    [Arguments(int.MaxValue)]
+    public async Task All_pairs_honours_a_cancelled_token(int threshold)
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 3)]);
         using var source = new CancellationTokenSource();
@@ -141,18 +141,12 @@ public sealed class AllPairsParallelTests
         Parallelism.FloydWarshallVertexThreshold = Parallelism.JohnsonVertexThreshold = threshold;
         try
         {
-            Assert.ThrowsAny<OperationCanceledException>(() => graph.FloydWarshall(_ => 1, source.Token));
-            Assert.ThrowsAny<OperationCanceledException>(() => graph.Johnson(_ => 1, source.Token));
+            await Assert.That(() => graph.FloydWarshall(_ => 1, source.Token)).Throws<OperationCanceledException>();
+            await Assert.That(() => graph.Johnson(_ => 1, source.Token)).Throws<OperationCanceledException>();
         }
         finally
         {
             (Parallelism.FloydWarshallVertexThreshold, Parallelism.JohnsonVertexThreshold) = saved;
         }
     }
-}
-
-[CollectionDefinition(Name, DisableParallelization = true)]
-public sealed class ParallelismCollection
-{
-    public const string Name = "Parallelism thresholds";
 }

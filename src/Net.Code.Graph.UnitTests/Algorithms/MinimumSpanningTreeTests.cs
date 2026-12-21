@@ -19,8 +19,8 @@ public sealed class MinimumSpanningTreeTests
         public double Weight { get; } = weight;
     }
 
-    [Fact]
-    public void Kruskal_returns_expected_tree_for_record_struct_vertices_and_edges()
+    [Test]
+    public async Task Kruskal_returns_expected_tree_for_record_struct_vertices_and_edges()
     {
         var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -36,14 +36,14 @@ public sealed class MinimumSpanningTreeTests
 
         var result = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.True(result.IsSpanningTree);
-        Assert.Equal(1, result.ComponentCount);
-        Assert.Equal(3, result.Edges.Count);
-        Assert.Equal(7d, result.TotalWeight);
+        await Assert.That(result.IsSpanningTree).IsTrue();
+        await Assert.That(result.ComponentCount).IsEqualTo(1);
+        await Assert.That(result.Edges.Count).IsEqualTo(3);
+        await Assert.That(result.TotalWeight).IsEqualTo(7d);
     }
 
-    [Fact]
-    public void Prim_returns_expected_tree_for_record_struct_vertices_and_edges()
+    [Test]
+    public async Task Prim_returns_expected_tree_for_record_struct_vertices_and_edges()
     {
         var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -59,14 +59,14 @@ public sealed class MinimumSpanningTreeTests
 
         var result = graph.PrimMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.True(result.IsSpanningTree);
-        Assert.Equal(1, result.ComponentCount);
-        Assert.Equal(3, result.Edges.Count);
-        Assert.Equal(7d, result.TotalWeight);
+        await Assert.That(result.IsSpanningTree).IsTrue();
+        await Assert.That(result.ComponentCount).IsEqualTo(1);
+        await Assert.That(result.Edges.Count).IsEqualTo(3);
+        await Assert.That(result.TotalWeight).IsEqualTo(7d);
     }
 
-    [Fact]
-    public void Kruskal_supports_class_vertices_and_class_edges()
+    [Test]
+    public async Task Kruskal_supports_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -82,14 +82,14 @@ public sealed class MinimumSpanningTreeTests
 
         var result = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.True(result.IsSpanningTree);
-        Assert.Equal(1, result.ComponentCount);
-        Assert.Equal(3, result.Edges.Count);
-        Assert.Equal(6d, result.TotalWeight);
+        await Assert.That(result.IsSpanningTree).IsTrue();
+        await Assert.That(result.ComponentCount).IsEqualTo(1);
+        await Assert.That(result.Edges.Count).IsEqualTo(3);
+        await Assert.That(result.TotalWeight).IsEqualTo(6d);
     }
 
-    [Fact]
-    public void Prim_supports_class_vertices_and_class_edges()
+    [Test]
+    public async Task Prim_supports_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -105,14 +105,14 @@ public sealed class MinimumSpanningTreeTests
 
         var result = graph.PrimMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.True(result.IsSpanningTree);
-        Assert.Equal(1, result.ComponentCount);
-        Assert.Equal(3, result.Edges.Count);
-        Assert.Equal(6d, result.TotalWeight);
+        await Assert.That(result.IsSpanningTree).IsTrue();
+        await Assert.That(result.ComponentCount).IsEqualTo(1);
+        await Assert.That(result.Edges.Count).IsEqualTo(3);
+        await Assert.That(result.TotalWeight).IsEqualTo(6d);
     }
 
-    [Fact]
-    public void Kruskal_returns_minimum_spanning_forest_for_disconnected_graphs()
+    [Test]
+    public async Task Kruskal_returns_minimum_spanning_forest_for_disconnected_graphs()
     {
         var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
         graph.AddEdge(new WeightedStructEdge(new VertexId(1), new VertexId(2), 1));
@@ -121,14 +121,14 @@ public sealed class MinimumSpanningTreeTests
 
         var result = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.False(result.IsSpanningTree);
-        Assert.Equal(3, result.ComponentCount);
-        Assert.Equal(2, result.Edges.Count);
-        Assert.Equal(3d, result.TotalWeight);
+        await Assert.That(result.IsSpanningTree).IsFalse();
+        await Assert.That(result.ComponentCount).IsEqualTo(3);
+        await Assert.That(result.Edges.Count).IsEqualTo(2);
+        await Assert.That(result.TotalWeight).IsEqualTo(3d);
     }
 
-    [Fact]
-    public void Prim_returns_minimum_spanning_forest_for_disconnected_graphs()
+    [Test]
+    public async Task Prim_returns_minimum_spanning_forest_for_disconnected_graphs()
     {
         var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
         graph.AddEdge(new WeightedStructEdge(new VertexId(1), new VertexId(2), 1));
@@ -137,14 +137,14 @@ public sealed class MinimumSpanningTreeTests
 
         var result = graph.PrimMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.False(result.IsSpanningTree);
-        Assert.Equal(3, result.ComponentCount);
-        Assert.Equal(2, result.Edges.Count);
-        Assert.Equal(3d, result.TotalWeight);
+        await Assert.That(result.IsSpanningTree).IsFalse();
+        await Assert.That(result.ComponentCount).IsEqualTo(3);
+        await Assert.That(result.Edges.Count).IsEqualTo(2);
+        await Assert.That(result.TotalWeight).IsEqualTo(3d);
     }
 
-    [Fact]
-    public void Kruskal_uses_insertion_order_for_equal_weight_ties()
+    [Test]
+    public async Task Kruskal_uses_insertion_order_for_equal_weight_ties()
     {
         var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -164,12 +164,12 @@ public sealed class MinimumSpanningTreeTests
 
         var result = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.Equal([e1, e2, e3], result.Edges);
-        Assert.Equal(3d, result.TotalWeight);
+        await Assert.That(result.Edges).IsEquivalentTo([e1, e2, e3], CollectionOrdering.Matching);
+        await Assert.That(result.TotalWeight).IsEqualTo(3d);
     }
 
-    [Fact]
-    public void Prim_uses_insertion_order_for_equal_weight_ties()
+    [Test]
+    public async Task Prim_uses_insertion_order_for_equal_weight_ties()
     {
         var graph = Graph.CreateUndirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -189,7 +189,7 @@ public sealed class MinimumSpanningTreeTests
 
         var result = graph.PrimMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.Equal([e1, e2, e3], result.Edges);
-        Assert.Equal(3d, result.TotalWeight);
+        await Assert.That(result.Edges).IsEquivalentTo([e1, e2, e3], CollectionOrdering.Matching);
+        await Assert.That(result.TotalWeight).IsEqualTo(3d);
     }
 }

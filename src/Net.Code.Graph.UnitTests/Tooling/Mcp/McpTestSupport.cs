@@ -34,6 +34,6 @@ internal static class McpTestSupport
         return (exitCode, JsonNode.Parse(console.OutputText)!.AsObject());
     }
 
-    public static void AssertSameJson(JsonNode expected, JsonNode actual) =>
-        Assert.True(JsonNode.DeepEquals(expected, actual), $"Expected:\n{expected.ToJsonString()}\nActual:\n{actual.ToJsonString()}");
+    public static async Task AssertSameJson(JsonNode expected, JsonNode actual) =>
+        await Assert.That(JsonNode.DeepEquals(expected, actual)).IsTrue().Because($"Expected:\n{expected.ToJsonString()}\nActual:\n{actual.ToJsonString()}");
 }

@@ -255,7 +255,7 @@ internal static class Outcome
     /// Runs both functions. When the oracle throws, the library must throw the same exception type with the same message
     /// (which includes the parameter name); otherwise <paramref name="assertEqual"/> compares the two values.
     /// </summary>
-    public static void AssertSame<TExpected, TActual>(Func<TExpected> expected, Func<TActual> actual, Action<TExpected, TActual> assertEqual)
+    public static async Task AssertSame<TExpected, TActual>(Func<TExpected> expected, Func<TActual> actual, Func<TExpected, TActual, Task> assertEqual)
     {
         TExpected value;
         try
@@ -264,13 +264,25 @@ internal static class Outcome
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)
         {
-            var actualError = Record.Exception(() => actual());
-            Assert.NotNull(actualError);
-            Assert.Equal(error.GetType(), actualError.GetType());
-            Assert.Equal(error.Message, actualError.Message);
+            Exception? actualError = null;
+            try
+            {
+                actual();
+            }
+            catch (Exception caught)
+            {
+                actualError = caught;
+            }
+
+            await Assert.That(actualError).IsNotNull();
+            await Assert.That(actualError!.GetType()).IsEqualTo(error.GetType());
+            await Assert.That(actualError.Message).IsEqualTo(error.Message);
             return;
         }
 
-        assertEqual(value, actual());
+        await assertEqual(value, actual());
     }
+
+    /// <summary>Compares two values with their default equality, as xUnit's <c>Assert.Equal</c> did.</summary>
+    public static async Task Equal<T>(T expected, T actual) => await Assert.That(actual).IsEqualTo(expected);
 }

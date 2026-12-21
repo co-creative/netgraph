@@ -1,4 +1,5 @@
 extern alias PlaygroundApp;
+
 using Net.Code.Graph.Site;
 using PlaygroundApp::Net.Code.Graph.Playground;
 
@@ -16,88 +17,88 @@ public sealed class SiteBuilderTests : IDisposable
         }
     }
 
-    [Theory]
-    [InlineData("digraph G { A -> B; }")]
-    [InlineData("graph \"Zürich\" { \"São Paulo\" -- Zürich [weight=2.5]; }")]
-    public void The_playground_decodes_what_the_site_encodes(string text)
+    [Test]
+    [Arguments("digraph G { A -> B; }")]
+    [Arguments("graph \"Zürich\" { \"São Paulo\" -- Zürich [weight=2.5]; }")]
+    public async Task The_playground_decodes_what_the_site_encodes(string text)
     {
         var encoded = LiveGraph.EncodeText(text);
 
-        Assert.True(PlaygroundLink.TryDecodeText(encoded, out var decoded));
-        Assert.Equal(text, decoded);
-        Assert.DoesNotContain('=', encoded);
-        Assert.DoesNotContain('+', encoded);
-        Assert.DoesNotContain('/', encoded);
+        await Assert.That(PlaygroundLink.TryDecodeText(encoded, out var decoded)).IsTrue();
+        await Assert.That(decoded).IsEqualTo(text);
+        await Assert.That(encoded).DoesNotContain('=');
+        await Assert.That(encoded).DoesNotContain('+');
+        await Assert.That(encoded).DoesNotContain('/');
     }
 
-    [Fact]
-    public void A_live_block_reads_its_options_and_maps_them_to_a_view_and_a_question()
+    [Test]
+    public async Task A_live_block_reads_its_options_and_maps_them_to_a_view_and_a_question()
     {
         var options = LiveOptions.Parse("dot", "live view=weak from=\"New York\" height=5000 bare");
 
-        Assert.NotNull(options);
-        Assert.Equal("weak", options.View);
-        Assert.Equal("New York", options.From);
-        Assert.Equal(900, options.Height);
-        Assert.True(options.Bare);
-        Assert.Equal("weak", options.PlaygroundQuestion);
-        Assert.Equal("#view=weak&from=New%20York", options.Fragment);
+        await Assert.That(options).IsNotNull();
+        await Assert.That(options.View).IsEqualTo("weak");
+        await Assert.That(options.From).IsEqualTo("New York");
+        await Assert.That(options.Height).IsEqualTo(900);
+        await Assert.That(options.Bare).IsTrue();
+        await Assert.That(options.PlaygroundQuestion).IsEqualTo("weak");
+        await Assert.That(options.Fragment).IsEqualTo("#view=weak&from=New%20York");
     }
 
-    [Theory]
-    [InlineData("csharp", "live")]
-    [InlineData("dot", null)]
-    [InlineData("dot", "tab=\"DOT\"")]
-    public void A_block_that_does_not_ask_to_be_live_is_not(string info, string? arguments) =>
-        Assert.Null(LiveOptions.Parse(info, arguments));
+    [Test]
+    [Arguments("csharp", "live")]
+    [Arguments("dot", null)]
+    [Arguments("dot", "tab=\"DOT\"")]
+    public async Task A_block_that_does_not_ask_to_be_live_is_not(string info, string? arguments) =>
+        await Assert.That(LiveOptions.Parse(info, arguments)).IsNull();
 
-    [Theory]
-    [InlineData("from=A to=F", "path")]
-    [InlineData("from=A", "bfs")]
-    [InlineData("view=layers", "order")]
-    [InlineData("view=influence ask=path", "path")]
-    public void A_live_block_opens_the_playground_on_the_question_it_shows(string arguments, string question) =>
-        Assert.Equal(question, LiveOptions.Parse("dot", "live " + arguments)!.PlaygroundQuestion);
+    [Test]
+    [Arguments("from=A to=F", "path")]
+    [Arguments("from=A", "bfs")]
+    [Arguments("view=layers", "order")]
+    [Arguments("view=influence ask=path", "path")]
+    public async Task A_live_block_opens_the_playground_on_the_question_it_shows(string arguments, string question) =>
+        await Assert.That(LiveOptions.Parse("dot", "live " + arguments)!.PlaygroundQuestion).IsEqualTo(question);
 
-    [Fact]
-    public void A_live_block_opens_the_sample_it_copies_without_the_sample_comment()
+    [Test]
+    public async Task A_live_block_opens_the_sample_it_copies_without_the_sample_comment()
     {
         var samples = new Dictionary<string, string> { ["roads"] = "// Roads between towns.\r\ngraph Roads { A -- B; }\r\n" };
 
         var query = LiveGraph.PlaygroundQuery("graph Roads { A -- B; }\n", LiveOptions.Parse("dot", "live")!, samples);
 
-        Assert.Equal("?sample=roads", query);
+        await Assert.That(query).IsEqualTo("?sample=roads");
     }
 
-    [Theory]
-    [InlineData("index.html", "QUICKSTART.html", "QUICKSTART.html")]
-    [InlineData("graph-theory/01.html", "QUICKSTART.html", "../QUICKSTART.html")]
-    [InlineData("graph-theory/01.html", "graph-theory/02.html", "02.html")]
-    [InlineData("graph-theory/01.html", "graph-theory/", "./")]
-    [InlineData("index.html", "", "./")]
-    [InlineData("a/b/c.html", "a/x.html", "../../a/x.html")]
-    public void Links_between_pages_are_relative(string from, string to, string expected) =>
-        Assert.Equal(expected, SitePaths.Relative(from, to));
+    [Test]
+    [Arguments("index.html", "QUICKSTART.html", "QUICKSTART.html")]
+    [Arguments("graph-theory/01.html", "QUICKSTART.html", "../QUICKSTART.html")]
+    [Arguments("graph-theory/01.html", "graph-theory/02.html", "02.html")]
+    [Arguments("graph-theory/01.html", "graph-theory/", "./")]
+    [Arguments("index.html", "", "./")]
+    [Arguments("a/b/c.html", "a/x.html", "../../a/x.html")]
+    public async Task Links_between_pages_are_relative(string from, string to, string expected) =>
+        await Assert.That(SitePaths.Relative(from, to)).IsEqualTo(expected);
 
-    [Theory]
-    [InlineData("graph-theory", "../INSTALL.md", "INSTALL.md")]
-    [InlineData("", "./a/./b.md", "a/b.md")]
-    [InlineData("", "../outside.md", null)]
-    public void Relative_paths_resolve_inside_the_docs_folder(string folder, string relative, string? expected) =>
-        Assert.Equal(expected, SitePaths.Combine(folder, relative));
+    [Test]
+    [Arguments("graph-theory", "../INSTALL.md", "INSTALL.md")]
+    [Arguments("", "./a/./b.md", "a/b.md")]
+    [Arguments("", "../outside.md", null)]
+    public async Task Relative_paths_resolve_inside_the_docs_folder(string folder, string relative, string? expected) =>
+        await Assert.That(SitePaths.Combine(folder, relative)).IsEqualTo(expected);
 
-    [Fact]
-    public void A_readme_becomes_the_index_of_its_folder_unless_the_folder_has_one()
+    [Test]
+    public async Task A_readme_becomes_the_index_of_its_folder_unless_the_folder_has_one()
     {
         var sources = new HashSet<string>(["README.md", "index.md", "learn/README.md", "learn/one.md"], StringComparer.Ordinal);
 
-        Assert.Equal("README.html", SiteBuilder.OutputOf("README.md", sources));
-        Assert.Equal("learn/index.html", SiteBuilder.OutputOf("learn/README.md", sources));
-        Assert.Equal("learn/one.html", SiteBuilder.OutputOf("learn/one.md", sources));
+        await Assert.That(SiteBuilder.OutputOf("README.md", sources)).IsEqualTo("README.html");
+        await Assert.That(SiteBuilder.OutputOf("learn/README.md", sources)).IsEqualTo("learn/index.html");
+        await Assert.That(SiteBuilder.OutputOf("learn/one.md", sources)).IsEqualTo("learn/one.html");
     }
 
-    [Fact]
-    public void A_site_builds_with_navigation_live_views_and_rewritten_links()
+    [Test]
+    public async Task A_site_builds_with_navigation_live_views_and_rewritten_links()
     {
         WriteSite(
             ("index.md", "---\ndescription: The home page.\n---\n# Home\n\nRead [the chapter](learn/one.md#the-idea).\n"),
@@ -105,21 +106,21 @@ public sealed class SiteBuilderTests : IDisposable
 
         var result = Build();
 
-        Assert.Empty(result.Errors);
-        Assert.Equal(2, result.PageCount);
-        Assert.Equal(1, result.ViewCount);
+        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(result.PageCount).IsEqualTo(2);
+        await Assert.That(result.ViewCount).IsEqualTo(1);
         var home = File.ReadAllText(Path.Combine(_root, "out", "index.html"));
-        Assert.Contains("href=\"learn/one.html#the-idea\"", home, StringComparison.Ordinal);
-        Assert.DoesNotContain("description:", home, StringComparison.Ordinal);
-        Assert.Contains("content=\"The home page.\"", home, StringComparison.Ordinal);
+        await Assert.That(home).Contains("href=\"learn/one.html#the-idea\"");
+        await Assert.That(home).DoesNotContain("description:");
+        await Assert.That(home).Contains("content=\"The home page.\"");
         var chapter = File.ReadAllText(Path.Combine(_root, "out", "learn", "one.html"));
-        Assert.Contains("class=\"live-graph", chapter, StringComparison.Ordinal);
-        Assert.Contains("playground/?", chapter, StringComparison.Ordinal);
-        Assert.True(File.Exists(Path.Combine(_root, "out", "search.json")));
+        await Assert.That(chapter).Contains("class=\"live-graph");
+        await Assert.That(chapter).Contains("playground/?");
+        await Assert.That(File.Exists(Path.Combine(_root, "out", "search.json"))).IsTrue();
     }
 
-    [Fact]
-    public void A_broken_link_or_anchor_fails_the_build()
+    [Test]
+    public async Task A_broken_link_or_anchor_fails_the_build()
     {
         WriteSite(
             ("index.md", "# Home\n\nSee [missing](missing.md) and [the chapter](learn/one.md#no-such-heading).\n"),
@@ -127,20 +128,20 @@ public sealed class SiteBuilderTests : IDisposable
 
         var errors = Build().Errors;
 
-        Assert.Contains(errors, error => error.Contains("missing.md", StringComparison.Ordinal));
-        Assert.Contains(errors, error => error.Contains("no-such-heading", StringComparison.Ordinal));
+        await Assert.That(errors).Contains(error => error.Contains("missing.md", StringComparison.Ordinal));
+        await Assert.That(errors).Contains(error => error.Contains("no-such-heading", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void A_page_missing_from_the_navigation_fails_the_build()
+    [Test]
+    public async Task A_page_missing_from_the_navigation_fails_the_build()
     {
         WriteSite(("index.md", "# Home\n"), ("learn/one.md", "# One\n"), ("stray.md", "# Stray\n"));
 
-        Assert.Contains(Build().Errors, error => error.Contains("stray.md", StringComparison.Ordinal));
+        await Assert.That(Build().Errors).Contains(error => error.Contains("stray.md", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void The_playground_gets_the_site_header_with_its_tab_current()
+    [Test]
+    public async Task The_playground_gets_the_site_header_with_its_tab_current()
     {
         WriteSite(("index.md", "# Home\n"), ("learn/one.md", "# One\n"));
         WritePlayground("<body>\n<!-- site:header --><p>fallback</p><!-- /site:header -->\n<div id=\"app\"></div>\n</body>");
@@ -148,30 +149,30 @@ public sealed class SiteBuilderTests : IDisposable
         var result = BuildWithPlayground();
         var playground = File.ReadAllText(Path.Combine(_root, "out", "playground", "index.html"));
 
-        Assert.Empty(result.Errors);
-        Assert.DoesNotContain("fallback", playground, StringComparison.Ordinal);
-        Assert.Contains("<header class=\"site-header\">", playground, StringComparison.Ordinal);
-        Assert.Contains("<a href=\"../\">Main</a><a href=\"./\" aria-current=\"true\">Playground</a>", playground, StringComparison.Ordinal);
-        Assert.Contains("<dialog class=\"search\"", playground, StringComparison.Ordinal);
-        Assert.Contains("<!-- site:header -->", playground, StringComparison.Ordinal);
+        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(playground).DoesNotContain("fallback");
+        await Assert.That(playground).Contains("<header class=\"site-header\">");
+        await Assert.That(playground).Contains("<a href=\"../\">Main</a><a href=\"./\" aria-current=\"true\">Playground</a>");
+        await Assert.That(playground).Contains("<dialog class=\"search\"");
+        await Assert.That(playground).Contains("<!-- site:header -->");
 
         // A second build replaces the header instead of adding another.
-        Assert.Empty(BuildWithPlayground().Errors);
+        await Assert.That(BuildWithPlayground().Errors).IsEmpty();
         playground = File.ReadAllText(Path.Combine(_root, "out", "playground", "index.html"));
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(playground, "<header "));
+        await Assert.That(System.Text.RegularExpressions.Regex.Matches(playground, "<header ")).HasSingleItem();
     }
 
-    [Fact]
-    public void A_playground_without_the_header_block_fails_the_build()
+    [Test]
+    public async Task A_playground_without_the_header_block_fails_the_build()
     {
         WriteSite(("index.md", "# Home\n"), ("learn/one.md", "# One\n"));
         WritePlayground("<body><div id=\"app\"></div></body>");
 
-        Assert.Contains(BuildWithPlayground().Errors, error => error.StartsWith("playground/index.html: has no", StringComparison.Ordinal));
+        await Assert.That(BuildWithPlayground().Errors).Contains(error => error.StartsWith("playground/index.html: has no", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void The_version_is_shown_next_to_the_title_and_put_in_place_of_the_placeholder()
+    [Test]
+    public async Task The_version_is_shown_next_to_the_title_and_put_in_place_of_the_placeholder()
     {
         WriteSite(("index.md", "# Home\n\n```xml\n<PackageReference Include=\"Net.Code.Graph\" Version=\"{{version}}\" />\n```\n"), ("learn/one.md", "# One\n"), ("RELEASE_NOTES.md", "# Release notes\n"));
         var siteJson = Path.Combine(_root, "docs", "site.json");
@@ -182,19 +183,19 @@ public sealed class SiteBuilderTests : IDisposable
         var index = File.ReadAllText(Path.Combine(_root, "out", "index.html"));
         var playground = File.ReadAllText(Path.Combine(_root, "out", "playground", "index.html"));
 
-        Assert.Empty(result.Errors);
-        Assert.Contains("Version=&quot;1.2.3&quot;", index, StringComparison.Ordinal);
-        Assert.DoesNotContain("{{version}}", index, StringComparison.Ordinal);
-        Assert.Contains("<a class=\"version\" href=\"RELEASE_NOTES.html\"", index, StringComparison.Ordinal);
-        Assert.Contains("<a class=\"version\" href=\"../RELEASE_NOTES.html\"", playground, StringComparison.Ordinal);
+        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(index).Contains("Version=&quot;1.2.3&quot;");
+        await Assert.That(index).DoesNotContain("{{version}}");
+        await Assert.That(index).Contains("<a class=\"version\" href=\"RELEASE_NOTES.html\"");
+        await Assert.That(playground).Contains("<a class=\"version\" href=\"../RELEASE_NOTES.html\"");
     }
 
-    [Fact]
-    public void A_page_with_the_version_placeholder_fails_a_build_without_a_version()
+    [Test]
+    public async Task A_page_with_the_version_placeholder_fails_a_build_without_a_version()
     {
         WriteSite(("index.md", "# Home\n\nVersion {{version}}.\n"));
 
-        Assert.Contains(Build().Errors, error => error.StartsWith("index.md: uses {{version}}", StringComparison.Ordinal));
+        await Assert.That(Build().Errors).Contains(error => error.StartsWith("index.md: uses {{version}}", StringComparison.Ordinal));
     }
 
     private SiteBuildResult Build() => SiteBuilder.Build(Path.Combine(_root, "docs"), Path.Combine(_root, "out"));

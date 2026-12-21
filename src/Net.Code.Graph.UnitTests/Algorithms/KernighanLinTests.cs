@@ -28,76 +28,76 @@ public sealed class KernighanLinTests
         return graph;
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    public void Two_dense_groups_are_separated(int? seed)
+    [Test]
+    [Arguments(null)]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(3)]
+    public async Task Two_dense_groups_are_separated(int? seed)
     {
         var result = TwoSquares().KernighanLinBisection(seed);
 
-        Assert.Equal(1, result.CutWeight);
-        Assert.Equal(4, result.First.Count);
-        Assert.True(result.First.All(v => v < 4) || result.First.All(v => v >= 4));
-        Assert.Equal(result.IsInFirst(0), result.IsInFirst(3));
-        Assert.NotEqual(result.IsInFirst(0), result.IsInFirst(4));
+        await Assert.That(result.CutWeight).IsEqualTo(1);
+        await Assert.That(result.First.Count).IsEqualTo(4);
+        await Assert.That(result.First.All(v => v < 4) || result.First.All(v => v >= 4)).IsTrue();
+        await Assert.That(result.IsInFirst(3)).IsEqualTo(result.IsInFirst(0));
+        await Assert.That(result.IsInFirst(4)).IsNotEqualTo(result.IsInFirst(0));
     }
 
-    [Fact]
-    public void Same_seed_gives_the_same_halves()
+    [Test]
+    public async Task Same_seed_gives_the_same_halves()
     {
         var graph = GraphGenerators.ErdosRenyi(30, 0.2, seed: 9);
 
         var first = graph.KernighanLinBisection(seed: 5);
         var second = graph.KernighanLinBisection(seed: 5);
 
-        Assert.Equal(first.First, second.First);
-        Assert.Equal(first.CutWeight, second.CutWeight);
+        await Assert.That(second.First).IsEquivalentTo(first.First, CollectionOrdering.Matching);
+        await Assert.That(second.CutWeight).IsEqualTo(first.CutWeight);
     }
 
-    [Fact]
-    public void Weights_decide_which_edges_to_cut()
+    [Test]
+    public async Task Weights_decide_which_edges_to_cut()
     {
         var graph = Graph.CreateUndirected<string, WEdge<string>>(
             [new("a", "b", 10), new("b", "c", 1), new("c", "d", 10), new("d", "a", 1)]);
 
         var result = graph.KernighanLinBisection(edge => edge.Weight);
 
-        Assert.Equal(2, result.CutWeight);
-        Assert.Equal(result.IsInFirst("a"), result.IsInFirst("b"));
+        await Assert.That(result.CutWeight).IsEqualTo(2);
+        await Assert.That(result.IsInFirst("b")).IsEqualTo(result.IsInFirst("a"));
     }
 
-    [Fact]
-    public void Odd_counts_and_tiny_graphs()
+    [Test]
+    public async Task Odd_counts_and_tiny_graphs()
     {
         var three = Graph.CreateUndirected<int>([(1, 2), (2, 3)]);
         var result = three.KernighanLinBisection();
-        Assert.Equal(2, result.First.Count);
-        Assert.Single(result.Second);
-        Assert.Equal(1, result.CutWeight);
+        await Assert.That(result.First.Count).IsEqualTo(2);
+        await Assert.That(result.Second).HasSingleItem();
+        await Assert.That(result.CutWeight).IsEqualTo(1);
 
         var empty = Graph.CreateUndirected<int>().KernighanLinBisection();
-        Assert.Empty(empty.First);
-        Assert.Empty(empty.Second);
+        await Assert.That(empty.First).IsEmpty();
+        await Assert.That(empty.Second).IsEmpty();
     }
 
-    [Fact]
+    [Test]
     public void Invalid_input_is_rejected()
     {
         var graph = Graph.CreateUndirected<int>([(1, 2)]);
 
-        Assert.Throws<ArgumentNullException>(() => ((IReadOnlyUndirectedGraph<int, Edge<int>>)null!).KernighanLinBisection());
-        Assert.Throws<ArgumentNullException>(() => graph.KernighanLinBisection((Func<Edge<int>, double>)null!));
-        Assert.Throws<ArgumentOutOfRangeException>(() => graph.KernighanLinBisection(_ => double.NaN));
-        Assert.Throws<KeyNotFoundException>(() => graph.KernighanLinBisection().IsInFirst(9));
+        Assert.ThrowsExactly<ArgumentNullException>(() => ((IReadOnlyUndirectedGraph<int, Edge<int>>)null!).KernighanLinBisection());
+        Assert.ThrowsExactly<ArgumentNullException>(() => graph.KernighanLinBisection((Func<Edge<int>, double>)null!));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => graph.KernighanLinBisection(_ => double.NaN));
+        Assert.ThrowsExactly<KeyNotFoundException>(() => graph.KernighanLinBisection().IsInFirst(9));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => graph.KernighanLinBisection(cancellationToken: cancellation.Token));
+        Assert.ThrowsExactly<OperationCanceledException>(() => graph.KernighanLinBisection(cancellationToken: cancellation.Token));
     }
 
-    [Fact]
-    public void Results_cannot_be_mutated_and_class_vertices_work()
+    [Test]
+    public async Task Results_cannot_be_mutated_and_class_vertices_work()
     {
         var nodes = Graph.CreateUndirected<Node>(NodeNameComparer.Instance);
         nodes.AddEdge((new Node("a"), new Node("B")));
@@ -105,15 +105,15 @@ public sealed class KernighanLinTests
 
         var result = nodes.KernighanLinBisection(seed: 1);
 
-        ReadOnlyAssert.Collection(result.First);
-        ReadOnlyAssert.Collection(result.Second);
-        Assert.Equal(0, result.CutWeight);
-        Assert.Equal(result.IsInFirst(new Node("A")), result.IsInFirst(new Node("b")));
+        await ReadOnlyAssert.Collection(result.First);
+        await ReadOnlyAssert.Collection(result.Second);
+        await Assert.That(result.CutWeight).IsEqualTo(0);
+        await Assert.That(result.IsInFirst(new Node("b"))).IsEqualTo(result.IsInFirst(new Node("A")));
     }
 
-    public static TheoryData<int> Seeds()
+    public static List<int> Seeds()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < 150; seed++)
         {
             data.Add(seed);
@@ -122,20 +122,18 @@ public sealed class KernighanLinTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Halves_are_balanced_and_never_beat_the_best_bisection(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Halves_are_balanced_and_never_beat_the_best_bisection(int seed)
     {
         var graph = ShapeGraphs.Undirected(GraphShape.Create(seed, maxVertices: 10), VertexKinds.Int);
 
         var result = graph.KernighanLinBisection(edge => edge.Weight, seed);
 
         var n = graph.VertexCount;
-        Assert.Equal((n + 1) / 2, result.First.Count);
-        Assert.Equal(n / 2, result.Second.Count);
-        Assert.Equal(
-            graph.Edges.Where(edge => result.IsInFirst(edge.Source) != result.IsInFirst(edge.Target)).Sum(edge => edge.Weight),
-            result.CutWeight);
+        await Assert.That(result.First.Count).IsEqualTo((n + 1) / 2);
+        await Assert.That(result.Second.Count).IsEqualTo(n / 2);
+        await Assert.That(result.CutWeight).IsEqualTo(graph.Edges.Where(edge => result.IsInFirst(edge.Source) != result.IsInFirst(edge.Target)).Sum(edge => edge.Weight));
 
         var vertices = graph.Vertices;
         var best = double.PositiveInfinity;
@@ -148,6 +146,6 @@ public sealed class KernighanLinTests
             }
         }
 
-        Assert.True(result.CutWeight >= best);
+        await Assert.That(result.CutWeight >= best).IsTrue();
     }
 }

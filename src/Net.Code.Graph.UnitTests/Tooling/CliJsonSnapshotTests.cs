@@ -42,75 +42,75 @@ public sealed class CliJsonSnapshotTests
     private const string SecondPath = "graph { x -- y; y -- z; }";
 
     /// <summary>Each case: a snapshot name and the command line, with sample files named by their file name.</summary>
-    public static TheoryData<string, string> Cases { get; } = new()
-    {
-        { "inspect-dot", "inspect --input route-map.dot" },
-        { "inspect-graphml", "inspect --input sample.graphml" },
-        { "shortest-path-dijkstra", "run shortest-path --input route-map.dot --source A --target F" },
-        { "shortest-path-bidirectional", "run shortest-path --input route-map.dot --source A --target F --algorithm bidirectional" },
-        { "shortest-path-bellman-ford", "run shortest-path --input route-map.dot --source A --target F --algorithm bellman-ford" },
-        { "shortest-path-astar", "run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h" },
-        { "shortest-path-unreachable", "run shortest-path --input dependency-dag.dot --source Persistence --target WebApp" },
-        { "k-shortest-paths", "run k-shortest-paths --input route-map.dot --source A --target F --k 3" },
-        { "traversal-bfs", "run traversal --input social-network.dot --start Alice" },
-        { "traversal-dfs", "run traversal --input social-network.dot --start Alice --strategy dfs" },
-        { "traversal-reverse", "run traversal --input dependency-dag.dot --start Persistence --reverse" },
-        { "topological-sort", "run topological-sort --input dependency-dag.dot" },
-        { "topological-sort-cycle", "run topological-sort --input walks-and-cycles.dot" },
-        { "components-weak", "run components --input flights.dot" },
-        { "components-strong", "run components --input walks-and-cycles.dot --kind strong" },
-        { "cut-vertices", "run cut-vertices --input cut-vertex-bridge.dot" },
-        { "bridges", "run bridges --input cut-vertex-bridge.dot" },
-        { "maximal-matching", "run maximal-matching --input matching-bipartite.dot" },
-        { "coloring", "run coloring --input social-network.dot" },
-        { "resilience", "run resilience --input social-network.dot" },
-        { "pagerank", "run pagerank --input route-map.dot" },
-        { "communities", "run communities --input social-network.dot --seed 1" },
-        { "centrality", "run centrality --input social-network.dot" },
-        { "isomorphism", "run isomorphism types-complete-k4.dot types-complete-k4.dot" },
-        { "isomorphism-renamed", "run isomorphism first-path.dot second-path.dot" },
-        { "condensation", "run condensation --input walks-and-cycles.dot" },
-        { "transitive-closure", "run transitive-closure --input dependency-dag.dot" },
-        { "transitive-reduction", "run transitive-reduction --input dependency-dag.dot" },
-        { "eulerian", "run eulerian --input walks-and-cycles.dot" },
-        { "cliques", "run cliques --input types-complete-k4.dot" },
-        { "cliques-maximum", "run cliques --input types-complete-k4.dot --maximum" },
-        { "vertex-cover", "run vertex-cover --input cut-vertex-bridge.dot" },
-        { "lowest-common-ancestor", "run lowest-common-ancestor --input tree.dot --root Root --first LeftLeaf --second MiddleLeaf" },
-        { "lowest-common-ancestor-none", "run lowest-common-ancestor --input tree.dot --root Left --first LeftLeaf --second RightLeaf" },
-        { "random-walk", "run random-walk --input social-network.dot --start Alice --seed 3" },
-        { "tour", "run tour --input city-routes.dot --weight-key weight" },
-        { "bisection", "run bisection --input social-network.dot --seed 1" },
-        { "bipartite", "run bipartite --input matching-bipartite.dot" },
-        { "bipartite-odd-cycle-verify", "run bipartite --input walks-and-cycles.dot --verify" },
-        { "bipartite-verify", "run bipartite --input matching-bipartite.dot --verify" },
-        { "shortest-path-dijkstra-verify", "run shortest-path --input route-map.dot --source A --target F --verify" },
-        { "shortest-path-astar-verify", "run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h --verify" },
-        { "shortest-path-bellman-ford-verify", "run shortest-path --input route-map.dot --source A --target F --algorithm bellman-ford --verify" },
-        { "topological-sort-verify", "run topological-sort --input dependency-dag.dot --verify" },
-        { "topological-sort-cycle-verify", "run topological-sort --input walks-and-cycles.dot --verify" },
-        { "components-strong-verify", "run components --input walks-and-cycles.dot --kind strong --verify" },
-        { "maximal-matching-verify", "run maximal-matching --input matching-bipartite.dot --verify" },
-        { "coloring-verify", "run coloring --input social-network.dot --verify" },
-        { "isomorphism-renamed-verify", "run isomorphism first-path.dot second-path.dot --verify" },
-        { "max-flow", "run max-flow --input flow-network.dot --source Warehouse --target Store" },
-        { "spanning-tree", "run spanning-tree --input city-routes.dot" },
-        { "spanning-tree-prim", "run spanning-tree --input city-routes.dot --algorithm prim" },
-        { "bipartite-matching", "run bipartite-matching --input matching-bipartite.dot" },
-        { "all-pairs", "run all-pairs --input route-map.dot" },
-        { "all-pairs-johnson", "run all-pairs --input route-map.dot --algorithm johnson" },
-        { "assignment", "run assignment --matrix workers-jobs.csv" },
-        { "assignment-maximize", "run assignment --matrix workers-jobs.csv --maximize" },
-        { "max-flow-verify", "run max-flow --input flow-network.dot --source Warehouse --target Store --verify" },
-        { "spanning-tree-verify", "run spanning-tree --input city-routes.dot --verify" },
-        { "bipartite-matching-verify", "run bipartite-matching --input matching-bipartite.dot --verify" },
-        { "all-pairs-verify", "run all-pairs --input route-map.dot --verify" },
-        { "all-pairs-negative-cycle-verify", "run all-pairs --input negative-cycle.dot --verify" },
-        { "assignment-verify", "run assignment --matrix workers-jobs.csv --verify" },
-    };
+    public static IEnumerable<(string, string)> Cases { get; } =
+    [
+        ( "inspect-dot", "inspect --input route-map.dot" ),
+        ( "inspect-graphml", "inspect --input sample.graphml" ),
+        ( "shortest-path-dijkstra", "run shortest-path --input route-map.dot --source A --target F" ),
+        ( "shortest-path-bidirectional", "run shortest-path --input route-map.dot --source A --target F --algorithm bidirectional" ),
+        ( "shortest-path-bellman-ford", "run shortest-path --input route-map.dot --source A --target F --algorithm bellman-ford" ),
+        ( "shortest-path-astar", "run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h" ),
+        ( "shortest-path-unreachable", "run shortest-path --input dependency-dag.dot --source Persistence --target WebApp" ),
+        ( "k-shortest-paths", "run k-shortest-paths --input route-map.dot --source A --target F --k 3" ),
+        ( "traversal-bfs", "run traversal --input social-network.dot --start Alice" ),
+        ( "traversal-dfs", "run traversal --input social-network.dot --start Alice --strategy dfs" ),
+        ( "traversal-reverse", "run traversal --input dependency-dag.dot --start Persistence --reverse" ),
+        ( "topological-sort", "run topological-sort --input dependency-dag.dot" ),
+        ( "topological-sort-cycle", "run topological-sort --input walks-and-cycles.dot" ),
+        ( "components-weak", "run components --input flights.dot" ),
+        ( "components-strong", "run components --input walks-and-cycles.dot --kind strong" ),
+        ( "cut-vertices", "run cut-vertices --input cut-vertex-bridge.dot" ),
+        ( "bridges", "run bridges --input cut-vertex-bridge.dot" ),
+        ( "maximal-matching", "run maximal-matching --input matching-bipartite.dot" ),
+        ( "coloring", "run coloring --input social-network.dot" ),
+        ( "resilience", "run resilience --input social-network.dot" ),
+        ( "pagerank", "run pagerank --input route-map.dot" ),
+        ( "communities", "run communities --input social-network.dot --seed 1" ),
+        ( "centrality", "run centrality --input social-network.dot" ),
+        ( "isomorphism", "run isomorphism types-complete-k4.dot types-complete-k4.dot" ),
+        ( "isomorphism-renamed", "run isomorphism first-path.dot second-path.dot" ),
+        ( "condensation", "run condensation --input walks-and-cycles.dot" ),
+        ( "transitive-closure", "run transitive-closure --input dependency-dag.dot" ),
+        ( "transitive-reduction", "run transitive-reduction --input dependency-dag.dot" ),
+        ( "eulerian", "run eulerian --input walks-and-cycles.dot" ),
+        ( "cliques", "run cliques --input types-complete-k4.dot" ),
+        ( "cliques-maximum", "run cliques --input types-complete-k4.dot --maximum" ),
+        ( "vertex-cover", "run vertex-cover --input cut-vertex-bridge.dot" ),
+        ( "lowest-common-ancestor", "run lowest-common-ancestor --input tree.dot --root Root --first LeftLeaf --second MiddleLeaf" ),
+        ( "lowest-common-ancestor-none", "run lowest-common-ancestor --input tree.dot --root Left --first LeftLeaf --second RightLeaf" ),
+        ( "random-walk", "run random-walk --input social-network.dot --start Alice --seed 3" ),
+        ( "tour", "run tour --input city-routes.dot --weight-key weight" ),
+        ( "bisection", "run bisection --input social-network.dot --seed 1" ),
+        ( "bipartite", "run bipartite --input matching-bipartite.dot" ),
+        ( "bipartite-odd-cycle-verify", "run bipartite --input walks-and-cycles.dot --verify" ),
+        ( "bipartite-verify", "run bipartite --input matching-bipartite.dot --verify" ),
+        ( "shortest-path-dijkstra-verify", "run shortest-path --input route-map.dot --source A --target F --verify" ),
+        ( "shortest-path-astar-verify", "run shortest-path --input route-map.dot --source A --target F --algorithm astar --heuristic-key h --verify" ),
+        ( "shortest-path-bellman-ford-verify", "run shortest-path --input route-map.dot --source A --target F --algorithm bellman-ford --verify" ),
+        ( "topological-sort-verify", "run topological-sort --input dependency-dag.dot --verify" ),
+        ( "topological-sort-cycle-verify", "run topological-sort --input walks-and-cycles.dot --verify" ),
+        ( "components-strong-verify", "run components --input walks-and-cycles.dot --kind strong --verify" ),
+        ( "maximal-matching-verify", "run maximal-matching --input matching-bipartite.dot --verify" ),
+        ( "coloring-verify", "run coloring --input social-network.dot --verify" ),
+        ( "isomorphism-renamed-verify", "run isomorphism first-path.dot second-path.dot --verify" ),
+        ( "max-flow", "run max-flow --input flow-network.dot --source Warehouse --target Store" ),
+        ( "spanning-tree", "run spanning-tree --input city-routes.dot" ),
+        ( "spanning-tree-prim", "run spanning-tree --input city-routes.dot --algorithm prim" ),
+        ( "bipartite-matching", "run bipartite-matching --input matching-bipartite.dot" ),
+        ( "all-pairs", "run all-pairs --input route-map.dot" ),
+        ( "all-pairs-johnson", "run all-pairs --input route-map.dot --algorithm johnson" ),
+        ( "assignment", "run assignment --matrix workers-jobs.csv" ),
+        ( "assignment-maximize", "run assignment --matrix workers-jobs.csv --maximize" ),
+        ( "max-flow-verify", "run max-flow --input flow-network.dot --source Warehouse --target Store --verify" ),
+        ( "spanning-tree-verify", "run spanning-tree --input city-routes.dot --verify" ),
+        ( "bipartite-matching-verify", "run bipartite-matching --input matching-bipartite.dot --verify" ),
+        ( "all-pairs-verify", "run all-pairs --input route-map.dot --verify" ),
+        ( "all-pairs-negative-cycle-verify", "run all-pairs --input negative-cycle.dot --verify" ),
+        ( "assignment-verify", "run assignment --matrix workers-jobs.csv --verify" ),
+    ];
 
-    [Theory]
-    [MemberData(nameof(Cases))]
+    [Test]
+    [MethodDataSource(nameof(Cases))]
     public async Task Json_output_matches_the_approved_snapshot(string name, string commandLine)
     {
         using var temp = new TempDirectory();
@@ -119,8 +119,8 @@ public sealed class CliJsonSnapshotTests
 
         var exitCode = await GraphCli.RunAsync([.. args, "--json"], console, new FakeProcessRunner(), browser: new RecordingBrowser());
 
-        Assert.Equal(0, exitCode);
-        Assert.Empty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.ErrorLines).IsEmpty();
         var actual = console.OutputText.ReplaceLineEndings("\n") + "\n";
         var approved = Path.Combine(SnapshotFolder, name + ".json");
         if (Environment.GetEnvironmentVariable("UPDATE_CLI_JSON_SNAPSHOTS") == "1")
@@ -130,18 +130,21 @@ public sealed class CliJsonSnapshotTests
             return;
         }
 
-        Assert.True(File.Exists(approved), $"No approved snapshot for '{name}'.");
-        Assert.Equal(File.ReadAllText(approved).ReplaceLineEndings("\n"), actual);
+        await Assert.That(File.Exists(approved)).IsTrue().Because($"No approved snapshot for '{name}'.");
+        await Assert.That(actual).IsEqualTo(File.ReadAllText(approved).ReplaceLineEndings("\n"));
     }
 
-    [Fact]
-    public void Every_run_command_has_a_snapshot_case()
+    [Test]
+    public async Task Every_run_command_has_a_snapshot_case()
     {
         var run = GraphCommandLine.Create(new RecordingConsole(), new FakeProcessRunner(), new RecordingBrowser())
             .Subcommands.Single(command => command.Name == "run");
-        var covered = Cases.Select(row => ((string)row[1]).Split(' ')[1]).ToHashSet(StringComparer.Ordinal);
+        var covered = Cases.Select(row => row.Item2.Split(' ')[1]).ToHashSet(StringComparer.Ordinal);
 
-        Assert.All(run.Subcommands, command => Assert.Contains(command.Name, covered));
+        foreach (var command in run.Subcommands)
+        {
+            await Assert.That(covered).Contains(command.Name);
+        }
     }
 
     internal static string SnapshotFolder { get; } =

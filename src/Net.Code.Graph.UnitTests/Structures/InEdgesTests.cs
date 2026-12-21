@@ -1,62 +1,59 @@
-
 namespace Net.Code.Graph.UnitTests.Structures;
 
 public sealed class InEdgesTests
 {
-    [Fact]
-    public void In_edges_are_listed_in_insertion_order_with_parallel_edges_and_self_loops()
+    [Test]
+    public async Task In_edges_are_listed_in_insertion_order_with_parallel_edges_and_self_loops()
     {
         var graph = Graph.CreateDirected<string>([("a", "c"), ("b", "c"), ("c", "c"), ("a", "c"), ("c", "d")]);
 
-        Assert.Equal(
-            [new Edge<string>("a", "c"), new Edge<string>("b", "c"), new Edge<string>("c", "c"), new Edge<string>("a", "c")],
-            graph.InEdges("c"));
-        Assert.Empty(graph.InEdges("a"));
+        await Assert.That(graph.InEdges("c")).IsEquivalentTo([new Edge<string>("a", "c"), new Edge<string>("b", "c"), new Edge<string>("c", "c"), new Edge<string>("a", "c")], CollectionOrdering.Matching);
+        await Assert.That(graph.InEdges("a")).IsEmpty();
     }
 
-    [Fact]
-    public void Quickstart_example_matches()
+    [Test]
+    public async Task Quickstart_example_matches()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (1, 3), (2, 4)]);
 
-        Assert.Equal([new Edge<int>(2, 4)], graph.InEdges(4));
+        await Assert.That(graph.InEdges(4)).IsEquivalentTo([new Edge<int>(2, 4)], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void An_unknown_vertex_has_no_in_edges_like_it_has_no_out_edges()
+    [Test]
+    public async Task An_unknown_vertex_has_no_in_edges_like_it_has_no_out_edges()
     {
         var graph = Graph.CreateDirected<string>([("a", "b")]);
 
-        Assert.Empty(graph.InEdges("x"));
-        Assert.Empty(graph.OutEdges("x"));
+        await Assert.That(graph.InEdges("x")).IsEmpty();
+        await Assert.That(graph.OutEdges("x")).IsEmpty();
     }
 
-    [Fact]
-    public void In_edges_follow_additions_and_removals()
+    [Test]
+    public async Task In_edges_follow_additions_and_removals()
     {
         var graph = Graph.CreateDirected<string>([("a", "c")]);
-        Assert.Single(graph.InEdges("c"));
+        await Assert.That(graph.InEdges("c")).HasSingleItem();
 
         graph.AddEdge(("b", "c"));
-        Assert.Equal(2, graph.InEdges("c").Count());
+        await Assert.That(graph.InEdges("c").Count()).IsEqualTo(2);
 
         graph.RemoveVertex("a");
-        Assert.Equal([new Edge<string>("b", "c")], graph.InEdges("c"));
+        await Assert.That(graph.InEdges("c")).IsEquivalentTo([new Edge<string>("b", "c")], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void In_edges_taken_before_a_change_keep_their_contents()
+    [Test]
+    public async Task In_edges_taken_before_a_change_keep_their_contents()
     {
         var graph = Graph.CreateDirected<string>([("a", "c"), ("b", "c")]);
         var before = graph.InEdges("c");
 
         graph.RemoveEdge(("a", "c"));
 
-        Assert.Equal([new Edge<string>("a", "c"), new Edge<string>("b", "c")], before);
+        await Assert.That(before).IsEquivalentTo([new Edge<string>("a", "c"), new Edge<string>("b", "c")], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Every_edge_appears_once_as_out_edge_of_its_source_and_once_as_in_edge_of_its_target()
+    [Test]
+    public async Task Every_edge_appears_once_as_out_edge_of_its_source_and_once_as_in_edge_of_its_target()
     {
         var random = new Random(7);
         var graph = Graph.CreateDirected<int>([.. Enumerable.Range(0, 400).Select(_ => new Edge<int>(random.Next(60), random.Next(60)))]);
@@ -64,25 +61,31 @@ public sealed class InEdgesTests
         var incoming = graph.Vertices.SelectMany(graph.InEdges).ToList();
         var outgoing = graph.Vertices.SelectMany(graph.OutEdges).ToList();
 
-        Assert.Equal(graph.EdgeCount, incoming.Count);
-        Assert.Equal(outgoing.Order(EdgeOrder.Instance), incoming.Order(EdgeOrder.Instance));
-        Assert.All(graph.Vertices, v => Assert.All(graph.InEdges(v), e => Assert.Equal(v, e.Target)));
+        await Assert.That(incoming.Count).IsEqualTo(graph.EdgeCount);
+        await Assert.That(incoming.Order(EdgeOrder.Instance)).IsEquivalentTo(outgoing.Order(EdgeOrder.Instance), CollectionOrdering.Matching);
+        foreach (var v in graph.Vertices)
+        {
+            foreach (var e in graph.InEdges(v))
+            {
+                await Assert.That(e.Target).IsEqualTo(v);
+            }
+        }
     }
 
-    [Fact]
-    public void Other_graph_implementations_get_in_edges_from_the_interface()
+    [Test]
+    public async Task Other_graph_implementations_get_in_edges_from_the_interface()
     {
         IReadOnlyDirectedGraph<string, Edge<string>> graph = new ListGraph([("a", "b"), ("c", "b"), ("b", "a")]);
 
-        Assert.Equal([new Edge<string>("a", "b"), new Edge<string>("c", "b")], graph.InEdges("b"));
+        await Assert.That(graph.InEdges("b")).IsEquivalentTo([new Edge<string>("a", "b"), new Edge<string>("c", "b")], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public void Null_vertex_is_rejected()
     {
         var graph = Graph.CreateDirected<string>([("a", "b")]);
 
-        Assert.Throws<ArgumentNullException>(() => graph.InEdges(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => graph.InEdges(null!));
     }
 
     private sealed class EdgeOrder : IComparer<Edge<int>>

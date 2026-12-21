@@ -26,8 +26,8 @@ public sealed class ShortestPathAlgorithmsTests
         public double Weight { get; } = weight;
     }
 
-    [Fact]
-    public void Dijkstra_returns_expected_path_and_distance_for_record_struct_vertices()
+    [Test]
+    public async Task Dijkstra_returns_expected_path_and_distance_for_record_struct_vertices()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructVertexEdge>();
         var v1 = new VertexId(1);
@@ -43,13 +43,13 @@ public sealed class ShortestPathAlgorithmsTests
 
         var result = graph.Dijkstra(v1, edge => edge.Weight);
 
-        Assert.True(result.TryGetPath(v4, out var path));
-        Assert.Equal([v1, v2, v3, v4], path);
-        Assert.Equal(4d, result.DistanceTo(v4));
+        await Assert.That(result.TryGetPath(v4, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([v1, v2, v3, v4], CollectionOrdering.Matching);
+        await Assert.That(result.DistanceTo(v4)).IsEqualTo(4d);
     }
 
-    [Fact]
-    public void Dijkstra_supports_class_vertices_and_class_edges()
+    [Test]
+    public async Task Dijkstra_supports_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -62,13 +62,13 @@ public sealed class ShortestPathAlgorithmsTests
 
         var result = graph.Dijkstra(a, edge => edge.Weight);
 
-        Assert.True(result.TryGetPath(c, out var path));
-        Assert.Equal([a, b, c], path);
-        Assert.Equal(5d, result.DistanceTo(c));
+        await Assert.That(result.TryGetPath(c, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([a, b, c], CollectionOrdering.Matching);
+        await Assert.That(result.DistanceTo(c)).IsEqualTo(5d);
     }
 
-    [Fact]
-    public void Dijkstra_reports_unreachable_vertex()
+    [Test]
+    public async Task Dijkstra_reports_unreachable_vertex()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructVertexEdge>();
         var source = new VertexId(1);
@@ -80,12 +80,12 @@ public sealed class ShortestPathAlgorithmsTests
 
         var result = graph.Dijkstra(source, edge => edge.Weight);
 
-        Assert.False(result.TryGetPath(unreachable, out _));
-        Assert.Null(result.DistanceTo(unreachable));
+        await Assert.That(result.TryGetPath(unreachable, out _)).IsFalse();
+        await Assert.That(result.DistanceTo(unreachable)).IsNull();
     }
 
-    [Fact]
-    public void Astar_with_zero_heuristic_matches_dijkstra_distance()
+    [Test]
+    public async Task Astar_with_zero_heuristic_matches_dijkstra_distance()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructVertexEdge>();
         var v1 = new VertexId(1);
@@ -101,11 +101,11 @@ public sealed class ShortestPathAlgorithmsTests
         var dijkstra = graph.Dijkstra(v1, edge => edge.Weight);
         var astar = graph.AStar(v1, v4, edge => edge.Weight, _ => 0d);
 
-        Assert.Equal(dijkstra.DistanceTo(v4), astar.DistanceTo(v4));
+        await Assert.That(astar.DistanceTo(v4)).IsEqualTo(dijkstra.DistanceTo(v4));
     }
 
-    [Fact]
-    public void Dijkstra_uses_deterministic_tie_breaking_based_on_discovery_order()
+    [Test]
+    public async Task Dijkstra_uses_deterministic_tie_breaking_based_on_discovery_order()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructVertexEdge>();
         var v1 = new VertexId(1);
@@ -120,7 +120,7 @@ public sealed class ShortestPathAlgorithmsTests
 
         var result = graph.Dijkstra(v1, edge => edge.Weight);
 
-        Assert.True(result.TryGetPath(v4, out var path));
-        Assert.Equal([v1, v2, v4], path);
+        await Assert.That(result.TryGetPath(v4, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([v1, v2, v4], CollectionOrdering.Matching);
     }
 }

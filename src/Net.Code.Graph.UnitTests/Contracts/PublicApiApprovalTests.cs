@@ -4,16 +4,16 @@ namespace Net.Code.Graph.UnitTests.Contracts;
 
 public sealed class PublicApiApprovalTests
 {
-    public static TheoryData<string, Type> Packages() => new()
-    {
-        { "PublicApi.approved.txt", typeof(Graph) },
-        { "PublicApi.Visualization.approved.txt", typeof(Net.Code.Graph.Visualization.GraphViewOptions<,>) },
-        { "PublicApi.Msagl.approved.txt", typeof(Net.Code.Graph.Msagl.MsaglLayout) },
-    };
+    public static IEnumerable<(string, Type)> Packages() =>
+    [
+        ( "PublicApi.approved.txt", typeof(Graph) ),
+        ( "PublicApi.Visualization.approved.txt", typeof(Net.Code.Graph.Visualization.GraphViewOptions<,>) ),
+        ( "PublicApi.Msagl.approved.txt", typeof(Net.Code.Graph.Msagl.MsaglLayout) ),
+    ];
 
-    [Theory]
-    [MemberData(nameof(Packages))]
-    public void Public_api_matches_approved_baseline(string baselineFile, Type packageType)
+    [Test]
+    [MethodDataSource(nameof(Packages))]
+    public async Task Public_api_matches_approved_baseline(string baselineFile, Type packageType)
     {
         ArgumentNullException.ThrowIfNull(packageType);
         var baselinePath = GetBaselinePath(baselineFile);
@@ -22,14 +22,14 @@ public sealed class PublicApiApprovalTests
         if (Environment.GetEnvironmentVariable("UPDATE_PUBLIC_API_BASELINE") == "1")
         {
             File.WriteAllText(baselinePath, actual);
-            throw new Xunit.Sdk.XunitException(
+            Assert.Fail(
                 "Public API baseline was regenerated. Re-run tests without UPDATE_PUBLIC_API_BASELINE=1.");
         }
 
-        Assert.True(File.Exists(baselinePath), $"Public API baseline file not found: {baselinePath}");
+        await Assert.That(File.Exists(baselinePath)).IsTrue().Because($"Public API baseline file not found: {baselinePath}");
 
         var expected = NormalizeLineEndings(File.ReadAllText(baselinePath));
-        Assert.Equal(expected, actual);
+        await Assert.That(actual).IsEqualTo(expected);
     }
 
     private static string GeneratePublicApiSnapshot(Assembly assembly)

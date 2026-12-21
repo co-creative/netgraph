@@ -13,63 +13,63 @@ public sealed class MaxFlowVerificationTests
         new("s", "a", 3), new("s", "b", 2), new("a", "b", 1), new("a", "t", 2), new("b", "t", 3),
     ]);
 
-    [Fact]
-    public void Edmonds_karp_flow_is_proved_maximum()
+    [Test]
+    public async Task Edmonds_karp_flow_is_proved_maximum()
     {
         var graph = Network();
 
         var verification = graph.EdmondsKarpMaxFlow("s", "t", e => e.Capacity).Verify(graph, e => e.Capacity);
 
-        Assert.True(verification.IsValid, verification.ToString());
-        Assert.Equal(CertificateClaim.Optimal, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Optimal);
     }
 
-    [Fact]
-    public void The_result_names_its_source_and_sink()
+    [Test]
+    public async Task The_result_names_its_source_and_sink()
     {
         var result = Network().EdmondsKarpMaxFlow("s", "t", e => e.Capacity);
 
-        Assert.Equal("s", result.Source);
-        Assert.Equal("t", result.Sink);
+        await Assert.That(result.Source).IsEqualTo("s");
+        await Assert.That(result.Sink).IsEqualTo("t");
     }
 
-    [Fact]
-    public void Floating_point_rounding_within_the_tolerance_is_accepted()
+    [Test]
+    public async Task Floating_point_rounding_within_the_tolerance_is_accepted()
     {
         var pipe = new Pipe("s", "t", 3.0);
         var graph = Graph.CreateDirected<string, Pipe>([pipe]);
         var result = new MaxFlowResult<string, Pipe>("s", "t", 2.9999999999, [new(pipe, 2.9999999999)], [pipe], ["s"], ["t"]);
 
-        Assert.True(result.Verify(graph, e => e.Capacity).IsValid);
-        Assert.False(result.Verify(graph, e => e.Capacity, tolerance: 0).IsValid);
+        await Assert.That(result.Verify(graph, e => e.Capacity).IsValid).IsTrue();
+        await Assert.That(result.Verify(graph, e => e.Capacity, tolerance: 0).IsValid).IsFalse();
     }
 
-    [Fact]
-    public void A_capacity_raised_on_a_cut_edge_after_the_computation_is_reported()
+    [Test]
+    public async Task A_capacity_raised_on_a_cut_edge_after_the_computation_is_reported()
     {
         var graph = Network();
         var result = graph.EdmondsKarpMaxFlow("s", "t", e => e.Capacity);
 
         var verification = result.Verify(graph, e => e.Source == "s" && e.Target == "b" ? 5 : e.Capacity);
 
-        Assert.False(verification.IsValid);
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.CutNotSaturated && v.Edges.SequenceEqual([new Pipe("s", "b", 2)]));
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.Value);
+        await Assert.That(verification.IsValid).IsFalse();
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.CutNotSaturated && v.Edges.SequenceEqual([new Pipe("s", "b", 2)]));
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.Value);
     }
 
-    [Fact]
-    public void A_capacity_lowered_below_the_flow_is_reported()
+    [Test]
+    public async Task A_capacity_lowered_below_the_flow_is_reported()
     {
         var graph = Network();
         var result = graph.EdmondsKarpMaxFlow("s", "t", e => e.Capacity);
 
         var verification = result.Verify(graph, e => e.Source == "b" && e.Target == "t" ? 1 : e.Capacity);
 
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.Capacity && v.Vertices.SequenceEqual(["b", "t"]));
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.Capacity && v.Vertices.SequenceEqual(["b", "t"]));
     }
 
-    [Fact]
-    public void A_flow_that_is_not_conserved_is_reported()
+    [Test]
+    public async Task A_flow_that_is_not_conserved_is_reported()
     {
         var graph = Graph.CreateDirected<string, Pipe>([new("s", "a", 2), new("a", "t", 2)]);
         var tampered = new MaxFlowResult<string, Pipe>(
@@ -77,60 +77,63 @@ public sealed class MaxFlowVerificationTests
 
         var verification = tampered.Verify(graph, e => e.Capacity);
 
-        Assert.Contains(verification.Violations, v => v.Kind == CertificateViolationKind.Conservation && v.Vertices.SequenceEqual(["a"]));
+        await Assert.That(verification.Violations).Contains(v => v.Kind == CertificateViolationKind.Conservation && v.Vertices.SequenceEqual(["a"]));
     }
 
-    [Fact]
-    public void A_wrong_flow_value_is_reported()
+    [Test]
+    public async Task A_wrong_flow_value_is_reported()
     {
         var graph = Graph.CreateDirected<string, Pipe>([new("s", "t", 2)]);
         var tampered = new MaxFlowResult<string, Pipe>("s", "t", 3, [new(new("s", "t", 2), 2)], [new("s", "t", 2)], ["s"], ["t"]);
 
         var violations = tampered.Verify(graph, e => e.Capacity).Violations;
 
-        Assert.Equal(2, violations.Count);
-        Assert.All(violations, v => Assert.Equal(CertificateViolationKind.Value, v.Kind));
+        await Assert.That(violations.Count).IsEqualTo(2);
+        foreach (var v in violations)
+        {
+            await Assert.That(v.Kind).IsEqualTo(CertificateViolationKind.Value);
+        }
     }
 
-    [Fact]
-    public void A_partition_with_the_source_on_the_sink_side_is_reported()
+    [Test]
+    public async Task A_partition_with_the_source_on_the_sink_side_is_reported()
     {
         var graph = Graph.CreateDirected<string, Pipe>([new("s", "t", 2)]);
         var tampered = new MaxFlowResult<string, Pipe>("s", "t", 2, [new(new("s", "t", 2), 2)], [], [], ["s", "t"]);
 
-        var violation = Assert.Single(tampered.Verify(graph, e => e.Capacity).Violations);
+        var violation = await Assert.That(tampered.Verify(graph, e => e.Capacity).Violations).HasSingleItem();
 
-        Assert.Equal(CertificateViolationKind.Partition, violation.Kind);
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.Partition);
     }
 
-    [Fact]
-    public void Flows_that_do_not_match_the_graph_edges_are_reported()
+    [Test]
+    public async Task Flows_that_do_not_match_the_graph_edges_are_reported()
     {
         var graph = Network();
         var result = graph.EdmondsKarpMaxFlow("s", "t", e => e.Capacity);
         graph.AddEdge(new Pipe("s", "t", 1));
 
-        var violation = Assert.Single(result.Verify(graph, e => e.Capacity).Violations);
+        var violation = await Assert.That(result.Verify(graph, e => e.Capacity).Violations).HasSingleItem();
 
-        Assert.Equal(CertificateViolationKind.MissingEdge, violation.Kind);
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.MissingEdge);
     }
 
-    [Fact]
+    [Test]
     public void Arguments_are_validated()
     {
         var graph = Network();
         var result = graph.EdmondsKarpMaxFlow("s", "t", e => e.Capacity);
         var other = Graph.CreateDirected<string, Pipe>([new("x", "y", 1)]);
 
-        Assert.Throws<ArgumentNullException>(() => result.Verify(null!, e => e.Capacity));
-        Assert.Throws<ArgumentNullException>(() => result.Verify(graph, null!));
-        Assert.Throws<ArgumentException>(() => result.Verify(other, e => e.Capacity));
-        Assert.Throws<ArgumentOutOfRangeException>(() => result.Verify(graph, e => e.Capacity, double.NaN));
+        Assert.ThrowsExactly<ArgumentNullException>(() => result.Verify(null!, e => e.Capacity));
+        Assert.ThrowsExactly<ArgumentNullException>(() => result.Verify(graph, null!));
+        Assert.ThrowsExactly<ArgumentException>(() => result.Verify(other, e => e.Capacity));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => result.Verify(graph, e => e.Capacity, double.NaN));
     }
 
-    public static TheoryData<int> Seeds()
+    public static List<int> Seeds()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < 100; seed++)
         {
             data.Add(seed);
@@ -139,9 +142,9 @@ public sealed class MaxFlowVerificationTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Random_flows_verify_and_tampered_ones_do_not(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Random_flows_verify_and_tampered_ones_do_not(int seed)
     {
         var graph = GraphShape.Create(seed).ToDirected(VertexKinds.Int);
         if (graph.VertexCount < 2)
@@ -156,10 +159,10 @@ public sealed class MaxFlowVerificationTests
         double Capacity(WEdge<int> edge) => edge.Weight + 0.25;
 
         var result = graph.EdmondsKarpMaxFlow(source, sink, Capacity);
-        Assert.True(result.Verify(graph, Capacity).IsValid);
+        await Assert.That(result.Verify(graph, Capacity).IsValid).IsTrue();
 
         var tampered = new MaxFlowResult<int, WEdge<int>>(
             source, sink, result.MaxFlow + 1, result.EdgeFlows, result.MinCutEdges, result.SourcePartition, result.SinkPartition);
-        Assert.False(tampered.Verify(graph, Capacity).IsValid);
+        await Assert.That(tampered.Verify(graph, Capacity).IsValid).IsFalse();
     }
 }

@@ -6,9 +6,9 @@ namespace Net.Code.Graph.UnitTests.Tooling;
 /// <summary><c>graph schema</c>: the JSON schema of a command's payload.</summary>
 public sealed class CliSchemaCommandTests
 {
-    [Theory]
-    [InlineData("run shortest-path")]
-    [InlineData("run", "shortest-path")]
+    [Test]
+    [Arguments("run shortest-path")]
+    [Arguments("run", "shortest-path")]
     public async Task Schema_prints_the_schema_of_a_command(params string[] command)
     {
         var console = new RecordingConsole();
@@ -17,32 +17,31 @@ public sealed class CliSchemaCommandTests
 
         using var schema = JsonDocument.Parse(console.OutputText);
         var properties = schema.RootElement.GetProperty("properties");
-        Assert.Equal(0, exitCode);
-        Assert.Equal("https://json-schema.org/draft/2020-12/schema", schema.RootElement.GetProperty("$schema").GetString());
-        Assert.All(
-            ["schemaVersion", "command", "algorithm", "source", "target", "reachable"],
-            name => Assert.True(properties.TryGetProperty(name, out _), name));
-        Assert.Equal(
-            File.ReadAllText(Path.Combine(CliJsonSchemaTests.SchemaFolder, "run-shortest-path.json")).ReplaceLineEndings("\n").TrimEnd(),
-            console.OutputText.ReplaceLineEndings("\n"));
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(schema.RootElement.GetProperty("$schema").GetString()).IsEqualTo("https://json-schema.org/draft/2020-12/schema");
+        foreach (var name in (string[])["schemaVersion", "command", "algorithm", "source", "target", "reachable"])
+        {
+            await Assert.That(properties.TryGetProperty(name, out _)).IsTrue();
+        }
+        await Assert.That(console.OutputText.ReplaceLineEndings("\n")).IsEqualTo(File.ReadAllText(Path.Combine(CliJsonSchemaTests.SchemaFolder, "run-shortest-path.json")).ReplaceLineEndings("\n").TrimEnd());
     }
 
-    [Fact]
+    [Test]
     public async Task List_names_every_command_with_a_schema()
     {
         var console = new RecordingConsole();
 
         var exitCode = await GraphCli.RunAsync(["schema", "--list"], console, new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Contains("run shortest-path", console.OutputLines);
-        Assert.Contains("generate cycle", console.OutputLines);
-        Assert.Contains("schema", console.OutputLines);
-        Assert.Contains("error", console.OutputLines);
-        Assert.Equal(console.OutputLines.Order(StringComparer.Ordinal), console.OutputLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.OutputLines).Contains("run shortest-path");
+        await Assert.That(console.OutputLines).Contains("generate cycle");
+        await Assert.That(console.OutputLines).Contains("schema");
+        await Assert.That(console.OutputLines).Contains("error");
+        await Assert.That(console.OutputLines).IsEquivalentTo(console.OutputLines.Order(StringComparer.Ordinal), CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task List_as_json_is_a_versioned_payload()
     {
         var console = new RecordingConsole();
@@ -50,12 +49,12 @@ public sealed class CliSchemaCommandTests
         var exitCode = await GraphCli.RunAsync(["schema", "--list", "--json"], console, new FakeProcessRunner());
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(0, exitCode);
-        Assert.Equal("schema", document.RootElement.GetProperty("command").GetString());
-        Assert.Contains("inspect", document.RootElement.GetProperty("commands").EnumerateArray().Select(name => name.GetString()));
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(document.RootElement.GetProperty("command").GetString()).IsEqualTo("schema");
+        await Assert.That(document.RootElement.GetProperty("commands").EnumerateArray().Select(name => name.GetString())).Contains("inspect");
     }
 
-    [Fact]
+    [Test]
     public async Task Schema_as_json_wraps_the_schema_with_its_name()
     {
         var console = new RecordingConsole();
@@ -63,12 +62,12 @@ public sealed class CliSchemaCommandTests
         var exitCode = await GraphCli.RunAsync(["schema", "inspect", "--json"], console, new FakeProcessRunner());
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(0, exitCode);
-        Assert.Equal("inspect", document.RootElement.GetProperty("name").GetString());
-        Assert.True(document.RootElement.GetProperty("schema").GetProperty("properties").TryGetProperty("vertexCount", out _));
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(document.RootElement.GetProperty("name").GetString()).IsEqualTo("inspect");
+        await Assert.That(document.RootElement.GetProperty("schema").GetProperty("properties").TryGetProperty("vertexCount", out _)).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task Unknown_command_is_a_usage_error_that_hints_at_the_list()
     {
         var console = new RecordingConsole();
@@ -77,9 +76,9 @@ public sealed class CliSchemaCommandTests
 
         using var document = JsonDocument.Parse(console.OutputText);
         var error = document.RootElement.GetProperty("error");
-        Assert.Equal(1, exitCode);
-        Assert.Equal("usage-error", error.GetProperty("code").GetString());
-        Assert.Contains("'run frobnicate'", error.GetProperty("message").GetString(), StringComparison.Ordinal);
-        Assert.Contains("graph schema --list", error.GetProperty("hint").GetString(), StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("usage-error");
+        await Assert.That(error.GetProperty("message").GetString()).Contains("'run frobnicate'");
+        await Assert.That(error.GetProperty("hint").GetString()).Contains("graph schema --list");
     }
 }

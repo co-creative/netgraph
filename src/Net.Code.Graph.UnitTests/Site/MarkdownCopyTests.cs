@@ -10,8 +10,8 @@ public sealed class MarkdownCopyTests : IDisposable
 
     public void Dispose() => _site.Dispose();
 
-    [Fact]
-    public void Every_page_is_published_as_markdown_next_to_its_html()
+    [Test]
+    public async Task Every_page_is_published_as_markdown_next_to_its_html()
     {
         _site.Write(Sections, """ "unlisted": [ "hidden.md" ], """,
             ("index.md", "---\nlayout: home\n---\n# Home\n"),
@@ -19,16 +19,16 @@ public sealed class MarkdownCopyTests : IDisposable
             ("learn/one.md", "# One\n"),
             ("hidden.md", "# Hidden\n\nUnlisted pages get a copy too.\n"));
 
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
 
-        Assert.Equal("---\nlayout: home\n---\n# Home\n", _site.Read("index.md"));
-        Assert.Equal("# Learn\n", _site.Read("learn/README.md"));
-        Assert.True(File.Exists(Path.Combine(_site.Output, "learn", "index.html")));
-        Assert.Equal("# Hidden\n\nUnlisted pages get a copy too.\n", _site.Read("hidden.md"));
+        await Assert.That(_site.Read("index.md")).IsEqualTo("---\nlayout: home\n---\n# Home\n");
+        await Assert.That(_site.Read("learn/README.md")).IsEqualTo("# Learn\n");
+        await Assert.That(File.Exists(Path.Combine(_site.Output, "learn", "index.html"))).IsTrue();
+        await Assert.That(_site.Read("hidden.md")).IsEqualTo("# Hidden\n\nUnlisted pages get a copy too.\n");
     }
 
-    [Fact]
-    public void Links_in_a_copy_lead_to_other_copies_and_files_on_the_site()
+    [Test]
+    public async Task Links_in_a_copy_lead_to_other_copies_and_files_on_the_site()
     {
         _site.Write(Sections, string.Empty,
             ("index.md", "# Home\n\nRead [the course](learn/), [chapter one](./learn/one.md#the-idea), [the source](../src/Program.cs), [the docs folder](learn/dot/), [the playground](playground/) and [the web](https://example.com/).\n\n```markdown\n[not a link](learn/)\n```\n"),
@@ -39,27 +39,23 @@ public sealed class MarkdownCopyTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(source)!);
         File.WriteAllText(source, "// code");
 
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
 
-        Assert.Equal(
-            "# Home\n\nRead [the course](learn/README.md), [chapter one](learn/one.md#the-idea), [the source](https://github.com/example/test/blob/master/src/Program.cs), [the docs folder](https://github.com/example/test/tree/master/docs/learn/dot), [the playground](playground/) and [the web](https://example.com/).\n\n```markdown\n[not a link](learn/)\n```\n",
-            _site.Read("index.md"));
-        Assert.Equal(
-            "# Learn\n\nBack [home](../index.md#home), or see [one](one.md) and ![a picture](dot/a.png).\n",
-            _site.Read("learn/README.md"));
+        await Assert.That(_site.Read("index.md")).IsEqualTo("# Home\n\nRead [the course](learn/README.md), [chapter one](learn/one.md#the-idea), [the source](https://github.com/example/test/blob/master/src/Program.cs), [the docs folder](https://github.com/example/test/tree/master/docs/learn/dot), [the playground](playground/) and [the web](https://example.com/).\n\n```markdown\n[not a link](learn/)\n```\n");
+        await Assert.That(_site.Read("learn/README.md")).IsEqualTo("# Learn\n\nBack [home](../index.md#home), or see [one](one.md) and ![a picture](dot/a.png).\n");
     }
 
-    [Fact]
-    public void The_link_check_covers_the_markdown_copies()
+    [Test]
+    public async Task The_link_check_covers_the_markdown_copies()
     {
         _site.Write(Sections, string.Empty, ("index.md", "# Home\n"), ("learn/README.md", "# Learn\n"), ("learn/one.md", "# One\n"));
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
         File.WriteAllText(Path.Combine(_site.Output, "learn", "one.md"), "# One\n\n[gone](gone.md), [bad anchor](../index.md#nowhere), [good](README.md#learn).\n");
 
         var errors = LinkChecker.Check(_site.Output, ["playground"]);
 
-        Assert.Equal(2, errors.Count);
-        Assert.Contains(errors, error => error.Contains("learn/one.md", StringComparison.Ordinal) && error.Contains("gone.md", StringComparison.Ordinal));
-        Assert.Contains(errors, error => error.Contains("#nowhere", StringComparison.Ordinal));
+        await Assert.That(errors.Count).IsEqualTo(2);
+        await Assert.That(errors).Contains(error => error.Contains("learn/one.md", StringComparison.Ordinal) && error.Contains("gone.md", StringComparison.Ordinal));
+        await Assert.That(errors).Contains(error => error.Contains("#nowhere", StringComparison.Ordinal));
     }
 }

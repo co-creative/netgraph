@@ -5,75 +5,73 @@ namespace Net.Code.Graph.UnitTests.Views;
 
 public sealed class GraphViewTests
 {
-    [Fact]
-    public void Reversed_swaps_out_and_in_edges_and_keeps_the_original_edge()
+    [Test]
+    public async Task Reversed_swaps_out_and_in_edges_and_keeps_the_original_edge()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("a", "c")]);
 
         var reversed = graph.Reversed();
 
-        Assert.Equal(3, reversed.VertexCount);
-        Assert.Equal(3, reversed.EdgeCount);
-        Assert.Equal([("c", "b"), ("c", "a")], reversed.OutEdges("c").Select(e => (e.Source, e.Target)));
-        Assert.Equal([("b", "a"), ("c", "a")], reversed.InEdges("a").Select(e => (e.Source, e.Target)));
-        Assert.Equal(new Edge<string>("b", "c"), reversed.OutEdges("c").First().Original);
-        Assert.Same(graph, reversed.Graph);
+        await Assert.That(reversed.VertexCount).IsEqualTo(3);
+        await Assert.That(reversed.EdgeCount).IsEqualTo(3);
+        await Assert.That(reversed.OutEdges("c").Select(e => (e.Source, e.Target))).IsEquivalentTo([("c", "b"), ("c", "a")], CollectionOrdering.Matching);
+        await Assert.That(reversed.InEdges("a").Select(e => (e.Source, e.Target))).IsEquivalentTo([("b", "a"), ("c", "a")], CollectionOrdering.Matching);
+        await Assert.That(reversed.OutEdges("c").First().Original).IsEqualTo(new Edge<string>("b", "c"));
+        await Assert.That(reversed.Graph).IsSameReferenceAs(graph);
     }
 
-    [Fact]
-    public void Reversed_breadth_first_search_finds_what_depends_on_a_vertex()
+    [Test]
+    public async Task Reversed_breadth_first_search_finds_what_depends_on_a_vertex()
     {
         var graph = Graph.CreateDirected<string>([("app", "lib"), ("lib", "core"), ("tool", "core"), ("core", "runtime")]);
 
         var dependents = graph.Reversed().BreadthFirst("core").VisitOrder;
 
-        Assert.Equal(["core", "lib", "tool", "app"], dependents);
+        await Assert.That(dependents).IsEquivalentTo(["core", "lib", "tool", "app"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Views_follow_later_changes_to_the_graph()
+    [Test]
+    public async Task Views_follow_later_changes_to_the_graph()
     {
         var graph = Graph.CreateDirected<int>([(1, 2)]);
         var reversed = graph.Reversed();
         var undirected = graph.AsUndirected();
         var subgraph = graph.Subgraph(vertexPredicate: v => v < 10);
 
-        Assert.Equal(1, reversed.EdgeCount);
-        Assert.NotNull(reversed.ShortestPath(2, 1));
+        await Assert.That(reversed.EdgeCount).IsEqualTo(1);
+        await Assert.That(reversed.ShortestPath(2, 1)).IsNotNull();
 
         graph.AddEdge((2, 3));
         graph.AddEdge((3, 42));
         graph.RemoveEdge((1, 2));
 
-        Assert.Equal(2, reversed.EdgeCount);
-        Assert.Null(reversed.ShortestPath(2, 1));
-        Assert.NotNull(reversed.ShortestPath(3, 2));
-        Assert.Equal(2, undirected.EdgeCount);
-        Assert.Equal([1, 2, 3], subgraph.Vertices);
-        Assert.Equal([new Edge<int>(2, 3)], subgraph.Edges);
-        Assert.False(subgraph.ContainsVertex(42));
+        await Assert.That(reversed.EdgeCount).IsEqualTo(2);
+        await Assert.That(reversed.ShortestPath(2, 1)).IsNull();
+        await Assert.That(reversed.ShortestPath(3, 2)).IsNotNull();
+        await Assert.That(undirected.EdgeCount).IsEqualTo(2);
+        await Assert.That(subgraph.Vertices).IsEquivalentTo([1, 2, 3], CollectionOrdering.Matching);
+        await Assert.That(subgraph.Edges).IsEquivalentTo([new Edge<int>(2, 3)], CollectionOrdering.Matching);
+        await Assert.That(subgraph.ContainsVertex(42)).IsFalse();
     }
 
-    [Fact]
-    public void AsUndirected_connects_both_ways_and_matches_weak_components()
+    [Test]
+    public async Task AsUndirected_connects_both_ways_and_matches_weak_components()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (3, 2), (4, 5), (6, 6)]);
         graph.AddVertex(7);
 
         var undirected = graph.AsUndirected();
 
-        Assert.Equal(7, undirected.VertexCount);
-        Assert.Equal(4, undirected.EdgeCount);
-        Assert.Equal([new Edge<int>(1, 2), new Edge<int>(3, 2)], undirected.AdjacentEdges(2));
-        Assert.Equal([new Edge<int>(6, 6)], undirected.AdjacentEdges(6));
-        Assert.Equal(
-            graph.WeaklyConnectedComponents().Components.Select(c => c.ToArray()),
-            undirected.ConnectedComponents().Components.Select(c => c.ToArray()));
-        Assert.Equal([1, 2, 3], undirected.ShortestPath(1, 3)!.Vertices);
+        await Assert.That(undirected.VertexCount).IsEqualTo(7);
+        await Assert.That(undirected.EdgeCount).IsEqualTo(4);
+        await Assert.That(undirected.AdjacentEdges(2)).IsEquivalentTo([new Edge<int>(1, 2), new Edge<int>(3, 2)], CollectionOrdering.Matching);
+        await Assert.That(undirected.AdjacentEdges(6)).IsEquivalentTo([new Edge<int>(6, 6)], CollectionOrdering.Matching);
+        await Assert.That(undirected.ConnectedComponents().Components.Select(c => c.ToArray())).IsEquivalentTo(graph.WeaklyConnectedComponents().Components.Select(c => c.ToArray()), CollectionOrdering.Matching);
+        await Assert.That(undirected.ShortestPath(1, 3)!.Vertices).IsEquivalentTo([1, 2, 3], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Subgraph_keeps_edges_whose_endpoints_and_edge_match()
+    [Test]
+    public async Task Subgraph_keeps_edges_whose_endpoints_and_edge_match()
     {
         var graph = Graph.CreateUndirected<string, Road>(
         [
@@ -86,67 +84,67 @@ public sealed class GraphViewTests
 
         var open = graph.Subgraph(vertexPredicate: v => v != "x", edgePredicate: road => road.Open);
 
-        Assert.Equal(["a", "b", "c", "d"], open.Vertices);
-        Assert.Equal(3, open.EdgeCount);
-        Assert.Equal(["a", "d", "c"], open.ShortestPath("a", "c")!.Vertices);
-        Assert.Empty(open.AdjacentEdges("x"));
-        Assert.Same(graph, open.Graph);
+        await Assert.That(open.Vertices).IsEquivalentTo(["a", "b", "c", "d"], CollectionOrdering.Matching);
+        await Assert.That(open.EdgeCount).IsEqualTo(3);
+        await Assert.That(open.ShortestPath("a", "c")!.Vertices).IsEquivalentTo(["a", "d", "c"], CollectionOrdering.Matching);
+        await Assert.That(open.AdjacentEdges("x")).IsEmpty();
+        await Assert.That(open.Graph).IsSameReferenceAs(graph);
     }
 
-    [Fact]
-    public void Induced_subgraph_keeps_the_edges_between_the_given_vertices()
+    [Test]
+    public async Task Induced_subgraph_keeps_the_edges_between_the_given_vertices()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 3), (3, 1), (3, 4)]);
 
         var triangle = graph.Subgraph([1, 2, 3, 99]);
 
-        Assert.Equal([1, 2, 3], triangle.Vertices);
-        Assert.Equal(3, triangle.EdgeCount);
-        Assert.Single(triangle.StronglyConnectedComponents().Components);
-        Assert.Empty(triangle.OutEdges(99));
+        await Assert.That(triangle.Vertices).IsEquivalentTo([1, 2, 3], CollectionOrdering.Matching);
+        await Assert.That(triangle.EdgeCount).IsEqualTo(3);
+        await Assert.That(triangle.StronglyConnectedComponents().Components).HasSingleItem();
+        await Assert.That(triangle.OutEdges(99)).IsEmpty();
     }
 
-    [Fact]
-    public void Views_compose()
+    [Test]
+    public async Task Views_compose()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 3), (3, 4)]);
 
         var view = graph.Reversed().Subgraph(vertexPredicate: v => v != 4).AsUndirected();
 
-        Assert.Equal([1, 2, 3], view.Vertices);
-        Assert.Equal(2, view.EdgeCount);
-        Assert.Equal(new Edge<int>(2, 3), view.AdjacentEdges(3).Single().Original);
+        await Assert.That(view.Vertices).IsEquivalentTo([1, 2, 3], CollectionOrdering.Matching);
+        await Assert.That(view.EdgeCount).IsEqualTo(2);
+        await Assert.That(view.AdjacentEdges(3).Single().Original).IsEqualTo(new Edge<int>(2, 3));
     }
 
-    [Fact]
-    public void Algorithms_that_read_through_the_interfaces_work_on_views()
+    [Test]
+    public async Task Algorithms_that_read_through_the_interfaces_work_on_views()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 3), (3, 1), (3, 4), (4, 5)]);
 
         var pageRank = graph.Subgraph(vertexPredicate: v => v <= 3).PageRank();
         var flow = graph.Reversed().EdmondsKarpMaxFlow(5, 1, _ => 1);
 
-        Assert.Equal(3, pageRank.Scores.Count);
-        Assert.Equal(1, flow.MaxFlow);
+        await Assert.That(pageRank.Scores.Count).IsEqualTo(3);
+        await Assert.That(flow.MaxFlow).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public void Views_reject_null_arguments()
     {
         IReadOnlyDirectedGraph<int, Edge<int>> missing = null!;
         var graph = Graph.CreateDirected<int>([(1, 2)]);
 
-        Assert.Throws<ArgumentNullException>(() => missing.Reversed());
-        Assert.Throws<ArgumentNullException>(() => missing.AsUndirected());
-        Assert.Throws<ArgumentNullException>(() => missing.Subgraph());
-        Assert.Throws<ArgumentNullException>(() => graph.Subgraph((IEnumerable<int>)null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => missing.Reversed());
+        Assert.ThrowsExactly<ArgumentNullException>(() => missing.AsUndirected());
+        Assert.ThrowsExactly<ArgumentNullException>(() => missing.Subgraph());
+        Assert.ThrowsExactly<ArgumentNullException>(() => graph.Subgraph((IEnumerable<int>)null!));
     }
 
-    public static TheoryData<int> Seeds() => [.. Enumerable.Range(0, 150)];
+    public static List<int> Seeds() => [.. Enumerable.Range(0, 150)];
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Views_give_the_same_answers_as_the_graphs_they_stand_for(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Views_give_the_same_answers_as_the_graphs_they_stand_for(int seed)
     {
         var shape = GraphShape.Create(seed);
         var graph = Graph.CreateDirected<int, WEdge<int>>();
@@ -195,31 +193,21 @@ public sealed class GraphViewTests
             vertexPredicate: v => keepVertex[v],
             edgePredicate: KeepEdge);
 
-        Assert.Equal(filtered.Vertices, filteredView.Vertices);
-        Assert.Equal(filtered.Edges, filteredView.Edges);
+        await Assert.That(filteredView.Vertices).IsEquivalentTo(filtered.Vertices, CollectionOrdering.Matching);
+        await Assert.That(filteredView.Edges).IsEquivalentTo(filtered.Edges, CollectionOrdering.Matching);
 
         foreach (var source in graph.Vertices)
         {
-            Assert.Equal(
-                Distances(reversed.Dijkstra(source, e => e.Weight), graph.Vertices),
-                Distances(reversedView.Dijkstra(source, e => e.Original.Weight), graph.Vertices));
-            Assert.Equal(
-                Distances(undirected.Dijkstra(source, e => e.Weight), graph.Vertices),
-                Distances(undirectedView.Dijkstra(source, e => e.Weight), graph.Vertices));
+            await Assert.That(Distances(reversedView.Dijkstra(source, e => e.Original.Weight), graph.Vertices)).IsEquivalentTo(Distances(reversed.Dijkstra(source, e => e.Weight), graph.Vertices), CollectionOrdering.Matching);
+            await Assert.That(Distances(undirectedView.Dijkstra(source, e => e.Weight), graph.Vertices)).IsEquivalentTo(Distances(undirected.Dijkstra(source, e => e.Weight), graph.Vertices), CollectionOrdering.Matching);
             if (keepVertex[source])
             {
-                Assert.Equal(
-                    Distances(filtered.Dijkstra(source, e => e.Weight), filtered.Vertices),
-                    Distances(filteredView.Dijkstra(source, e => e.Weight), filtered.Vertices));
+                await Assert.That(Distances(filteredView.Dijkstra(source, e => e.Weight), filtered.Vertices)).IsEquivalentTo(Distances(filtered.Dijkstra(source, e => e.Weight), filtered.Vertices), CollectionOrdering.Matching);
             }
         }
-
-        Assert.Equal(
-            reversed.StronglyConnectedComponents().Components.Select(c => c.Order().ToArray()).OrderBy(c => c[0]),
-            reversedView.StronglyConnectedComponents().Components.Select(c => c.Order().ToArray()).OrderBy(c => c[0]),
-            new SequenceComparer());
-        Assert.Equal(undirected.Bridges(), undirectedView.Bridges());
-        Assert.Equal(undirected.ArticulationPoints(), undirectedView.ArticulationPoints());
+        await Assert.That(reversedView.StronglyConnectedComponents().Components.Select(c => c.Order().ToArray()).OrderBy(c => c[0])).IsEquivalentTo(reversed.StronglyConnectedComponents().Components.Select(c => c.Order().ToArray()).OrderBy(c => c[0]), new SequenceComparer(), CollectionOrdering.Matching);
+        await Assert.That(undirectedView.Bridges()).IsEquivalentTo(undirected.Bridges(), CollectionOrdering.Matching);
+        await Assert.That(undirectedView.ArticulationPoints()).IsEquivalentTo(undirected.ArticulationPoints(), CollectionOrdering.Matching);
     }
 
     private static int?[] Distances<TEdge>(ShortestPathResult<int, TEdge, int> result, IEnumerable<int> vertices)

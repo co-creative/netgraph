@@ -4,8 +4,8 @@ namespace Net.Code.Graph.UnitTests.Serialization;
 
 public sealed class JsonGraphSerializerTests
 {
-    [Fact]
-    public void Reads_nodes_labels_metadata_and_weighted_edges()
+    [Test]
+    public async Task Reads_nodes_labels_metadata_and_weighted_edges()
     {
         var document = GraphReader.Read("""
             {
@@ -23,101 +23,101 @@ public sealed class JsonGraphSerializerTests
             }
             """, GraphFormat.Json);
 
-        Assert.Equal(GraphFormat.Json, document.Format);
-        Assert.True(document.IsDirected);
-        Assert.Equal(["a", "b"], document.Vertices);
-        Assert.Equal("Antwerp", document.VertexAttributes["a"]["label"]);
-        Assert.Equal("530000", document.VertexAttributes["a"]["population"]);
-        Assert.Equal("false", document.VertexAttributes["a"]["capital"]);
-        Assert.Empty(document.VertexAttributes["b"]);
-        var edge = Assert.Single(document.Edges);
-        Assert.Equal(("a", "b"), (edge.Source, edge.Target));
-        Assert.Equal("3", edge.Attributes["weight"]);
-        Assert.Equal("road", edge.Attributes["relation"]);
-        Assert.Equal("weight", document.InferWeightAttribute());
-        Assert.Equal("Roads", document.GraphAttributes["label"]);
-        Assert.Equal("Flanders", document.GraphAttributes["region"]);
+        await Assert.That(document.Format).IsEqualTo(GraphFormat.Json);
+        await Assert.That(document.IsDirected).IsTrue();
+        await Assert.That(document.Vertices).IsEquivalentTo(["a", "b"], CollectionOrdering.Matching);
+        await Assert.That(document.VertexAttributes["a"]["label"]).IsEqualTo("Antwerp");
+        await Assert.That(document.VertexAttributes["a"]["population"]).IsEqualTo("530000");
+        await Assert.That(document.VertexAttributes["a"]["capital"]).IsEqualTo("false");
+        await Assert.That(document.VertexAttributes["b"]).IsEmpty();
+        var edge = await Assert.That(document.Edges).HasSingleItem();
+        await Assert.That((edge.Source, edge.Target)).IsEqualTo(("a", "b"));
+        await Assert.That(edge.Attributes["weight"]).IsEqualTo("3");
+        await Assert.That(edge.Attributes["relation"]).IsEqualTo("road");
+        await Assert.That(document.InferWeightAttribute()).IsEqualTo("weight");
+        await Assert.That(document.GraphAttributes["label"]).IsEqualTo("Roads");
+        await Assert.That(document.GraphAttributes["region"]).IsEqualTo("Flanders");
     }
 
-    [Theory]
-    [InlineData("false", false)]
-    [InlineData("true", true)]
-    public void Directed_selects_the_graph_kind(string directed, bool expected)
+    [Test]
+    [Arguments("false", false)]
+    [Arguments("true", true)]
+    public async Task Directed_selects_the_graph_kind(string directed, bool expected)
     {
         var document = GraphReader.Read(
             $$"""{ "graph": { "directed": {{directed}}, "nodes": { "a": {}, "b": {} }, "edges": [ { "source": "a", "target": "b" } ] } }""",
             GraphFormat.Json);
 
-        Assert.Equal(expected, document.IsDirected);
-        Assert.Equal(1, document.EdgeCount);
+        await Assert.That(document.IsDirected).IsEqualTo(expected);
+        await Assert.That(document.EdgeCount).IsEqualTo(1);
     }
 
-    [Fact]
-    public void Directed_defaults_to_true() =>
-        Assert.True(GraphReader.Read("""{ "graph": { "nodes": { "a": {} } } }""", GraphFormat.Json).IsDirected);
+    [Test]
+    public async Task Directed_defaults_to_true() =>
+        await Assert.That(GraphReader.Read("""{ "graph": { "nodes": { "a": {} } } }""", GraphFormat.Json).IsDirected).IsTrue();
 
-    [Fact]
-    public void Nested_metadata_is_kept_as_json_text_and_null_is_left_out()
+    [Test]
+    public async Task Nested_metadata_is_kept_as_json_text_and_null_is_left_out()
     {
         var document = GraphReader.Read("""
             { "graph": { "nodes": { "a": { "metadata": { "tags": ["x", "y"], "pos": {"x": 1}, "gone": null } } } } }
             """, GraphFormat.Json);
 
         var attributes = document.VertexAttributes["a"];
-        Assert.Equal("""["x", "y"]""", attributes["tags"]);
-        Assert.Equal("""{"x": 1}""", attributes["pos"]);
-        Assert.False(attributes.ContainsKey("gone"));
+        await Assert.That(attributes["tags"]).IsEqualTo("""["x", "y"]""");
+        await Assert.That(attributes["pos"]).IsEqualTo("""{"x": 1}""");
+        await Assert.That(attributes.ContainsKey("gone")).IsFalse();
     }
 
-    [Fact]
-    public void Node_label_wins_over_a_metadata_label()
+    [Test]
+    public async Task Node_label_wins_over_a_metadata_label()
     {
         var document = GraphReader.Read(
             """{ "graph": { "nodes": { "a": { "label": "top", "metadata": { "label": "inner" } } } } }""",
             GraphFormat.Json);
 
-        Assert.Equal("top", document.VertexAttributes["a"]["label"]);
+        await Assert.That(document.VertexAttributes["a"]["label"]).IsEqualTo("top");
     }
 
-    [Fact]
-    public void Edge_ids_and_labels_become_attributes()
+    [Test]
+    public async Task Edge_ids_and_labels_become_attributes()
     {
         var document = GraphReader.Read("""
             { "graph": { "id": "g1", "nodes": { "a": {}, "b": {} },
               "edges": [ { "id": "e1", "source": "a", "target": "b", "label": "ab" } ] } }
             """, GraphFormat.Json);
 
-        Assert.Equal("g1", document.GraphAttributes["id"]);
-        Assert.Equal("e1", document.Edges[0].Attributes["id"]);
-        Assert.Equal("ab", document.Edges[0].Attributes["label"]);
+        await Assert.That(document.GraphAttributes["id"]).IsEqualTo("g1");
+        await Assert.That(document.Edges[0].Attributes["id"]).IsEqualTo("e1");
+        await Assert.That(document.Edges[0].Attributes["label"]).IsEqualTo("ab");
     }
 
-    [Fact]
-    public void An_edge_to_a_missing_node_names_the_edge_index_and_the_node()
+    [Test]
+    public async Task An_edge_to_a_missing_node_names_the_edge_index_and_the_node()
     {
-        var exception = Assert.Throws<FormatException>(() => GraphReader.Read("""
+        var exception = Assert.ThrowsExactly<FormatException>(() => GraphReader.Read("""
             { "graph": { "nodes": { "a": {}, "b": {} },
               "edges": [ { "source": "a", "target": "b" }, { "source": "b", "target": "c" } ] } }
             """, GraphFormat.Json));
 
-        Assert.Contains("edges[1]", exception.Message, StringComparison.Ordinal);
-        Assert.Contains("'c'", exception.Message, StringComparison.Ordinal);
+        await Assert.That(exception.Message).Contains("edges[1]");
+        await Assert.That(exception.Message).Contains("'c'");
     }
 
-    [Theory]
-    [InlineData("""{ "graph": """)]
-    [InlineData("""[1, 2]""")]
-    [InlineData("""{ "nodes": {} }""")]
-    [InlineData("""{ "graphs": [ { "nodes": {} } ] }""")]
-    [InlineData("""{ "graph": [] }""")]
-    [InlineData("""{ "graph": { "nodes": [ { "id": "a" } ] } }""")]
-    [InlineData("""{ "graph": { "nodes": { "a": 1 } } }""")]
-    [InlineData("""{ "graph": { "nodes": { "a": { "metadata": [] } } } }""")]
-    [InlineData("""{ "graph": { "nodes": { "a": {} }, "edges": {} } }""")]
-    [InlineData("""{ "graph": { "nodes": { "a": {} }, "edges": [ { "target": "a" } ] } }""")]
-    [InlineData("""{ "graph": { "nodes": { "a": {} }, "edges": [ { "source": 1, "target": "a" } ] } }""")]
-    [InlineData("""{ "graph": { "directed": "yes" } }""")]
-    [InlineData("""{ "graph": { "hyperedges": [ { "nodes": ["a"] } ] } }""")]
+    [Test]
+    [Arguments("""{ "graph": """)]
+    [Arguments("""[1, 2]""")]
+    [Arguments("""{ "nodes": {} }""")]
+    [Arguments("""{ "graphs": [ { "nodes": {} } ] }""")]
+    [Arguments("""{ "graph": [] }""")]
+    [Arguments("""{ "graph": { "nodes": [ { "id": "a" } ] } }""")]
+    [Arguments("""{ "graph": { "nodes": { "a": 1 } } }""")]
+    [Arguments("""{ "graph": { "nodes": { "a": { "metadata": [] } } } }""")]
+    [Arguments("""{ "graph": { "nodes": { "a": {} }, "edges": {} } }""")]
+    [Arguments("""{ "graph": { "nodes": { "a": {} }, "edges": [ { "target": "a" } ] } }""")]
+    [Arguments("""{ "graph": { "nodes": { "a": {} }, "edges": [ { "source": 1, "target": "a" } ] } }""")]
+    [Arguments("""{ "graph": { "directed": "yes" } }""")]
+    [Arguments("""{ "graph": { "hyperedges": [ { "nodes": ["a"] } ] } }""")]
     public void Invalid_documents_throw_FormatException(string text) =>
-        Assert.Throws<FormatException>(() => GraphReader.Read(text, GraphFormat.Json));
+        Assert.ThrowsExactly<FormatException>(() => GraphReader.Read(text, GraphFormat.Json));
 }

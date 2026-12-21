@@ -6,39 +6,39 @@ namespace Net.Code.Graph.UnitTests.Oracles;
 /// </summary>
 public sealed class ColoringDifferentialTests
 {
-    public static TheoryData<int> SeedData() => DifferentialTests.SeedData();
+    public static List<int> SeedData() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Int_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Int);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Int_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Int);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void String_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.String);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task String_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.String);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Struct_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Struct);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Struct_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Struct);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Class_vertices_with_comparer_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Class);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Class_vertices_with_comparer_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Class);
 
-    private static void AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
+    private static async Task AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var shape = GraphShape.Create(seed);
-        Check(shape.WithoutSelfLoops().ToUndirected(kind));
-        Check(shape.ToUndirected(kind));
+        await Check(shape.WithoutSelfLoops().ToUndirected(kind));
+        await Check(shape.ToUndirected(kind));
 
-        static void Check(UndirectedGraph<TVertex, WEdge<TVertex>> graph) =>
-            Outcome.AssertSame(
+        static async Task Check(UndirectedGraph<TVertex, WEdge<TVertex>> graph) =>
+            await Outcome.AssertSame(
                 () => LegacyColoring.GreedyColoring(graph),
                 () => graph.GreedyColoring(),
-                (expected, actual) =>
+                async (expected, actual) =>
                 {
-                    Assert.Equal(expected.Colors.ToArray(), actual.Colors.ToArray());
-                    Assert.Equal(expected.ColorCount, actual.ColorCount);
+                    await Assert.That(actual.Colors.ToArray()).IsEquivalentTo(expected.Colors.ToArray(), CollectionOrdering.Matching);
+                    await Assert.That(actual.ColorCount).IsEqualTo(expected.ColorCount);
                 });
     }
 }

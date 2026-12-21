@@ -15,8 +15,8 @@ public sealed class BellmanFordTests
         public double Weight { get; } = weight;
     }
 
-    [Fact]
-    public void Bellman_ford_supports_negative_edges_without_negative_cycles()
+    [Test]
+    public async Task Bellman_ford_supports_negative_edges_without_negative_cycles()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedEdge>();
         var v1 = new VertexId(1);
@@ -31,14 +31,14 @@ public sealed class BellmanFordTests
 
         var result = graph.BellmanFord(v1, edge => edge.Weight);
 
-        Assert.False(result.HasNegativeCycle);
-        Assert.True(result.TryGetPath(v4, out var path));
-        Assert.Equal([v1, v2, v3, v4], path);
-        Assert.Equal(5d, result.DistanceTo(v4));
+        await Assert.That(result.HasNegativeCycle).IsFalse();
+        await Assert.That(result.TryGetPath(v4, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([v1, v2, v3, v4], CollectionOrdering.Matching);
+        await Assert.That(result.DistanceTo(v4)).IsEqualTo(5d);
     }
 
-    [Fact]
-    public void Bellman_ford_detects_negative_cycle()
+    [Test]
+    public async Task Bellman_ford_detects_negative_cycle()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedEdge>();
         var v1 = new VertexId(1);
@@ -51,7 +51,7 @@ public sealed class BellmanFordTests
 
         var result = graph.BellmanFord(v1, edge => edge.Weight);
 
-        Assert.True(result.HasNegativeCycle);
-        Assert.NotEmpty(result.NegativeCycleVertices);
+        await Assert.That(result.HasNegativeCycle).IsTrue();
+        await Assert.That(result.NegativeCycleVertices).IsNotEmpty();
     }
 }

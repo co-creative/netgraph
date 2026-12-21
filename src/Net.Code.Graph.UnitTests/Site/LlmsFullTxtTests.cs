@@ -6,8 +6,8 @@ public sealed class LlmsFullTxtTests : IDisposable
 
     public void Dispose() => _site.Dispose();
 
-    [Fact]
-    public void Llms_full_txt_holds_every_listed_page_in_navigation_order_with_absolute_links()
+    [Test]
+    public async Task Llms_full_txt_holds_every_listed_page_in_navigation_order_with_absolute_links()
     {
         _site.Write(
             """
@@ -27,10 +27,9 @@ public sealed class LlmsFullTxtTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(source)!);
         File.WriteAllText(source, "// code");
 
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
 
-        Assert.Equal(
-            """
+        await Assert.That(_site.Read("llms-full.txt")).IsEqualTo("""
             # Overview
             https://example.github.io/test/
 
@@ -54,7 +53,6 @@ public sealed class LlmsFullTxtTests : IDisposable
 
             Text.
 
-            """.ReplaceLineEndings("\n"),
-            _site.Read("llms-full.txt"));
+            """.ReplaceLineEndings("\n"));
     }
 }

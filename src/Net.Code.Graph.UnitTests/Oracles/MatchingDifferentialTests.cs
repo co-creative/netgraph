@@ -6,26 +6,26 @@ namespace Net.Code.Graph.UnitTests.Oracles;
 /// </summary>
 public sealed class MatchingDifferentialTests
 {
-    public static TheoryData<int> SeedData() => DifferentialTests.SeedData();
+    public static List<int> SeedData() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Int_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Int);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Int_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Int);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void String_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.String);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task String_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.String);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Struct_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Struct);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Struct_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Struct);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Class_vertices_with_comparer_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Class);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Class_vertices_with_comparer_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Class);
 
-    [Fact]
-    public void Long_augmenting_paths_do_not_overflow_the_stack()
+    [Test]
+    public async Task Long_augmenting_paths_do_not_overflow_the_stack()
     {
         // Left vertices are even, right vertices odd. Every left vertex 2i first takes its right vertex 2i + 1, so the
         // last left vertex is left free, and the only augmenting path runs back along the whole chain to vertex -1.
@@ -45,38 +45,37 @@ public sealed class MatchingDifferentialTests
 
         var matching = graph.HopcroftKarpMaximumBipartiteMatching(v => v % 2 == 0);
 
-        Assert.Equal(length + 1, matching.Size);
+        await Assert.That(matching.Size).IsEqualTo(length + 1);
     }
 
-    [Fact]
-    public void A_canceled_token_stops_Hopcroft_Karp()
+    [Test]
+    public async Task A_canceled_token_stops_Hopcroft_Karp()
     {
         var graph = Graph.CreateUndirected<int>([(0, 1), (2, 3)]);
 
-        Assert.ThrowsAny<OperationCanceledException>(
-            () => graph.HopcroftKarpMaximumBipartiteMatching(v => v % 2 == 0, new CancellationToken(canceled: true)));
+        await Assert.That(() => graph.HopcroftKarpMaximumBipartiteMatching(v => v % 2 == 0, new CancellationToken(canceled: true))).Throws<OperationCanceledException>();
     }
 
-    private static void AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
+    private static async Task AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var greedy = GraphShape.Create(seed).ToUndirected(kind);
         var expectedGreedy = LegacyMatching.GreedyMaximalMatching(greedy);
         var actualGreedy = greedy.GreedyMaximalMatching();
-        Assert.Equal(expectedGreedy.Edges, actualGreedy.Edges);
-        Assert.Equal(expectedGreedy.MatchedVertices, actualGreedy.MatchedVertices, kind.Comparer);
+        await Assert.That(actualGreedy.Edges).IsEquivalentTo(expectedGreedy.Edges, CollectionOrdering.Matching);
+        await Assert.That(actualGreedy.MatchedVertices).IsEquivalentTo(expectedGreedy.MatchedVertices, kind.Comparer, CollectionOrdering.Matching);
 
         var (shape, leftCount) = GraphShape.Bipartite(seed);
         var graph = shape.ToUndirected(kind);
         var random = new Random(seed);
         var left = new HashSet<TVertex>(Enumerable.Range(0, leftCount).Select(id => kind.Map(id, random)), kind.Comparer);
-        Outcome.AssertSame(
+        await Outcome.AssertSame(
             () => LegacyMatching.HopcroftKarpMaximumBipartiteMatching(graph, left.Contains),
             () => graph.HopcroftKarpMaximumBipartiteMatching(left.Contains),
-            (expected, actual) =>
+            async (expected, actual) =>
             {
-                Assert.Equal(expected.Edges, actual.Edges);
-                Assert.Equal(expected.MatchedVertices, actual.MatchedVertices, kind.Comparer);
+                await Assert.That(actual.Edges).IsEquivalentTo(expected.Edges, CollectionOrdering.Matching);
+                await Assert.That(actual.MatchedVertices).IsEquivalentTo(expected.MatchedVertices, kind.Comparer, CollectionOrdering.Matching);
             });
     }
 }

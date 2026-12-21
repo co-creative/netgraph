@@ -21,44 +21,44 @@ public sealed class McpVerifyTests : IDisposable
 
     public void Dispose() => _root.Dispose();
 
-    public static TheoryData<string, string> GenuinePayloads() => new()
-    {
-        { Weighted, "run shortest-path --source a --target d" },
-        { UndirectedWeighted, "run shortest-path --source d --target a" },
-        { Weighted, "run shortest-path --source a --target d --algorithm bellman-ford" },
-        { NegativeCycle, "run shortest-path --source s --target b --algorithm bellman-ford" },
-        { Weighted, "run shortest-path --source a --target d --algorithm astar" },
-        { Weighted, "run shortest-path --source d --target a --algorithm bidirectional" },
-        { "digraph { a -> b; b -> c; a -> c }", "run topological-sort" },
-        { "digraph { a -> b; b -> c; c -> a }", "run topological-sort" },
-        { "digraph { a -> b; b -> a; c -> d }", "run components --kind strong" },
-        { "digraph { a -> b; b -> a; c -> d }", "run components --kind weak" },
-        { "graph { a -- b; b -- c; c -- d }", "run maximal-matching" },
-        { "graph { a -- x; a -- y; b -- x }", "run bipartite-matching" },
-        { "graph { a -- b; b -- c; c -- a; c -- d }", "run coloring" },
-        { "graph { a -- b; b -- c; c -- d; d -- a }", "run bipartite" },
-        { "graph { a -- b; b -- c; c -- a }", "run bipartite" },
-        { UndirectedWeighted, "run spanning-tree" },
-        { UndirectedWeighted, "run spanning-tree --algorithm prim" },
-        { Network, "run max-flow --source s --target t" },
-        { Weighted, "run all-pairs" },
-        { UndirectedWeighted, "run all-pairs --algorithm johnson" },
-        { NegativeCycle, "run all-pairs" },
-    };
+    public static IEnumerable<(string, string)> GenuinePayloads() =>
+    [
+        ( Weighted, "run shortest-path --source a --target d" ),
+        ( UndirectedWeighted, "run shortest-path --source d --target a" ),
+        ( Weighted, "run shortest-path --source a --target d --algorithm bellman-ford" ),
+        ( NegativeCycle, "run shortest-path --source s --target b --algorithm bellman-ford" ),
+        ( Weighted, "run shortest-path --source a --target d --algorithm astar" ),
+        ( Weighted, "run shortest-path --source d --target a --algorithm bidirectional" ),
+        ( "digraph { a -> b; b -> c; a -> c }", "run topological-sort" ),
+        ( "digraph { a -> b; b -> c; c -> a }", "run topological-sort" ),
+        ( "digraph { a -> b; b -> a; c -> d }", "run components --kind strong" ),
+        ( "digraph { a -> b; b -> a; c -> d }", "run components --kind weak" ),
+        ( "graph { a -- b; b -- c; c -- d }", "run maximal-matching" ),
+        ( "graph { a -- x; a -- y; b -- x }", "run bipartite-matching" ),
+        ( "graph { a -- b; b -- c; c -- a; c -- d }", "run coloring" ),
+        ( "graph { a -- b; b -- c; c -- d; d -- a }", "run bipartite" ),
+        ( "graph { a -- b; b -- c; c -- a }", "run bipartite" ),
+        ( UndirectedWeighted, "run spanning-tree" ),
+        ( UndirectedWeighted, "run spanning-tree --algorithm prim" ),
+        ( Network, "run max-flow --source s --target t" ),
+        ( Weighted, "run all-pairs" ),
+        ( UndirectedWeighted, "run all-pairs --algorithm johnson" ),
+        ( NegativeCycle, "run all-pairs" ),
+    ];
 
-    [Theory]
-    [MemberData(nameof(GenuinePayloads))]
+    [Test]
+    [MethodDataSource(nameof(GenuinePayloads))]
     public async Task A_genuine_payload_is_valid(string graph, string command)
     {
         var payload = await RunAsync(graph, command);
 
         var verification = await VerifyAsync(graph, payload);
 
-        Assert.True(verification["valid"]!.GetValue<bool>(), verification.ToJsonString());
-        Assert.Equal(payload["verification"]!["claim"]!.GetValue<string>(), verification["claim"]!.GetValue<string>());
+        await Assert.That(verification["valid"]!.GetValue<bool>()).IsTrue();
+        await Assert.That(verification["claim"]!.GetValue<string>()).IsEqualTo(payload["verification"]!["claim"]!.GetValue<string>());
     }
 
-    [Fact]
+    [Test]
     public async Task Altered_distances_fail_and_the_violations_name_the_edge_whose_constraint_fails()
     {
         var payload = await RunAsync(Weighted, "run shortest-path --source a --target d");
@@ -66,13 +66,11 @@ public sealed class McpVerifyTests : IDisposable
 
         var verification = await VerifyAsync(Weighted, payload);
 
-        Assert.False(verification["valid"]!.GetValue<bool>());
-        Assert.Contains(
-            verification["violations"]!.AsArray().SelectMany(violation => violation!["edges"]!.AsArray()),
-            edge => edge!["source"]!.GetValue<string>() == "b" && edge["target"]!.GetValue<string>() == "c");
+        await Assert.That(verification["valid"]!.GetValue<bool>()).IsFalse();
+        await Assert.That(verification["violations"]!.AsArray().SelectMany(violation => violation!["edges"]!.AsArray())).Contains(edge => edge!["source"]!.GetValue<string>() == "b" && edge["target"]!.GetValue<string>() == "c");
     }
 
-    [Fact]
+    [Test]
     public async Task A_reported_distance_that_its_certificate_does_not_prove_fails()
     {
         var payload = await RunAsync(Weighted, "run shortest-path --source a --target d");
@@ -80,11 +78,11 @@ public sealed class McpVerifyTests : IDisposable
 
         var verification = await VerifyAsync(Weighted, payload);
 
-        Assert.False(verification["valid"]!.GetValue<bool>());
-        Assert.Contains(verification["violations"]!.AsArray(), violation => violation!["kind"]!.GetValue<string>() == "path-cost");
+        await Assert.That(verification["valid"]!.GetValue<bool>()).IsFalse();
+        await Assert.That(verification["violations"]!.AsArray()).Contains(violation => violation!["kind"]!.GetValue<string>() == "path-cost");
     }
 
-    [Fact]
+    [Test]
     public async Task The_payloads_own_verification_is_ignored()
     {
         var payload = await RunAsync("digraph { a -> b; b -> c }", "run topological-sort");
@@ -93,15 +91,15 @@ public sealed class McpVerifyTests : IDisposable
 
         var verification = await VerifyAsync("digraph { a -> b; b -> c }", payload);
 
-        Assert.False(verification["valid"]!.GetValue<bool>());
-        Assert.Contains(verification["violations"]!.AsArray(), violation => violation!["kind"]!.GetValue<string>() == "backward-edge");
+        await Assert.That(verification["valid"]!.GetValue<bool>()).IsFalse();
+        await Assert.That(verification["violations"]!.AsArray()).Contains(violation => violation!["kind"]!.GetValue<string>() == "backward-edge");
     }
 
-    [Theory]
-    [InlineData("graph { a -- b; b -- c; c -- a }", "run coloring", "certificate.colors.b", "0", "coloring")]
-    [InlineData("graph { a -- b; b -- c; c -- d }", "run maximal-matching", "certificate.matching.0.index", "7", "missing-edge")]
-    [InlineData(Network, "run max-flow --source s --target t", "maxFlow", "4", "value")]
-    [InlineData(Weighted, "run all-pairs", "distances.0.3", "1", "parent-not-tight")]
+    [Test]
+    [Arguments("graph { a -- b; b -- c; c -- a }", "run coloring", "certificate.colors.b", "0", "coloring")]
+    [Arguments("graph { a -- b; b -- c; c -- d }", "run maximal-matching", "certificate.matching.0.index", "7", "missing-edge")]
+    [Arguments(Network, "run max-flow --source s --target t", "maxFlow", "4", "value")]
+    [Arguments(Weighted, "run all-pairs", "distances.0.3", "1", "parent-not-tight")]
     public async Task An_altered_payload_fails_with_the_violation_of_its_checker(string graph, string command, string path, string value, string kind)
     {
         var payload = await RunAsync(graph, command);
@@ -109,11 +107,11 @@ public sealed class McpVerifyTests : IDisposable
 
         var verification = await VerifyAsync(graph, payload);
 
-        Assert.False(verification["valid"]!.GetValue<bool>());
-        Assert.Contains(verification["violations"]!.AsArray(), violation => violation!["kind"]!.GetValue<string>() == kind);
+        await Assert.That(verification["valid"]!.GetValue<bool>()).IsFalse();
+        await Assert.That(verification["violations"]!.AsArray()).Contains(violation => violation!["kind"]!.GetValue<string>() == kind);
     }
 
-    [Fact]
+    [Test]
     public async Task A_spanning_tree_that_is_not_minimal_fails()
     {
         var payload = await RunAsync(UndirectedWeighted, "run spanning-tree");
@@ -124,23 +122,21 @@ public sealed class McpVerifyTests : IDisposable
 
         var verification = await VerifyAsync(UndirectedWeighted, payload);
 
-        Assert.False(verification["valid"]!.GetValue<bool>());
+        await Assert.That(verification["valid"]!.GetValue<bool>()).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task A_payload_without_a_checker_is_an_input_error_that_lists_the_commands_that_have_one()
     {
         var payload = await RunAsync(Weighted, "run pagerank", verify: false);
 
         var error = await VerifyErrorAsync(Weighted, payload);
 
-        Assert.Equal("usage-error", error["code"]!.GetValue<string>());
-        Assert.Equal(
-            "'verify' checks payloads of: run all-pairs, run bipartite, run bipartite-matching, run coloring, run components, run max-flow, run maximal-matching, run shortest-path, run spanning-tree, run topological-sort.",
-            error["hint"]!.GetValue<string>());
+        await Assert.That(error["code"]!.GetValue<string>()).IsEqualTo("usage-error");
+        await Assert.That(error["hint"]!.GetValue<string>()).IsEqualTo("'verify' checks payloads of: run all-pairs, run bipartite, run bipartite-matching, run coloring, run components, run max-flow, run maximal-matching, run shortest-path, run spanning-tree, run topological-sort.");
     }
 
-    [Fact]
+    [Test]
     public async Task A_payload_without_a_certificate_names_the_option_that_adds_one()
     {
         var payload = await RunAsync(Weighted, "run shortest-path --source a --target d");
@@ -148,20 +144,20 @@ public sealed class McpVerifyTests : IDisposable
 
         var error = await VerifyErrorAsync(Weighted, payload);
 
-        Assert.Equal("The 'run shortest-path' payload has no 'certificate'.", error["message"]!.GetValue<string>());
+        await Assert.That(error["message"]!.GetValue<string>()).IsEqualTo("The 'run shortest-path' payload has no 'certificate'.");
     }
 
-    [Fact]
+    [Test]
     public async Task A_solve_result_points_to_its_run_command()
     {
         var (_, payload) = await McpTestSupport.CliAsync("digraph { a -> b }", "solve", "order", "--input", "-", "--json");
 
         var error = await VerifyErrorAsync("digraph { a -> b }", payload);
 
-        Assert.Contains("choice.runCommand", error["hint"]!.GetValue<string>(), StringComparison.Ordinal);
+        await Assert.That(error["hint"]!.GetValue<string>()).Contains("choice.runCommand");
     }
 
-    [Fact]
+    [Test]
     public async Task Graph_verify_reads_the_payload_from_a_file_and_writes_text()
     {
         var payload = await RunAsync(Weighted, "run shortest-path --source a --target d");
@@ -171,37 +167,37 @@ public sealed class McpVerifyTests : IDisposable
 
         var exitCode = await Net.Code.Graph.Tool.GraphCli.RunAsync(["verify", "--input", graph, "--payload", file], console, new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Equal(["verifiedCommand: run shortest-path", "verification: valid (optimal)"], console.OutputLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.OutputLines).IsEquivalentTo(["verifiedCommand: run shortest-path", "verification: valid (optimal)"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Graph_verify_refuses_standard_input_for_both_the_graph_and_the_payload()
     {
         var (exitCode, payload) = await McpTestSupport.CliAsync("{}", "verify", "--input", "-", "--payload", "-", "--json");
 
-        Assert.Equal(1, exitCode);
-        Assert.Contains("Only one of", payload["error"]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(payload["error"]!["message"]!.GetValue<string>()).Contains("Only one of");
     }
 
     private static async Task<JsonObject> RunAsync(string graph, string command, bool verify = true)
     {
         var (exitCode, payload) = await McpTestSupport.CliAsync(graph, [.. command.Split(' '), "--input", "-", .. verify ? ["--verify"] : Array.Empty<string>(), "--json"]);
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         return payload;
     }
 
     private async Task<JsonObject> VerifyAsync(string graph, JsonObject payload)
     {
         var result = await _tools.CallAsync("verify", new JsonObject { ["graph"] = graph, ["payload"] = payload.DeepClone() }.ToJsonString());
-        Assert.NotEqual(true, result.IsError);
+        await Assert.That(result.IsError).IsNotEqualTo(true);
         return result.Payload()["verification"]!.AsObject();
     }
 
     private async Task<JsonNode> VerifyErrorAsync(string graph, JsonObject payload)
     {
         var result = await _tools.CallAsync("verify", new JsonObject { ["graph"] = graph, ["payload"] = payload.DeepClone() }.ToJsonString());
-        Assert.True(result.IsError);
+        await Assert.That(result.IsError).IsTrue();
         return result.Payload()["error"]!;
     }
 

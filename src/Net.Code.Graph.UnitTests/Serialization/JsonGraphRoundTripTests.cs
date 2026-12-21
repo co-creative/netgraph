@@ -16,39 +16,39 @@ public sealed class JsonGraphRoundTripTests
         }
         """;
 
-    [Theory]
-    [InlineData(GraphFormat.Dot)]
-    [InlineData(GraphFormat.GraphMl)]
-    [InlineData(GraphFormat.Gml)]
-    public void Converting_to_json_and_back_keeps_vertices_edges_attributes_and_direction(GraphFormat source)
+    [Test]
+    [Arguments(GraphFormat.Dot)]
+    [Arguments(GraphFormat.GraphMl)]
+    [Arguments(GraphFormat.Gml)]
+    public async Task Converting_to_json_and_back_keeps_vertices_edges_attributes_and_direction(GraphFormat source)
     {
         var original = GraphReader.Read(GraphWriter.Write(GraphReader.Read(Belgium), source), source);
 
         var copy = GraphReader.Read(GraphWriter.Write(original, GraphFormat.Json), GraphFormat.Json);
 
-        Assert.Equal(GraphFormat.Json, copy.Format);
-        Assert.Equal(original.IsDirected, copy.IsDirected);
-        Assert.Equal(original.Vertices, copy.Vertices);
-        Assert.Equal(original.Edges.Select(e => (e.Source, e.Target)), copy.Edges.Select(e => (e.Source, e.Target)));
-        Assert.Equal(original.Edges.Select(e => e.Attributes), copy.Edges.Select(e => e.Attributes));
-        Assert.Equal(original.VertexAttributes, copy.VertexAttributes);
-        Assert.Equal(original.GraphAttributes, copy.GraphAttributes);
+        await Assert.That(copy.Format).IsEqualTo(GraphFormat.Json);
+        await Assert.That(copy.IsDirected).IsEqualTo(original.IsDirected);
+        await Assert.That(copy.Vertices).IsEquivalentTo(original.Vertices, CollectionOrdering.Matching);
+        await Assert.That(copy.Edges.Select(e => (e.Source, e.Target))).IsEquivalentTo(original.Edges.Select(e => (e.Source, e.Target)), CollectionOrdering.Matching);
+        await SequenceAssert.AreEqual(original.Edges.Select(e => e.Attributes), copy.Edges.Select(e => e.Attributes));
+        await SequenceAssert.AreEqual(original.VertexAttributes, copy.VertexAttributes);
+        await SequenceAssert.AreEqual(original.GraphAttributes, copy.GraphAttributes);
     }
 
-    [Fact]
-    public void Undirected_graphs_keep_their_direction() =>
-        Assert.False(GraphReader.Read(
+    [Test]
+    public async Task Undirected_graphs_keep_their_direction() =>
+        await Assert.That(GraphReader.Read(
             GraphWriter.Write(GraphReader.Read("graph { a -- b }"), GraphFormat.Json),
-            GraphFormat.Json).IsDirected);
+            GraphFormat.Json).IsDirected).IsFalse();
 
-    [Fact]
-    public void Writes_jgf_with_nodes_in_vertex_order_and_numbers_as_numbers()
+    [Test]
+    public async Task Writes_jgf_with_nodes_in_vertex_order_and_numbers_as_numbers()
     {
         var document = GraphReader.Read("""digraph { b [label="B"]; a; b -> a [weight=3, note="007", flag=true] }""");
 
         var json = GraphWriter.Write(document, GraphFormat.Json);
 
-        Assert.Equal("""
+        await Assert.That(json).IsEqualTo("""
             {
               "graph": {
                 "directed": true,
@@ -72,11 +72,11 @@ public sealed class JsonGraphRoundTripTests
               }
             }
 
-            """.ReplaceLineEndings("\n"), json);
+            """.ReplaceLineEndings("\n"));
     }
 
-    [Fact]
-    public void Nested_metadata_and_strings_that_look_like_json_read_back_to_the_same_text()
+    [Test]
+    public async Task Nested_metadata_and_strings_that_look_like_json_read_back_to_the_same_text()
     {
         var document = GraphReader.Read("""
             { "graph": { "nodes": { "a": { "metadata": { "pos": {"x": 1}, "n": "12", "e": "1e5", "neg": -0.5 } } } } }
@@ -84,25 +84,25 @@ public sealed class JsonGraphRoundTripTests
 
         var copy = GraphReader.Read(GraphWriter.Write(document, GraphFormat.Json), GraphFormat.Json);
 
-        Assert.Equal(document.VertexAttributes["a"], copy.VertexAttributes["a"]);
+        await Assert.That(copy.VertexAttributes["a"]).IsEquivalentTo(document.VertexAttributes["a"], CollectionOrdering.Matching);
     }
 
-    [Theory]
-    [InlineData("g.json", "x")]
-    [InlineData("G.JSON", "digraph { a -> b }")]
-    [InlineData(null, """  { "graph": { "nodes": {} } }""")]
-    [InlineData(null, """{ "other": [1, {"graph": 2}], "graph": {} }""")]
-    [InlineData(null, """{ "graph": """)]
-    public void DetectFormat_finds_json_by_extension_or_a_top_level_graph_property(string? fileName, string text) =>
-        Assert.Equal(GraphFormat.Json, GraphReader.DetectFormat(text, fileName));
+    [Test]
+    [Arguments("g.json", "x")]
+    [Arguments("G.JSON", "digraph { a -> b }")]
+    [Arguments(null, """  { "graph": { "nodes": {} } }""")]
+    [Arguments(null, """{ "other": [1, {"graph": 2}], "graph": {} }""")]
+    [Arguments(null, """{ "graph": """)]
+    public async Task DetectFormat_finds_json_by_extension_or_a_top_level_graph_property(string? fileName, string text) =>
+        await Assert.That(GraphReader.DetectFormat(text, fileName)).IsEqualTo(GraphFormat.Json);
 
-    [Theory]
-    [InlineData("""{ "nodes": { "graph": {} } }""")]
-    [InlineData("{ not json")]
+    [Test]
+    [Arguments("""{ "nodes": { "graph": {} } }""")]
+    [Arguments("{ not json")]
     public void DetectFormat_rejects_json_without_a_top_level_graph(string text) =>
-        Assert.Throws<NotSupportedException>(() => GraphReader.DetectFormat(text));
+        Assert.ThrowsExactly<NotSupportedException>(() => GraphReader.DetectFormat(text));
 
-    [Fact]
-    public void Read_detects_piped_json() =>
-        Assert.Equal(2, GraphReader.Read("""{"graph":{"nodes":{"a":{},"b":{}}}}""").VertexCount);
+    [Test]
+    public async Task Read_detects_piped_json() =>
+        await Assert.That(GraphReader.Read("""{"graph":{"nodes":{"a":{},"b":{}}}}""").VertexCount).IsEqualTo(2);
 }

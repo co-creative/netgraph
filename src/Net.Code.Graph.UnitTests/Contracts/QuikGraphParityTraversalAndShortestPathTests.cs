@@ -28,8 +28,8 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
         public double Weight { get; } = weight;
     }
 
-    [Fact]
-    public void Breadth_first_visits_only_vertices_reachable_from_root_component()
+    [Test]
+    public async Task Breadth_first_visits_only_vertices_reachable_from_root_component()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -44,13 +44,13 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         var traversal = graph.BreadthFirst(v1);
 
-        Assert.Equal([v1, v2, v3], traversal.VisitOrder);
-        Assert.DoesNotContain(v4, traversal.VisitOrder);
-        Assert.DoesNotContain(v5, traversal.VisitOrder);
+        await Assert.That(traversal.VisitOrder).IsEquivalentTo([v1, v2, v3], CollectionOrdering.Matching);
+        await Assert.That(traversal.VisitOrder).DoesNotContain(v4);
+        await Assert.That(traversal.VisitOrder).DoesNotContain(v5);
     }
 
-    [Fact]
-    public void Depth_first_visits_only_vertices_reachable_from_root_component()
+    [Test]
+    public async Task Depth_first_visits_only_vertices_reachable_from_root_component()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -65,13 +65,13 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         var traversal = graph.DepthFirst(v1);
 
-        Assert.Equal([v1, v2, v3], traversal.VisitOrder);
-        Assert.DoesNotContain(v4, traversal.VisitOrder);
-        Assert.DoesNotContain(v5, traversal.VisitOrder);
+        await Assert.That(traversal.VisitOrder).IsEquivalentTo([v1, v2, v3], CollectionOrdering.Matching);
+        await Assert.That(traversal.VisitOrder).DoesNotContain(v4);
+        await Assert.That(traversal.VisitOrder).DoesNotContain(v5);
     }
 
-    [Fact]
-    public void Dijkstra_line_graph_contract_matches_reference_behavior()
+    [Test]
+    public async Task Dijkstra_line_graph_contract_matches_reference_behavior()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -83,15 +83,15 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         var result = graph.Dijkstra(v1, edge => edge.Weight);
 
-        Assert.Equal(0d, result.DistanceTo(v1));
-        Assert.Equal(1d, result.DistanceTo(v2));
-        Assert.Equal(2d, result.DistanceTo(v3));
-        Assert.True(result.TryGetPath(v3, out var path));
-        Assert.Equal([v1, v2, v3], path);
+        await Assert.That(result.DistanceTo(v1)).IsEqualTo(0d);
+        await Assert.That(result.DistanceTo(v2)).IsEqualTo(1d);
+        await Assert.That(result.DistanceTo(v3)).IsEqualTo(2d);
+        await Assert.That(result.TryGetPath(v3, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([v1, v2, v3], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Dijkstra_double_line_prefers_direct_path_when_cost_is_lower()
+    [Test]
+    public async Task Dijkstra_double_line_prefers_direct_path_when_cost_is_lower()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -104,12 +104,12 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         var result = graph.Dijkstra(v1, edge => edge.Weight);
 
-        Assert.True(result.TryGetPath(v3, out var path));
-        Assert.Equal([v1, v3], path);
+        await Assert.That(result.TryGetPath(v3, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([v1, v3], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Dijkstra_throws_when_weight_is_negative()
+    [Test]
+    public async Task Dijkstra_throws_when_weight_is_negative()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -117,12 +117,12 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         graph.AddEdge(new WeightedStructEdge(v1, v2, -1));
 
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => graph.Dijkstra(v1, edge => edge.Weight));
-        Assert.Equal("weight", exception.ParamName);
+        var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => graph.Dijkstra(v1, edge => edge.Weight));
+        await Assert.That(exception.ParamName).IsEqualTo("weight");
     }
 
-    [Fact]
-    public void Dijkstra_throws_when_weight_is_positive_infinity()
+    [Test]
+    public async Task Dijkstra_throws_when_weight_is_positive_infinity()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -130,12 +130,12 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         graph.AddEdge(new WeightedStructEdge(v1, v2, double.PositiveInfinity));
 
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => graph.Dijkstra(v1, edge => edge.Weight));
-        Assert.Equal("weight", exception.ParamName);
+        var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => graph.Dijkstra(v1, edge => edge.Weight));
+        await Assert.That(exception.ParamName).IsEqualTo("weight");
     }
 
-    [Fact]
-    public void Astar_throws_when_weight_is_negative()
+    [Test]
+    public async Task Astar_throws_when_weight_is_negative()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -143,13 +143,13 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         graph.AddEdge(new WeightedStructEdge(v1, v2, -1));
 
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(
+        var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(
             () => graph.AStar(v1, v2, edge => edge.Weight, _ => 0));
-        Assert.Equal("weight", exception.ParamName);
+        await Assert.That(exception.ParamName).IsEqualTo("weight");
     }
 
-    [Fact]
-    public void Astar_throws_when_heuristic_is_not_finite()
+    [Test]
+    public async Task Astar_throws_when_heuristic_is_not_finite()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -157,13 +157,13 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         graph.AddEdge(new WeightedStructEdge(v1, v2, 1));
 
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(
+        var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(
             () => graph.AStar(v1, v2, edge => edge.Weight, _ => double.PositiveInfinity));
-        Assert.Equal("heuristic", exception.ParamName);
+        await Assert.That(exception.ParamName).IsEqualTo("heuristic");
     }
 
-    [Fact]
-    public void Bellman_ford_sets_negative_cycle_flag_only_when_reachable_cycle_exists()
+    [Test]
+    public async Task Bellman_ford_sets_negative_cycle_flag_only_when_reachable_cycle_exists()
     {
         var source = new VertexId(1);
         var v2 = new VertexId(2);
@@ -176,7 +176,7 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
         withoutCycle.AddEdge(new WeightedStructEdge(v3, v4, -34));
 
         var withoutCycleResult = withoutCycle.BellmanFord(source, edge => edge.Weight);
-        Assert.False(withoutCycleResult.HasNegativeCycle);
+        await Assert.That(withoutCycleResult.HasNegativeCycle).IsFalse();
 
         var withCycle = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         withCycle.AddEdge(new WeightedStructEdge(source, v2, 12));
@@ -185,12 +185,12 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
         withCycle.AddEdge(new WeightedStructEdge(v4, source, 41));
 
         var withCycleResult = withCycle.BellmanFord(source, edge => edge.Weight);
-        Assert.True(withCycleResult.HasNegativeCycle);
-        Assert.NotEmpty(withCycleResult.NegativeCycleVertices);
+        await Assert.That(withCycleResult.HasNegativeCycle).IsTrue();
+        await Assert.That(withCycleResult.NegativeCycleVertices).IsNotEmpty();
     }
 
-    [Fact]
-    public void Dijkstra_supports_class_vertices_and_class_edges_in_contract_scenarios()
+    [Test]
+    public async Task Dijkstra_supports_class_vertices_and_class_edges_in_contract_scenarios()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -203,8 +203,8 @@ public sealed class QuikGraphParityTraversalAndShortestPathTests
 
         var result = graph.Dijkstra(a, edge => edge.Weight);
 
-        Assert.True(result.TryGetPath(c, out var path));
-        Assert.Equal([a, b, c], path);
-        Assert.Equal(5d, result.DistanceTo(c));
+        await Assert.That(result.TryGetPath(c, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([a, b, c], CollectionOrdering.Matching);
+        await Assert.That(result.DistanceTo(c)).IsEqualTo(5d);
     }
 }

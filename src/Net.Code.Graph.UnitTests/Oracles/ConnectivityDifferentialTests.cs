@@ -6,37 +6,37 @@ namespace Net.Code.Graph.UnitTests.Oracles;
 /// </summary>
 public sealed class ConnectivityDifferentialTests
 {
-    public static TheoryData<int> SeedData() => DifferentialTests.SeedData();
+    public static List<int> SeedData() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Int_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Int);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Int_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Int);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void String_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.String);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task String_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.String);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Struct_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Struct);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Struct_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Struct);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Class_vertices_with_comparer_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Class);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Class_vertices_with_comparer_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Class);
 
-    [Fact]
-    public void Deep_paths_do_not_overflow_the_stack()
+    [Test]
+    public async Task Deep_paths_do_not_overflow_the_stack()
     {
         const int length = 200_000;
         var path = Graph.CreateUndirected<int>([.. Enumerable.Range(0, length - 1).Select(i => new Edge<int>(i, i + 1))]);
 
         var result = path.AnalyzeConnectivity();
 
-        Assert.Equal(length - 2, result.ArticulationPoints.Count);
-        Assert.Equal(length - 1, result.Bridges.Count);
+        await Assert.That(result.ArticulationPoints.Count).IsEqualTo(length - 2);
+        await Assert.That(result.Bridges.Count).IsEqualTo(length - 1);
     }
 
-    private static void AssertAgreement<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
+    private static async Task AssertAgreement<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var random = new Random(shape.Seed);
@@ -58,8 +58,7 @@ public sealed class ConnectivityDifferentialTests
 
         var expected = LegacyConnectivity.AnalyzeConnectivity(graph);
         var actual = graph.AnalyzeConnectivity();
-
-        Assert.Equal(expected.ArticulationPoints, actual.ArticulationPoints, kind.Comparer);
-        Assert.Equal(expected.Bridges, actual.Bridges);
+        await Assert.That(actual.ArticulationPoints).IsEquivalentTo(expected.ArticulationPoints, kind.Comparer, CollectionOrdering.Matching);
+        await Assert.That(actual.Bridges).IsEquivalentTo(expected.Bridges, CollectionOrdering.Matching);
     }
 }

@@ -14,8 +14,8 @@ public sealed class QuikGraphParityFlowAndDagShortestPathTests
 
     private readonly record struct WeightedEdge(VertexId Source, VertexId Target, double Value) : IEdge<VertexId>;
 
-    [Fact]
-    public void Edmonds_karp_simple_flow_contract()
+    [Test]
+    public async Task Edmonds_karp_simple_flow_contract()
     {
         var source = new VertexId(1);
         var sink = new VertexId(4);
@@ -28,11 +28,11 @@ public sealed class QuikGraphParityFlowAndDagShortestPathTests
 
         var result = graph.EdmondsKarpMaxFlow(source, sink, edge => edge.Value);
 
-        Assert.Equal(5d, result.MaxFlow);
+        await Assert.That(result.MaxFlow).IsEqualTo(5d);
     }
 
-    [Fact]
-    public void Dag_shortest_paths_matches_dijkstra_on_dag_with_non_negative_weights()
+    [Test]
+    public async Task Dag_shortest_paths_matches_dijkstra_on_dag_with_non_negative_weights()
     {
         var source = new VertexId(1);
         var target = new VertexId(6);
@@ -48,8 +48,8 @@ public sealed class QuikGraphParityFlowAndDagShortestPathTests
         var dag = graph.DagShortestPaths(source, edge => edge.Value);
         var dijkstra = graph.Dijkstra(source, edge => edge.Value);
 
-        Assert.Equal(dijkstra.DistanceTo(target), dag.DistanceTo(target));
-        Assert.True(dag.TryGetPath(target, out var path));
-        Assert.Equal([new VertexId(1), new VertexId(2), new VertexId(5), new VertexId(6)], path);
+        await Assert.That(dag.DistanceTo(target)).IsEqualTo(dijkstra.DistanceTo(target));
+        await Assert.That(dag.TryGetPath(target, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([new VertexId(1), new VertexId(2), new VertexId(5), new VertexId(6)], CollectionOrdering.Matching);
     }
 }

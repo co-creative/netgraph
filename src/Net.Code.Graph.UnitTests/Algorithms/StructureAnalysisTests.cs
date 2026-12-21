@@ -15,8 +15,8 @@ public sealed class StructureAnalysisTests
         public VertexNode Target { get; } = target;
     }
 
-    [Fact]
-    public void Topological_sort_returns_valid_order_for_record_struct_vertices()
+    [Test]
+    public async Task Topological_sort_returns_valid_order_for_record_struct_vertices()
     {
         var graph = Graph.CreateDirected<VertexId>();
         var v1 = new VertexId(1);
@@ -35,13 +35,13 @@ public sealed class StructureAnalysisTests
 
         var result = graph.TopologicalSort();
 
-        Assert.False(result.HasCycle);
-        Assert.Equal(graph.VertexCount, result.Order.Count);
-        AssertAllEdgesAreForward(graph, result.Order);
+        await Assert.That(result.HasCycle).IsFalse();
+        await Assert.That(result.Order.Count).IsEqualTo(graph.VertexCount);
+        await AssertAllEdgesAreForward(graph, result.Order);
     }
 
-    [Fact]
-    public void Topological_sort_supports_class_vertices_and_class_edges()
+    [Test]
+    public async Task Topological_sort_supports_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -55,12 +55,12 @@ public sealed class StructureAnalysisTests
 
         var result = graph.TopologicalSort();
 
-        Assert.False(result.HasCycle);
-        AssertAllEdgesAreForward(graph, result.Order);
+        await Assert.That(result.HasCycle).IsFalse();
+        await AssertAllEdgesAreForward(graph, result.Order);
     }
 
-    [Fact]
-    public void Topological_sort_reports_cycle_vertices()
+    [Test]
+    public async Task Topological_sort_reports_cycle_vertices()
     {
         var graph = Graph.CreateDirected<int>();
         graph.AddEdge(new Edge<int>(1, 2));
@@ -69,13 +69,13 @@ public sealed class StructureAnalysisTests
 
         var result = graph.TopologicalSort();
 
-        Assert.True(result.HasCycle);
-        Assert.Equal([3, 4], result.Order);
-        Assert.Equal([1, 2], result.CycleVertices.OrderBy(v => v));
+        await Assert.That(result.HasCycle).IsTrue();
+        await Assert.That(result.Order).IsEquivalentTo([3, 4], CollectionOrdering.Matching);
+        await Assert.That(result.CycleVertices.OrderBy(v => v)).IsEquivalentTo([1, 2], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Weakly_connected_components_partitions_disconnected_graph_with_stable_order()
+    [Test]
+    public async Task Weakly_connected_components_partitions_disconnected_graph_with_stable_order()
     {
         var graph = Graph.CreateDirected<int>();
         graph.AddEdge(new Edge<int>(1, 2));
@@ -85,16 +85,16 @@ public sealed class StructureAnalysisTests
 
         var result = graph.WeaklyConnectedComponents();
 
-        Assert.Equal(3, result.ComponentCount);
-        Assert.Equal([1, 2, 3], result.Components[0]);
-        Assert.Equal([4, 5], result.Components[1]);
-        Assert.Equal([6], result.Components[2]);
-        Assert.True(result.TryGetComponentIndex(5, out var componentIndex));
-        Assert.Equal(1, componentIndex);
+        await Assert.That(result.ComponentCount).IsEqualTo(3);
+        await Assert.That(result.Components[0]).IsEquivalentTo([1, 2, 3], CollectionOrdering.Matching);
+        await Assert.That(result.Components[1]).IsEquivalentTo([4, 5], CollectionOrdering.Matching);
+        await Assert.That(result.Components[2]).IsEquivalentTo([6], CollectionOrdering.Matching);
+        await Assert.That(result.TryGetComponentIndex(5, out var componentIndex)).IsTrue();
+        await Assert.That(componentIndex).IsEqualTo(1);
     }
 
-    [Fact]
-    public void Strongly_connected_components_detect_cycles_and_singletons()
+    [Test]
+    public async Task Strongly_connected_components_detect_cycles_and_singletons()
     {
         var graph = Graph.CreateDirected<int>();
         graph.AddEdge(new Edge<int>(1, 2));
@@ -106,14 +106,14 @@ public sealed class StructureAnalysisTests
 
         var result = graph.StronglyConnectedComponents();
 
-        Assert.Equal(3, result.ComponentCount);
-        Assert.Equal([1, 2], result.Components[0]);
-        Assert.Equal([3, 4], result.Components[1]);
-        Assert.Equal([5], result.Components[2]);
+        await Assert.That(result.ComponentCount).IsEqualTo(3);
+        await Assert.That(result.Components[0]).IsEquivalentTo([1, 2], CollectionOrdering.Matching);
+        await Assert.That(result.Components[1]).IsEquivalentTo([3, 4], CollectionOrdering.Matching);
+        await Assert.That(result.Components[2]).IsEquivalentTo([5], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Strongly_connected_components_support_class_vertices_and_class_edges()
+    [Test]
+    public async Task Strongly_connected_components_support_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -126,12 +126,12 @@ public sealed class StructureAnalysisTests
 
         var result = graph.StronglyConnectedComponents();
 
-        Assert.Equal(2, result.ComponentCount);
-        Assert.Equal([a, b], result.Components[0]);
-        Assert.Equal([c], result.Components[1]);
+        await Assert.That(result.ComponentCount).IsEqualTo(2);
+        await Assert.That(result.Components[0]).IsEquivalentTo([a, b], CollectionOrdering.Matching);
+        await Assert.That(result.Components[1]).IsEquivalentTo([c], CollectionOrdering.Matching);
     }
 
-    private static void AssertAllEdgesAreForward<TVertex, TEdge>(
+    private static async Task AssertAllEdgesAreForward<TVertex, TEdge>(
         IReadOnlyDirectedGraph<TVertex, TEdge> graph,
         IReadOnlyList<TVertex> order)
         where TVertex : notnull
@@ -145,7 +145,7 @@ public sealed class StructureAnalysisTests
 
         foreach (var edge in graph.Edges)
         {
-            Assert.True(indexByVertex[edge.Source] < indexByVertex[edge.Target]);
+            await Assert.That(indexByVertex[edge.Source] < indexByVertex[edge.Target]).IsTrue();
         }
     }
 }

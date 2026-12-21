@@ -1,134 +1,133 @@
-
 namespace Net.Code.Graph.UnitTests.Structures;
 
 public sealed class GraphRemovalTests
 {
-    [Fact]
-    public void Quickstart_example_matches()
+    [Test]
+    public async Task Quickstart_example_matches()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("a", "c")]);
 
         graph.RemoveEdge(("a", "c"));
         graph.RemoveVertex("b");
-        Assert.Equal(0, graph.RemoveEdgeWhere(edge => edge.Source == "x"));
+        await Assert.That(graph.RemoveEdgeWhere(edge => edge.Source == "x")).IsEqualTo(0);
 
-        Assert.Equal(["a", "c"], graph.Vertices);
-        Assert.Equal(0, graph.EdgeCount);
+        await Assert.That(graph.Vertices).IsEquivalentTo(["a", "c"], CollectionOrdering.Matching);
+        await Assert.That(graph.EdgeCount).IsEqualTo(0);
     }
 
-    [Fact]
-    public void Removing_an_edge_keeps_its_endpoints_and_the_order_of_the_rest()
+    [Test]
+    public async Task Removing_an_edge_keeps_its_endpoints_and_the_order_of_the_rest()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("a", "c")]);
 
-        Assert.True(graph.RemoveEdge(("b", "c")));
+        await Assert.That(graph.RemoveEdge(("b", "c"))).IsTrue();
 
-        Assert.Equal(["a", "b", "c"], graph.Vertices);
-        Assert.Equal([new Edge<string>("a", "b"), new Edge<string>("a", "c")], graph.Edges);
-        Assert.Equal(2, graph.EdgeCount);
-        Assert.Empty(graph.OutEdges("b"));
+        await Assert.That(graph.Vertices).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
+        await Assert.That(graph.Edges).IsEquivalentTo([new Edge<string>("a", "b"), new Edge<string>("a", "c")], CollectionOrdering.Matching);
+        await Assert.That(graph.EdgeCount).IsEqualTo(2);
+        await Assert.That(graph.OutEdges("b")).IsEmpty();
     }
 
-    [Fact]
-    public void Removing_one_of_parallel_edges_removes_only_the_first()
+    [Test]
+    public async Task Removing_one_of_parallel_edges_removes_only_the_first()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("a", "b")]);
 
-        Assert.True(graph.RemoveEdge(("a", "b")));
+        await Assert.That(graph.RemoveEdge(("a", "b"))).IsTrue();
 
-        Assert.Equal(1, graph.EdgeCount);
-        Assert.Single(graph.OutEdges("a"));
+        await Assert.That(graph.EdgeCount).IsEqualTo(1);
+        await Assert.That(graph.OutEdges("a")).HasSingleItem();
     }
 
-    [Fact]
-    public void Removing_a_missing_edge_or_vertex_returns_false_and_changes_nothing()
+    [Test]
+    public async Task Removing_a_missing_edge_or_vertex_returns_false_and_changes_nothing()
     {
         var graph = Graph.CreateDirected<string>([("a", "b")]);
 
-        Assert.False(graph.RemoveEdge(("b", "a")));
-        Assert.False(graph.RemoveEdge(("x", "y")));
-        Assert.False(graph.RemoveVertex("x"));
+        await Assert.That(graph.RemoveEdge(("b", "a"))).IsFalse();
+        await Assert.That(graph.RemoveEdge(("x", "y"))).IsFalse();
+        await Assert.That(graph.RemoveVertex("x")).IsFalse();
 
-        Assert.Equal(2, graph.VertexCount);
-        Assert.Equal(1, graph.EdgeCount);
+        await Assert.That(graph.VertexCount).IsEqualTo(2);
+        await Assert.That(graph.EdgeCount).IsEqualTo(1);
     }
 
-    [Fact]
-    public void Removing_a_directed_vertex_removes_its_incoming_and_outgoing_edges()
+    [Test]
+    public async Task Removing_a_directed_vertex_removes_its_incoming_and_outgoing_edges()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("c", "a"), ("a", "c")]);
 
-        Assert.True(graph.RemoveVertex("b"));
+        await Assert.That(graph.RemoveVertex("b")).IsTrue();
 
-        Assert.False(graph.ContainsVertex("b"));
-        Assert.Equal(["a", "c"], graph.Vertices);
-        Assert.Equal([new Edge<string>("c", "a"), new Edge<string>("a", "c")], graph.Edges);
-        Assert.Equal([new Edge<string>("a", "c")], graph.OutEdges("a"));
+        await Assert.That(graph.ContainsVertex("b")).IsFalse();
+        await Assert.That(graph.Vertices).IsEquivalentTo(["a", "c"], CollectionOrdering.Matching);
+        await Assert.That(graph.Edges).IsEquivalentTo([new Edge<string>("c", "a"), new Edge<string>("a", "c")], CollectionOrdering.Matching);
+        await Assert.That(graph.OutEdges("a")).IsEquivalentTo([new Edge<string>("a", "c")], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Removing_an_undirected_vertex_removes_its_incident_edges_and_self_loops()
+    [Test]
+    public async Task Removing_an_undirected_vertex_removes_its_incident_edges_and_self_loops()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "b"), ("c", "b"), ("a", "c")]);
 
-        Assert.True(graph.RemoveVertex("b"));
+        await Assert.That(graph.RemoveVertex("b")).IsTrue();
 
-        Assert.Equal(["a", "c"], graph.Vertices);
-        Assert.Equal([new Edge<string>("a", "c")], graph.Edges);
-        Assert.Equal([new Edge<string>("a", "c")], graph.AdjacentEdges("c"));
+        await Assert.That(graph.Vertices).IsEquivalentTo(["a", "c"], CollectionOrdering.Matching);
+        await Assert.That(graph.Edges).IsEquivalentTo([new Edge<string>("a", "c")], CollectionOrdering.Matching);
+        await Assert.That(graph.AdjacentEdges("c")).IsEquivalentTo([new Edge<string>("a", "c")], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Removing_an_undirected_edge_removes_it_from_both_endpoints()
+    [Test]
+    public async Task Removing_an_undirected_edge_removes_it_from_both_endpoints()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
 
-        Assert.True(graph.RemoveEdge(("a", "b")));
+        await Assert.That(graph.RemoveEdge(("a", "b"))).IsTrue();
 
-        Assert.Empty(graph.AdjacentEdges("a"));
-        Assert.Equal([new Edge<string>("b", "c")], graph.AdjacentEdges("b"));
+        await Assert.That(graph.AdjacentEdges("a")).IsEmpty();
+        await Assert.That(graph.AdjacentEdges("b")).IsEquivalentTo([new Edge<string>("b", "c")], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void A_removed_vertex_can_be_added_again_and_goes_to_the_end()
+    [Test]
+    public async Task A_removed_vertex_can_be_added_again_and_goes_to_the_end()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c")]);
 
         graph.RemoveVertex("a");
         graph.AddEdge(("c", "a"));
 
-        Assert.Equal(["b", "c", "a"], graph.Vertices);
-        Assert.Equal([new Edge<string>("b", "c"), new Edge<string>("c", "a")], graph.Edges);
+        await Assert.That(graph.Vertices).IsEquivalentTo(["b", "c", "a"], CollectionOrdering.Matching);
+        await Assert.That(graph.Edges).IsEquivalentTo([new Edge<string>("b", "c"), new Edge<string>("c", "a")], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Bulk_removal_returns_the_number_removed()
+    [Test]
+    public async Task Bulk_removal_returns_the_number_removed()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 3), (3, 4), (4, 5), (5, 1)]);
 
-        Assert.Equal(2, graph.RemoveEdgeWhere(edge => edge.Source % 2 == 0));
-        Assert.Equal(3, graph.EdgeCount);
+        await Assert.That(graph.RemoveEdgeWhere(edge => edge.Source % 2 == 0)).IsEqualTo(2);
+        await Assert.That(graph.EdgeCount).IsEqualTo(3);
 
-        Assert.Equal(2, graph.RemoveVertexWhere(vertex => vertex > 3));
-        Assert.Equal([1, 2, 3], graph.Vertices);
-        Assert.Equal([new Edge<int>(1, 2)], graph.Edges);
+        await Assert.That(graph.RemoveVertexWhere(vertex => vertex > 3)).IsEqualTo(2);
+        await Assert.That(graph.Vertices).IsEquivalentTo([1, 2, 3], CollectionOrdering.Matching);
+        await Assert.That(graph.Edges).IsEquivalentTo([new Edge<int>(1, 2)], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Algorithms_see_the_graph_after_removal()
+    [Test]
+    public async Task Algorithms_see_the_graph_after_removal()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("a", "c")]);
-        Assert.Equal(1, graph.ShortestPaths("a").DistanceTo("c"));
+        await Assert.That(graph.ShortestPaths("a").DistanceTo("c")).IsEqualTo(1);
 
         graph.RemoveEdge(("a", "c"));
 
-        Assert.Equal(2, graph.ShortestPaths("a").DistanceTo("c"));
+        await Assert.That(graph.ShortestPaths("a").DistanceTo("c")).IsEqualTo(2);
         graph.RemoveVertex("b");
-        Assert.Null(graph.ShortestPaths("a").DistanceTo("c"));
+        await Assert.That(graph.ShortestPaths("a").DistanceTo("c")).IsNull();
     }
 
-    [Fact]
-    public void Results_and_lists_taken_before_a_removal_do_not_change()
+    [Test]
+    public async Task Results_and_lists_taken_before_a_removal_do_not_change()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("b", "c")]);
         var paths = graph.ShortestPaths("a");
@@ -139,15 +138,15 @@ public sealed class GraphRemovalTests
         graph.AddEdge(("c", "d"));
         _ = graph.Edges; // forces the storage to compact
 
-        Assert.Equal(2, paths.DistanceTo("c"));
-        Assert.True(paths.TryGetPath("c", out var path));
-        Assert.Equal(["a", "b", "c"], path.Vertices);
-        Assert.Equal(["a", "b", "c"], vertices);
-        Assert.Equal([new Edge<string>("a", "b"), new Edge<string>("b", "c")], edges);
+        await Assert.That(paths.DistanceTo("c")).IsEqualTo(2);
+        await Assert.That(paths.TryGetPath("c", out var path)).IsTrue();
+        await Assert.That(path!.Vertices).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
+        await Assert.That(vertices).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
+        await Assert.That(edges).IsEquivalentTo([new Edge<string>("a", "b"), new Edge<string>("b", "c")], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Concurrent_readers_after_a_removal_see_one_consistent_graph()
+    [Test]
+    public async Task Concurrent_readers_after_a_removal_see_one_consistent_graph()
     {
         var graph = Graph.CreateDirected<int>([.. Enumerable.Range(0, 2_000).Select(i => new Edge<int>(i, i + 1))]);
         graph.RemoveVertexWhere(vertex => vertex % 10 == 5);
@@ -160,17 +159,26 @@ public sealed class GraphRemovalTests
             _ => graph.BreadthFirst(0).Count,
         });
 
-        Assert.All(results.Where((_, i) => i % 3 == 0), count => Assert.Equal(1_600, count));
-        Assert.All(results.Where((_, i) => i % 3 == 1), count => Assert.Equal(1_801, count));
-        Assert.All(results.Where((_, i) => i % 3 == 2), count => Assert.Equal(5, count));
+        foreach (var count in results.Where((_, i) => i % 3 == 0))
+        {
+            await Assert.That(count).IsEqualTo(1_600);
+        }
+        foreach (var count in results.Where((_, i) => i % 3 == 1))
+        {
+            await Assert.That(count).IsEqualTo(1_801);
+        }
+        foreach (var count in results.Where((_, i) => i % 3 == 2))
+        {
+            await Assert.That(count).IsEqualTo(5);
+        }
     }
 
-    [Fact]
+    [Test]
     public void Removing_while_enumerating_adjacency_throws()
     {
         var graph = Graph.CreateDirected<string>([("a", "b"), ("a", "c")]);
 
-        Assert.Throws<InvalidOperationException>(() =>
+        Assert.ThrowsExactly<InvalidOperationException>(() =>
         {
             foreach (var edge in graph.OutEdges("a"))
             {
@@ -179,13 +187,13 @@ public sealed class GraphRemovalTests
         });
     }
 
-    [Fact]
+    [Test]
     public void Null_arguments_are_rejected()
     {
         var graph = Graph.CreateDirected<string>([("a", "b")]);
 
-        Assert.Throws<ArgumentNullException>(() => graph.RemoveVertex(null!));
-        Assert.Throws<ArgumentNullException>(() => graph.RemoveVertexWhere(null!));
-        Assert.Throws<ArgumentNullException>(() => graph.RemoveEdgeWhere(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => graph.RemoveVertex(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => graph.RemoveVertexWhere(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => graph.RemoveEdgeWhere(null!));
     }
 }

@@ -17,53 +17,53 @@ public sealed partial class AgentSkillTests : IDisposable
 
     public void Dispose() => _site.Dispose();
 
-    [Fact]
-    public void The_skill_starts_with_front_matter_naming_it_and_has_no_csharp_blocks()
+    [Test]
+    public async Task The_skill_starts_with_front_matter_naming_it_and_has_no_csharp_blocks()
     {
         var skill = ReadDocs("agent-skill/SKILL.md");
 
-        Assert.Matches(@"\A---\nname: [a-z0-9-]+\ndescription: \S[^\n]+\n---\n", skill);
-        Assert.DoesNotContain("```csharp", skill, StringComparison.Ordinal);
+        await Assert.That(skill).Matches(@"\A---\nname: [a-z0-9-]+\ndescription: \S[^\n]+\n---\n");
+        await Assert.That(skill).DoesNotContain("```csharp");
     }
 
-    [Fact]
-    public void The_skill_is_published_as_markdown_and_left_out_of_the_navigation_and_llms_txt()
+    [Test]
+    public async Task The_skill_is_published_as_markdown_and_left_out_of_the_navigation_and_llms_txt()
     {
         var result = SiteBuilder.Build(LlmsTxtTests.FindDocs(), _site.Output);
 
-        Assert.Empty(result.Errors);
-        Assert.StartsWith("---\nname: ", _site.Read("agent-skill/SKILL.md"), StringComparison.Ordinal);
-        Assert.DoesNotContain("agent-skill", _site.Read("llms.txt"), StringComparison.Ordinal);
-        Assert.Contains("https://jhgbrt.github.io/graph/AI_AGENTS.md", _site.Read("llms.txt"), StringComparison.Ordinal);
+        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(_site.Read("agent-skill/SKILL.md")).StartsWith("---\nname: ");
+        await Assert.That(_site.Read("llms.txt")).DoesNotContain("agent-skill");
+        await Assert.That(_site.Read("llms.txt")).Contains("https://jhgbrt.github.io/graph/AI_AGENTS.md");
     }
 
-    [Theory]
-    [InlineData("agent-skill/SKILL.md", 8)]
-    [InlineData("AI_AGENTS.md", 6)]
-    public void Every_graph_command_named_in_the_agent_docs_exists(string page, int atLeast)
+    [Test]
+    [Arguments("agent-skill/SKILL.md", 8)]
+    [Arguments("AI_AGENTS.md", 6)]
+    public async Task Every_graph_command_named_in_the_agent_docs_exists(string page, int atLeast)
     {
         var lines = GraphCommandLines(ReadDocs(page));
 
-        Assert.True(lines.Count >= atLeast, $"{page} names {lines.Count} graph command lines; expected at least {atLeast}.");
-        Assert.DoesNotContain(lines, line => !Exists(CreateTree(), line));
+        await Assert.That(lines.Count >= atLeast).IsTrue().Because($"{page} names {lines.Count} graph command lines; expected at least {atLeast}.");
+        await Assert.That(lines).DoesNotContain(line => !Exists(CreateTree(), line));
     }
 
-    [Theory]
-    [InlineData("graph advise --input deps.dot", false)]
-    [InlineData("graph solve order --input deps.dot", true)]
-    [InlineData("graph run min-cost-flow --input net.dot --source s --target t", false)]
-    [InlineData("graph generate hypercube --dimension 3", false)]
-    [InlineData("graph run", true)]
-    [InlineData("graph run <algorithm>", true)]
-    [InlineData("graph run topological-sort --input - --json", true)]
-    [InlineData("graph view route-map.dot", true)]
-    [InlineData("graph schema run shortest-path", true)]
-    [InlineData("graph --help", true)]
-    public void The_command_check_tells_real_commands_from_unknown_ones(string line, bool exists) =>
-        Assert.Equal(exists, Exists(CreateTree(), line));
+    [Test]
+    [Arguments("graph advise --input deps.dot", false)]
+    [Arguments("graph solve order --input deps.dot", true)]
+    [Arguments("graph run min-cost-flow --input net.dot --source s --target t", false)]
+    [Arguments("graph generate hypercube --dimension 3", false)]
+    [Arguments("graph run", true)]
+    [Arguments("graph run <algorithm>", true)]
+    [Arguments("graph run topological-sort --input - --json", true)]
+    [Arguments("graph view route-map.dot", true)]
+    [Arguments("graph schema run shortest-path", true)]
+    [Arguments("graph --help", true)]
+    public async Task The_command_check_tells_real_commands_from_unknown_ones(string line, bool exists) =>
+        await Assert.That(Exists(CreateTree(), line)).IsEqualTo(exists);
 
-    [Fact]
-    public void Command_lines_are_found_in_inline_code_code_blocks_and_pipes()
+    [Test]
+    public async Task Command_lines_are_found_in_inline_code_code_blocks_and_pipes()
     {
         var markdown = """
             Run `graph inspect --input a.dot` first; the graph tool answers.
@@ -74,9 +74,7 @@ public sealed partial class AgentSkillTests : IDisposable
             ```
             """;
 
-        Assert.Equal(
-            ["graph inspect --input a.dot", "graph run components --input a.dot --json", "graph view --input - --output a.html"],
-            GraphCommandLines(markdown));
+        await Assert.That(GraphCommandLines(markdown)).IsEquivalentTo(["graph inspect --input a.dot", "graph run components --input a.dot --json", "graph view --input - --output a.html"], CollectionOrdering.Matching);
     }
 
     /// <summary>The <c>graph</c> command lines of a page: in inline code, at the start of a line, and after a pipe.</summary>

@@ -13,9 +13,9 @@ public sealed class DifferentialTests
 {
     private const int Seeds = 150;
 
-    public static TheoryData<int> SeedData()
+    public static List<int> SeedData()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < Seeds; seed++)
         {
             data.Add(seed);
@@ -24,21 +24,21 @@ public sealed class DifferentialTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Int_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Int);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Int_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Int);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void String_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.String);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task String_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.String);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Struct_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Struct);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Struct_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Struct);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Class_vertices_with_comparer_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Class);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Class_vertices_with_comparer_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Class);
 
     private static DirectedAdjacencyGraph<TVertex, WEdge<TVertex>> Build<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
         where TVertex : notnull
@@ -63,7 +63,7 @@ public sealed class DifferentialTests
         return graph;
     }
 
-    private static void AssertAgreement<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
+    private static async Task AssertAgreement<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var graph = Build(shape, kind);
@@ -72,31 +72,31 @@ public sealed class DifferentialTests
 
         foreach (var start in vertices)
         {
-            Assert.Equal(LegacyAlgorithms.BreadthFirst(graph, start, comparer), graph.BreadthFirst(start).VisitOrder, comparer);
-            Assert.Equal(LegacyAlgorithms.DepthFirst(graph, start, comparer), graph.DepthFirst(start).VisitOrder, comparer);
+            await Assert.That(graph.BreadthFirst(start).VisitOrder).IsEquivalentTo(LegacyAlgorithms.BreadthFirst(graph, start, comparer), comparer, CollectionOrdering.Matching);
+            await Assert.That(graph.DepthFirst(start).VisitOrder).IsEquivalentTo(LegacyAlgorithms.DepthFirst(graph, start, comparer), comparer, CollectionOrdering.Matching);
         }
 
         foreach (var source in vertices.Take(4))
         {
-            AssertDijkstraAgrees(graph, source, comparer, vertices);
-            AssertBellmanFordAgrees(graph, source, comparer, vertices);
+            await AssertDijkstraAgrees(graph, source, comparer, vertices);
+            await AssertBellmanFordAgrees(graph, source, comparer, vertices);
         }
 
         if (shape.VertexCount <= 12)
         {
-            AssertAllPairsAgree(graph, comparer, vertices);
+            await AssertAllPairsAgree(graph, comparer, vertices);
         }
 
         var (order, cycle) = LegacyAlgorithms.TopologicalSort(graph, comparer);
         var topological = graph.TopologicalSort();
-        Assert.Equal(order, topological.Order, comparer);
-        Assert.Equal(cycle, topological.CycleVertices, comparer);
+        await Assert.That(topological.Order).IsEquivalentTo(order, comparer, CollectionOrdering.Matching);
+        await Assert.That(topological.CycleVertices).IsEquivalentTo(cycle, comparer, CollectionOrdering.Matching);
 
-        AssertComponents(LegacyAlgorithms.StronglyConnectedComponents(graph, comparer), graph.StronglyConnectedComponents().Components, comparer);
-        AssertComponents(LegacyAlgorithms.WeaklyConnectedComponents(graph, comparer), graph.WeaklyConnectedComponents().Components, comparer);
+        await AssertComponents(LegacyAlgorithms.StronglyConnectedComponents(graph, comparer), graph.StronglyConnectedComponents().Components, comparer);
+        await AssertComponents(LegacyAlgorithms.WeaklyConnectedComponents(graph, comparer), graph.WeaklyConnectedComponents().Components, comparer);
     }
 
-    private static void AssertDijkstraAgrees<TVertex>(
+    private static async Task AssertDijkstraAgrees<TVertex>(
         DirectedAdjacencyGraph<TVertex, WEdge<TVertex>> graph,
         TVertex source,
         IEqualityComparer<TVertex> comparer,
@@ -111,60 +111,60 @@ public sealed class DifferentialTests
         foreach (var vertex in vertices)
         {
             var reached = expected.Distances.TryGetValue(vertex, out var distance);
-            Assert.Equal(reached ? (int)distance : null, actual.DistanceTo(vertex));
-            Assert.Equal(reached, actual.TryGetPath(vertex, out var path));
-            Assert.Equal(reached, actual.IsReachable(vertex));
+            await Assert.That(actual.DistanceTo(vertex)).IsEqualTo(reached ? (int)distance : null);
+            await Assert.That(actual.TryGetPath(vertex, out var path)).IsEqualTo(reached);
+            await Assert.That(actual.IsReachable(vertex)).IsEqualTo(reached);
             if (!reached)
             {
-                Assert.Null(graph.ShortestPath(source, vertex, e => e.Weight));
-                Assert.Null(graph.ShortestPath(source, vertex));
+                await Assert.That(graph.ShortestPath(source, vertex, e => e.Weight)).IsNull();
+                await Assert.That(graph.ShortestPath(source, vertex)).IsNull();
                 continue;
             }
 
             var expectedPath = expected.PathTo(vertex, comparer)!;
-            Assert.Equal(expectedPath, path!, comparer);
-            AssertWellFormed(path!, comparer, e => e.Weight);
+            await Assert.That(path!).IsEquivalentTo(expectedPath, comparer, CollectionOrdering.Matching);
+            await AssertWellFormed(path!, comparer, e => e.Weight);
 
             // Stopping at the target must give the same path as the full search.
             var direct = graph.ShortestPath(source, vertex, e => e.Weight);
-            Assert.NotNull(direct);
-            Assert.Equal(expectedPath, direct, comparer);
-            Assert.Equal((int)distance, direct.Cost);
+            await Assert.That(direct).IsNotNull();
+            await Assert.That(direct).IsEquivalentTo(expectedPath, comparer, CollectionOrdering.Matching);
+            await Assert.That(direct.Cost).IsEqualTo((int)distance);
 
             // A* with a zero heuristic is Dijkstra with a goal.
             var astar = graph.AStar(source, vertex, e => e.Weight, _ => 0).PathTo(vertex);
-            Assert.NotNull(astar);
-            Assert.Equal(expectedPath, astar, comparer);
+            await Assert.That(astar).IsNotNull();
+            await Assert.That(astar).IsEquivalentTo(expectedPath, comparer, CollectionOrdering.Matching);
 
             // Unweighted paths are breadth-first paths, which the legacy Dijkstra reproduces with unit weights.
             var hops = graph.ShortestPath(source, vertex);
-            Assert.NotNull(hops);
-            Assert.Equal(expectedHops.PathTo(vertex, comparer)!, hops, comparer);
-            Assert.Equal(hops.Edges.Count, hops.Cost);
-            Assert.Equal(hops.Cost, unweighted.DistanceTo(vertex));
-            AssertWellFormed(hops, comparer, _ => 1);
+            await Assert.That(hops).IsNotNull();
+            await Assert.That(hops).IsEquivalentTo(expectedHops.PathTo(vertex, comparer)!, comparer, CollectionOrdering.Matching);
+            await Assert.That(hops.Cost).IsEqualTo(hops.Edges.Count);
+            await Assert.That(unweighted.DistanceTo(vertex)).IsEqualTo(hops.Cost);
+            await AssertWellFormed(hops, comparer, _ => 1);
         }
     }
 
-    private static void AssertWellFormed<TVertex>(
+    private static async Task AssertWellFormed<TVertex>(
         GraphPath<TVertex, WEdge<TVertex>, int> path,
         IEqualityComparer<TVertex> comparer,
         Func<WEdge<TVertex>, int> weight)
         where TVertex : notnull
     {
-        Assert.Equal(path.Count - 1, path.Edges.Count);
+        await Assert.That(path.Edges.Count).IsEqualTo(path.Count - 1);
         var total = 0;
         for (var i = 0; i < path.Edges.Count; i++)
         {
-            Assert.True(comparer.Equals(path[i], path.Edges[i].Source));
-            Assert.True(comparer.Equals(path[i + 1], path.Edges[i].Target));
+            await Assert.That(comparer.Equals(path[i], path.Edges[i].Source)).IsTrue();
+            await Assert.That(comparer.Equals(path[i + 1], path.Edges[i].Target)).IsTrue();
             total += weight(path.Edges[i]);
         }
 
-        Assert.Equal(total, path.Cost);
+        await Assert.That(path.Cost).IsEqualTo(total);
     }
 
-    private static void AssertBellmanFordAgrees<TVertex>(
+    private static async Task AssertBellmanFordAgrees<TVertex>(
         DirectedAdjacencyGraph<TVertex, WEdge<TVertex>> graph,
         TVertex source,
         IEqualityComparer<TVertex> comparer,
@@ -175,9 +175,9 @@ public sealed class DifferentialTests
         var expected = LegacyAlgorithms.BellmanFord(graph, source, e => e.Weight - 1, comparer, out var negativeCycle);
         var actual = graph.BellmanFord(source, e => e.Weight - 1);
 
-        Assert.Equal(negativeCycle.Count > 0, actual.HasNegativeCycle);
-        Assert.True(negativeCycle.SetEquals(actual.NegativeCycleVertices));
-        Assert.Equal(negativeCycle.Count, actual.NegativeCycleVertices.Count);
+        await Assert.That(actual.HasNegativeCycle).IsEqualTo(negativeCycle.Count > 0);
+        await Assert.That(negativeCycle.SetEquals(actual.NegativeCycleVertices)).IsTrue();
+        await Assert.That(actual.NegativeCycleVertices.Count).IsEqualTo(negativeCycle.Count);
         if (actual.HasNegativeCycle)
         {
             return;
@@ -186,17 +186,17 @@ public sealed class DifferentialTests
         foreach (var vertex in vertices)
         {
             var reached = expected.Distances.TryGetValue(vertex, out var distance);
-            Assert.Equal(reached ? (int)distance : null, actual.DistanceTo(vertex));
-            Assert.Equal(reached, actual.TryGetPath(vertex, out var path));
+            await Assert.That(actual.DistanceTo(vertex)).IsEqualTo(reached ? (int)distance : null);
+            await Assert.That(actual.TryGetPath(vertex, out var path)).IsEqualTo(reached);
             if (reached)
             {
-                Assert.Equal(expected.PathTo(vertex, comparer)!, path!, comparer);
-                AssertWellFormed(path!, comparer, e => e.Weight - 1);
+                await Assert.That(path!).IsEquivalentTo(expected.PathTo(vertex, comparer)!, comparer, CollectionOrdering.Matching);
+                await AssertWellFormed(path!, comparer, e => e.Weight - 1);
             }
         }
     }
 
-    private static void AssertAllPairsAgree<TVertex>(
+    private static async Task AssertAllPairsAgree<TVertex>(
         DirectedAdjacencyGraph<TVertex, WEdge<TVertex>> graph,
         IEqualityComparer<TVertex> comparer,
         TVertex[] vertices)
@@ -204,7 +204,7 @@ public sealed class DifferentialTests
     {
         var floyd = graph.FloydWarshall(e => e.Weight);
         var johnson = graph.Johnson(e => e.Weight);
-        Assert.False(floyd.HasNegativeCycle);
+        await Assert.That(floyd.HasNegativeCycle).IsFalse();
         foreach (var source in vertices)
         {
             var expected = LegacyAlgorithms.Dijkstra(graph, source, e => e.Weight, comparer);
@@ -212,30 +212,30 @@ public sealed class DifferentialTests
             {
                 var reached = expected.Distances.TryGetValue(target, out var distance);
                 int? want = reached ? (int)distance : null;
-                Assert.Equal(want, floyd.DistanceBetween(source, target));
-                Assert.Equal(want, johnson.DistanceBetween(source, target));
+                await Assert.That(floyd.DistanceBetween(source, target)).IsEqualTo(want);
+                await Assert.That(johnson.DistanceBetween(source, target)).IsEqualTo(want);
                 foreach (var path in new[] { floyd.PathBetween(source, target), johnson.PathBetween(source, target) })
                 {
-                    Assert.Equal(reached, path is not null);
+                    await Assert.That(path is not null).IsEqualTo(reached);
                     if (path is not null)
                     {
-                        Assert.True(comparer.Equals(source, path[0]));
-                        Assert.True(comparer.Equals(target, path[^1]));
+                        await Assert.That(comparer.Equals(source, path[0])).IsTrue();
+                        await Assert.That(comparer.Equals(target, path[^1])).IsTrue();
                     }
                 }
             }
         }
     }
 
-    private static void AssertComponents<TVertex>(
+    private static async Task AssertComponents<TVertex>(
         List<List<TVertex>> expected,
         IReadOnlyList<IReadOnlyList<TVertex>> actual,
         IEqualityComparer<TVertex> comparer)
     {
-        Assert.Equal(expected.Count, actual.Count);
+        await Assert.That(actual.Count).IsEqualTo(expected.Count);
         for (var i = 0; i < expected.Count; i++)
         {
-            Assert.Equal(expected[i], actual[i], comparer);
+            await Assert.That(actual[i]).IsEquivalentTo(expected[i], comparer, CollectionOrdering.Matching);
         }
     }
 }

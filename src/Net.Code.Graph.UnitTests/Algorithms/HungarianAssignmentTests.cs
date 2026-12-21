@@ -2,8 +2,8 @@ namespace Net.Code.Graph.UnitTests.Algorithms;
 
 public sealed class HungarianAssignmentTests
 {
-    [Fact]
-    public void Assigns_every_worker_a_job_at_the_lowest_total_cost()
+    [Test]
+    public async Task Assigns_every_worker_a_job_at_the_lowest_total_cost()
     {
         int[,] costs =
         {
@@ -15,118 +15,121 @@ public sealed class HungarianAssignmentTests
 
         var result = Assignment.Hungarian(costs);
 
-        Assert.Equal([2, 1, 0, 3], result.ColumnOfRow);
-        Assert.Equal([2, 1, 0, 3], result.RowOfColumn);
-        Assert.Equal(140, result.TotalCost);
-        Assert.Equal(4, result.Count);
+        await Assert.That(result.ColumnOfRow).IsEquivalentTo([2, 1, 0, 3], CollectionOrdering.Matching);
+        await Assert.That(result.RowOfColumn).IsEquivalentTo([2, 1, 0, 3], CollectionOrdering.Matching);
+        await Assert.That(result.TotalCost).IsEqualTo(140);
+        await Assert.That(result.Count).IsEqualTo(4);
     }
 
-    [Fact]
-    public void Solves_the_QuikGraph_example()
+    [Test]
+    public async Task Solves_the_QuikGraph_example()
     {
         int[,] costs = { { 1, 2, 3 }, { 3, 3, 3 }, { 3, 3, 2 } };
 
         var result = Assignment.Hungarian(costs);
 
-        Assert.Equal([0, 1, 2], result.ColumnOfRow);
-        Assert.Equal(6, result.TotalCost);
+        await Assert.That(result.ColumnOfRow).IsEquivalentTo([0, 1, 2], CollectionOrdering.Matching);
+        await Assert.That(result.TotalCost).IsEqualTo(6);
     }
 
-    [Fact]
-    public void More_columns_than_rows_leaves_columns_unassigned()
+    [Test]
+    public async Task More_columns_than_rows_leaves_columns_unassigned()
     {
         int[,] costs = { { 5, 1, 9 }, { 4, 8, 2 } };
 
         var result = Assignment.Hungarian(costs);
 
-        Assert.Equal([1, 2], result.ColumnOfRow);
-        Assert.Equal([-1, 0, 1], result.RowOfColumn);
-        Assert.Equal(3, result.TotalCost);
+        await Assert.That(result.ColumnOfRow).IsEquivalentTo([1, 2], CollectionOrdering.Matching);
+        await Assert.That(result.RowOfColumn).IsEquivalentTo([-1, 0, 1], CollectionOrdering.Matching);
+        await Assert.That(result.TotalCost).IsEqualTo(3);
     }
 
-    [Fact]
-    public void More_rows_than_columns_leaves_rows_unassigned()
+    [Test]
+    public async Task More_rows_than_columns_leaves_rows_unassigned()
     {
         int[,] costs = { { 5, 4 }, { 1, 8 }, { 9, 2 } };
 
         var result = Assignment.Hungarian(costs);
 
-        Assert.Equal([-1, 0, 1], result.ColumnOfRow);
-        Assert.Equal([1, 2], result.RowOfColumn);
-        Assert.Equal(3, result.TotalCost);
+        await Assert.That(result.ColumnOfRow).IsEquivalentTo([-1, 0, 1], CollectionOrdering.Matching);
+        await Assert.That(result.RowOfColumn).IsEquivalentTo([1, 2], CollectionOrdering.Matching);
+        await Assert.That(result.TotalCost).IsEqualTo(3);
     }
 
-    [Fact]
-    public void Negative_and_fractional_costs_are_allowed()
+    [Test]
+    public async Task Negative_and_fractional_costs_are_allowed()
     {
         double[,] costs = { { -1.5, 2 }, { 0.25, -3 } };
 
         var result = Assignment.Hungarian(costs);
 
-        Assert.Equal([0, 1], result.ColumnOfRow);
-        Assert.Equal(-4.5, result.TotalCost);
+        await Assert.That(result.ColumnOfRow).IsEquivalentTo([0, 1], CollectionOrdering.Matching);
+        await Assert.That(result.TotalCost).IsEqualTo(-4.5);
     }
 
-    [Fact]
-    public void Decimal_costs_are_supported()
+    [Test]
+    public async Task Decimal_costs_are_supported()
     {
         decimal[,] costs = { { 1.1m, 0.1m }, { 0.2m, 5m } };
 
-        Assert.Equal(0.3m, Assignment.Hungarian(costs).TotalCost);
+        await Assert.That(Assignment.Hungarian(costs).TotalCost).IsEqualTo(0.3m);
     }
 
-    [Theory]
-    [InlineData(0, 0)]
-    [InlineData(0, 3)]
-    [InlineData(3, 0)]
-    public void An_empty_matrix_assigns_nothing(int rows, int columns)
+    [Test]
+    [Arguments(0, 0)]
+    [Arguments(0, 3)]
+    [Arguments(3, 0)]
+    public async Task An_empty_matrix_assigns_nothing(int rows, int columns)
     {
         var result = Assignment.Hungarian(new int[rows, columns]);
 
-        Assert.Equal(0, result.Count);
-        Assert.Equal(0, result.TotalCost);
-        Assert.Equal(rows, result.ColumnOfRow.Count);
-        Assert.All(result.ColumnOfRow, column => Assert.Equal(-1, column));
-        Assert.Equal(columns, result.RowOfColumn.Count);
+        await Assert.That(result.Count).IsEqualTo(0);
+        await Assert.That(result.TotalCost).IsEqualTo(0);
+        await Assert.That(result.ColumnOfRow.Count).IsEqualTo(rows);
+        foreach (var column in result.ColumnOfRow)
+        {
+            await Assert.That(column).IsEqualTo(-1);
+        }
+        await Assert.That(result.RowOfColumn.Count).IsEqualTo(columns);
     }
 
-    [Fact]
+    [Test]
     public void Invalid_input_is_rejected()
     {
-        Assert.Throws<ArgumentNullException>(() => Assignment.Hungarian<int>(null!));
-        Assert.Throws<ArgumentException>(() => Assignment.Hungarian(new[,] { { 1d, double.NaN } }));
-        Assert.Throws<ArgumentException>(() => Assignment.Hungarian(new[,] { { 1d, double.PositiveInfinity } }));
+        Assert.ThrowsExactly<ArgumentNullException>(() => Assignment.Hungarian<int>(null!));
+        Assert.ThrowsExactly<ArgumentException>(() => Assignment.Hungarian(new[,] { { 1d, double.NaN } }));
+        Assert.ThrowsExactly<ArgumentException>(() => Assignment.Hungarian(new[,] { { 1d, double.PositiveInfinity } }));
     }
 
-    [Fact]
+    [Test]
     public void Overflow_throws()
     {
         int[,] costs = { { int.MaxValue, int.MaxValue }, { int.MaxValue, int.MaxValue } };
 
-        Assert.Throws<OverflowException>(() => Assignment.Hungarian(costs));
+        Assert.ThrowsExactly<OverflowException>(() => Assignment.Hungarian(costs));
     }
 
-    [Fact]
-    public void A_cancelled_token_stops_the_computation()
+    [Test]
+    public async Task A_cancelled_token_stops_the_computation()
     {
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => Assignment.Hungarian(new[,] { { 1 } }, cancellation.Token));
+        Assert.ThrowsExactly<OperationCanceledException>(() => Assignment.Hungarian(new[,] { { 1 } }, cancellation.Token));
     }
 
-    [Fact]
-    public void Result_lists_cannot_be_mutated_through_a_cast()
+    [Test]
+    public async Task Result_lists_cannot_be_mutated_through_a_cast()
     {
         var result = Assignment.Hungarian(new[,] { { 1, 2 }, { 2, 1 } });
 
-        ReadOnlyAssert.Collection(result.ColumnOfRow);
-        ReadOnlyAssert.Collection(result.RowOfColumn);
+        await ReadOnlyAssert.Collection(result.ColumnOfRow);
+        await ReadOnlyAssert.Collection(result.RowOfColumn);
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Agrees_with_trying_every_assignment(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Agrees_with_trying_every_assignment(int seed)
     {
         var random = new Random(seed);
         var rows = random.Next(1, 7);
@@ -142,8 +145,8 @@ public sealed class HungarianAssignmentTests
 
         var result = Assignment.Hungarian(costs);
 
-        Assert.Equal(BruteForce(costs), result.TotalCost);
-        Assert.Equal(Math.Min(rows, columns), result.Count);
+        await Assert.That(result.TotalCost).IsEqualTo(BruteForce(costs));
+        await Assert.That(result.Count).IsEqualTo(Math.Min(rows, columns));
         var used = new HashSet<int>();
         long total = 0;
         for (var r = 0; r < rows; r++)
@@ -151,18 +154,18 @@ public sealed class HungarianAssignmentTests
             var c = result.ColumnOfRow[r];
             if (c >= 0)
             {
-                Assert.True(used.Add(c));
-                Assert.Equal(r, result.RowOfColumn[c]);
+                await Assert.That(used.Add(c)).IsTrue();
+                await Assert.That(result.RowOfColumn[c]).IsEqualTo(r);
                 total += costs[r, c];
             }
         }
 
-        Assert.Equal(total, result.TotalCost);
+        await Assert.That(result.TotalCost).IsEqualTo(total);
     }
 
-    public static TheoryData<int> Seeds()
+    public static List<int> Seeds()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < 300; seed++)
         {
             data.Add(seed);

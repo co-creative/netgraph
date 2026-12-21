@@ -9,7 +9,7 @@ public sealed class McpLimitsTests : IDisposable
 
     public void Dispose() => _root.Dispose();
 
-    [Fact]
+    [Test]
     public async Task A_graph_over_the_vertex_limit_is_refused_before_any_algorithm_runs()
     {
         var ran = false;
@@ -24,23 +24,23 @@ public sealed class McpLimitsTests : IDisposable
 
         var result = await tools.CallAsync("run", """{ "algorithm": "pagerank", "graph": "digraph { a -> b; b -> c }" }""");
 
-        Assert.True(result.IsError);
-        Assert.Equal("The graph has 3 vertices, more than the server allows (2).", result.Payload()["error"]!["message"]!.GetValue<string>());
-        Assert.False(ran);
+        await Assert.That(result.IsError).IsTrue();
+        await Assert.That(result.Payload()["error"]!["message"]!.GetValue<string>()).IsEqualTo("The graph has 3 vertices, more than the server allows (2).");
+        await Assert.That(ran).IsFalse();
     }
 
-    [Fact]
+    [Test]
     public async Task A_generator_asked_for_more_vertices_than_the_limit_is_refused()
     {
         var tools = new GraphMcpTools(McpTestSupport.Options(_root.Path, maxVertices: 10), new FakeProcessRunner());
 
         var result = await tools.CallAsync("generate", """{ "kind": "grid", "options": { "rows": 4, "columns": 4 } }""");
 
-        Assert.True(result.IsError);
-        Assert.Contains("16 vertices", result.Payload()["error"]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        await Assert.That(result.IsError).IsTrue();
+        await Assert.That(result.Payload()["error"]!["message"]!.GetValue<string>()).Contains("16 vertices");
     }
 
-    [Fact]
+    [Test]
     public async Task A_call_that_runs_past_the_time_limit_returns_a_runtime_error_naming_the_limit()
     {
         var tools = new GraphMcpTools(McpTestSupport.Options(_root.Path, timeout: TimeSpan.FromMilliseconds(200)), new FakeProcessRunner())
@@ -52,13 +52,13 @@ public sealed class McpLimitsTests : IDisposable
         var result = await tools.CallAsync("run", """{ "algorithm": "pagerank", "graph": "digraph { a -> b }" }""");
 
         var error = result.Payload()["error"]!;
-        Assert.True(result.IsError);
-        Assert.Equal("runtime-error", error["code"]!.GetValue<string>());
-        Assert.Equal("The call ran longer than the time limit of 0.2 seconds.", error["message"]!.GetValue<string>());
-        Assert.Equal("run pagerank", result.Payload()["command"]!.GetValue<string>());
+        await Assert.That(result.IsError).IsTrue();
+        await Assert.That(error["code"]!.GetValue<string>()).IsEqualTo("runtime-error");
+        await Assert.That(error["message"]!.GetValue<string>()).IsEqualTo("The call ran longer than the time limit of 0.2 seconds.");
+        await Assert.That(result.Payload()["command"]!.GetValue<string>()).IsEqualTo("run pagerank");
     }
 
-    [Fact]
+    [Test]
     public async Task The_time_limit_cancels_the_commands_token()
     {
         var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -73,11 +73,11 @@ public sealed class McpLimitsTests : IDisposable
 
         var result = await tools.CallAsync("inspect", """{ "graph": "digraph { a -> b }" }""");
 
-        Assert.True(result.IsError);
+        await Assert.That(result.IsError).IsTrue();
         await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
-    [Fact]
+    [Test]
     public async Task Cancellation_by_the_client_cancels_the_call()
     {
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -95,6 +95,6 @@ public sealed class McpLimitsTests : IDisposable
         await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
         await client.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => call);
+        await Assert.That(() => call).Throws<OperationCanceledException>();
     }
 }

@@ -6,8 +6,8 @@ public sealed class TravelingSalesmanTests
 {
     private sealed record Road(string Source, string Target, double Km) : IEdge<string>;
 
-    [Fact]
-    public void Points_on_a_circle_are_toured_in_circle_order()
+    [Test]
+    public async Task Points_on_a_circle_are_toured_in_circle_order()
     {
         const int n = 9;
         var order = Enumerable.Range(0, n).OrderBy(i => (i * 4) % n).ToArray();
@@ -23,76 +23,76 @@ public sealed class TravelingSalesmanTests
         double Chord(WEdge<int> edge) => 2 * Math.Sin(Math.PI * Math.Abs(edge.Source - edge.Target) / n);
         var tour = graph.ApproximateTravelingSalesmanTour(Chord);
 
-        Assert.Equal(n * Chord(new WEdge<int>(0, 1, 0)), tour.Cost, 9);
-        Assert.Equal(n, tour.Order.Count);
-        Assert.Equal(n + 1, tour.Vertices.Count);
+        await Assert.That(Math.Round(tour.Cost, 9)).IsEqualTo(Math.Round(n * Chord(new WEdge<int>(0, 1, 0)), 9));
+        await Assert.That(tour.Order.Count).IsEqualTo(n);
+        await Assert.That(tour.Vertices.Count).IsEqualTo(n + 1);
     }
 
-    [Fact]
-    public void Missing_edges_are_bridged_by_shortest_paths()
+    [Test]
+    public async Task Missing_edges_are_bridged_by_shortest_paths()
     {
         var graph = Graph.CreateUndirected<string, Road>([new("a", "b", 1), new("b", "c", 2)]);
 
         var tour = graph.ApproximateTravelingSalesmanTour(road => road.Km);
 
-        Assert.Equal(["a", "b", "c"], tour.Order);
-        Assert.Equal(["a", "b", "c", "b", "a"], tour.Vertices);
-        Assert.Equal(6, tour.Cost);
-        Assert.Equal(4, tour.Edges.Count);
+        await Assert.That(tour.Order).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
+        await Assert.That(tour.Vertices).IsEquivalentTo(["a", "b", "c", "b", "a"], CollectionOrdering.Matching);
+        await Assert.That(tour.Cost).IsEqualTo(6);
+        await Assert.That(tour.Edges.Count).IsEqualTo(4);
     }
 
-    [Fact]
-    public void Tour_starts_at_the_given_vertex()
+    [Test]
+    public async Task Tour_starts_at_the_given_vertex()
     {
         var graph = Graph.CreateUndirected<string, Road>([new("a", "b", 1), new("b", "c", 1), new("c", "a", 1)]);
 
         var tour = graph.ApproximateTravelingSalesmanTour("b", road => road.Km);
 
-        Assert.Equal("b", tour.Order[0]);
-        Assert.Equal("b", tour.Vertices[^1]);
-        Assert.Equal(3, tour.Cost);
+        await Assert.That(tour.Order[0]).IsEqualTo("b");
+        await Assert.That(tour.Vertices[^1]).IsEqualTo("b");
+        await Assert.That(tour.Cost).IsEqualTo(3);
     }
 
-    [Fact]
-    public void Small_graphs()
+    [Test]
+    public async Task Small_graphs()
     {
-        Assert.Empty(Graph.CreateUndirected<string, Road>().ApproximateTravelingSalesmanTour(road => road.Km).Order);
+        await Assert.That(Graph.CreateUndirected<string, Road>().ApproximateTravelingSalesmanTour(road => road.Km).Order).IsEmpty();
 
         var single = Graph.CreateUndirected<string, Road>();
         single.AddVertex("a");
         var one = single.ApproximateTravelingSalesmanTour(road => road.Km);
-        Assert.Equal(["a"], one.Vertices);
-        Assert.Equal(0, one.Cost);
+        await Assert.That(one.Vertices).IsEquivalentTo(["a"], CollectionOrdering.Matching);
+        await Assert.That(one.Cost).IsEqualTo(0);
     }
 
-    [Fact]
-    public void Invalid_input_is_rejected()
+    [Test]
+    public async Task Invalid_input_is_rejected()
     {
         var graph = Graph.CreateUndirected<string, Road>([new("a", "b", 1), new("c", "d", 1)]);
 
-        Assert.Throws<InvalidOperationException>(() => graph.ApproximateTravelingSalesmanTour(road => road.Km));
-        Assert.Throws<ArgumentOutOfRangeException>(() => graph.ApproximateTravelingSalesmanTour(_ => -1d));
-        Assert.Throws<ArgumentException>(() => graph.ApproximateTravelingSalesmanTour("x", road => road.Km));
-        Assert.Throws<ArgumentNullException>(() => graph.ApproximateTravelingSalesmanTour(null!));
-        Assert.Throws<ArgumentNullException>(() => ((IReadOnlyUndirectedGraph<string, Road>)null!).ApproximateTravelingSalesmanTour(road => road.Km));
+        Assert.ThrowsExactly<InvalidOperationException>(() => graph.ApproximateTravelingSalesmanTour(road => road.Km));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => graph.ApproximateTravelingSalesmanTour(_ => -1d));
+        Assert.ThrowsExactly<ArgumentException>(() => graph.ApproximateTravelingSalesmanTour("x", road => road.Km));
+        Assert.ThrowsExactly<ArgumentNullException>(() => graph.ApproximateTravelingSalesmanTour(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => ((IReadOnlyUndirectedGraph<string, Road>)null!).ApproximateTravelingSalesmanTour(road => road.Km));
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => GraphGenerators.Complete(5).ApproximateTravelingSalesmanTour(_ => 1d, cancellation.Token));
+        Assert.ThrowsExactly<OperationCanceledException>(() => GraphGenerators.Complete(5).ApproximateTravelingSalesmanTour(_ => 1d, cancellation.Token));
     }
 
-    [Fact]
-    public void Results_cannot_be_mutated_through_a_cast()
+    [Test]
+    public async Task Results_cannot_be_mutated_through_a_cast()
     {
         var tour = GraphGenerators.Complete(4).ApproximateTravelingSalesmanTour(_ => 1d);
 
-        ReadOnlyAssert.Collection(tour.Order);
-        ReadOnlyAssert.Collection(tour.Vertices);
-        ReadOnlyAssert.Collection(tour.Edges);
+        await ReadOnlyAssert.Collection(tour.Order);
+        await ReadOnlyAssert.Collection(tour.Vertices);
+        await ReadOnlyAssert.Collection(tour.Edges);
     }
 
-    public static TheoryData<int> Seeds()
+    public static List<int> Seeds()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < 150; seed++)
         {
             data.Add(seed);
@@ -101,9 +101,9 @@ public sealed class TravelingSalesmanTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Tour_is_valid_never_beats_the_optimum_and_is_two_opt_optimal(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Tour_is_valid_never_beats_the_optimum_and_is_two_opt_optimal(int seed)
     {
         var random = new Random(seed);
         var n = random.Next(2, 8);
@@ -122,18 +122,18 @@ public sealed class TravelingSalesmanTests
         var tour = graph.ApproximateTravelingSalesmanTour(edge => edge.Weight);
         var distance = Distances(graph, n);
 
-        Assert.Equal(Enumerable.Range(0, n), tour.Order.Select(cell => cell.X).Order());
-        Assert.Equal(tour.Vertices[0], tour.Vertices[^1]);
+        await Assert.That(tour.Order.Select(cell => cell.X).Order()).IsEquivalentTo(Enumerable.Range(0, n), CollectionOrdering.Matching);
+        await Assert.That(tour.Vertices[^1]).IsEqualTo(tour.Vertices[0]);
         for (var i = 0; i < tour.Edges.Count; i++)
         {
             var edge = tour.Edges[i];
-            Assert.True((edge.Source, edge.Target) == (tour.Vertices[i], tour.Vertices[i + 1]) || (edge.Target, edge.Source) == (tour.Vertices[i], tour.Vertices[i + 1]));
+            await Assert.That((edge.Source, edge.Target) == (tour.Vertices[i], tour.Vertices[i + 1]) || (edge.Target, edge.Source) == (tour.Vertices[i], tour.Vertices[i + 1])).IsTrue();
         }
 
-        Assert.Equal(tour.Edges.Sum(edge => edge.Weight), tour.Cost);
+        await Assert.That(tour.Cost).IsEqualTo(tour.Edges.Sum(edge => edge.Weight));
         var stops = tour.Order.Select(cell => cell.X).ToArray();
-        Assert.Equal(Enumerable.Range(0, n).Sum(i => distance[stops[i], stops[(i + 1) % n]]), tour.Cost);
-        Assert.True(tour.Cost >= Optimum(distance, n) - 1e-9);
+        await Assert.That(tour.Cost).IsEqualTo(Enumerable.Range(0, n).Sum(i => distance[stops[i], stops[(i + 1) % n]]));
+        await Assert.That(tour.Cost >= Optimum(distance, n) - 1e-9).IsTrue();
         for (var i = 0; i < n - 2; i++)
         {
             for (var j = i + 2; j < n; j++)
@@ -141,7 +141,7 @@ public sealed class TravelingSalesmanTests
                 var (a, b, c, d) = (stops[i], stops[i + 1], stops[j], stops[(j + 1) % n]);
                 if (d != a)
                 {
-                    Assert.True(distance[a, c] + distance[b, d] >= distance[a, b] + distance[c, d] - 1e-9);
+                    await Assert.That(distance[a, c] + distance[b, d] >= distance[a, b] + distance[c, d] - 1e-9).IsTrue();
                 }
             }
         }

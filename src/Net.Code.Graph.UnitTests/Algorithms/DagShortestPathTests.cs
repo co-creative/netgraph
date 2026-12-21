@@ -19,8 +19,8 @@ public sealed class DagShortestPathTests
         public double Weight { get; } = weight;
     }
 
-    [Fact]
-    public void Dag_shortest_paths_returns_expected_result_for_record_struct_models()
+    [Test]
+    public async Task Dag_shortest_paths_returns_expected_result_for_record_struct_models()
     {
         var v1 = new VertexId(1);
         var v2 = new VertexId(2);
@@ -36,13 +36,13 @@ public sealed class DagShortestPathTests
 
         var result = graph.DagShortestPaths(v1, edge => edge.Weight);
 
-        Assert.True(result.TryGetPath(v4, out var path));
-        Assert.Equal([v1, v2, v3, v4], path);
-        Assert.Equal(3d, result.DistanceTo(v4));
+        await Assert.That(result.TryGetPath(v4, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([v1, v2, v3, v4], CollectionOrdering.Matching);
+        await Assert.That(result.DistanceTo(v4)).IsEqualTo(3d);
     }
 
-    [Fact]
-    public void Dag_shortest_paths_supports_class_vertices_and_class_edges()
+    [Test]
+    public async Task Dag_shortest_paths_supports_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -57,32 +57,32 @@ public sealed class DagShortestPathTests
 
         var result = graph.DagShortestPaths(a, edge => edge.Weight);
 
-        Assert.True(result.TryGetPath(d, out var path));
-        Assert.Equal([a, b, c, d], path);
-        Assert.Equal(4d, result.DistanceTo(d));
+        await Assert.That(result.TryGetPath(d, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([a, b, c, d], CollectionOrdering.Matching);
+        await Assert.That(result.DistanceTo(d)).IsEqualTo(4d);
     }
 
-    [Fact]
-    public void Dag_shortest_paths_throws_when_graph_contains_cycle()
+    [Test]
+    public async Task Dag_shortest_paths_throws_when_graph_contains_cycle()
     {
         var graph = Graph.CreateDirected<int>();
         graph.AddEdge(new Edge<int>(1, 2));
         graph.AddEdge(new Edge<int>(2, 1));
 
-        var exception = Assert.Throws<InvalidOperationException>(
+        var exception = Assert.ThrowsExactly<InvalidOperationException>(
             () => graph.DagShortestPaths(1, _ => 1d));
 
-        Assert.Contains("acyclic", exception.Message, StringComparison.OrdinalIgnoreCase);
+        await Assert.That(exception.Message).Contains("acyclic", StringComparison.OrdinalIgnoreCase);
     }
 
-    [Fact]
-    public void Dag_shortest_paths_throws_when_source_is_missing()
+    [Test]
+    public async Task Dag_shortest_paths_throws_when_source_is_missing()
     {
         var graph = Graph.CreateDirected<int>();
 
-        var exception = Assert.Throws<ArgumentException>(
+        var exception = Assert.ThrowsExactly<ArgumentException>(
             () => graph.DagShortestPaths(1, _ => 1d));
 
-        Assert.Equal("source", exception.ParamName);
+        await Assert.That(exception.ParamName).IsEqualTo("source");
     }
 }

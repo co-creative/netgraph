@@ -9,62 +9,60 @@ namespace Net.Code.Graph.UnitTests.Oracles;
 /// </summary>
 public sealed class RankingDifferentialTests
 {
-    public static TheoryData<int> SeedData() => DifferentialTests.SeedData();
+    public static List<int> SeedData() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Int_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Int);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Int_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Int);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void String_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.String);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task String_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.String);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Struct_vertices_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Struct);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Struct_vertices_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Struct);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Class_vertices_with_comparer_agree_with_oracle(int seed) => AssertAgreement(seed, VertexKinds.Class);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Class_vertices_with_comparer_agree_with_oracle(int seed) => await AssertAgreement(seed, VertexKinds.Class);
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    public void Parallel_centrality_on_larger_graphs_equals_the_oracle(int seed)
+    [Test]
+    [Arguments(1)]
+    [Arguments(2)]
+    public async Task Parallel_centrality_on_larger_graphs_equals_the_oracle(int seed)
     {
         // Several hundred sources span several batches of dependency rows.
         var shape = GraphShape.Sized(seed, vertexCount: 600, averageDegree: 2);
         var directed = shape.ToDirected(VertexKinds.Int);
         var undirected = shape.ToUndirected(VertexKinds.Int);
 
-        AssertSame(LegacyRanking.CentralityMetrics(directed), Centrality(directed, parallel: true));
-        AssertSame(LegacyRanking.CentralityMetrics(undirected), Centrality(undirected, parallel: true));
+        await AssertSame(LegacyRanking.CentralityMetrics(directed), Centrality(directed, parallel: true));
+        await AssertSame(LegacyRanking.CentralityMetrics(undirected), Centrality(undirected, parallel: true));
     }
 
-    [Fact]
-    public void Parallel_PageRank_on_a_larger_graph_equals_the_oracle()
+    [Test]
+    public async Task Parallel_PageRank_on_a_larger_graph_equals_the_oracle()
     {
         // More vertices than one range of targets, with sinks and parallel edges.
         var shape = GraphShape.Sized(seed: 5, vertexCount: 10_000, averageDegree: 3);
         var directed = shape.ToDirected(VertexKinds.Int);
         var undirected = shape.ToUndirected(VertexKinds.Int);
 
-        AssertSame(LegacyRanking.PageRank(directed), PageRank(directed, null, parallel: true));
-        AssertSame(LegacyRanking.PageRank(undirected), PageRank(undirected, null, parallel: true));
+        await AssertSame(LegacyRanking.PageRank(directed), PageRank(directed, null, parallel: true));
+        await AssertSame(LegacyRanking.PageRank(undirected), PageRank(undirected, null, parallel: true));
     }
 
-    [Fact]
-    public void A_canceled_token_stops_PageRank_and_centrality()
+    [Test]
+    public async Task A_canceled_token_stops_PageRank_and_centrality()
     {
         var graph = Graph.CreateDirected<int>([(0, 1), (1, 2), (2, 0)]);
         var canceled = new CancellationToken(canceled: true);
 
-        Assert.ThrowsAny<OperationCanceledException>(() => graph.PageRank(cancellationToken: canceled));
-        Assert.ThrowsAny<OperationCanceledException>(() => graph.CentralityMetrics(canceled));
-        Assert.ThrowsAny<OperationCanceledException>(
-            () => RankingExtensions.PageRank(Topology<int, Edge<int>>.Of(graph), null, canceled, parallel: true));
-        Assert.ThrowsAny<OperationCanceledException>(
-            () => RankingExtensions.CentralityMetrics(Topology<int, Edge<int>>.Of(graph), canceled, parallel: true));
+        await Assert.That(() => graph.PageRank(cancellationToken: canceled)).Throws<OperationCanceledException>();
+        await Assert.That(() => graph.CentralityMetrics(canceled)).Throws<OperationCanceledException>();
+        await Assert.That(() => RankingExtensions.PageRank(Topology<int, Edge<int>>.Of(graph), null, canceled, parallel: true)).Throws<OperationCanceledException>();
+        await Assert.That(() => RankingExtensions.CentralityMetrics(Topology<int, Edge<int>>.Of(graph), canceled, parallel: true)).Throws<OperationCanceledException>();
     }
 
     private static PageRankResult<TVertex> PageRank<TVertex>(IReadOnlyDirectedGraph<TVertex, WEdge<TVertex>> graph, PageRankOptions<TVertex>? options, bool parallel)
@@ -83,22 +81,22 @@ public sealed class RankingDifferentialTests
         where TVertex : notnull =>
         RankingExtensions.CentralityMetrics(Topology<TVertex, WEdge<TVertex>>.Of(graph), default, parallel);
 
-    private static void AssertSame<TVertex>((Dictionary<TVertex, double> Scores, int IterationCount, bool Converged) expected, PageRankResult<TVertex> actual)
+    private static async Task AssertSame<TVertex>((Dictionary<TVertex, double> Scores, int IterationCount, bool Converged) expected, PageRankResult<TVertex> actual)
         where TVertex : notnull
     {
-        Assert.Equal(expected.Scores.ToArray(), actual.Scores.ToArray());
-        Assert.Equal(expected.IterationCount, actual.IterationCount);
-        Assert.Equal(expected.Converged, actual.Converged);
+        await Assert.That(actual.Scores.ToArray()).IsEquivalentTo(expected.Scores.ToArray(), CollectionOrdering.Matching);
+        await Assert.That(actual.IterationCount).IsEqualTo(expected.IterationCount);
+        await Assert.That(actual.Converged).IsEqualTo(expected.Converged);
     }
 
-    private static void AssertSame<TVertex>((Dictionary<TVertex, double> Closeness, Dictionary<TVertex, double> Betweenness) expected, CentralityMetricsResult<TVertex> actual)
+    private static async Task AssertSame<TVertex>((Dictionary<TVertex, double> Closeness, Dictionary<TVertex, double> Betweenness) expected, CentralityMetricsResult<TVertex> actual)
         where TVertex : notnull
     {
-        Assert.Equal(expected.Closeness.ToArray(), actual.Closeness.ToArray());
-        Assert.Equal(expected.Betweenness.ToArray(), actual.Betweenness.ToArray());
+        await Assert.That(actual.Closeness.ToArray()).IsEquivalentTo(expected.Closeness.ToArray(), CollectionOrdering.Matching);
+        await Assert.That(actual.Betweenness.ToArray()).IsEquivalentTo(expected.Betweenness.ToArray(), CollectionOrdering.Matching);
     }
 
-    private static void AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
+    private static async Task AssertAgreement<TVertex>(int seed, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var shape = GraphShape.Create(seed);
@@ -124,13 +122,13 @@ public sealed class RankingDifferentialTests
 
         foreach (var parallel in new[] { false, true })
         {
-            Outcome.AssertSame(() => LegacyRanking.PageRank(directed, options), () => PageRank(directed, options, parallel), AssertSame);
-            Outcome.AssertSame(() => LegacyRanking.PageRank(undirected, options), () => PageRank(undirected, options, parallel), AssertSame);
-            AssertSame(LegacyRanking.CentralityMetrics(directed), Centrality(directed, parallel));
-            AssertSame(LegacyRanking.CentralityMetrics(undirected), Centrality(undirected, parallel));
+            await Outcome.AssertSame(() => LegacyRanking.PageRank(directed, options), () => PageRank(directed, options, parallel), AssertSame);
+            await Outcome.AssertSame(() => LegacyRanking.PageRank(undirected, options), () => PageRank(undirected, options, parallel), AssertSame);
+            await AssertSame(LegacyRanking.CentralityMetrics(directed), Centrality(directed, parallel));
+            await AssertSame(LegacyRanking.CentralityMetrics(undirected), Centrality(undirected, parallel));
         }
 
-        Outcome.AssertSame(() => LegacyRanking.PageRank(directed, options), () => directed.PageRank(options), AssertSame);
-        AssertSame(LegacyRanking.CentralityMetrics(undirected), undirected.CentralityMetrics());
+        await Outcome.AssertSame(() => LegacyRanking.PageRank(directed, options), () => directed.PageRank(options), AssertSame);
+        await AssertSame(LegacyRanking.CentralityMetrics(undirected), undirected.CentralityMetrics());
     }
 }

@@ -1,4 +1,3 @@
-
 namespace Net.Code.Graph.UnitTests.Oracles;
 
 /// <summary>
@@ -7,29 +6,29 @@ namespace Net.Code.Graph.UnitTests.Oracles;
 /// </summary>
 public sealed class RemovalPropertyTests
 {
-    public static TheoryData<int> SeedData() => DifferentialTests.SeedData();
+    public static List<int> SeedData() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Directed_graphs_match_the_model(int seed)
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Directed_graphs_match_the_model(int seed)
     {
-        Run(seed, VertexKinds.Int, directed: true);
-        Run(seed, VertexKinds.String, directed: true);
-        Run(seed, VertexKinds.Struct, directed: true);
-        Run(seed, VertexKinds.Class, directed: true);
+        await Run(seed, VertexKinds.Int, directed: true);
+        await Run(seed, VertexKinds.String, directed: true);
+        await Run(seed, VertexKinds.Struct, directed: true);
+        await Run(seed, VertexKinds.Class, directed: true);
     }
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Undirected_graphs_match_the_model(int seed)
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Undirected_graphs_match_the_model(int seed)
     {
-        Run(seed, VertexKinds.Int, directed: false);
-        Run(seed, VertexKinds.String, directed: false);
-        Run(seed, VertexKinds.Struct, directed: false);
-        Run(seed, VertexKinds.Class, directed: false);
+        await Run(seed, VertexKinds.Int, directed: false);
+        await Run(seed, VertexKinds.String, directed: false);
+        await Run(seed, VertexKinds.Struct, directed: false);
+        await Run(seed, VertexKinds.Class, directed: false);
     }
 
-    private static void Run<TVertex>(int seed, VertexKind<TVertex> kind, bool directed)
+    private static async Task Run<TVertex>(int seed, VertexKind<TVertex> kind, bool directed)
         where TVertex : notnull
     {
         var random = new Random(seed);
@@ -56,7 +55,7 @@ public sealed class RemovalPropertyTests
             {
                 var vertex = kind.Map(random.Next(span), random);
                 var expected = Add(vertex);
-                Assert.Equal(expected, directed ? directedGraph!.AddVertex(vertex) : undirectedGraph!.AddVertex(vertex));
+                await Assert.That(directed ? directedGraph!.AddVertex(vertex) : undirectedGraph!.AddVertex(vertex)).IsEqualTo(expected);
             }
             else if (op < 7 && edges.Count > 0)
             {
@@ -66,14 +65,14 @@ public sealed class RemovalPropertyTests
                     : edges[random.Next(edges.Count)];
                 var index = edges.FindIndex(e => EqualityComparer<WEdge<TVertex>>.Default.Equals(e, edge)); // the edge type's own equality
                 var removed = directed ? directedGraph!.RemoveEdge(edge) : undirectedGraph!.RemoveEdge(edge);
-                Assert.Equal(index >= 0, removed);
+                await Assert.That(removed).IsEqualTo(index >= 0);
                 if (index >= 0) edges.RemoveAt(index);
             }
             else if (op < 8)
             {
                 var vertex = kind.Map(random.Next(span), random);
                 var present = vertices.FindIndex(v => comparer.Equals(v, vertex));
-                Assert.Equal(present >= 0, directed ? directedGraph!.RemoveVertex(vertex) : undirectedGraph!.RemoveVertex(vertex));
+                await Assert.That(directed ? directedGraph!.RemoveVertex(vertex) : undirectedGraph!.RemoveVertex(vertex)).IsEqualTo(present >= 0);
                 if (present >= 0)
                 {
                     var stored = vertices[present];
@@ -85,15 +84,15 @@ public sealed class RemovalPropertyTests
             {
                 var weight = random.Next(5);
                 var expected = edges.RemoveAll(e => e.Weight == weight);
-                Assert.Equal(expected, directed ? directedGraph!.RemoveEdgeWhere(e => e.Weight == weight) : undirectedGraph!.RemoveEdgeWhere(e => e.Weight == weight));
+                await Assert.That(directed ? directedGraph!.RemoveEdgeWhere(e => e.Weight == weight) : undirectedGraph!.RemoveEdgeWhere(e => e.Weight == weight)).IsEqualTo(expected);
             }
             else
             {
-                Check();
+                await Check();
             }
         }
 
-        Check();
+        await Check();
 
         bool Add(TVertex vertex)
         {
@@ -106,22 +105,22 @@ public sealed class RemovalPropertyTests
             return true;
         }
 
-        void Check()
+        async Task Check()
         {
             if (directed)
             {
                 var fresh = Graph.CreateDirected<TVertex, WEdge<TVertex>>(kind.ExplicitComparer);
                 fresh.AddVertices(vertices);
                 fresh.AddEdges(edges);
-                CompareContent(directedGraph!.Vertices, directedGraph.Edges, directedGraph.VertexCount, directedGraph.EdgeCount);
+                await CompareContent(directedGraph!.Vertices, directedGraph.Edges, directedGraph.VertexCount, directedGraph.EdgeCount);
                 foreach (var vertex in vertices)
                 {
-                    Assert.Equal(fresh.OutEdges(vertex), directedGraph.OutEdges(vertex), edgeComparer);
+                    await Assert.That(directedGraph.OutEdges(vertex)).IsEquivalentTo(fresh.OutEdges(vertex), edgeComparer, CollectionOrdering.Matching);
                 }
 
                 if (vertices.Count > 0)
                 {
-                    Assert.Equal(Distances(fresh.ShortestPaths(vertices[0], e => e.Weight)), Distances(directedGraph.ShortestPaths(vertices[0], e => e.Weight)));
+                    await Assert.That(Distances(directedGraph.ShortestPaths(vertices[0], e => e.Weight))).IsEquivalentTo(Distances(fresh.ShortestPaths(vertices[0], e => e.Weight)), CollectionOrdering.Matching);
                 }
             }
             else
@@ -129,25 +128,25 @@ public sealed class RemovalPropertyTests
                 var fresh = Graph.CreateUndirected<TVertex, WEdge<TVertex>>(kind.ExplicitComparer);
                 fresh.AddVertices(vertices);
                 fresh.AddEdges(edges);
-                CompareContent(undirectedGraph!.Vertices, undirectedGraph.Edges, undirectedGraph.VertexCount, undirectedGraph.EdgeCount);
+                await CompareContent(undirectedGraph!.Vertices, undirectedGraph.Edges, undirectedGraph.VertexCount, undirectedGraph.EdgeCount);
                 foreach (var vertex in vertices)
                 {
-                    Assert.Equal(fresh.AdjacentEdges(vertex), undirectedGraph.AdjacentEdges(vertex), edgeComparer);
+                    await Assert.That(undirectedGraph.AdjacentEdges(vertex)).IsEquivalentTo(fresh.AdjacentEdges(vertex), edgeComparer, CollectionOrdering.Matching);
                 }
 
                 if (vertices.Count > 0)
                 {
-                    Assert.Equal(Distances(fresh.ShortestPaths(vertices[0], e => e.Weight)), Distances(undirectedGraph.ShortestPaths(vertices[0], e => e.Weight)));
+                    await Assert.That(Distances(undirectedGraph.ShortestPaths(vertices[0], e => e.Weight))).IsEquivalentTo(Distances(fresh.ShortestPaths(vertices[0], e => e.Weight)), CollectionOrdering.Matching);
                 }
             }
         }
 
-        void CompareContent(IReadOnlyList<TVertex> actualVertices, IReadOnlyList<WEdge<TVertex>> actualEdges, int vertexCount, int edgeCount)
+        async Task CompareContent(IReadOnlyList<TVertex> actualVertices, IReadOnlyList<WEdge<TVertex>> actualEdges, int vertexCount, int edgeCount)
         {
-            Assert.Equal(vertices.Count, vertexCount);
-            Assert.Equal(edges.Count, edgeCount);
-            Assert.Equal(vertices, actualVertices, comparer);
-            Assert.Equal(edges, actualEdges, edgeComparer);
+            await Assert.That(vertexCount).IsEqualTo(vertices.Count);
+            await Assert.That(edgeCount).IsEqualTo(edges.Count);
+            await Assert.That(actualVertices).IsEquivalentTo(vertices, comparer, CollectionOrdering.Matching);
+            await Assert.That(actualEdges).IsEquivalentTo(edges, edgeComparer, CollectionOrdering.Matching);
         }
 
         int?[] Distances(global::Net.Code.Graph.Algorithms.ShortestPaths.ShortestPathResult<TVertex, WEdge<TVertex>, int> result) =>

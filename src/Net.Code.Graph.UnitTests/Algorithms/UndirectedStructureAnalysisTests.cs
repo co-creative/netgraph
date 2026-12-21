@@ -17,8 +17,8 @@ public sealed class UndirectedStructureAnalysisTests
         public VertexNode Target { get; } = target;
     }
 
-    [Fact]
-    public void Articulation_points_and_bridges_return_expected_values_for_record_struct_models()
+    [Test]
+    public async Task Articulation_points_and_bridges_return_expected_values_for_record_struct_models()
     {
         var v1 = new VertexId(1);
         var v2 = new VertexId(2);
@@ -44,12 +44,12 @@ public sealed class UndirectedStructureAnalysisTests
 
         var structure = graph.Algorithms().Structure();
 
-        Assert.Equal([v2, v3, v5], structure.ArticulationPoints());
-        Assert.Equal([e1, e2, e3, e4, e5], structure.Bridges());
+        await Assert.That(structure.ArticulationPoints()).IsEquivalentTo([v2, v3, v5], CollectionOrdering.Matching);
+        await Assert.That(structure.Bridges()).IsEquivalentTo([e1, e2, e3, e4, e5], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Articulation_points_and_bridges_support_class_vertices_and_edges()
+    [Test]
+    public async Task Articulation_points_and_bridges_support_class_vertices_and_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -68,12 +68,12 @@ public sealed class UndirectedStructureAnalysisTests
         var articulationPoints = structure.ArticulationPoints();
         var bridges = structure.Bridges();
 
-        Assert.Equal(["C"], articulationPoints.Select(vertex => vertex.Id).ToArray());
-        Assert.Equal(["C-D"], bridges.Select(edge => $"{edge.Source.Id}-{edge.Target.Id}").ToArray());
+        await Assert.That(articulationPoints.Select(vertex => vertex.Id).ToArray()).IsEquivalentTo(["C"], CollectionOrdering.Matching);
+        await Assert.That(bridges.Select(edge => $"{edge.Source.Id}-{edge.Target.Id}").ToArray()).IsEquivalentTo(["C-D"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Eulerian_traversal_detects_and_constructs_circuit_for_record_struct_models()
+    [Test]
+    public async Task Eulerian_traversal_detects_and_constructs_circuit_for_record_struct_models()
     {
         var v1 = new VertexId(1);
         var v2 = new VertexId(2);
@@ -88,15 +88,15 @@ public sealed class UndirectedStructureAnalysisTests
 
         var result = graph.Algorithms().Structure().EulerianTraversal();
 
-        Assert.True(result.HasEulerianPath);
-        Assert.True(result.HasEulerianCircuit);
-        Assert.Equal(3, result.EdgePath.Count);
-        Assert.Equal(4, result.VertexPath.Count);
-        Assert.Equal(result.VertexPath[0], result.VertexPath[^1]);
+        await Assert.That(result.HasEulerianPath).IsTrue();
+        await Assert.That(result.HasEulerianCircuit).IsTrue();
+        await Assert.That(result.EdgePath.Count).IsEqualTo(3);
+        await Assert.That(result.VertexPath.Count).IsEqualTo(4);
+        await Assert.That(result.VertexPath[^1]).IsEqualTo(result.VertexPath[0]);
     }
 
-    [Fact]
-    public void Eulerian_traversal_detects_path_when_exactly_two_odd_vertices_exist()
+    [Test]
+    public async Task Eulerian_traversal_detects_path_when_exactly_two_odd_vertices_exist()
     {
         var v1 = new VertexId(1);
         var v2 = new VertexId(2);
@@ -112,13 +112,13 @@ public sealed class UndirectedStructureAnalysisTests
 
         var result = graph.EulerianTraversal();
 
-        Assert.True(result.HasEulerianPath);
-        Assert.False(result.HasEulerianCircuit);
-        Assert.Equal([v1, v2, v3, v4], result.VertexPath);
+        await Assert.That(result.HasEulerianPath).IsTrue();
+        await Assert.That(result.HasEulerianCircuit).IsFalse();
+        await Assert.That(result.VertexPath).IsEquivalentTo([v1, v2, v3, v4], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Eulerian_traversal_reports_no_path_when_graph_has_more_than_two_odd_vertices()
+    [Test]
+    public async Task Eulerian_traversal_reports_no_path_when_graph_has_more_than_two_odd_vertices()
     {
         var graph = Graph.CreateUndirected<VertexId, StructEdge>(
         [
@@ -129,14 +129,14 @@ public sealed class UndirectedStructureAnalysisTests
 
         var result = graph.EulerianTraversal();
 
-        Assert.False(result.HasEulerianPath);
-        Assert.False(result.HasEulerianCircuit);
-        Assert.Empty(result.EdgePath);
-        Assert.Empty(result.VertexPath);
+        await Assert.That(result.HasEulerianPath).IsFalse();
+        await Assert.That(result.HasEulerianCircuit).IsFalse();
+        await Assert.That(result.EdgePath).IsEmpty();
+        await Assert.That(result.VertexPath).IsEmpty();
     }
 
-    [Fact]
-    public void Eulerian_traversal_supports_class_vertices_and_edges()
+    [Test]
+    public async Task Eulerian_traversal_supports_class_vertices_and_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -150,49 +150,49 @@ public sealed class UndirectedStructureAnalysisTests
 
         var result = graph.Algorithms().Structure().EulerianTraversal();
 
-        Assert.True(result.HasEulerianPath);
-        Assert.False(result.HasEulerianCircuit);
-        Assert.Equal(["A", "B", "C"], result.VertexPath.Select(vertex => vertex.Id).ToArray());
+        await Assert.That(result.HasEulerianPath).IsTrue();
+        await Assert.That(result.HasEulerianCircuit).IsFalse();
+        await Assert.That(result.VertexPath.Select(vertex => vertex.Id).ToArray()).IsEquivalentTo(["A", "B", "C"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Connected_components_group_vertices_joined_by_any_path()
+    [Test]
+    public async Task Connected_components_group_vertices_joined_by_any_path()
     {
         var graph = Graph.CreateUndirected<string>([("A", "B"), ("C", "D"), ("B", "E")]);
         graph.AddVertex("Z");
 
         var components = graph.ConnectedComponents();
 
-        Assert.Equal(3, components.ComponentCount);
-        Assert.Equal(["A", "B", "E"], components.Components[0]);
-        Assert.Equal(["C", "D"], components.Components[1]);
-        Assert.Equal(["Z"], components.Components[2]);
-        Assert.Equal(components.GetComponentIndex("A"), components.GetComponentIndex("E"));
-        Assert.NotEqual(components.GetComponentIndex("A"), components.GetComponentIndex("C"));
-        Assert.False(components.TryGetComponentIndex("missing", out _));
+        await Assert.That(components.ComponentCount).IsEqualTo(3);
+        await Assert.That(components.Components[0]).IsEquivalentTo(["A", "B", "E"], CollectionOrdering.Matching);
+        await Assert.That(components.Components[1]).IsEquivalentTo(["C", "D"], CollectionOrdering.Matching);
+        await Assert.That(components.Components[2]).IsEquivalentTo(["Z"], CollectionOrdering.Matching);
+        await Assert.That(components.GetComponentIndex("E")).IsEqualTo(components.GetComponentIndex("A"));
+        await Assert.That(components.GetComponentIndex("C")).IsNotEqualTo(components.GetComponentIndex("A"));
+        await Assert.That(components.TryGetComponentIndex("missing", out _)).IsFalse();
     }
 
-    [Fact]
-    public void Connected_components_handle_self_loops_parallel_edges_and_an_empty_graph()
+    [Test]
+    public async Task Connected_components_handle_self_loops_parallel_edges_and_an_empty_graph()
     {
         var graph = Graph.CreateUndirected<int>([(1, 1), (1, 2), (2, 1), (3, 3)]);
 
         var components = graph.ConnectedComponents();
 
-        Assert.Equal([[1, 2], [3]], components.Components.Select(c => c.ToArray()).ToArray());
-        Assert.Equal(0, Graph.CreateUndirected<int>().ConnectedComponents().ComponentCount);
+        await SequenceAssert.AreEqual<int>([[1, 2], [3]], components.Components.Select(c => c.ToArray()));
+        await Assert.That(Graph.CreateUndirected<int>().ConnectedComponents().ComponentCount).IsEqualTo(0);
     }
 
-    [Fact]
-    public void Connected_components_are_reachable_through_the_facade()
+    [Test]
+    public async Task Connected_components_are_reachable_through_the_facade()
     {
         var graph = Graph.CreateUndirected<string>([("A", "B"), ("C", "D")]);
 
-        Assert.Equal(2, graph.Algorithms().Structure().ConnectedComponents().ComponentCount);
+        await Assert.That(graph.Algorithms().Structure().ConnectedComponents().ComponentCount).IsEqualTo(2);
     }
 
-    [Fact]
-    public void Connected_components_match_the_weak_components_of_a_directed_copy()
+    [Test]
+    public async Task Connected_components_match_the_weak_components_of_a_directed_copy()
     {
         var random = new Random(20261213);
         for (var round = 0; round < 200; round++)
@@ -217,7 +217,7 @@ public sealed class UndirectedStructureAnalysisTests
 
             var expected = directed.WeaklyConnectedComponents().Components.Select(c => c.Order().ToArray()).ToArray();
             var actual = undirected.ConnectedComponents().Components.Select(c => c.Order().ToArray()).ToArray();
-            Assert.Equal(expected, actual);
+            await Assert.That(actual).IsEquivalentTo(expected, CollectionOrdering.Matching);
         }
     }
 }

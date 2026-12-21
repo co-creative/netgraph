@@ -15,31 +15,34 @@ public sealed class CliJsonCoverageTests
         }
         """;
 
-    [Fact]
-    public void Every_command_accepts_json()
+    [Test]
+    public async Task Every_command_accepts_json()
     {
         var root = GraphCommandLine.Create(new RecordingConsole(), new FakeProcessRunner(), new RecordingBrowser());
 
         // 'graph mcp' speaks the Model Context Protocol on standard output instead.
-        Assert.All(Leaves(root).Where(command => command.Name != "mcp"), command => Assert.Contains(command.Options, option => option.Name == "--json"));
+        foreach (var command in Leaves(root).Where(command => command.Name != "mcp"))
+        {
+            await Assert.That(command.Options).Contains(option => option.Name == "--json");
+        }
     }
 
-    [Fact]
+    [Test]
     public async Task Generate_returns_the_dot_text_and_its_size()
     {
         var (exitCode, payload, console) = await RunAsync("generate cycle --vertices 4");
 
-        Assert.Equal(0, exitCode);
-        Assert.Equal("generate cycle", payload.GetProperty("command").GetString());
-        Assert.Equal("dot", payload.GetProperty("format").GetString());
-        Assert.StartsWith("graph \"G\" {", payload.GetProperty("text").GetString(), StringComparison.Ordinal);
-        Assert.Equal(4, payload.GetProperty("vertexCount").GetInt32());
-        Assert.Equal(4, payload.GetProperty("edgeCount").GetInt32());
-        Assert.Equal(JsonValueKind.Null, payload.GetProperty("outputPath").ValueKind);
-        Assert.Empty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(payload.GetProperty("command").GetString()).IsEqualTo("generate cycle");
+        await Assert.That(payload.GetProperty("format").GetString()).IsEqualTo("dot");
+        await Assert.That(payload.GetProperty("text").GetString()).StartsWith("graph \"G\" {");
+        await Assert.That(payload.GetProperty("vertexCount").GetInt32()).IsEqualTo(4);
+        await Assert.That(payload.GetProperty("edgeCount").GetInt32()).IsEqualTo(4);
+        await Assert.That(payload.GetProperty("outputPath").ValueKind).IsEqualTo(JsonValueKind.Null);
+        await Assert.That(console.ErrorLines).IsEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Generate_to_a_file_returns_its_path()
     {
         using var temp = new TempDirectory();
@@ -47,13 +50,13 @@ public sealed class CliJsonCoverageTests
 
         var (exitCode, payload, _) = await RunAsync($"generate cycle --vertices 3 --directed --output {output}");
 
-        Assert.Equal(0, exitCode);
-        Assert.Equal(output, payload.GetProperty("outputPath").GetString());
-        Assert.Equal(File.ReadAllText(output), payload.GetProperty("text").GetString());
-        Assert.StartsWith("digraph", payload.GetProperty("text").GetString(), StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(payload.GetProperty("outputPath").GetString()).IsEqualTo(output);
+        await Assert.That(payload.GetProperty("text").GetString()).IsEqualTo(File.ReadAllText(output));
+        await Assert.That(payload.GetProperty("text").GetString()).StartsWith("digraph");
     }
 
-    [Fact]
+    [Test]
     public async Task Convert_returns_the_converted_text_and_writes_the_file()
     {
         using var temp = new TempDirectory();
@@ -62,17 +65,17 @@ public sealed class CliJsonCoverageTests
 
         var (exitCode, payload, console) = await RunAsync($"convert --input {input} --to graphml --output {output}");
 
-        Assert.Equal(0, exitCode);
-        Assert.Equal("convert", payload.GetProperty("command").GetString());
-        Assert.Equal("graphml", payload.GetProperty("format").GetString());
-        Assert.Equal(3, payload.GetProperty("vertexCount").GetInt32());
-        Assert.Equal(2, payload.GetProperty("edgeCount").GetInt32());
-        Assert.Equal(output, payload.GetProperty("outputPath").GetString());
-        Assert.Equal(File.ReadAllText(output), payload.GetProperty("text").GetString());
-        Assert.Empty(console.ErrorLines);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(payload.GetProperty("command").GetString()).IsEqualTo("convert");
+        await Assert.That(payload.GetProperty("format").GetString()).IsEqualTo("graphml");
+        await Assert.That(payload.GetProperty("vertexCount").GetInt32()).IsEqualTo(3);
+        await Assert.That(payload.GetProperty("edgeCount").GetInt32()).IsEqualTo(2);
+        await Assert.That(payload.GetProperty("outputPath").GetString()).IsEqualTo(output);
+        await Assert.That(payload.GetProperty("text").GetString()).IsEqualTo(File.ReadAllText(output));
+        await Assert.That(console.ErrorLines).IsEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Render_returns_the_written_path()
     {
         using var temp = new TempDirectory();
@@ -81,15 +84,15 @@ public sealed class CliJsonCoverageTests
 
         var (exitCode, payload, _) = await RunAsync($"render --input {input} --output {output}");
 
-        Assert.Equal(0, exitCode);
-        Assert.Equal("render", payload.GetProperty("command").GetString());
-        Assert.Equal("dot", payload.GetProperty("format").GetString());
-        Assert.Equal("graphviz", payload.GetProperty("layout").GetString());
-        Assert.Equal(output, payload.GetProperty("outputPath").GetString());
-        Assert.True(File.Exists(output));
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(payload.GetProperty("command").GetString()).IsEqualTo("render");
+        await Assert.That(payload.GetProperty("format").GetString()).IsEqualTo("dot");
+        await Assert.That(payload.GetProperty("layout").GetString()).IsEqualTo("graphviz");
+        await Assert.That(payload.GetProperty("outputPath").GetString()).IsEqualTo(output);
+        await Assert.That(File.Exists(output)).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task Render_without_graphviz_is_a_missing_dependency_with_a_hint()
     {
         using var temp = new TempDirectory();
@@ -99,14 +102,14 @@ public sealed class CliJsonCoverageTests
         var (exitCode, payload, console) = await RunAsync($"render --input {input} --format svg", processRunner);
 
         var error = payload.GetProperty("error");
-        Assert.Equal(5, exitCode);
-        Assert.Equal("dependency-missing", error.GetProperty("code").GetString());
-        Assert.Equal(5, error.GetProperty("exitCode").GetInt32());
-        Assert.Contains("--layout msagl", error.GetProperty("hint").GetString(), StringComparison.Ordinal);
-        Assert.Contains("Graphviz 'dot' executable was not found", console.ErrorText, StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(5);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("dependency-missing");
+        await Assert.That(error.GetProperty("exitCode").GetInt32()).IsEqualTo(5);
+        await Assert.That(error.GetProperty("hint").GetString()).Contains("--layout msagl");
+        await Assert.That(console.ErrorText).Contains("Graphviz 'dot' executable was not found");
     }
 
-    [Fact]
+    [Test]
     public async Task Failing_graphviz_is_a_runtime_error()
     {
         using var temp = new TempDirectory();
@@ -119,13 +122,13 @@ public sealed class CliJsonCoverageTests
         var (exitCode, payload, _) = await RunAsync($"render --input {input} --format png", processRunner);
 
         var error = payload.GetProperty("error");
-        Assert.Equal(6, exitCode);
-        Assert.Equal("runtime-error", error.GetProperty("code").GetString());
-        Assert.Contains("syntax error", error.GetProperty("message").GetString(), StringComparison.Ordinal);
-        Assert.Equal(JsonValueKind.Null, error.GetProperty("hint").ValueKind);
+        await Assert.That(exitCode).IsEqualTo(6);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("runtime-error");
+        await Assert.That(error.GetProperty("message").GetString()).Contains("syntax error");
+        await Assert.That(error.GetProperty("hint").ValueKind).IsEqualTo(JsonValueKind.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task Unwritable_output_is_an_io_error()
     {
         using var temp = new TempDirectory();
@@ -134,11 +137,11 @@ public sealed class CliJsonCoverageTests
 
         var (exitCode, payload, _) = await RunAsync($"convert --input {input} --to gml --output {Path.Combine(blocker, "g.gml")}");
 
-        Assert.Equal(2, exitCode);
-        Assert.Equal("io-error", payload.GetProperty("error").GetProperty("code").GetString());
+        await Assert.That(exitCode).IsEqualTo(2);
+        await Assert.That(payload.GetProperty("error").GetProperty("code").GetString()).IsEqualTo("io-error");
     }
 
-    [Fact]
+    [Test]
     public async Task View_returns_the_written_page()
     {
         using var temp = new TempDirectory();
@@ -147,14 +150,14 @@ public sealed class CliJsonCoverageTests
 
         var (exitCode, payload, _) = await RunAsync($"view {input} --no-open", browser: browser);
 
-        Assert.Equal(0, exitCode);
-        Assert.Equal("view", payload.GetProperty("command").GetString());
-        Assert.Equal(Path.ChangeExtension(input, ".html"), payload.GetProperty("outputPath").GetString());
-        Assert.Equal(JsonValueKind.Null, payload.GetProperty("url").ValueKind);
-        Assert.Empty(browser.Opened);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(payload.GetProperty("command").GetString()).IsEqualTo("view");
+        await Assert.That(payload.GetProperty("outputPath").GetString()).IsEqualTo(Path.ChangeExtension(input, ".html"));
+        await Assert.That(payload.GetProperty("url").ValueKind).IsEqualTo(JsonValueKind.Null);
+        await Assert.That(browser.Opened).IsEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Live_view_returns_its_address_and_keeps_progress_off_standard_output()
     {
         using var temp = new TempDirectory();
@@ -169,10 +172,10 @@ public sealed class CliJsonCoverageTests
         var exitCode = await run.WaitAsync(TimeSpan.FromSeconds(30));
 
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(0, exitCode);
-        Assert.Equal(opened, document.RootElement.GetProperty("url").GetString());
-        Assert.Equal(JsonValueKind.Null, document.RootElement.GetProperty("outputPath").ValueKind);
-        Assert.Contains("Stopped.", console.ErrorText, StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(document.RootElement.GetProperty("url").GetString()).IsEqualTo(opened);
+        await Assert.That(document.RootElement.GetProperty("outputPath").ValueKind).IsEqualTo(JsonValueKind.Null);
+        await Assert.That(console.ErrorText).Contains("Stopped.");
     }
 
     internal static IEnumerable<Command> Leaves(Command command) =>

@@ -17,8 +17,8 @@ public sealed class ColoringAlgorithmsTests
         public VertexNode Target { get; } = target;
     }
 
-    [Fact]
-    public void Greedy_coloring_returns_deterministic_coloring_for_record_struct_models()
+    [Test]
+    public async Task Greedy_coloring_returns_deterministic_coloring_for_record_struct_models()
     {
         var v1 = new VertexId(1);
         var v2 = new VertexId(2);
@@ -37,16 +37,16 @@ public sealed class ColoringAlgorithmsTests
 
         var coloring = graph.GreedyColoring();
 
-        Assert.Equal(3, coloring.ColorCount);
-        Assert.Equal(0, coloring.GetColor(v1));
-        Assert.Equal(1, coloring.GetColor(v2));
-        Assert.Equal(0, coloring.GetColor(v3));
-        Assert.Equal(1, coloring.GetColor(v4));
-        Assert.Equal(2, coloring.GetColor(v5));
+        await Assert.That(coloring.ColorCount).IsEqualTo(3);
+        await Assert.That(coloring.GetColor(v1)).IsEqualTo(0);
+        await Assert.That(coloring.GetColor(v2)).IsEqualTo(1);
+        await Assert.That(coloring.GetColor(v3)).IsEqualTo(0);
+        await Assert.That(coloring.GetColor(v4)).IsEqualTo(1);
+        await Assert.That(coloring.GetColor(v5)).IsEqualTo(2);
     }
 
-    [Fact]
-    public void Greedy_coloring_supports_class_vertices_and_edges_through_facade()
+    [Test]
+    public async Task Greedy_coloring_supports_class_vertices_and_edges_through_facade()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -63,13 +63,13 @@ public sealed class ColoringAlgorithmsTests
 
         var coloring = graph.Algorithms().Coloring().Greedy();
 
-        Assert.Equal(2, coloring.ColorCount);
-        Assert.Equal(coloring.GetColor(a), coloring.GetColor(c));
-        Assert.Equal(coloring.GetColor(b), coloring.GetColor(d));
-        Assert.NotEqual(coloring.GetColor(a), coloring.GetColor(b));
+        await Assert.That(coloring.ColorCount).IsEqualTo(2);
+        await Assert.That(coloring.GetColor(c)).IsEqualTo(coloring.GetColor(a));
+        await Assert.That(coloring.GetColor(d)).IsEqualTo(coloring.GetColor(b));
+        await Assert.That(coloring.GetColor(b)).IsNotEqualTo(coloring.GetColor(a));
     }
 
-    [Fact]
+    [Test]
     public void Greedy_coloring_throws_for_self_loop()
     {
         var graph = Graph.CreateUndirected<VertexId, StructEdge>(
@@ -77,6 +77,6 @@ public sealed class ColoringAlgorithmsTests
             new(new VertexId(1), new VertexId(1))
         ]);
 
-        Assert.Throws<InvalidOperationException>(() => graph.GreedyColoring());
+        Assert.ThrowsExactly<InvalidOperationException>(() => graph.GreedyColoring());
     }
 }

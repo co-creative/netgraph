@@ -9,25 +9,25 @@ namespace Net.Code.Graph.UnitTests.Oracles;
 /// </summary>
 public sealed class SpanningTreeDifferentialTests
 {
-    public static TheoryData<int> SeedData() => DifferentialTests.SeedData();
+    public static List<int> SeedData() => DifferentialTests.SeedData();
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Int_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Int);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Int_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Int);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void String_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.String);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task String_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.String);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Struct_vertices_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Struct);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Struct_vertices_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Struct);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Class_vertices_with_comparer_agree_with_oracle(int seed) => AssertAgreement(GraphShape.Create(seed), VertexKinds.Class);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Class_vertices_with_comparer_agree_with_oracle(int seed) => await AssertAgreement(GraphShape.Create(seed), VertexKinds.Class);
 
-    private static void AssertAgreement<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
+    private static async Task AssertAgreement<TVertex>(GraphShape shape, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var random = new Random(shape.Seed);
@@ -47,20 +47,20 @@ public sealed class SpanningTreeDifferentialTests
             graph.AddVertex(kind.Map(id, random));
         }
 
-        Check(LegacySpanningTrees.Kruskal(graph, e => e.Weight), graph.KruskalMinimumSpanningForest(e => (double)e.Weight));
-        Check(LegacySpanningTrees.Prim(graph, e => e.Weight), graph.PrimMinimumSpanningForest(e => (double)e.Weight));
+        await Check(LegacySpanningTrees.Kruskal(graph, e => e.Weight), graph.KruskalMinimumSpanningForest(e => (double)e.Weight));
+        await Check(LegacySpanningTrees.Prim(graph, e => e.Weight), graph.PrimMinimumSpanningForest(e => (double)e.Weight));
 
         var integral = graph.KruskalMinimumSpanningForest(e => e.Weight);
-        Assert.Equal(LegacySpanningTrees.Kruskal(graph, e => e.Weight).TotalWeight, integral.TotalWeight);
+        await Assert.That(integral.TotalWeight).IsEqualTo(LegacySpanningTrees.Kruskal(graph, e => e.Weight).TotalWeight);
 
-        static void Check(
+        static async Task Check(
             (List<WEdge<TVertex>> Edges, double TotalWeight, int ComponentCount, int VertexCount) expected,
             MinimumSpanningForestResult<TVertex, WEdge<TVertex>, double> actual)
         {
-            Assert.Equal(expected.Edges, actual.Edges);
-            Assert.Equal(expected.TotalWeight, actual.TotalWeight);
-            Assert.Equal(expected.ComponentCount, actual.ComponentCount);
-            Assert.Equal(expected.VertexCount, actual.VertexCount);
+            await Assert.That(actual.Edges).IsEquivalentTo(expected.Edges, CollectionOrdering.Matching);
+            await Assert.That(actual.TotalWeight).IsEqualTo(expected.TotalWeight);
+            await Assert.That(actual.ComponentCount).IsEqualTo(expected.ComponentCount);
+            await Assert.That(actual.VertexCount).IsEqualTo(expected.VertexCount);
         }
     }
 }

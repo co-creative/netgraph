@@ -1,4 +1,3 @@
-
 namespace Net.Code.Graph.UnitTests.Algorithms;
 
 public sealed class GraphMeasurementAlgorithmsTests
@@ -18,8 +17,8 @@ public sealed class GraphMeasurementAlgorithmsTests
         public double Weight { get; } = weight;
     }
 
-    [Fact]
-    public void Directed_measurements_expose_degrees_eccentricity_and_diameter_for_record_struct_models()
+    [Test]
+    public async Task Directed_measurements_expose_degrees_eccentricity_and_diameter_for_record_struct_models()
     {
         var v1 = new VertexId(1);
         var v2 = new VertexId(2);
@@ -41,17 +40,17 @@ public sealed class GraphMeasurementAlgorithmsTests
 
         var measurements = graph.Algorithms().Measurements();
 
-        Assert.Equal(2, measurements.OutDegree(v1));
-        Assert.Equal(0, measurements.InDegree(v1));
-        Assert.Equal(2, measurements.InDegree(v3));
-        Assert.Equal(1, measurements.OutDegree(v5));
-        Assert.Equal(6d, measurements.Eccentricity(v1, edge => edge.Weight));
-        Assert.Equal(double.PositiveInfinity, measurements.Eccentricity(v6, edge => edge.Weight)); // v6 reaches nothing
-        Assert.Equal(double.PositiveInfinity, measurements.Diameter(edge => edge.Weight));
+        await Assert.That(measurements.OutDegree(v1)).IsEqualTo(2);
+        await Assert.That(measurements.InDegree(v1)).IsEqualTo(0);
+        await Assert.That(measurements.InDegree(v3)).IsEqualTo(2);
+        await Assert.That(measurements.OutDegree(v5)).IsEqualTo(1);
+        await Assert.That(measurements.Eccentricity(v1, edge => edge.Weight)).IsEqualTo(6d);
+        await Assert.That(measurements.Eccentricity(v6, edge => edge.Weight)).IsEqualTo(double.PositiveInfinity); // v6 reaches nothing
+        await Assert.That(measurements.Diameter(edge => edge.Weight)).IsEqualTo(double.PositiveInfinity);
     }
 
-    [Fact]
-    public void Undirected_measurements_support_class_vertices_and_edges()
+    [Test]
+    public async Task Undirected_measurements_support_class_vertices_and_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -69,80 +68,83 @@ public sealed class GraphMeasurementAlgorithmsTests
         var degrees = measurements.Degrees();
         var distanceMetrics = measurements.DistanceMetrics(edge => edge.Weight);
 
-        Assert.Equal(1, degrees[a]);
-        Assert.Equal(2, degrees[b]);
-        Assert.Equal(2, degrees[c]);
-        Assert.Equal(1, degrees[d]);
-        Assert.Equal(3d, distanceMetrics.GetEccentricity(a));
-        Assert.Equal(2d, distanceMetrics.Radius);
-        Assert.Equal(3d, distanceMetrics.Diameter);
-        Assert.Equal(["B", "C"], distanceMetrics.Centers.Select(vertex => vertex.Id).ToArray());
+        await Assert.That(degrees[a]).IsEqualTo(1);
+        await Assert.That(degrees[b]).IsEqualTo(2);
+        await Assert.That(degrees[c]).IsEqualTo(2);
+        await Assert.That(degrees[d]).IsEqualTo(1);
+        await Assert.That(distanceMetrics.GetEccentricity(a)).IsEqualTo(3d);
+        await Assert.That(distanceMetrics.Radius).IsEqualTo(2d);
+        await Assert.That(distanceMetrics.Diameter).IsEqualTo(3d);
+        await Assert.That(distanceMetrics.Centers.Select(vertex => vertex.Id).ToArray()).IsEquivalentTo(["B", "C"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void An_isolated_vertex_makes_every_eccentricity_infinite()
+    [Test]
+    public async Task An_isolated_vertex_makes_every_eccentricity_infinite()
     {
         var graph = Graph.CreateUndirected<string>([("A", "B")]);
         graph.AddVertex("Z");
 
         var metrics = graph.DistanceMetrics(_ => 1d);
 
-        Assert.All(metrics.Eccentricities.Values, value => Assert.Equal(double.PositiveInfinity, value));
-        Assert.Equal(double.PositiveInfinity, metrics.Radius);
-        Assert.Equal(double.PositiveInfinity, metrics.Diameter);
-        Assert.Equal(["A", "B", "Z"], metrics.Centers);
-        Assert.Equal(double.PositiveInfinity, graph.Eccentricity("Z", _ => 1d));
-        Assert.Equal(double.PositiveInfinity, graph.Eccentricity("A", _ => 1d));
+        foreach (var value in metrics.Eccentricities.Values)
+        {
+            await Assert.That(value).IsEqualTo(double.PositiveInfinity);
+        }
+        await Assert.That(metrics.Radius).IsEqualTo(double.PositiveInfinity);
+        await Assert.That(metrics.Diameter).IsEqualTo(double.PositiveInfinity);
+        await Assert.That(metrics.Centers).IsEquivalentTo(["A", "B", "Z"], CollectionOrdering.Matching);
+        await Assert.That(graph.Eccentricity("Z", _ => 1d)).IsEqualTo(double.PositiveInfinity);
+        await Assert.That(graph.Eccentricity("A", _ => 1d)).IsEqualTo(double.PositiveInfinity);
     }
 
-    [Fact]
-    public void Two_components_give_infinite_radius_and_diameter()
+    [Test]
+    public async Task Two_components_give_infinite_radius_and_diameter()
     {
         var graph = Graph.CreateUndirected<string>([("A", "B"), ("C", "D")]);
 
-        Assert.Equal(double.PositiveInfinity, graph.Radius(_ => 1d));
-        Assert.Equal(double.PositiveInfinity, graph.Diameter(_ => 1d));
+        await Assert.That(graph.Radius(_ => 1d)).IsEqualTo(double.PositiveInfinity);
+        await Assert.That(graph.Diameter(_ => 1d)).IsEqualTo(double.PositiveInfinity);
     }
 
-    [Fact]
-    public void A_directed_graph_that_is_not_strongly_connected_has_infinite_eccentricity_where_a_vertex_is_unreachable()
+    [Test]
+    public async Task A_directed_graph_that_is_not_strongly_connected_has_infinite_eccentricity_where_a_vertex_is_unreachable()
     {
         // A and B reach each other and C; nothing leads back from C.
         var graph = Graph.CreateDirected<string>([("A", "B"), ("B", "A"), ("B", "C")]);
 
         var metrics = graph.DistanceMetrics(_ => 1d);
 
-        Assert.Equal(2d, metrics.GetEccentricity("A"));
-        Assert.Equal(1d, metrics.GetEccentricity("B"));
-        Assert.Equal(double.PositiveInfinity, metrics.GetEccentricity("C"));
-        Assert.Equal(1d, metrics.Radius);
-        Assert.Equal(double.PositiveInfinity, metrics.Diameter);
-        Assert.Equal(["B"], metrics.Centers);
-        Assert.Equal(double.PositiveInfinity, graph.Eccentricity("C", _ => 1d));
+        await Assert.That(metrics.GetEccentricity("A")).IsEqualTo(2d);
+        await Assert.That(metrics.GetEccentricity("B")).IsEqualTo(1d);
+        await Assert.That(metrics.GetEccentricity("C")).IsEqualTo(double.PositiveInfinity);
+        await Assert.That(metrics.Radius).IsEqualTo(1d);
+        await Assert.That(metrics.Diameter).IsEqualTo(double.PositiveInfinity);
+        await Assert.That(metrics.Centers).IsEquivalentTo(["B"], CollectionOrdering.Matching);
+        await Assert.That(graph.Eccentricity("C", _ => 1d)).IsEqualTo(double.PositiveInfinity);
     }
 
-    [Fact]
-    public void A_single_vertex_has_eccentricity_zero()
+    [Test]
+    public async Task A_single_vertex_has_eccentricity_zero()
     {
         var graph = Graph.CreateUndirected<string>();
         graph.AddVertex("A");
 
         var metrics = graph.DistanceMetrics(_ => 1d);
 
-        Assert.Equal(0d, metrics.GetEccentricity("A"));
-        Assert.Equal(0d, metrics.Radius);
-        Assert.Equal(0d, metrics.Diameter);
-        Assert.Equal(["A"], metrics.Centers);
+        await Assert.That(metrics.GetEccentricity("A")).IsEqualTo(0d);
+        await Assert.That(metrics.Radius).IsEqualTo(0d);
+        await Assert.That(metrics.Diameter).IsEqualTo(0d);
+        await Assert.That(metrics.Centers).IsEquivalentTo(["A"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Measurements_name_the_weight_parameter_like_the_shortest_path_methods()
+    [Test]
+    public async Task Measurements_name_the_weight_parameter_like_the_shortest_path_methods()
     {
         var directed = Graph.CreateDirected<int>([(1, 2), (2, 1)]);
         var undirected = Graph.CreateUndirected<int>([(1, 2)]);
 
-        Assert.Equal("weight", Assert.Throws<ArgumentOutOfRangeException>(() => directed.Diameter(weight: _ => -1d)).ParamName);
-        Assert.Equal("weight", Assert.Throws<ArgumentOutOfRangeException>(() => undirected.Diameter(weight: _ => -1d)).ParamName);
-        Assert.Equal("weight", Assert.Throws<ArgumentOutOfRangeException>(() => undirected.Eccentricity(1, weight: _ => double.NaN)).ParamName);
+        await Assert.That(Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => directed.Diameter(weight: _ => -1d)).ParamName).IsEqualTo("weight");
+        await Assert.That(Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => undirected.Diameter(weight: _ => -1d)).ParamName).IsEqualTo("weight");
+        await Assert.That(Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => undirected.Eccentricity(1, weight: _ => double.NaN)).ParamName).IsEqualTo("weight");
     }
 }

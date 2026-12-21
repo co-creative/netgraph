@@ -10,114 +10,114 @@ public sealed class CliqueTests
         ("Di", "Ed"), ("Ed", "Fay"),
     ]);
 
-    [Fact]
-    public void Maximal_cliques_are_listed_in_a_fixed_order()
+    [Test]
+    public async Task Maximal_cliques_are_listed_in_a_fixed_order()
     {
         var cliques = Friends().MaximalCliques().Select(clique => string.Join(" ", clique)).ToList();
 
-        Assert.Equal(["Ann Bo Cy", "Bo Cy Di", "Di Ed", "Ed Fay"], cliques.Order());
-        Assert.Equal(cliques, Friends().MaximalCliques().Select(clique => string.Join(" ", clique)));
+        await Assert.That(cliques.Order()).IsEquivalentTo(["Ann Bo Cy", "Bo Cy Di", "Di Ed", "Ed Fay"], CollectionOrdering.Matching);
+        await Assert.That(Friends().MaximalCliques().Select(clique => string.Join(" ", clique))).IsEquivalentTo(cliques, CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Maximum_clique_is_a_largest_clique()
+    [Test]
+    public async Task Maximum_clique_is_a_largest_clique()
     {
         var clique = Friends().MaximumClique();
 
-        Assert.Equal(3, clique.Count);
+        await Assert.That(clique.Count).IsEqualTo(3);
     }
 
-    [Fact]
-    public void Self_loops_and_parallel_edges_are_ignored_and_isolated_vertices_are_cliques()
+    [Test]
+    public async Task Self_loops_and_parallel_edges_are_ignored_and_isolated_vertices_are_cliques()
     {
         var graph = Graph.CreateUndirected<int>([(1, 1), (1, 2), (2, 1), (2, 2)]);
         graph.AddVertex(3);
 
         var cliques = graph.MaximalCliques().Select(clique => clique.ToArray()).ToList();
 
-        Assert.Equal(2, cliques.Count);
-        Assert.Contains(cliques, clique => clique.SequenceEqual([1, 2]));
-        Assert.Contains(cliques, clique => clique.SequenceEqual([3]));
+        await Assert.That(cliques.Count).IsEqualTo(2);
+        await Assert.That(cliques).Contains(clique => clique.SequenceEqual([1, 2]));
+        await Assert.That(cliques).Contains(clique => clique.SequenceEqual([3]));
     }
 
-    [Fact]
-    public void Empty_graph_has_no_cliques()
+    [Test]
+    public async Task Empty_graph_has_no_cliques()
     {
         var graph = Graph.CreateUndirected<int>();
 
-        Assert.Empty(graph.MaximalCliques());
-        Assert.Empty(graph.MaximumClique());
-        Assert.Empty(graph.ApproximateMinimumVertexCover());
+        await Assert.That(graph.MaximalCliques()).IsEmpty();
+        await Assert.That(graph.MaximumClique()).IsEmpty();
+        await Assert.That(graph.ApproximateMinimumVertexCover()).IsEmpty();
     }
 
-    [Fact]
-    public void Enumeration_is_lazy_and_validates_arguments_at_once()
+    [Test]
+    public async Task Enumeration_is_lazy_and_validates_arguments_at_once()
     {
         IReadOnlyUndirectedGraph<int, Edge<int>> none = null!;
-        Assert.Throws<ArgumentNullException>(() => none.MaximalCliques());
-        Assert.Throws<ArgumentNullException>(() => none.MaximumClique());
-        Assert.Throws<ArgumentNullException>(() => none.ApproximateMinimumVertexCover());
+        Assert.ThrowsExactly<ArgumentNullException>(() => none.MaximalCliques());
+        Assert.ThrowsExactly<ArgumentNullException>(() => none.MaximumClique());
+        Assert.ThrowsExactly<ArgumentNullException>(() => none.ApproximateMinimumVertexCover());
 
         using var cancellation = new CancellationTokenSource();
         var cliques = GraphGenerators.Complete(30).MaximalCliques(cancellation.Token);
         cancellation.Cancel();
-        Assert.Throws<OperationCanceledException>(() => cliques.First());
-        Assert.Throws<OperationCanceledException>(() => GraphGenerators.Complete(5).MaximumClique(cancellation.Token));
+        Assert.ThrowsExactly<OperationCanceledException>(() => cliques.First());
+        Assert.ThrowsExactly<OperationCanceledException>(() => GraphGenerators.Complete(5).MaximumClique(cancellation.Token));
     }
 
-    [Fact]
-    public void Graph_changes_after_the_call_do_not_affect_the_sequence()
+    [Test]
+    public async Task Graph_changes_after_the_call_do_not_affect_the_sequence()
     {
         var graph = Graph.CreateUndirected<int>([(1, 2)]);
         var cliques = graph.MaximalCliques();
         graph.AddEdge((2, 3));
 
-        Assert.Single(cliques);
+        await Assert.That(cliques).HasSingleItem();
     }
 
-    [Fact]
-    public void Vertex_cover_takes_both_ends_of_a_greedy_matching()
+    [Test]
+    public async Task Vertex_cover_takes_both_ends_of_a_greedy_matching()
     {
         var star = Graph.CreateUndirected<string>([("hub", "a"), ("hub", "b"), ("hub", "c")]);
-        Assert.Equal(["hub", "a"], star.ApproximateMinimumVertexCover());
+        await Assert.That(star.ApproximateMinimumVertexCover()).IsEquivalentTo(["hub", "a"], CollectionOrdering.Matching);
 
         var loop = Graph.CreateUndirected<string>([("a", "a"), ("b", "c")]);
-        Assert.Equal(["a", "b", "c"], loop.ApproximateMinimumVertexCover());
+        await Assert.That(loop.ApproximateMinimumVertexCover()).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Results_cannot_be_mutated_through_a_cast()
+    [Test]
+    public async Task Results_cannot_be_mutated_through_a_cast()
     {
-        ReadOnlyAssert.Collection(Friends().MaximalCliques().First());
-        ReadOnlyAssert.Collection(Friends().MaximumClique());
-        ReadOnlyAssert.Collection(Friends().ApproximateMinimumVertexCover());
+        await ReadOnlyAssert.Collection(Friends().MaximalCliques().First());
+        await ReadOnlyAssert.Collection(Friends().MaximumClique());
+        await ReadOnlyAssert.Collection(Friends().ApproximateMinimumVertexCover());
     }
 
-    [Fact]
-    public void Facade_exposes_cliques_and_vertex_cover()
+    [Test]
+    public async Task Facade_exposes_cliques_and_vertex_cover()
     {
         var cliques = Friends().Algorithms().Cliques();
 
-        Assert.Equal(4, cliques.Maximal().Count());
-        Assert.Equal(3, cliques.Maximum().Count);
-        Assert.NotEmpty(cliques.ApproximateMinimumVertexCover());
+        await Assert.That(cliques.Maximal().Count()).IsEqualTo(4);
+        await Assert.That(cliques.Maximum().Count).IsEqualTo(3);
+        await Assert.That(cliques.ApproximateMinimumVertexCover()).IsNotEmpty();
     }
 
-    [Fact]
-    public void Works_with_record_struct_and_class_vertices()
+    [Test]
+    public async Task Works_with_record_struct_and_class_vertices()
     {
         var cells = Graph.CreateUndirected<Cell>([(new Cell(0, 0), new Cell(0, 1)), (new Cell(0, 1), new Cell(1, 1)), (new Cell(1, 1), new Cell(0, 0))]);
-        Assert.Equal(3, cells.MaximumClique().Count);
+        await Assert.That(cells.MaximumClique().Count).IsEqualTo(3);
 
         var nodes = Graph.CreateUndirected<Node>(NodeNameComparer.Instance);
         nodes.AddEdge((new Node("a"), new Node("B")));
         nodes.AddEdge((new Node("b"), new Node("C")));
         nodes.AddEdge((new Node("c"), new Node("A")));
-        Assert.Equal(3, nodes.MaximumClique().Count);
+        await Assert.That(nodes.MaximumClique().Count).IsEqualTo(3);
     }
 
-    [Fact]
-    public void Moon_Moser_graph_has_three_to_the_k_maximal_cliques()
+    [Test]
+    public async Task Moon_Moser_graph_has_three_to_the_k_maximal_cliques()
     {
         // The complement of four disjoint triangles: 3^4 maximal cliques of size 4.
         var graph = Graph.CreateUndirected<int>();
@@ -134,14 +134,17 @@ public sealed class CliqueTests
 
         var cliques = graph.MaximalCliques().ToList();
 
-        Assert.Equal(81, cliques.Count);
-        Assert.All(cliques, clique => Assert.Equal(4, clique.Count));
-        Assert.Equal(81, cliques.Select(clique => string.Join(",", clique)).Distinct().Count());
+        await Assert.That(cliques.Count).IsEqualTo(81);
+        foreach (var clique in cliques)
+        {
+            await Assert.That(clique.Count).IsEqualTo(4);
+        }
+        await Assert.That(cliques.Select(clique => string.Join(",", clique)).Distinct().Count()).IsEqualTo(81);
     }
 
-    public static TheoryData<int> Seeds()
+    public static List<int> Seeds()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < 300; seed++)
         {
             data.Add(seed);
@@ -150,16 +153,16 @@ public sealed class CliqueTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Agrees_with_checking_every_subset(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Agrees_with_checking_every_subset(int seed)
     {
         var shape = GraphShape.Create(seed, maxVertices: 11);
-        AssertAgrees(ShapeGraphs.Undirected(shape, VertexKinds.Int), VertexKinds.Int.Comparer);
-        AssertAgrees(ShapeGraphs.Undirected(shape, VertexKinds.Class), VertexKinds.Class.Comparer);
+        await AssertAgrees(ShapeGraphs.Undirected(shape, VertexKinds.Int), VertexKinds.Int.Comparer);
+        await AssertAgrees(ShapeGraphs.Undirected(shape, VertexKinds.Class), VertexKinds.Class.Comparer);
     }
 
-    private static void AssertAgrees<TVertex>(UndirectedGraph<TVertex, WEdge<TVertex>> graph, IEqualityComparer<TVertex> comparer)
+    private static async Task AssertAgrees<TVertex>(UndirectedGraph<TVertex, WEdge<TVertex>> graph, IEqualityComparer<TVertex> comparer)
         where TVertex : notnull
     {
         var vertices = graph.Vertices;
@@ -216,19 +219,21 @@ public sealed class CliqueTests
             }
         }
 
-        var actual = graph.MaximalCliques()
-            .Select(clique =>
-            {
-                Assert.Equal(clique.Select(v => index[v]).Order(), clique.Select(v => index[v]));
-                return clique.Aggregate(0, (mask, v) => mask | 1 << index[v]);
-            })
-            .ToList();
-        Assert.Equal(expected.Order(), actual.Order());
-        Assert.Equal(largest, graph.MaximumClique().Count);
-        Assert.True(IsClique(graph.MaximumClique().Aggregate(0, (mask, v) => mask | 1 << index[v])));
+        var actual = new List<int>();
+        foreach (var clique in graph.MaximalCliques())
+        {
+            await Assert.That(clique.Select(v => index[v])).IsEquivalentTo(clique.Select(v => index[v]).Order(), CollectionOrdering.Matching);
+            actual.Add(clique.Aggregate(0, (mask, v) => mask | 1 << index[v]));
+        }
+        await Assert.That(actual.Order()).IsEquivalentTo(expected.Order(), CollectionOrdering.Matching);
+        await Assert.That(graph.MaximumClique().Count).IsEqualTo(largest);
+        await Assert.That(IsClique(graph.MaximumClique().Aggregate(0, (mask, v) => mask | 1 << index[v]))).IsTrue();
 
         var cover = graph.ApproximateMinimumVertexCover().Select(v => index[v]).ToHashSet();
-        Assert.All(graph.Edges, edge => Assert.True(cover.Contains(index[edge.Source]) || cover.Contains(index[edge.Target])));
-        Assert.True(cover.Count <= 2 * smallestCover);
+        foreach (var edge in graph.Edges)
+        {
+            await Assert.That(cover.Contains(index[edge.Source]) || cover.Contains(index[edge.Target])).IsTrue();
+        }
+        await Assert.That(cover.Count <= 2 * smallestCover).IsTrue();
     }
 }

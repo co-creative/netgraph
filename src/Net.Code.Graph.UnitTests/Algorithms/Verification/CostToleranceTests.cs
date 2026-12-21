@@ -4,97 +4,97 @@ namespace Net.Code.Graph.UnitTests.Algorithms.Verification;
 
 public sealed class CostToleranceTests
 {
-    [Theory]
-    [InlineData(3, 3, true)]
-    [InlineData(2, 3, true)]
-    [InlineData(4, 3, false)]
-    public void Integers_compare_exactly(int a, int b, bool expected)
+    [Test]
+    [Arguments(3, 3, true)]
+    [Arguments(2, 3, true)]
+    [Arguments(4, 3, false)]
+    public async Task Integers_compare_exactly(int a, int b, bool expected)
     {
         var tolerance = new CostTolerance<int>(CostTolerance.Default);
 
-        Assert.Equal(expected, tolerance.LessOrEqual(a, b));
+        await Assert.That(tolerance.LessOrEqual(a, b)).IsEqualTo(expected);
     }
 
-    [Fact]
-    public void Integers_ignore_the_tolerance()
+    [Test]
+    public async Task Integers_ignore_the_tolerance()
     {
         var tolerance = new CostTolerance<long>(0.5);
 
-        Assert.False(tolerance.LessOrEqual(1_000_000_001L, 1_000_000_000L));
-        Assert.False(tolerance.AreEqual(1_000_000_001L, 1_000_000_000L));
+        await Assert.That(tolerance.LessOrEqual(1_000_000_001L, 1_000_000_000L)).IsFalse();
+        await Assert.That(tolerance.AreEqual(1_000_000_001L, 1_000_000_000L)).IsFalse();
     }
 
-    [Fact]
-    public void Decimals_compare_exactly()
+    [Test]
+    public async Task Decimals_compare_exactly()
     {
         var tolerance = new CostTolerance<decimal>(CostTolerance.Default);
 
-        Assert.True(tolerance.LessOrEqual(0.1m + 0.2m, 0.3m));
-        Assert.False(tolerance.LessOrEqual(0.3000000000000000000001m, 0.3m));
-        Assert.False(tolerance.AreEqual(0.3000000000000000000001m, 0.3m));
+        await Assert.That(tolerance.LessOrEqual(0.1m + 0.2m, 0.3m)).IsTrue();
+        await Assert.That(tolerance.LessOrEqual(0.3000000000000000000001m, 0.3m)).IsFalse();
+        await Assert.That(tolerance.AreEqual(0.3000000000000000000001m, 0.3m)).IsFalse();
     }
 
-    [Fact]
-    public void Doubles_accept_rounding_within_the_relative_tolerance()
+    [Test]
+    public async Task Doubles_accept_rounding_within_the_relative_tolerance()
     {
         var tolerance = new CostTolerance<double>(CostTolerance.Default);
 
-        Assert.True(tolerance.AreEqual(2.9999999999, 3.0));
-        Assert.True(tolerance.LessOrEqual(0.1 + 0.2, 0.3));
-        Assert.True(tolerance.LessOrEqual(1e12 + 100, 1e12));
-        Assert.False(tolerance.LessOrEqual(1e12 + 10_000, 1e12));
-        Assert.False(tolerance.LessOrEqual(3.001, 3.0));
+        await Assert.That(tolerance.AreEqual(2.9999999999, 3.0)).IsTrue();
+        await Assert.That(tolerance.LessOrEqual(0.1 + 0.2, 0.3)).IsTrue();
+        await Assert.That(tolerance.LessOrEqual(1e12 + 100, 1e12)).IsTrue();
+        await Assert.That(tolerance.LessOrEqual(1e12 + 10_000, 1e12)).IsFalse();
+        await Assert.That(tolerance.LessOrEqual(3.001, 3.0)).IsFalse();
     }
 
-    [Fact]
-    public void Small_doubles_use_an_absolute_floor_of_one()
+    [Test]
+    public async Task Small_doubles_use_an_absolute_floor_of_one()
     {
         var tolerance = new CostTolerance<double>(CostTolerance.Default);
 
-        Assert.True(tolerance.LessOrEqual(5e-10, 0));
-        Assert.False(tolerance.LessOrEqual(5e-9, 0));
+        await Assert.That(tolerance.LessOrEqual(5e-10, 0)).IsTrue();
+        await Assert.That(tolerance.LessOrEqual(5e-9, 0)).IsFalse();
     }
 
-    [Fact]
-    public void Floats_and_halves_are_floating_point()
+    [Test]
+    public async Task Floats_and_halves_are_floating_point()
     {
-        Assert.True(new CostTolerance<float>(1e-3).AreEqual(1.0004f, 1f));
-        Assert.True(new CostTolerance<Half>(1e-2).AreEqual((Half)1.004, (Half)1));
-        Assert.False(new CostTolerance<float>(1e-6).AreEqual(1.01f, 1f));
+        await Assert.That(new CostTolerance<float>(1e-3).AreEqual(1.0004f, 1f)).IsTrue();
+        await Assert.That(new CostTolerance<Half>(1e-2).AreEqual((Half)1.004, (Half)1)).IsTrue();
+        await Assert.That(new CostTolerance<float>(1e-6).AreEqual(1.01f, 1f)).IsFalse();
     }
 
-    [Fact]
-    public void A_zero_tolerance_compares_doubles_exactly()
+    [Test]
+    public async Task A_zero_tolerance_compares_doubles_exactly()
     {
         var tolerance = new CostTolerance<double>(0);
 
-        Assert.False(tolerance.LessOrEqual(0.1 + 0.2, 0.3));
-        Assert.True(tolerance.LessOrEqual(0.3, 0.1 + 0.2));
+        await Assert.That(tolerance.LessOrEqual(0.1 + 0.2, 0.3)).IsFalse();
+        await Assert.That(tolerance.LessOrEqual(0.3, 0.1 + 0.2)).IsTrue();
     }
 
-    [Theory]
-    [InlineData(-1e-9)]
-    [InlineData(double.NaN)]
-    [InlineData(double.PositiveInfinity)]
+    [Test]
+    [Arguments(-1e-9)]
+    [Arguments(double.NaN)]
+    [Arguments(double.PositiveInfinity)]
     public void Invalid_tolerances_are_rejected(double value) =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => CostTolerance.Validate(value, "tolerance"));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CostTolerance.Validate(value, "tolerance"));
 
-    [Fact]
-    public void Verification_result_is_valid_exactly_when_there_are_no_violations()
+    [Test]
+    public async Task Verification_result_is_valid_exactly_when_there_are_no_violations()
     {
         var valid = new VerificationResult<string, int>(CertificateClaim.Optimal, []);
         var invalid = new VerificationResult<string, int>(
             CertificateClaim.Optimal,
             [new CertificateViolation<string, int>(CertificateViolationKind.EdgeConstraint, "edge 7 fails", ["a"], [7])]);
 
-        Assert.True(valid.IsValid);
-        Assert.Empty(valid.Violations);
-        Assert.False(invalid.IsValid);
-        var violation = Assert.Single(invalid.Violations);
-        Assert.Equal(CertificateViolationKind.EdgeConstraint, violation.Kind);
-        Assert.Equal("edge 7 fails", violation.Message);
-        Assert.Equal(["a"], violation.Vertices);
-        Assert.Equal([7], violation.Edges);
-        Assert.Equal(CertificateClaim.Optimal, invalid.Claim);
+        await Assert.That(valid.IsValid).IsTrue();
+        await Assert.That(valid.Violations).IsEmpty();
+        await Assert.That(invalid.IsValid).IsFalse();
+        var violation = await Assert.That(invalid.Violations).HasSingleItem();
+        await Assert.That(violation.Kind).IsEqualTo(CertificateViolationKind.EdgeConstraint);
+        await Assert.That(violation.Message).IsEqualTo("edge 7 fails");
+        await Assert.That(violation.Vertices).IsEquivalentTo(["a"], CollectionOrdering.Matching);
+        await Assert.That(violation.Edges).IsEquivalentTo([7], CollectionOrdering.Matching);
+        await Assert.That(invalid.Claim).IsEqualTo(CertificateClaim.Optimal);
     }
 }

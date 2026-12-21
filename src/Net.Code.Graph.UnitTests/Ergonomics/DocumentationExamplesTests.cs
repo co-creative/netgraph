@@ -38,8 +38,8 @@ public sealed class DocumentationExamplesTests
 
     private readonly record struct WeightedUndirectedEdge(int Source, int Target, double Weight) : IEdge<int>;
 
-    [Fact]
-    public void Quickstart_traversal_example_runs()
+    [Test]
+    public async Task Quickstart_traversal_example_runs()
     {
         var graph = Graph.FromEdges(
             new Edge<int>(1, 2),
@@ -48,11 +48,11 @@ public sealed class DocumentationExamplesTests
 
         var bfs = graph.Algorithms().Traversal().BreadthFirst(1);
 
-        Assert.Equal([1, 2, 3, 4], bfs.VisitOrder);
+        await Assert.That(bfs.VisitOrder).IsEquivalentTo([1, 2, 3, 4], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Quickstart_dijkstra_example_runs()
+    [Test]
+    public async Task Quickstart_dijkstra_example_runs()
     {
         var graph = Graph.CreateDirected<int, WeightedEdge>(
         [
@@ -63,12 +63,12 @@ public sealed class DocumentationExamplesTests
 
         var paths = graph.Algorithms().ShortestPath().Dijkstra(1, edge => edge.Weight);
 
-        Assert.True(paths.TryGetPath(3, out var path));
-        Assert.Equal([1, 2, 3], path);
+        await Assert.That(paths.TryGetPath(3, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([1, 2, 3], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Quickstart_structure_example_runs()
+    [Test]
+    public async Task Quickstart_structure_example_runs()
     {
         var graph = Graph.FromEdges(
             new Edge<int>(1, 2),
@@ -77,11 +77,11 @@ public sealed class DocumentationExamplesTests
 
         var components = graph.Algorithms().Structure().WeaklyConnectedComponents();
 
-        Assert.Equal(2, components.ComponentCount);
+        await Assert.That(components.ComponentCount).IsEqualTo(2);
     }
 
-    [Fact]
-    public void Quickstart_mst_example_runs()
+    [Test]
+    public async Task Quickstart_mst_example_runs()
     {
         var graph = Graph.CreateUndirected<int, WeightedUndirectedEdge>(
         [
@@ -92,11 +92,11 @@ public sealed class DocumentationExamplesTests
 
         var mst = graph.KruskalMinimumSpanningForest(edge => edge.Weight);
 
-        Assert.Equal(3d, mst.TotalWeight);
+        await Assert.That(mst.TotalWeight).IsEqualTo(3d);
     }
 
-    [Fact]
-    public void Quickstart_graphml_example_runs()
+    [Test]
+    public async Task Quickstart_graphml_example_runs()
     {
         var graph = Graph.FromEdges(
             new Edge<int>(1, 2),
@@ -105,12 +105,12 @@ public sealed class DocumentationExamplesTests
         var xml = GraphMlSerializer.WriteDirected(graph, value => value.ToString());
         var roundTripped = GraphMlSerializer.ReadDirected(xml, int.Parse);
 
-        Assert.Equal(3, roundTripped.VertexCount);
-        Assert.Equal(2, roundTripped.EdgeCount);
+        await Assert.That(roundTripped.VertexCount).IsEqualTo(3);
+        await Assert.That(roundTripped.EdgeCount).IsEqualTo(2);
     }
 
-    [Fact]
-    public void Quickstart_dag_shortest_path_example_runs()
+    [Test]
+    public async Task Quickstart_dag_shortest_path_example_runs()
     {
         var graph = Graph.CreateDirected<int, WeightedEdge>(
         [
@@ -122,11 +122,11 @@ public sealed class DocumentationExamplesTests
 
         var result = graph.Algorithms().ShortestPath().DagShortestPaths(1, edge => edge.Weight);
 
-        Assert.Equal(3d, result.DistanceTo(4));
+        await Assert.That(result.DistanceTo(4)).IsEqualTo(3d);
     }
 
-    [Fact]
-    public void Quickstart_graphml_data_key_example_runs()
+    [Test]
+    public async Task Quickstart_graphml_data_key_example_runs()
     {
         var start = new LabeledVertex("n1", "Start");
         var end = new LabeledVertex("n2", "End");
@@ -161,12 +161,12 @@ public sealed class DocumentationExamplesTests
             (id, data) => new LabeledVertex(id, data["nodeLabel"]),
             (source, target, data) => new LabeledEdge(source, target, data["edgeKind"]));
 
-        Assert.Single(read.Graph.Edges);
-        Assert.Contains(read.Graph.Vertices, vertex => vertex.Label == "Start");
+        await Assert.That(read.Graph.Edges).HasSingleItem();
+        await Assert.That(read.Graph.Vertices).Contains(vertex => vertex.Label == "Start");
     }
 
-    [Fact]
-    public void Quickstart_max_flow_example_runs()
+    [Test]
+    public async Task Quickstart_max_flow_example_runs()
     {
         var graph = Graph.CreateDirected<int, CapacityEdge>(
         [
@@ -178,11 +178,11 @@ public sealed class DocumentationExamplesTests
 
         var result = graph.Algorithms().Flow().EdmondsKarp(1, 4, edge => edge.Capacity);
 
-        Assert.Equal(5d, result.MaxFlow);
+        await Assert.That(result.MaxFlow).IsEqualTo(5d);
     }
 
-    [Fact]
-    public void Quickstart_graphviz_example_runs()
+    [Test]
+    public async Task Quickstart_graphviz_example_runs()
     {
         var graph = Graph.FromEdges(
             new Edge<int>(1, 2),
@@ -197,12 +197,12 @@ public sealed class DocumentationExamplesTests
                 EdgeLabelSelector = edge => $"{edge.Source}->{edge.Target}"
             });
 
-        Assert.Contains("digraph \"Example\" {", dot, StringComparison.Ordinal);
-        Assert.Contains("\"1\" -> \"2\" [label=\"1->2\"];", dot, StringComparison.Ordinal);
+        await Assert.That(dot).Contains("digraph \"Example\" {");
+        await Assert.That(dot).Contains("\"1\" -> \"2\" [label=\"1->2\"];");
     }
 
-    [Fact]
-    public void Graph_theory_measurements_example_runs()
+    [Test]
+    public async Task Graph_theory_measurements_example_runs()
     {
         var graph = Graph.CreateDirected<int, WeightedEdge>(
         [
@@ -221,16 +221,16 @@ public sealed class DocumentationExamplesTests
         var eccentricity = measurements.Eccentricity(1, edge => edge.Weight);
         var distanceMetrics = measurements.DistanceMetrics(edge => edge.Weight);
 
-        Assert.Equal(0, inDegrees[1]);
-        Assert.Equal(2, outDegrees[1]);
-        Assert.Equal(6d, eccentricity);
-        Assert.Equal(double.PositiveInfinity, distanceMetrics.Diameter); // vertex 6 reaches nothing
-        Assert.Equal(6d, distanceMetrics.Radius);
-        Assert.Equal([1], distanceMetrics.Centers);
+        await Assert.That(inDegrees[1]).IsEqualTo(0);
+        await Assert.That(outDegrees[1]).IsEqualTo(2);
+        await Assert.That(eccentricity).IsEqualTo(6d);
+        await Assert.That(distanceMetrics.Diameter).IsEqualTo(double.PositiveInfinity); // vertex 6 reaches nothing
+        await Assert.That(distanceMetrics.Radius).IsEqualTo(6d);
+        await Assert.That(distanceMetrics.Centers).IsEquivalentTo([1], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Graph_theory_cut_vertices_bridges_and_matching_examples_run()
+    [Test]
+    public async Task Graph_theory_cut_vertices_bridges_and_matching_examples_run()
     {
         var graph = Graph.CreateUndirected<int>(
         [
@@ -245,8 +245,8 @@ public sealed class DocumentationExamplesTests
         var cutVertices = structure.ArticulationPoints();
         var bridges = structure.Bridges();
 
-        Assert.Equal([2, 3, 5], cutVertices);
-        Assert.Equal(5, bridges.Count);
+        await Assert.That(cutVertices).IsEquivalentTo([2, 3, 5], CollectionOrdering.Matching);
+        await Assert.That(bridges.Count).IsEqualTo(5);
 
         var bipartite = Graph.CreateUndirected<string>(
         [
@@ -260,7 +260,7 @@ public sealed class DocumentationExamplesTests
 
         var matching = bipartite.Algorithms().Matching().GreedyMaximal();
 
-        Assert.Equal(3, matching.Size);
+        await Assert.That(matching.Size).IsEqualTo(3);
     }
 
     private readonly record struct RouteEdge(string Source, string Target, double Weight) : IEdge<string>;
@@ -278,36 +278,36 @@ public sealed class DocumentationExamplesTests
         new("E", "F", 1)
     ]);
 
-    [Fact]
-    public void Shortest_paths_doc_route_example_matches()
+    [Test]
+    public async Task Shortest_paths_doc_route_example_matches()
     {
         var graph = RouteMap();
 
         var route = graph.ShortestPath("A", "F", edge => edge.Weight);
 
-        Assert.NotNull(route);
-        Assert.Equal("A -> B -> D -> E -> F (cost 6)", route.ToString());
-        Assert.Equal(6d, route.Cost);
-        Assert.Equal(4, route.Edges.Count);
+        await Assert.That(route).IsNotNull();
+        await Assert.That(route.ToString()).IsEqualTo("A -> B -> D -> E -> F (cost 6)");
+        await Assert.That(route.Cost).IsEqualTo(6d);
+        await Assert.That(route.Edges.Count).IsEqualTo(4);
 
         var fromWarehouse = graph.Dijkstra("A", edge => edge.Weight);
-        Assert.Equal(5d, fromWarehouse.DistanceTo("E"));
-        Assert.Equal("A -> B -> D (cost 4)", fromWarehouse.PathTo("D")!.ToString());
+        await Assert.That(fromWarehouse.DistanceTo("E")).IsEqualTo(5d);
+        await Assert.That(fromWarehouse.PathTo("D")!.ToString()).IsEqualTo("A -> B -> D (cost 4)");
     }
 
-    [Fact]
-    public void Tuple_edges_build_graphs_without_ceremony()
+    [Test]
+    public async Task Tuple_edges_build_graphs_without_ceremony()
     {
         var directed = Graph.CreateDirected<int>([(1, 2), (2, 3), (1, 3)]);
         var undirected = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
 
-        Assert.Equal(3, directed.EdgeCount);
-        Assert.Equal([1, 3], directed.ShortestPath(1, 3)!);
-        Assert.Equal(["a", "b", "c"], undirected.ShortestPath("a", "c")!);
+        await Assert.That(directed.EdgeCount).IsEqualTo(3);
+        await Assert.That(directed.ShortestPath(1, 3)!).IsEquivalentTo([1, 3], CollectionOrdering.Matching);
+        await Assert.That(undirected.ShortestPath("a", "c")!).IsEquivalentTo(["a", "b", "c"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Implicit_search_doc_example_matches()
+    [Test]
+    public async Task Implicit_search_doc_example_matches()
     {
         string[] maze =
         [
@@ -334,14 +334,14 @@ public sealed class DocumentationExamplesTests
 
         var result = Search.BreadthFirst(start, Moves, p => p == exit);
 
-        Assert.True(result.Found);
-        Assert.Equal(12, result.Cost);
-        Assert.Equal(13, result.Path.Count);
-        Assert.Equal((5, 3), result.Path[8]);
+        await Assert.That(result.Found).IsTrue();
+        await Assert.That(result.Cost).IsEqualTo(12);
+        await Assert.That(result.Path.Count).IsEqualTo(13);
+        await Assert.That(result.Path[8]).IsEqualTo((5, 3));
     }
 
-    [Fact]
-    public void Implicit_search_collection_expression_doc_example_matches()
+    [Test]
+    public async Task Implicit_search_collection_expression_doc_example_matches()
     {
         var roads = new Dictionary<string, (string To, int Km)[]>
         {
@@ -359,17 +359,17 @@ public sealed class DocumentationExamplesTests
             IEnumerable<(string, int)> (city) => roads.TryGetValue(city, out var next) ? [.. next] : [],
             isTarget: city => city == "Brussels");
 
-        Assert.Equal(56, explicitTypes.Cost);
-        Assert.Equal(["Ghent", "Brussels"], explicitTypes.Path);
-        Assert.Equal(56, typedLambda.Cost);
+        await Assert.That(explicitTypes.Cost).IsEqualTo(56);
+        await Assert.That(explicitTypes.Path).IsEquivalentTo(["Ghent", "Brussels"], CollectionOrdering.Matching);
+        await Assert.That(typedLambda.Cost).IsEqualTo(56);
     }
 
-    [Fact]
-    public void Quickstart_examples_match()
+    [Test]
+    public async Task Quickstart_examples_match()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (1, 3), (2, 4)]);
-        Assert.Equal([1, 2, 3, 4], graph.BreadthFirst(1));
-        Assert.Equal([1, 2, 4], graph.ShortestPath(1, 4)!);
+        await Assert.That(graph.BreadthFirst(1)).IsEquivalentTo([1, 2, 3, 4], CollectionOrdering.Matching);
+        await Assert.That(graph.ShortestPath(1, 4)!).IsEquivalentTo([1, 2, 4], CollectionOrdering.Matching);
 
         (int, int)[] jumps = [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)];
         var result = Search.BreadthFirst(
@@ -378,13 +378,13 @@ public sealed class DocumentationExamplesTests
                 .Select(j => (square.Item1 + j.Item1, square.Item2 + j.Item2))
                 .Where(s => s.Item1 is >= 0 and < 8 && s.Item2 is >= 0 and < 8),
             square => square == (7, 7));
-        Assert.Equal(6, result.Cost);
+        await Assert.That(result.Cost).IsEqualTo(6);
     }
 
     private readonly record struct Cable(string Source, string Target, int Cost) : IEdge<string>;
 
-    [Fact]
-    public void Minimum_spanning_tree_doc_example_matches()
+    [Test]
+    public async Task Minimum_spanning_tree_doc_example_matches()
     {
         var network = Graph.CreateUndirected<string, Cable>(
         [
@@ -395,15 +395,15 @@ public sealed class DocumentationExamplesTests
 
         var plan = network.KruskalMinimumSpanningForest(cable => cable.Cost);
 
-        Assert.Equal([new Cable("branch-1", "branch-2", 2), new Cable("hq", "branch-1", 4)], plan.Edges);
-        Assert.Equal(6, plan.TotalWeight);
-        Assert.Equal(plan.Edges.ToHashSet(), network.PrimMinimumSpanningForest(cable => cable.Cost).Edges.ToHashSet());
+        await Assert.That(plan.Edges).IsEquivalentTo([new Cable("branch-1", "branch-2", 2), new Cable("hq", "branch-1", 4)], CollectionOrdering.Matching);
+        await Assert.That(plan.TotalWeight).IsEqualTo(6);
+        await Assert.That(network.PrimMinimumSpanningForest(cable => cable.Cost).Edges.ToHashSet()).IsEquivalentTo(plan.Edges.ToHashSet(), CollectionOrdering.Any);
     }
 
     private sealed record Road(string Source, string Target, int Km) : IEdge<string>;
 
-    [Fact]
-    public void Readme_example_matches()
+    [Test]
+    public async Task Readme_example_matches()
     {
         var roads = Graph.CreateDirected<string, Road>(
         [
@@ -415,6 +415,6 @@ public sealed class DocumentationExamplesTests
 
         var route = roads.ShortestPath("depot", "harbour", road => road.Km);
 
-        Assert.Equal("depot -> east -> north -> harbour (cost 8)", route!.ToString());
+        await Assert.That(route!.ToString()).IsEqualTo("depot -> east -> north -> harbour (cost 8)");
     }
 }

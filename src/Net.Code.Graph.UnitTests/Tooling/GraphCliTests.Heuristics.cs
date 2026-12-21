@@ -5,7 +5,7 @@ namespace Net.Code.Graph.UnitTests.Tooling;
 
 public sealed partial class GraphCliTests
 {
-    [Fact]
+    [Test]
     public async Task Run_tour_visits_every_vertex_and_returns()
     {
         using var temp = new TempDirectory();
@@ -14,14 +14,14 @@ public sealed partial class GraphCliTests
 
         var exitCode = await GraphCli.RunAsync(["run", "tour", "--input", inputPath, "--start", "b", "--weight-key", "km", "--json"], console, new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
+        await Assert.That(exitCode).IsEqualTo(0);
         using var document = JsonDocument.Parse(console.OutputText);
-        Assert.Equal(4, document.RootElement.GetProperty("cost").GetDouble());
-        Assert.Equal("b", document.RootElement.GetProperty("order")[0].GetString());
-        Assert.Equal(5, document.RootElement.GetProperty("walk").GetArrayLength());
+        await Assert.That(document.RootElement.GetProperty("cost").GetDouble()).IsEqualTo(4);
+        await Assert.That(document.RootElement.GetProperty("order")[0].GetString()).IsEqualTo("b");
+        await Assert.That(document.RootElement.GetProperty("walk").GetArrayLength()).IsEqualTo(5);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_tour_on_a_disconnected_graph_is_an_algorithm_error()
     {
         using var temp = new TempDirectory();
@@ -30,10 +30,10 @@ public sealed partial class GraphCliTests
 
         var exitCode = await GraphCli.RunAsync(["run", "tour", "--input", inputPath], console, new FakeProcessRunner());
 
-        Assert.Equal(4, exitCode);
+        await Assert.That(exitCode).IsEqualTo(4);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_bisection_separates_two_groups()
     {
         using var temp = new TempDirectory();
@@ -42,7 +42,7 @@ public sealed partial class GraphCliTests
 
         var exitCode = await GraphCli.RunAsync(["run", "bisection", "--input", inputPath, "--seed", "1"], console, new FakeProcessRunner());
 
-        Assert.Equal(0, exitCode);
-        Assert.Contains("cutWeight: 1", console.OutputText, StringComparison.Ordinal);
+        await Assert.That(exitCode).IsEqualTo(0);
+        await Assert.That(console.OutputText).Contains("cutWeight: 1");
     }
 }

@@ -17,8 +17,8 @@ public sealed class ConnectivityResilienceAlgorithmsTests
         public VertexNode Target { get; } = target;
     }
 
-    [Fact]
-    public void Connectivity_resilience_returns_expected_values_for_record_struct_models()
+    [Test]
+    public async Task Connectivity_resilience_returns_expected_values_for_record_struct_models()
     {
         var graph = Graph.CreateUndirected<VertexId, StructEdge>(
         [
@@ -29,13 +29,13 @@ public sealed class ConnectivityResilienceAlgorithmsTests
 
         var resilience = graph.ConnectivityResilience();
 
-        Assert.True(resilience.IsConnected);
-        Assert.Equal(1, resilience.EdgeConnectivity);
-        Assert.Equal(1, resilience.VertexConnectivity);
+        await Assert.That(resilience.IsConnected).IsTrue();
+        await Assert.That(resilience.EdgeConnectivity).IsEqualTo(1);
+        await Assert.That(resilience.VertexConnectivity).IsEqualTo(1);
     }
 
-    [Fact]
-    public void Connectivity_resilience_handles_complete_graph()
+    [Test]
+    public async Task Connectivity_resilience_handles_complete_graph()
     {
         var graph = Graph.CreateUndirected<int>(
         [
@@ -49,13 +49,13 @@ public sealed class ConnectivityResilienceAlgorithmsTests
 
         var resilience = graph.ConnectivityResilience();
 
-        Assert.True(resilience.IsConnected);
-        Assert.Equal(3, resilience.EdgeConnectivity);
-        Assert.Equal(3, resilience.VertexConnectivity);
+        await Assert.That(resilience.IsConnected).IsTrue();
+        await Assert.That(resilience.EdgeConnectivity).IsEqualTo(3);
+        await Assert.That(resilience.VertexConnectivity).IsEqualTo(3);
     }
 
-    [Fact]
-    public void Connectivity_resilience_returns_zero_values_for_disconnected_graph()
+    [Test]
+    public async Task Connectivity_resilience_returns_zero_values_for_disconnected_graph()
     {
         var graph = Graph.CreateUndirected<VertexId, StructEdge>(
         [
@@ -65,13 +65,13 @@ public sealed class ConnectivityResilienceAlgorithmsTests
 
         var resilience = graph.ConnectivityResilience();
 
-        Assert.False(resilience.IsConnected);
-        Assert.Equal(0, resilience.EdgeConnectivity);
-        Assert.Equal(0, resilience.VertexConnectivity);
+        await Assert.That(resilience.IsConnected).IsFalse();
+        await Assert.That(resilience.EdgeConnectivity).IsEqualTo(0);
+        await Assert.That(resilience.VertexConnectivity).IsEqualTo(0);
     }
 
-    [Fact]
-    public void Connectivity_resilience_supports_class_vertices_and_edges_through_facade()
+    [Test]
+    public async Task Connectivity_resilience_supports_class_vertices_and_edges_through_facade()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -88,8 +88,8 @@ public sealed class ConnectivityResilienceAlgorithmsTests
 
         var resilience = graph.Algorithms().Resilience().Connectivity();
 
-        Assert.True(resilience.IsConnected);
-        Assert.Equal(2, resilience.EdgeConnectivity);
-        Assert.Equal(2, resilience.VertexConnectivity);
+        await Assert.That(resilience.IsConnected).IsTrue();
+        await Assert.That(resilience.EdgeConnectivity).IsEqualTo(2);
+        await Assert.That(resilience.VertexConnectivity).IsEqualTo(2);
     }
 }

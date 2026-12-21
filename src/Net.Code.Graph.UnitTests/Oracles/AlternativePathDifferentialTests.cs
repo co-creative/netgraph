@@ -12,13 +12,13 @@ public sealed class AlternativePathDifferentialTests
     private const int BidirectionalSeeds = 300;
     private const int YenSeeds = 200;
 
-    public static TheoryData<int> BidirectionalSeedData() => Seeds(BidirectionalSeeds);
+    public static List<int> BidirectionalSeedData() => Seeds(BidirectionalSeeds);
 
-    public static TheoryData<int> YenSeedData() => Seeds(YenSeeds);
+    public static List<int> YenSeedData() => Seeds(YenSeeds);
 
-    [Theory]
-    [MemberData(nameof(BidirectionalSeedData))]
-    public void Bidirectional_directed_int_weights_match_dijkstra(int seed)
+    [Test]
+    [MethodDataSource(nameof(BidirectionalSeedData))]
+    public async Task Bidirectional_directed_int_weights_match_dijkstra(int seed)
     {
         var shape = GraphShape.Create(seed);
         var graph = BuildDirected(shape);
@@ -26,13 +26,13 @@ public sealed class AlternativePathDifferentialTests
         {
             var expected = graph.ShortestPath(source, target, e => e.Weight);
             var actual = graph.BidirectionalShortestPath(source, target, e => e.Weight);
-            AssertSameCost(expected, actual, source, target, e => e.Weight, directed: true);
+            await AssertSameCost(expected, actual, source, target, e => e.Weight, directed: true);
         }
     }
 
-    [Theory]
-    [MemberData(nameof(BidirectionalSeedData))]
-    public void Bidirectional_undirected_int_weights_match_dijkstra(int seed)
+    [Test]
+    [MethodDataSource(nameof(BidirectionalSeedData))]
+    public async Task Bidirectional_undirected_int_weights_match_dijkstra(int seed)
     {
         var shape = GraphShape.Create(seed);
         var graph = BuildUndirected(shape);
@@ -40,13 +40,13 @@ public sealed class AlternativePathDifferentialTests
         {
             var expected = graph.ShortestPath(source, target, e => e.Weight);
             var actual = graph.BidirectionalShortestPath(source, target, e => e.Weight);
-            AssertSameCost(expected, actual, source, target, e => e.Weight, directed: false);
+            await AssertSameCost(expected, actual, source, target, e => e.Weight, directed: false);
         }
     }
 
-    [Theory]
-    [MemberData(nameof(BidirectionalSeedData))]
-    public void Bidirectional_double_weights_match_dijkstra(int seed)
+    [Test]
+    [MethodDataSource(nameof(BidirectionalSeedData))]
+    public async Task Bidirectional_double_weights_match_dijkstra(int seed)
     {
         // Halves are exact in binary, so sums in any order are equal and costs can be compared exactly.
         var shape = GraphShape.Create(seed, maxWeight: 7);
@@ -54,14 +54,14 @@ public sealed class AlternativePathDifferentialTests
         var undirected = BuildUndirected(shape);
         foreach (var (source, target) in Pairs(shape))
         {
-            AssertSameCost(
+            await AssertSameCost(
                 directed.ShortestPath(source, target, e => e.Weight * 0.5),
                 directed.BidirectionalShortestPath(source, target, e => e.Weight * 0.5),
                 source,
                 target,
                 e => e.Weight * 0.5,
                 directed: true);
-            AssertSameCost(
+            await AssertSameCost(
                 undirected.ShortestPath(source, target, e => e.Weight * 0.5),
                 undirected.BidirectionalShortestPath(source, target, e => e.Weight * 0.5),
                 source,
@@ -71,37 +71,37 @@ public sealed class AlternativePathDifferentialTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(YenSeedData))]
-    public void Yen_directed_matches_brute_force(int seed)
+    [Test]
+    [MethodDataSource(nameof(YenSeedData))]
+    public async Task Yen_directed_matches_brute_force(int seed)
     {
         var shape = GraphShape.Create(seed, maxVertices: 6, maxWeight: 3);
         var graph = BuildDirected(shape);
         foreach (var (source, target) in Pairs(shape))
         {
             var all = SimplePathCosts(source, target, v => graph.OutEdges(v).Select(e => (e, e.Target)));
-            AssertYen(all, source, target, true, k => graph.KShortestPaths(source, target, k, e => e.Weight));
-            AssertYen(all.Count, source, target, k => graph.KShortestPaths(source, target, k));
+            await AssertYen(all, source, target, true, k => graph.KShortestPaths(source, target, k, e => e.Weight));
+            await AssertYen(all.Count, source, target, k => graph.KShortestPaths(source, target, k));
         }
     }
 
-    [Theory]
-    [MemberData(nameof(YenSeedData))]
-    public void Yen_undirected_matches_brute_force(int seed)
+    [Test]
+    [MethodDataSource(nameof(YenSeedData))]
+    public async Task Yen_undirected_matches_brute_force(int seed)
     {
         var shape = GraphShape.Create(seed, maxVertices: 6, maxWeight: 3);
         var graph = BuildUndirected(shape);
         foreach (var (source, target) in Pairs(shape))
         {
             var all = SimplePathCosts(source, target, v => graph.AdjacentEdges(v).Select(e => (e, e.Source == v ? e.Target : e.Source)));
-            AssertYen(all, source, target, false, k => graph.KShortestPaths(source, target, k, e => e.Weight));
-            AssertYen(all.Count, source, target, k => graph.KShortestPaths(source, target, k));
+            await AssertYen(all, source, target, false, k => graph.KShortestPaths(source, target, k, e => e.Weight));
+            await AssertYen(all.Count, source, target, k => graph.KShortestPaths(source, target, k));
         }
     }
 
-    [Theory]
-    [MemberData(nameof(YenSeedData))]
-    public void Yen_first_path_is_the_shortest_path(int seed)
+    [Test]
+    [MethodDataSource(nameof(YenSeedData))]
+    public async Task Yen_first_path_is_the_shortest_path(int seed)
     {
         var shape = GraphShape.Create(seed, maxVertices: 10);
         var graph = BuildDirected(shape);
@@ -111,19 +111,19 @@ public sealed class AlternativePathDifferentialTests
             var paths = graph.KShortestPaths(source, target, 1, e => e.Weight);
             if (expected is null)
             {
-                Assert.Empty(paths);
+                await Assert.That(paths).IsEmpty();
                 continue;
             }
 
-            var path = Assert.Single(paths);
-            Assert.Equal(expected.Vertices, path.Vertices);
-            Assert.True(expected.Edges.Select(e => (object)e).SequenceEqual(path.Edges.Select(e => (object)e), ReferenceEqualityComparer.Instance));
+            var path = await Assert.That(paths).HasSingleItem();
+            await Assert.That(path.Vertices).IsEquivalentTo(expected.Vertices, CollectionOrdering.Matching);
+            await Assert.That(expected.Edges.Select(e => (object)e).SequenceEqual(path.Edges.Select(e => (object)e), ReferenceEqualityComparer.Instance)).IsTrue();
         }
     }
 
-    private static TheoryData<int> Seeds(int count)
+    private static List<int> Seeds(int count)
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < count; seed++)
         {
             data.Add(seed);
@@ -175,7 +175,7 @@ public sealed class AlternativePathDifferentialTests
         }
     }
 
-    private static void AssertSameCost<TCost>(
+    private static async Task AssertSameCost<TCost>(
         GraphPath<int, Arc, TCost>? expected,
         GraphPath<int, Arc, TCost>? actual,
         int source,
@@ -186,35 +186,33 @@ public sealed class AlternativePathDifferentialTests
     {
         if (expected is null)
         {
-            Assert.Null(actual);
+            await Assert.That(actual).IsNull();
             return;
         }
 
-        Assert.NotNull(actual);
-        Assert.Equal(expected.Cost, actual.Cost);
-        AssertValidSimplePath(actual, source, target, weight, directed);
+        await Assert.That(actual).IsNotNull();
+        await Assert.That(actual.Cost).IsEqualTo(expected.Cost);
+        await AssertValidSimplePath(actual, source, target, weight, directed);
     }
 
-    private static void AssertValidSimplePath<TCost>(GraphPath<int, Arc, TCost> path, int source, int target, Func<Arc, TCost> weight, bool directed)
+    private static async Task AssertValidSimplePath<TCost>(GraphPath<int, Arc, TCost> path, int source, int target, Func<Arc, TCost> weight, bool directed)
         where TCost : struct, System.Numerics.INumber<TCost>
     {
-        Assert.Equal(source, path.Source);
-        Assert.Equal(target, path.Target);
-        Assert.Equal(path.Count - 1, path.Edges.Count);
-        Assert.Equal(path.Count, path.Vertices.Distinct().Count());
+        await Assert.That(path.Source).IsEqualTo(source);
+        await Assert.That(path.Target).IsEqualTo(target);
+        await Assert.That(path.Edges.Count).IsEqualTo(path.Count - 1);
+        await Assert.That(path.Vertices.Distinct().Count()).IsEqualTo(path.Count);
 
         var sum = TCost.Zero;
         for (var i = 0; i < path.Edges.Count; i++)
         {
             var edge = path.Edges[i];
             var (from, to) = (path[i], path[i + 1]);
-            Assert.True(
-                (edge.Source == from && edge.Target == to) || (!directed && edge.Source == to && edge.Target == from),
-                $"Edge {edge} does not connect {from} to {to}.");
+            await Assert.That((edge.Source == from && edge.Target == to) || (!directed && edge.Source == to && edge.Target == from)).IsTrue().Because($"Edge {edge} does not connect {from} to {to}.");
             sum += weight(edge);
         }
 
-        Assert.Equal(path.Cost, sum);
+        await Assert.That(sum).IsEqualTo(path.Cost);
     }
 
     /// <summary>Costs of every simple path from <paramref name="source"/> to <paramref name="target"/>, one per edge sequence, sorted.</summary>
@@ -245,7 +243,7 @@ public sealed class AlternativePathDifferentialTests
         }
     }
 
-    private static void AssertYen(
+    private static async Task AssertYen(
         List<int> allCosts,
         int source,
         int target,
@@ -255,23 +253,23 @@ public sealed class AlternativePathDifferentialTests
         foreach (var k in new[] { 1, 3, allCosts.Count + 2 })
         {
             var paths = kShortest(k);
-            Assert.Equal(allCosts.Take(k), paths.Select(path => path.Cost));
+            await Assert.That(paths.Select(path => path.Cost)).IsEquivalentTo(allCosts.Take(k), CollectionOrdering.Matching);
             foreach (var path in paths)
             {
-                AssertValidSimplePath(path, source, target, e => e.Weight, directed);
+                await AssertValidSimplePath(path, source, target, e => e.Weight, directed);
             }
 
             var distinct = paths.Select(path => string.Join(",", path.Edges.Select(e => e.Id))).Distinct().Count();
-            Assert.Equal(paths.Count, distinct);
+            await Assert.That(distinct).IsEqualTo(paths.Count);
         }
     }
 
-    private static void AssertYen(int pathCount, int source, int target, Func<int, IReadOnlyList<GraphPath<int, Arc, int>>> kShortest)
+    private static async Task AssertYen(int pathCount, int source, int target, Func<int, IReadOnlyList<GraphPath<int, Arc, int>>> kShortest)
     {
         var paths = kShortest(pathCount + 1);
-        Assert.Equal(pathCount, paths.Count);
-        Assert.True(paths.All(path => path.Source == source && path.Target == target && path.Cost == path.Edges.Count));
-        Assert.Equal(paths.Select(path => path.Cost).Order(), paths.Select(path => path.Cost));
+        await Assert.That(paths.Count).IsEqualTo(pathCount);
+        await Assert.That(paths.All(path => path.Source == source && path.Target == target && path.Cost == path.Edges.Count)).IsTrue();
+        await Assert.That(paths.Select(path => path.Cost)).IsEquivalentTo(paths.Select(path => path.Cost).Order(), CollectionOrdering.Matching);
     }
 
     /// <summary>An edge with reference identity, so parallel edges with the same weight stay distinct.</summary>

@@ -19,8 +19,8 @@ public sealed class AllPairsShortestPathAlgorithmsTests
         public double Weight { get; } = weight;
     }
 
-    [Fact]
-    public void FloydWarshall_returns_expected_distances_and_paths()
+    [Test]
+    public async Task FloydWarshall_returns_expected_distances_and_paths()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -36,16 +36,16 @@ public sealed class AllPairsShortestPathAlgorithmsTests
 
         var result = graph.FloydWarshall(edge => edge.Weight);
 
-        Assert.False(result.HasNegativeCycle);
-        Assert.Equal(0d, result.DistanceBetween(v1, v1));
-        Assert.Equal(5d, result.DistanceBetween(v1, v3));
-        Assert.Equal(6d, result.DistanceBetween(v1, v4));
-        Assert.True(result.TryGetPath(v1, v4, out var path));
-        Assert.Equal([v1, v2, v3, v4], path);
+        await Assert.That(result.HasNegativeCycle).IsFalse();
+        await Assert.That(result.DistanceBetween(v1, v1)).IsEqualTo(0d);
+        await Assert.That(result.DistanceBetween(v1, v3)).IsEqualTo(5d);
+        await Assert.That(result.DistanceBetween(v1, v4)).IsEqualTo(6d);
+        await Assert.That(result.TryGetPath(v1, v4, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([v1, v2, v3, v4], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void All_pairs_paths_carry_the_cheaper_of_parallel_edges_and_the_cost()
+    [Test]
+    public async Task All_pairs_paths_carry_the_cheaper_of_parallel_edges_and_the_cost()
     {
         var a = new VertexId(1);
         var b = new VertexId(2);
@@ -59,21 +59,21 @@ public sealed class AllPairsShortestPathAlgorithmsTests
         {
             var path = result.PathBetween(a, c);
 
-            Assert.NotNull(path);
-            Assert.Equal([a, b, c], path.Vertices);
-            Assert.Equal([cheap, last], path.Edges);
-            Assert.Equal(3d, path.Cost);
+            await Assert.That(path).IsNotNull();
+            await Assert.That(path.Vertices).IsEquivalentTo([a, b, c], CollectionOrdering.Matching);
+            await Assert.That(path.Edges).IsEquivalentTo([cheap, last], CollectionOrdering.Matching);
+            await Assert.That(path.Cost).IsEqualTo(3d);
 
             var self = result.PathBetween(b, b);
-            Assert.NotNull(self);
-            Assert.Equal([b], self.Vertices);
-            Assert.Empty(self.Edges);
-            Assert.Null(result.PathBetween(c, a));
+            await Assert.That(self).IsNotNull();
+            await Assert.That(self.Vertices).IsEquivalentTo([b], CollectionOrdering.Matching);
+            await Assert.That(self.Edges).IsEmpty();
+            await Assert.That(result.PathBetween(c, a)).IsNull();
         }
     }
 
-    [Fact]
-    public void FloydWarshall_marks_negative_cycle_when_present()
+    [Test]
+    public async Task FloydWarshall_marks_negative_cycle_when_present()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -86,11 +86,11 @@ public sealed class AllPairsShortestPathAlgorithmsTests
 
         var result = graph.FloydWarshall(edge => edge.Weight);
 
-        Assert.True(result.HasNegativeCycle);
+        await Assert.That(result.HasNegativeCycle).IsTrue();
     }
 
-    [Fact]
-    public void Johnson_supports_negative_edges_without_negative_cycle()
+    [Test]
+    public async Task Johnson_supports_negative_edges_without_negative_cycle()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
         var v1 = new VertexId(1);
@@ -105,13 +105,13 @@ public sealed class AllPairsShortestPathAlgorithmsTests
 
         var result = graph.Johnson(edge => edge.Weight);
 
-        Assert.False(result.HasNegativeCycle);
-        Assert.Equal(1d, result.DistanceBetween(v1, v4));
-        Assert.True(result.TryGetPath(v1, v4, out var path));
-        Assert.Equal([v1, v2, v3, v4], path);
+        await Assert.That(result.HasNegativeCycle).IsFalse();
+        await Assert.That(result.DistanceBetween(v1, v4)).IsEqualTo(1d);
+        await Assert.That(result.TryGetPath(v1, v4, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([v1, v2, v3, v4], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public void Johnson_throws_for_negative_cycle()
     {
         var graph = Graph.CreateDirected<VertexId, WeightedStructEdge>();
@@ -123,11 +123,11 @@ public sealed class AllPairsShortestPathAlgorithmsTests
         graph.AddEdge(new WeightedStructEdge(v2, v3, -4));
         graph.AddEdge(new WeightedStructEdge(v3, v1, 1));
 
-        Assert.Throws<InvalidOperationException>(() => graph.Johnson(edge => edge.Weight));
+        Assert.ThrowsExactly<InvalidOperationException>(() => graph.Johnson(edge => edge.Weight));
     }
 
-    [Fact]
-    public void Johnson_supports_class_vertices_and_class_edges()
+    [Test]
+    public async Task Johnson_supports_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -139,8 +139,8 @@ public sealed class AllPairsShortestPathAlgorithmsTests
 
         var result = graph.Johnson(edge => edge.Weight);
 
-        Assert.Equal(5d, result.DistanceBetween(a, c));
-        Assert.True(result.TryGetPath(a, c, out var path));
-        Assert.Equal([a, b, c], path);
+        await Assert.That(result.DistanceBetween(a, c)).IsEqualTo(5d);
+        await Assert.That(result.TryGetPath(a, c, out var path)).IsTrue();
+        await Assert.That(path).IsEquivalentTo([a, b, c], CollectionOrdering.Matching);
     }
 }

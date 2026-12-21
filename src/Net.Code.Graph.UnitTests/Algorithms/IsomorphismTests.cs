@@ -6,8 +6,8 @@ public sealed class IsomorphismTests
 {
     private readonly record struct WeightedEdge(string Source, string Target, int Weight) : IEdge<string>;
 
-    [Fact]
-    public void Petersen_graph_is_isomorphic_to_a_relabelled_and_reordered_copy()
+    [Test]
+    public async Task Petersen_graph_is_isomorphic_to_a_relabelled_and_reordered_copy()
     {
         var petersen = Graph.CreateUndirected<int>(PetersenEdges());
         var random = new Random(7);
@@ -17,13 +17,13 @@ public sealed class IsomorphismTests
 
         var result = petersen.FindIsomorphism(relabelled);
 
-        Assert.True(result.IsIsomorphic);
-        AssertValidIsomorphism(petersen.Edges, relabelled.Edges, result.Mapping, directed: false);
-        Assert.True(petersen.IsIsomorphicTo(relabelled));
+        await Assert.That(result.IsIsomorphic).IsTrue();
+        await AssertValidIsomorphism(petersen.Edges, relabelled.Edges, result.Mapping, directed: false);
+        await Assert.That(petersen.IsIsomorphicTo(relabelled)).IsTrue();
     }
 
-    [Fact]
-    public void Petersen_graph_is_not_isomorphic_to_the_pentagonal_prism()
+    [Test]
+    public async Task Petersen_graph_is_not_isomorphic_to_the_pentagonal_prism()
     {
         // Both are 3-regular on 10 vertices with 15 edges; the prism has 4-cycles, the Petersen graph has none.
         var petersen = Graph.CreateUndirected<int>(PetersenEdges());
@@ -36,85 +36,85 @@ public sealed class IsomorphismTests
 
         var result = petersen.FindIsomorphism(prism);
 
-        Assert.False(result.IsIsomorphic);
-        Assert.Empty(result.Mapping);
+        await Assert.That(result.IsIsomorphic).IsFalse();
+        await Assert.That(result.Mapping).IsEmpty();
     }
 
-    [Fact]
-    public void Six_cycle_is_not_isomorphic_to_two_triangles_with_the_same_degree_sequence()
+    [Test]
+    public async Task Six_cycle_is_not_isomorphic_to_two_triangles_with_the_same_degree_sequence()
     {
         var cycle = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("c", "d"), ("d", "e"), ("e", "f"), ("f", "a")]);
         var triangles = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("c", "a"), ("d", "e"), ("e", "f"), ("f", "d")]);
 
-        Assert.False(cycle.IsIsomorphicTo(triangles));
-        Assert.False(triangles.IsIsomorphicTo(cycle));
+        await Assert.That(cycle.IsIsomorphicTo(triangles)).IsFalse();
+        await Assert.That(triangles.IsIsomorphicTo(cycle)).IsFalse();
     }
 
-    [Fact]
-    public void Directed_cycle_is_isomorphic_to_a_cycle_written_the_other_way_round()
+    [Test]
+    public async Task Directed_cycle_is_isomorphic_to_a_cycle_written_the_other_way_round()
     {
         var cycle = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("c", "a")]);
         var reversed = Graph.CreateDirected<string>([("y", "x"), ("z", "y"), ("x", "z")]);
 
         var result = cycle.FindIsomorphism(reversed);
 
-        Assert.True(result.IsIsomorphic);
-        AssertValidIsomorphism(cycle.Edges, reversed.Edges, result.Mapping, directed: true);
+        await Assert.That(result.IsIsomorphic).IsTrue();
+        await AssertValidIsomorphism(cycle.Edges, reversed.Edges, result.Mapping, directed: true);
     }
 
-    [Fact]
-    public void Direction_matters_for_directed_graphs()
+    [Test]
+    public async Task Direction_matters_for_directed_graphs()
     {
         var chain = Graph.CreateDirected<string>([("a", "b"), ("b", "c")]);
         var converging = Graph.CreateDirected<string>([("a", "b"), ("c", "b")]);
         var undirectedChain = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
         var undirectedConverging = Graph.CreateUndirected<string>([("a", "b"), ("c", "b")]);
 
-        Assert.False(chain.IsIsomorphicTo(converging));
-        Assert.True(undirectedChain.IsIsomorphicTo(undirectedConverging));
+        await Assert.That(chain.IsIsomorphicTo(converging)).IsFalse();
+        await Assert.That(undirectedChain.IsIsomorphicTo(undirectedConverging)).IsTrue();
     }
 
-    [Fact]
-    public void Parallel_edges_must_have_equal_multiplicity()
+    [Test]
+    public async Task Parallel_edges_must_have_equal_multiplicity()
     {
         var doubled = Graph.CreateUndirected<string>([("a", "b"), ("a", "b"), ("b", "c")]);
         var doubledElsewhere = Graph.CreateUndirected<string>([("x", "y"), ("y", "z"), ("z", "y")]);
 
         var result = doubled.FindIsomorphism(doubledElsewhere);
-        Assert.True(result.IsIsomorphic);
-        Assert.Equal(new Dictionary<string, string> { ["a"] = "z", ["b"] = "y", ["c"] = "x" }, result.Mapping);
+        await Assert.That(result.IsIsomorphic).IsTrue();
+        await Assert.That(result.Mapping).IsEquivalentTo(new Dictionary<string, string> { ["a"] = "z", ["b"] = "y", ["c"] = "x" }, CollectionOrdering.Matching);
 
         // Same vertex count, edge count and degrees (2, 2, 2, 2); only the multiplicities differ.
         var twoDoubleEdges = Graph.CreateUndirected<string>([("a", "b"), ("a", "b"), ("c", "d"), ("c", "d")]);
         var square = Graph.CreateUndirected<string>([("w", "x"), ("x", "y"), ("y", "z"), ("z", "w")]);
-        Assert.False(twoDoubleEdges.IsIsomorphicTo(square));
+        await Assert.That(twoDoubleEdges.IsIsomorphicTo(square)).IsFalse();
 
         var directedDoubled = Graph.CreateDirected<string>([("a", "b"), ("a", "b"), ("b", "a")]);
         var directedOtherWay = Graph.CreateDirected<string>([("x", "y"), ("y", "x"), ("y", "x")]);
-        Assert.True(directedDoubled.IsIsomorphicTo(directedOtherWay));
+        await Assert.That(directedDoubled.IsIsomorphicTo(directedOtherWay)).IsTrue();
     }
 
-    [Fact]
-    public void Self_loops_must_sit_on_corresponding_vertices()
+    [Test]
+    public async Task Self_loops_must_sit_on_corresponding_vertices()
     {
         var loopOnEnd = Graph.CreateUndirected<string>([("a", "b"), ("b", "b")]);
         var loopOnStart = Graph.CreateUndirected<string>([("x", "x"), ("x", "y")]);
         var result = loopOnEnd.FindIsomorphism(loopOnStart);
-        Assert.True(result.IsIsomorphic);
-        Assert.Equal("x", result.Mapping["b"]);
+        await Assert.That(result.IsIsomorphic).IsTrue();
+        await Assert.That(result.Mapping["b"]).IsEqualTo("x");
 
         // A square with loops on two adjacent corners versus two opposite corners: same degree sequence.
         var adjacentLoops = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("c", "d"), ("d", "a"), ("a", "a"), ("b", "b")]);
         var oppositeLoops = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("c", "d"), ("d", "a"), ("a", "a"), ("c", "c")]);
-        Assert.False(adjacentLoops.IsIsomorphicTo(oppositeLoops));
+        await Assert.That(adjacentLoops.IsIsomorphicTo(oppositeLoops)).IsFalse();
 
         var directedLoop = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("c", "c")]);
         var directedLoopMoved = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("a", "a")]);
-        Assert.False(directedLoop.IsIsomorphicTo(directedLoopMoved));
+        await Assert.That(directedLoop.IsIsomorphicTo(directedLoopMoved)).IsFalse();
     }
 
-    [Fact]
-    public void Empty_graphs_are_isomorphic_with_an_empty_mapping()
+    [Test]
+    public async Task Empty_graphs_are_isomorphic_with_an_empty_mapping()
     {
         var first = Graph.CreateDirected<string>();
         var second = Graph.CreateDirected<string>();
@@ -123,14 +123,14 @@ public sealed class IsomorphismTests
 
         var result = first.FindIsomorphism(second);
 
-        Assert.True(result.IsIsomorphic);
-        Assert.Empty(result.Mapping);
-        Assert.False(first.IsIsomorphicTo(single));
-        Assert.Single(single.FindSubgraphIsomorphisms(first));
+        await Assert.That(result.IsIsomorphic).IsTrue();
+        await Assert.That(result.Mapping).IsEmpty();
+        await Assert.That(first.IsIsomorphicTo(single)).IsFalse();
+        await Assert.That(single.FindSubgraphIsomorphisms(first)).HasSingleItem();
     }
 
-    [Fact]
-    public void Isolated_vertices_are_mapped_too()
+    [Test]
+    public async Task Isolated_vertices_are_mapped_too()
     {
         var first = Graph.CreateUndirected<string>([("a", "b")]);
         first.AddVertex("c");
@@ -140,50 +140,50 @@ public sealed class IsomorphismTests
 
         var result = first.FindIsomorphism(second);
 
-        Assert.True(result.IsIsomorphic);
-        Assert.Equal("z", result.Mapping["c"]);
+        await Assert.That(result.IsIsomorphic).IsTrue();
+        await Assert.That(result.Mapping["c"]).IsEqualTo("z");
     }
 
-    [Fact]
-    public void Graphs_with_different_edge_types_can_be_compared_with_an_edge_predicate()
+    [Test]
+    public async Task Graphs_with_different_edge_types_can_be_compared_with_an_edge_predicate()
     {
         var plain = Graph.CreateDirected<string>([("a", "b"), ("b", "c")]);
         var weighted = Graph.CreateDirected<string, WeightedEdge>([new("x", "y", 1), new("y", "z", 2)]);
 
-        Assert.True(plain.IsIsomorphicTo(weighted));
-        Assert.True(plain.IsIsomorphicTo(weighted, edgeMatch: (edge, image) => image.Weight == (edge.Source == "a" ? 1 : 2)));
-        Assert.False(plain.IsIsomorphicTo(weighted, edgeMatch: (_, image) => image.Weight == 1));
+        await Assert.That(plain.IsIsomorphicTo(weighted)).IsTrue();
+        await Assert.That(plain.IsIsomorphicTo(weighted, edgeMatch: (edge, image) => image.Weight == (edge.Source == "a" ? 1 : 2))).IsTrue();
+        await Assert.That(plain.IsIsomorphicTo(weighted, edgeMatch: (_, image) => image.Weight == 1)).IsFalse();
     }
 
-    [Fact]
-    public void Parallel_edges_are_paired_one_to_one_under_the_edge_predicate()
+    [Test]
+    public async Task Parallel_edges_are_paired_one_to_one_under_the_edge_predicate()
     {
         // A first-fit pairing would give the weight-1 edge the weight-2 image and leave nothing for the weight-2 edge.
         var pattern = Graph.CreateUndirected<string, WeightedEdge>([new("a", "b", 1), new("a", "b", 2)]);
         var host = Graph.CreateUndirected<string, WeightedEdge>([new("x", "y", 2), new("x", "y", 1)]);
         var heavy = Graph.CreateUndirected<string, WeightedEdge>([new("x", "y", 2), new("x", "y", 2)]);
 
-        Assert.True(pattern.IsIsomorphicTo(host, edgeMatch: (edge, image) => edge.Weight <= image.Weight));
-        Assert.True(heavy.IsIsomorphicTo(host, edgeMatch: (edge, image) => edge.Weight >= image.Weight));
-        Assert.False(heavy.IsIsomorphicTo(host, edgeMatch: (edge, image) => edge.Weight <= image.Weight));
+        await Assert.That(pattern.IsIsomorphicTo(host, edgeMatch: (edge, image) => edge.Weight <= image.Weight)).IsTrue();
+        await Assert.That(heavy.IsIsomorphicTo(host, edgeMatch: (edge, image) => edge.Weight >= image.Weight)).IsTrue();
+        await Assert.That(heavy.IsIsomorphicTo(host, edgeMatch: (edge, image) => edge.Weight <= image.Weight)).IsFalse();
     }
 
-    [Fact]
-    public void Vertex_predicate_restricts_the_mapping()
+    [Test]
+    public async Task Vertex_predicate_restricts_the_mapping()
     {
         var path = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
         var other = Graph.CreateUndirected<string>([("x", "y"), ("y", "z")]);
 
         var result = path.FindIsomorphism(other, vertexMatch: (vertex, image) => vertex != "a" || image == "z");
 
-        Assert.True(result.IsIsomorphic);
-        Assert.Equal("z", result.Mapping["a"]);
-        Assert.Equal("x", result.Mapping["c"]);
-        Assert.False(path.IsIsomorphicTo(other, vertexMatch: (vertex, image) => vertex != "b" || image == "x"));
+        await Assert.That(result.IsIsomorphic).IsTrue();
+        await Assert.That(result.Mapping["a"]).IsEqualTo("z");
+        await Assert.That(result.Mapping["c"]).IsEqualTo("x");
+        await Assert.That(path.IsIsomorphicTo(other, vertexMatch: (vertex, image) => vertex != "b" || image == "x")).IsFalse();
     }
 
-    [Fact]
-    public void The_mapping_is_the_same_on_every_run()
+    [Test]
+    public async Task The_mapping_is_the_same_on_every_run()
     {
         var petersen = Graph.CreateUndirected<int>(PetersenEdges());
         var copy = Graph.CreateUndirected<int>(PetersenEdges());
@@ -191,12 +191,12 @@ public sealed class IsomorphismTests
         var first = petersen.FindIsomorphism(copy).Mapping.ToArray();
         var second = petersen.FindIsomorphism(copy).Mapping.ToArray();
 
-        Assert.Equal(first, second);
-        Assert.Equal(petersen.Vertices, first.Select(pair => pair.Key));
+        await Assert.That(second).IsEquivalentTo(first, CollectionOrdering.Matching);
+        await Assert.That(first.Select(pair => pair.Key)).IsEquivalentTo(petersen.Vertices, CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Graphs_with_many_small_components_are_matched_component_by_component()
+    [Test]
+    public async Task Graphs_with_many_small_components_are_matched_component_by_component()
     {
         // Isolated vertices, disjoint edges and disjoint triangles: many component roots share a color.
         var edges = Enumerable.Range(0, 500).Select(i => new Edge<int>(10_000 + (2 * i), 10_000 + (2 * i) + 1))
@@ -228,14 +228,14 @@ public sealed class IsomorphismTests
 
         var result = graph.FindIsomorphism(copy);
 
-        Assert.True(result.IsIsomorphic);
-        AssertValidIsomorphism(graph.Edges, copy.Edges, result.Mapping, directed: false);
-        Assert.False(graph.IsIsomorphicTo(Graph.CreateUndirected<int>(copy.Edges.Skip(1))));
+        await Assert.That(result.IsIsomorphic).IsTrue();
+        await AssertValidIsomorphism(graph.Edges, copy.Edges, result.Mapping, directed: false);
+        await Assert.That(graph.IsIsomorphicTo(Graph.CreateUndirected<int>(copy.Edges.Skip(1)))).IsFalse();
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Random_graph_is_isomorphic_to_a_random_relabelling_of_itself(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Random_graph_is_isomorphic_to_a_random_relabelling_of_itself(int seed)
     {
         var shape = GraphShape.Create(seed, maxVertices: 30);
         var random = new Random(seed + 1);
@@ -265,17 +265,17 @@ public sealed class IsomorphismTests
         undirectedCopy.AddEdges(relabelledEdges);
 
         var directedResult = directed.FindIsomorphism(directedCopy);
-        Assert.True(directedResult.IsIsomorphic, shape.ToString());
-        AssertValidIsomorphism(directed.Edges, directedCopy.Edges, directedResult.Mapping, directed: true);
+        await Assert.That(directedResult.IsIsomorphic).IsTrue();
+        await AssertValidIsomorphism(directed.Edges, directedCopy.Edges, directedResult.Mapping, directed: true);
 
         var undirectedResult = undirected.FindIsomorphism(undirectedCopy);
-        Assert.True(undirectedResult.IsIsomorphic, shape.ToString());
-        AssertValidIsomorphism(undirected.Edges, undirectedCopy.Edges, undirectedResult.Mapping, directed: false);
+        await Assert.That(undirectedResult.IsIsomorphic).IsTrue();
+        await AssertValidIsomorphism(undirected.Edges, undirectedCopy.Edges, undirectedResult.Mapping, directed: false);
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Isomorphism_agrees_with_brute_force_on_small_random_graphs(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Isomorphism_agrees_with_brute_force_on_small_random_graphs(int seed)
     {
         var random = new Random(seed);
         var vertexCount = random.Next(1, 6);
@@ -291,13 +291,13 @@ public sealed class IsomorphismTests
             var actual = directed
                 ? Build(Graph.CreateDirected<int>(), vertexCount, first).IsIsomorphicTo(Build(Graph.CreateDirected<int>(), vertexCount, second))
                 : Build(Graph.CreateUndirected<int>(), vertexCount, first).IsIsomorphicTo(Build(Graph.CreateUndirected<int>(), vertexCount, second));
-            Assert.Equal(expected, actual);
+            await Assert.That(actual).IsEqualTo(expected);
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Subgraph_isomorphisms_agree_with_brute_force_on_small_random_graphs(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Subgraph_isomorphisms_agree_with_brute_force_on_small_random_graphs(int seed)
     {
         var random = new Random(seed);
         var hostCount = random.Next(1, 7);
@@ -316,15 +316,15 @@ public sealed class IsomorphismTests
                 .Select(mapping => Format(Enumerable.Range(0, patternCount).Select(v => mapping[v]).ToArray()))
                 .ToList();
 
-            Assert.Equal(actual.Count, actual.Distinct().Count());
-            Assert.Equal(expected.Order(), actual.Order());
+            await Assert.That(actual.Distinct().Count()).IsEqualTo(actual.Count);
+            await Assert.That(actual.Order()).IsEquivalentTo(expected.Order(), CollectionOrdering.Matching);
         }
 
         static string Format(int[] mapping) => string.Join(",", mapping);
     }
 
-    [Fact]
-    public void Complete_graph_on_four_vertices_contains_24_triangle_mappings()
+    [Test]
+    public async Task Complete_graph_on_four_vertices_contains_24_triangle_mappings()
     {
         // Four triangles (one per choice of three vertices), each matched in 3! = 6 ways.
         var k4 = Graph.CreateUndirected<int>([(1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)]);
@@ -333,113 +333,119 @@ public sealed class IsomorphismTests
 
         var mappings = k4Strings.FindSubgraphIsomorphisms(triangle).ToList();
 
-        Assert.Equal(24, mappings.Count);
-        Assert.Equal(4, mappings.Select(m => string.Join(",", m.Values.Order())).Distinct().Count());
-        Assert.All(mappings, mapping => Assert.Equal(3, mapping.Values.Distinct().Count()));
-        Assert.Equal(new Dictionary<string, string> { ["a"] = "1", ["b"] = "2", ["c"] = "3" }, mappings[0]);
+        await Assert.That(mappings.Count).IsEqualTo(24);
+        await Assert.That(mappings.Select(m => string.Join(",", m.Values.Order())).Distinct().Count()).IsEqualTo(4);
+        foreach (var mapping in mappings)
+        {
+            await Assert.That(mapping.Values.Distinct().Count()).IsEqualTo(3);
+        }
+        await Assert.That(mappings[0]).IsEquivalentTo(new Dictionary<string, string> { ["a"] = "1", ["b"] = "2", ["c"] = "3" }, CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Subgraph_matches_are_induced()
+    [Test]
+    public async Task Subgraph_matches_are_induced()
     {
         var path = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
         var triangle = Graph.CreateUndirected<string>([("x", "y"), ("y", "z"), ("z", "x")]);
         var square = Graph.CreateUndirected<string>([("1", "2"), ("2", "3"), ("3", "4"), ("4", "1")]);
 
         // Every three vertices of a triangle are joined by a third edge, so a path never occurs as an induced subgraph.
-        Assert.Empty(triangle.FindSubgraphIsomorphisms(path));
+        await Assert.That(triangle.FindSubgraphIsomorphisms(path)).IsEmpty();
 
         // In a square, each vertex is the middle of one induced path, in two directions.
-        Assert.Equal(8, square.FindSubgraphIsomorphisms(path).Count());
+        await Assert.That(square.FindSubgraphIsomorphisms(path).Count()).IsEqualTo(8);
     }
 
-    [Fact]
-    public void Subgraph_pattern_that_is_not_present_yields_nothing()
+    [Test]
+    public async Task Subgraph_pattern_that_is_not_present_yields_nothing()
     {
         var tree = Graph.CreateDirected<string>([("r", "a"), ("r", "b"), ("a", "c")]);
         var cycle = Graph.CreateDirected<string>([("x", "y"), ("y", "x")]);
         var tooLarge = Graph.CreateDirected<string>([("1", "2"), ("2", "3"), ("3", "4"), ("4", "5")]);
 
-        Assert.Empty(tree.FindSubgraphIsomorphisms(cycle));
-        Assert.Empty(tree.FindSubgraphIsomorphisms(tooLarge));
+        await Assert.That(tree.FindSubgraphIsomorphisms(cycle)).IsEmpty();
+        await Assert.That(tree.FindSubgraphIsomorphisms(tooLarge)).IsEmpty();
     }
 
-    [Fact]
-    public void Subgraph_vertex_predicate_restricts_the_matches()
+    [Test]
+    public async Task Subgraph_vertex_predicate_restricts_the_matches()
     {
         var k4 = Graph.CreateUndirected<string>([("1", "2"), ("1", "3"), ("1", "4"), ("2", "3"), ("2", "4"), ("3", "4")]);
         var triangle = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("c", "a")]);
 
         var mappings = k4.FindSubgraphIsomorphisms(triangle, vertexMatch: (vertex, image) => vertex != "a" || image == "1").ToList();
 
-        Assert.Equal(6, mappings.Count);
-        Assert.All(mappings, mapping => Assert.Equal("1", mapping["a"]));
+        await Assert.That(mappings.Count).IsEqualTo(6);
+        foreach (var mapping in mappings)
+        {
+            await Assert.That(mapping["a"]).IsEqualTo("1");
+        }
     }
 
-    [Fact]
-    public void Subgraph_search_is_lazy_and_cancellable()
+    [Test]
+    public async Task Subgraph_search_is_lazy_and_cancellable()
     {
         var k4 = Graph.CreateUndirected<string>([("1", "2"), ("1", "3"), ("1", "4"), ("2", "3"), ("2", "4"), ("3", "4")]);
         var triangle = Graph.CreateUndirected<string>([("a", "b"), ("b", "c"), ("c", "a")]);
         using var source = new CancellationTokenSource();
 
         using var enumerator = k4.FindSubgraphIsomorphisms(triangle, cancellationToken: source.Token).GetEnumerator();
-        Assert.True(enumerator.MoveNext());
+        await Assert.That(enumerator.MoveNext()).IsTrue();
         source.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => enumerator.MoveNext());
+        Assert.ThrowsExactly<OperationCanceledException>(() => enumerator.MoveNext());
     }
 
-    [Fact]
+    [Test]
     public void Pre_cancelled_token_throws()
     {
         var empty = Graph.CreateUndirected<string>();
         var directed = Graph.CreateDirected<string>([("a", "b")]);
         var cancelled = new CancellationToken(canceled: true);
 
-        Assert.Throws<OperationCanceledException>(() => empty.IsIsomorphicTo(empty, cancellationToken: cancelled));
-        Assert.Throws<OperationCanceledException>(() => directed.FindIsomorphism(directed, cancellationToken: cancelled));
+        Assert.ThrowsExactly<OperationCanceledException>(() => empty.IsIsomorphicTo(empty, cancellationToken: cancelled));
+        Assert.ThrowsExactly<OperationCanceledException>(() => directed.FindIsomorphism(directed, cancellationToken: cancelled));
         var lazy = directed.FindSubgraphIsomorphisms(directed, cancellationToken: cancelled);
-        Assert.Throws<OperationCanceledException>(() => lazy.ToList());
+        Assert.ThrowsExactly<OperationCanceledException>(() => lazy.ToList());
     }
 
-    [Fact]
-    public void Null_arguments_throw_eagerly()
+    [Test]
+    public async Task Null_arguments_throw_eagerly()
     {
         var directed = Graph.CreateDirected<string>([("a", "b")]);
         var undirected = Graph.CreateUndirected<string>([("a", "b")]);
         IReadOnlyDirectedGraph<string, Edge<string>> nullDirected = null!;
         IReadOnlyUndirectedGraph<string, Edge<string>> nullUndirected = null!;
 
-        Assert.Throws<ArgumentNullException>("graph", () => nullDirected.IsIsomorphicTo(directed));
-        Assert.Throws<ArgumentNullException>("other", () => directed.IsIsomorphicTo(nullDirected));
-        Assert.Throws<ArgumentNullException>("graph", () => nullUndirected.FindIsomorphism(undirected));
-        Assert.Throws<ArgumentNullException>("other", () => undirected.FindIsomorphism(nullUndirected));
-        Assert.Throws<ArgumentNullException>("graph", () => nullDirected.FindSubgraphIsomorphisms(directed));
-        Assert.Throws<ArgumentNullException>("pattern", () => directed.FindSubgraphIsomorphisms(nullDirected));
-        Assert.Throws<ArgumentNullException>("graph", () => nullUndirected.FindSubgraphIsomorphisms(undirected));
-        Assert.Throws<ArgumentNullException>("pattern", () => undirected.FindSubgraphIsomorphisms(nullUndirected));
+        await Assert.That(Assert.ThrowsExactly<ArgumentNullException>(() => nullDirected.IsIsomorphicTo(directed)).ParamName).IsEqualTo("graph");
+        await Assert.That(Assert.ThrowsExactly<ArgumentNullException>(() => directed.IsIsomorphicTo(nullDirected)).ParamName).IsEqualTo("other");
+        await Assert.That(Assert.ThrowsExactly<ArgumentNullException>(() => nullUndirected.FindIsomorphism(undirected)).ParamName).IsEqualTo("graph");
+        await Assert.That(Assert.ThrowsExactly<ArgumentNullException>(() => undirected.FindIsomorphism(nullUndirected)).ParamName).IsEqualTo("other");
+        await Assert.That(Assert.ThrowsExactly<ArgumentNullException>(() => nullDirected.FindSubgraphIsomorphisms(directed)).ParamName).IsEqualTo("graph");
+        await Assert.That(Assert.ThrowsExactly<ArgumentNullException>(() => directed.FindSubgraphIsomorphisms(nullDirected)).ParamName).IsEqualTo("pattern");
+        await Assert.That(Assert.ThrowsExactly<ArgumentNullException>(() => nullUndirected.FindSubgraphIsomorphisms(undirected)).ParamName).IsEqualTo("graph");
+        await Assert.That(Assert.ThrowsExactly<ArgumentNullException>(() => undirected.FindSubgraphIsomorphisms(nullUndirected)).ParamName).IsEqualTo("pattern");
     }
 
-    [Fact]
-    public void Facade_exposes_isomorphism_for_both_graph_kinds()
+    [Test]
+    public async Task Facade_exposes_isomorphism_for_both_graph_kinds()
     {
         var cycle = Graph.CreateDirected<string>([("a", "b"), ("b", "c"), ("c", "a")]);
         var other = Graph.CreateDirected<string>([("x", "y"), ("y", "z"), ("z", "x")]);
         var square = Graph.CreateUndirected<string>([("1", "2"), ("2", "3"), ("3", "4"), ("4", "1")]);
         var path = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
 
-        Assert.True(cycle.Algorithms().Structure().IsIsomorphicTo(other));
-        Assert.Equal("x", cycle.Algorithms().Structure().FindIsomorphism(other).Mapping["a"]);
-        Assert.Equal(3, cycle.Algorithms().Structure().FindSubgraphIsomorphisms(other).Count());
-        Assert.False(square.Algorithms().Structure().IsIsomorphicTo(path));
-        Assert.False(square.Algorithms().Structure().FindIsomorphism(path).IsIsomorphic);
-        Assert.Equal(8, square.Algorithms().Structure().FindSubgraphIsomorphisms(path).Count());
+        await Assert.That(cycle.Algorithms().Structure().IsIsomorphicTo(other)).IsTrue();
+        await Assert.That(cycle.Algorithms().Structure().FindIsomorphism(other).Mapping["a"]).IsEqualTo("x");
+        await Assert.That(cycle.Algorithms().Structure().FindSubgraphIsomorphisms(other).Count()).IsEqualTo(3);
+        await Assert.That(square.Algorithms().Structure().IsIsomorphicTo(path)).IsFalse();
+        await Assert.That(square.Algorithms().Structure().FindIsomorphism(path).IsIsomorphic).IsFalse();
+        await Assert.That(square.Algorithms().Structure().FindSubgraphIsomorphisms(path).Count()).IsEqualTo(8);
     }
 
-    public static TheoryData<int> Seeds()
+    public static List<int> Seeds()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 1; seed <= 150; seed++)
         {
             data.Add(seed);
@@ -578,16 +584,16 @@ public sealed class IsomorphismTests
     }
 
     /// <summary>The mapping is a bijection that carries every edge onto an edge with the same multiplicity.</summary>
-    private static void AssertValidIsomorphism<TVertex, TEdge, TOtherEdge>(
+    private static async Task AssertValidIsomorphism<TVertex, TEdge, TOtherEdge>(
         IEnumerable<TEdge> edges, IEnumerable<TOtherEdge> otherEdges, IReadOnlyDictionary<TVertex, TVertex> mapping, bool directed)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TOtherEdge : IEdge<TVertex>
     {
-        Assert.Equal(mapping.Count, mapping.Values.Distinct().Count());
+        await Assert.That(mapping.Values.Distinct().Count()).IsEqualTo(mapping.Count);
         var expected = Count(edges.Select(e => (mapping[e.Source], mapping[e.Target])));
         var actual = Count(otherEdges.Select(e => (e.Source, e.Target)));
-        Assert.Equal(expected.OrderBy(p => p.Key.ToString()), actual.OrderBy(p => p.Key.ToString()));
+        await Assert.That(actual.OrderBy(p => p.Key.ToString())).IsEquivalentTo(expected.OrderBy(p => p.Key.ToString()), CollectionOrdering.Matching);
 
         Dictionary<string, int> Count(IEnumerable<(TVertex Source, TVertex Target)> pairs)
         {

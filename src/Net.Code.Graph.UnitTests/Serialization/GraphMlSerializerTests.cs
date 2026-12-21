@@ -26,8 +26,8 @@ public sealed class GraphMlSerializerTests
         public VertexNode Target { get; } = target;
     }
 
-    [Fact]
-    public void Directed_graph_round_trips_with_record_struct_vertices()
+    [Test]
+    public async Task Directed_graph_round_trips_with_record_struct_vertices()
     {
         var graph = Graph.FromEdges(
             new Edge<int>(1, 2),
@@ -41,14 +41,14 @@ public sealed class GraphMlSerializerTests
             graphMl,
             value => int.Parse(value, CultureInfo.InvariantCulture));
 
-        Assert.Equal(3, roundTripped.VertexCount);
-        Assert.Equal(2, roundTripped.EdgeCount);
-        Assert.Contains(new Edge<int>(1, 2), roundTripped.Edges);
-        Assert.Contains(new Edge<int>(2, 3), roundTripped.Edges);
+        await Assert.That(roundTripped.VertexCount).IsEqualTo(3);
+        await Assert.That(roundTripped.EdgeCount).IsEqualTo(2);
+        await Assert.That(roundTripped.Edges).Contains(new Edge<int>(1, 2));
+        await Assert.That(roundTripped.Edges).Contains(new Edge<int>(2, 3));
     }
 
-    [Fact]
-    public void Undirected_graph_round_trips_with_class_vertices_and_class_edges()
+    [Test]
+    public async Task Undirected_graph_round_trips_with_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -61,22 +61,22 @@ public sealed class GraphMlSerializerTests
         var graphMl = GraphMlSerializer.WriteUndirected(graph, node => node.Id);
         var roundTripped = GraphMlSerializer.ReadUndirected(graphMl, id => new VertexNode(id));
 
-        Assert.Equal(3, roundTripped.VertexCount);
-        Assert.Equal(2, roundTripped.EdgeCount);
-        Assert.Contains(new VertexNode("A"), roundTripped.Vertices);
-        Assert.Contains(new VertexNode("B"), roundTripped.Vertices);
-        Assert.Contains(new VertexNode("C"), roundTripped.Vertices);
+        await Assert.That(roundTripped.VertexCount).IsEqualTo(3);
+        await Assert.That(roundTripped.EdgeCount).IsEqualTo(2);
+        await Assert.That(roundTripped.Vertices).Contains(new VertexNode("A"));
+        await Assert.That(roundTripped.Vertices).Contains(new VertexNode("B"));
+        await Assert.That(roundTripped.Vertices).Contains(new VertexNode("C"));
     }
 
-    [Fact]
+    [Test]
     public void Read_directed_throws_for_malformed_graphml()
     {
         var malformed = "<graphml><graph edgedefault=\"directed\"></graph>";
 
-        Assert.Throws<FormatException>(() => GraphMlSerializer.ReadDirected(malformed, int.Parse));
+        Assert.ThrowsExactly<FormatException>(() => GraphMlSerializer.ReadDirected(malformed, int.Parse));
     }
 
-    [Fact]
+    [Test]
     public void Read_directed_throws_when_edge_references_unknown_vertex()
     {
         const string graphMl = """
@@ -88,10 +88,10 @@ public sealed class GraphMlSerializerTests
             </graphml>
             """;
 
-        Assert.Throws<FormatException>(() => GraphMlSerializer.ReadDirected(graphMl, value => value));
+        Assert.ThrowsExactly<FormatException>(() => GraphMlSerializer.ReadDirected(graphMl, value => value));
     }
 
-    [Fact]
+    [Test]
     public void Read_throws_for_unsupported_graphml_features()
     {
         const string withHyperedge = """
@@ -103,10 +103,10 @@ public sealed class GraphMlSerializerTests
             </graphml>
             """;
 
-        Assert.Throws<NotSupportedException>(() => GraphMlSerializer.ReadDirected(withHyperedge, value => value));
+        Assert.ThrowsExactly<NotSupportedException>(() => GraphMlSerializer.ReadDirected(withHyperedge, value => value));
     }
 
-    [Fact]
+    [Test]
     public void Read_directed_rejects_undirected_edge_default()
     {
         const string undirectedGraph = """
@@ -117,10 +117,10 @@ public sealed class GraphMlSerializerTests
             </graphml>
             """;
 
-        Assert.Throws<NotSupportedException>(() => GraphMlSerializer.ReadDirected(undirectedGraph, value => value));
+        Assert.ThrowsExactly<NotSupportedException>(() => GraphMlSerializer.ReadDirected(undirectedGraph, value => value));
     }
 
-    [Fact]
+    [Test]
     public void Read_undirected_rejects_directed_edge_default()
     {
         const string directedGraph = """
@@ -131,11 +131,11 @@ public sealed class GraphMlSerializerTests
             </graphml>
             """;
 
-        Assert.Throws<NotSupportedException>(() => GraphMlSerializer.ReadUndirected(directedGraph, value => value));
+        Assert.ThrowsExactly<NotSupportedException>(() => GraphMlSerializer.ReadUndirected(directedGraph, value => value));
     }
 
-    [Fact]
-    public void Write_directed_emits_graphml_data_keys_and_data_elements()
+    [Test]
+    public async Task Write_directed_emits_graphml_data_keys_and_data_elements()
     {
         var a = new DataVertex("n1", "Alpha");
         var b = new DataVertex("n2", "Beta");
@@ -169,29 +169,29 @@ public sealed class GraphMlSerializerTests
         var document = XDocument.Parse(graphMl);
         XNamespace graphMlNamespace = "http://graphml.graphdrawing.org/xmlns";
 
-        Assert.Equal(3, document.Root!.Elements(graphMlNamespace + "key").Count());
+        await Assert.That(document.Root!.Elements(graphMlNamespace + "key").Count()).IsEqualTo(3);
 
         var graphElement = document.Root.Element(graphMlNamespace + "graph");
-        Assert.NotNull(graphElement);
-        Assert.Equal("Demo Graph", graphElement!.Elements(graphMlNamespace + "data").Single().Value);
+        await Assert.That(graphElement).IsNotNull();
+        await Assert.That(graphElement!.Elements(graphMlNamespace + "data").Single().Value).IsEqualTo("Demo Graph");
 
         var firstNodeData = graphElement.Elements(graphMlNamespace + "node")
             .First()
             .Elements(graphMlNamespace + "data")
             .Single()
             .Value;
-        Assert.Equal("Alpha", firstNodeData);
+        await Assert.That(firstNodeData).IsEqualTo("Alpha");
 
         var edgeData = graphElement.Elements(graphMlNamespace + "edge")
             .Single()
             .Elements(graphMlNamespace + "data")
             .Single()
             .Value;
-        Assert.Equal("road", edgeData);
+        await Assert.That(edgeData).IsEqualTo("road");
     }
 
-    [Fact]
-    public void Read_directed_with_data_round_trips_vertex_edge_and_graph_data()
+    [Test]
+    public async Task Read_directed_with_data_round_trips_vertex_edge_and_graph_data()
     {
         var a = new DataVertex("n1", "Alpha");
         var b = new DataVertex("n2", "Beta");
@@ -228,19 +228,19 @@ public sealed class GraphMlSerializerTests
             (id, data) => new DataVertex(id, data["nodeLabel"]),
             (source, target, data) => new DataEdge(source, target, data["edgeKind"]));
 
-        Assert.Equal("Demo Graph", readResult.GraphData["graphTitle"]);
-        Assert.Equal(3, readResult.DataKeys.Count);
+        await Assert.That(readResult.GraphData["graphTitle"]).IsEqualTo("Demo Graph");
+        await Assert.That(readResult.DataKeys.Count).IsEqualTo(3);
 
         var roundTripped = readResult.Graph;
-        Assert.Equal(2, roundTripped.VertexCount);
-        Assert.Equal(1, roundTripped.EdgeCount);
+        await Assert.That(roundTripped.VertexCount).IsEqualTo(2);
+        await Assert.That(roundTripped.EdgeCount).IsEqualTo(1);
 
-        Assert.Contains(roundTripped.Vertices, vertex => vertex.Id == "n1" && vertex.Label == "Alpha");
-        Assert.Contains(roundTripped.Vertices, vertex => vertex.Id == "n2" && vertex.Label == "Beta");
-        Assert.Contains(roundTripped.Edges, edge => edge.Kind == "road");
+        await Assert.That(roundTripped.Vertices).Contains(vertex => vertex.Id == "n1" && vertex.Label == "Alpha");
+        await Assert.That(roundTripped.Vertices).Contains(vertex => vertex.Id == "n2" && vertex.Label == "Beta");
+        await Assert.That(roundTripped.Edges).Contains(edge => edge.Kind == "road");
     }
 
-    [Fact]
+    [Test]
     public void Write_directed_with_data_throws_when_data_key_is_not_declared()
     {
         var graph = Graph.FromEdges(new Edge<int>(1, 2));
@@ -253,10 +253,10 @@ public sealed class GraphMlSerializerTests
             }
         };
 
-        Assert.Throws<ArgumentException>(() => GraphMlSerializer.WriteDirected(graph, value => value.ToString(CultureInfo.InvariantCulture), options));
+        Assert.ThrowsExactly<ArgumentException>(() => GraphMlSerializer.WriteDirected(graph, value => value.ToString(CultureInfo.InvariantCulture), options));
     }
 
-    [Fact]
+    [Test]
     public void Read_directed_with_data_throws_for_unknown_data_key_reference()
     {
         const string graphMl = """
@@ -269,13 +269,13 @@ public sealed class GraphMlSerializerTests
             </graphml>
             """;
 
-        Assert.Throws<FormatException>(() => GraphMlSerializer.ReadDirectedWithData(
+        Assert.ThrowsExactly<FormatException>(() => GraphMlSerializer.ReadDirectedWithData(
             graphMl,
             (id, _) => id,
             (source, target, _) => new Edge<string>(source, target)));
     }
 
-    [Fact]
+    [Test]
     public void Read_directed_rejects_unsupported_key_target()
     {
         const string graphMl = """
@@ -287,6 +287,6 @@ public sealed class GraphMlSerializerTests
             </graphml>
             """;
 
-        Assert.Throws<NotSupportedException>(() => GraphMlSerializer.ReadDirected(graphMl, value => value));
+        Assert.ThrowsExactly<NotSupportedException>(() => GraphMlSerializer.ReadDirected(graphMl, value => value));
     }
 }

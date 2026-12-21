@@ -15,8 +15,8 @@ public sealed partial class LlmsTxtTests : IDisposable
 
     public void Dispose() => _site.Dispose();
 
-    [Fact]
-    public void Llms_txt_lists_each_section_with_its_pages_and_their_markdown_copies()
+    [Test]
+    public async Task Llms_txt_lists_each_section_with_its_pages_and_their_markdown_copies()
     {
         _site.Write(Sections, """ "unlisted": [ "hidden.md" ], """,
             ("index.md", "# Home\n\nThe home page.\n"),
@@ -25,10 +25,9 @@ public sealed partial class LlmsTxtTests : IDisposable
             ("learn/one.md", "# One\n\nThe first chapter.\n"),
             ("hidden.md", "# Hidden\n\nNot listed.\n"));
 
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
 
-        Assert.Equal(
-            """
+        await Assert.That(_site.Read("llms.txt")).IsEqualTo("""
             # Test
 
             > A test site.
@@ -43,12 +42,11 @@ public sealed partial class LlmsTxtTests : IDisposable
             - [Learn](https://example.github.io/test/learn/README.md): Start here.
             - [One](https://example.github.io/test/learn/one.md): The first chapter.
 
-            """.ReplaceLineEndings("\n"),
-            _site.Read("llms.txt"));
+            """.ReplaceLineEndings("\n"));
     }
 
-    [Fact]
-    public void Llms_txt_lists_the_sample_graphs_of_every_format_with_their_extension_and_a_description()
+    [Test]
+    public async Task Llms_txt_lists_the_sample_graphs_of_every_format_with_their_extension_and_a_description()
     {
         _site.Write(Sections, """ "sampleFolder": "samples", """,
             ("index.md", "# Home\n\nThe home page.\n"),
@@ -60,24 +58,21 @@ public sealed partial class LlmsTxtTests : IDisposable
             ("samples/projects.csv", "source,target,kind\na,b,project\n"),
             ("samples/notes.txt", "Not a sample.\n"));
 
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
         var llms = _site.Read("llms.txt");
 
-        Assert.EndsWith(
-            """
+        await Assert.That(llms).EndsWith("""
             ## Optional
 
             - [office.json](https://example.github.io/test/samples/office.json): Office network
             - [projects.csv](https://example.github.io/test/samples/projects.csv): Edge list with the columns source, target, kind.
             - [roads.dot](https://example.github.io/test/samples/roads.dot): Directed: roads.
 
-            """.ReplaceLineEndings("\n"),
-            llms,
-            StringComparison.Ordinal);
+            """.ReplaceLineEndings("\n"));
     }
 
-    [Fact]
-    public void A_summary_is_the_plain_text_of_the_first_paragraph()
+    [Test]
+    public async Task A_summary_is_the_plain_text_of_the_first_paragraph()
     {
         _site.Write(Sections, string.Empty,
             ("index.md", "# Home\n\n> A note first.\n\nUse **the** `graph` tool, see [the install page](INSTALL.md)\nfor details.\n\nSecond paragraph.\n"),
@@ -85,49 +80,47 @@ public sealed partial class LlmsTxtTests : IDisposable
             ("learn/README.md", "---\ndescription: The front matter description.\n---\n# Learn\n\nIgnored.\n"),
             ("learn/one.md", "# One\n"));
 
-        Assert.Empty(_site.Build().Errors);
+        await Assert.That(_site.Build().Errors).IsEmpty();
         var llms = _site.Read("llms.txt");
 
-        Assert.Contains("(https://example.github.io/test/index.md): A note first.\n", llms, StringComparison.Ordinal);
-        Assert.Contains("(https://example.github.io/test/INSTALL.md): A list item comes first.\n", llms, StringComparison.Ordinal);
-        Assert.Contains("(https://example.github.io/test/learn/README.md): The front matter description.\n", llms, StringComparison.Ordinal);
-        Assert.Contains("- [One](https://example.github.io/test/learn/one.md)\n", llms, StringComparison.Ordinal);
+        await Assert.That(llms).Contains("(https://example.github.io/test/index.md): A note first.\n");
+        await Assert.That(llms).Contains("(https://example.github.io/test/INSTALL.md): A list item comes first.\n");
+        await Assert.That(llms).Contains("(https://example.github.io/test/learn/README.md): The front matter description.\n");
+        await Assert.That(llms).Contains("- [One](https://example.github.io/test/learn/one.md)\n");
     }
 
-    [Fact]
-    public void A_summary_joins_inline_markup_into_plain_text()
+    [Test]
+    public async Task A_summary_joins_inline_markup_into_plain_text()
     {
-        Assert.Equal(
-            "Use the graph tool, see the install page for details.",
-            LlmsTxtWriter.Summary(Page("# Home\n\nUse **the** `graph` tool, see [the install page](INSTALL.md)\nfor details.\n")));
+        await Assert.That(LlmsTxtWriter.Summary(Page("# Home\n\nUse **the** `graph` tool, see [the install page](INSTALL.md)\nfor details.\n"))).IsEqualTo("Use the graph tool, see the install page for details.");
     }
 
-    [Fact]
-    public void A_long_summary_is_cut_at_a_word_boundary_within_200_characters()
+    [Test]
+    public async Task A_long_summary_is_cut_at_a_word_boundary_within_200_characters()
     {
         var words = string.Join(' ', Enumerable.Repeat("graph", 60));
 
         var summary = LlmsTxtWriter.Summary(Page($"# Long\n\n{words}\n"));
 
-        Assert.True(summary.Length <= 200, $"{summary.Length} characters");
-        Assert.EndsWith("graph…", summary, StringComparison.Ordinal);
-        Assert.Equal(summary.Length - 1, summary.TrimEnd('…').Length);
+        await Assert.That(summary.Length <= 200).IsTrue().Because($"{summary.Length} characters");
+        await Assert.That(summary).EndsWith("graph…");
+        await Assert.That(summary.TrimEnd('…').Length).IsEqualTo(summary.Length - 1);
     }
 
-    [Fact]
-    public void A_summary_of_200_characters_is_not_cut()
+    [Test]
+    public async Task A_summary_of_200_characters_is_not_cut()
     {
         var text = new string('a', 200);
 
-        Assert.Equal(text, LlmsTxtWriter.Summary(Page($"# Exact\n\n{text}\n")));
+        await Assert.That(LlmsTxtWriter.Summary(Page($"# Exact\n\n{text}\n"))).IsEqualTo(text);
     }
 
     /// <summary>
     /// The llms.txt of the real docs folder, sections, summaries and samples. A changed first paragraph or navigation
     /// entry changes it: review the new summary, then regenerate with <c>UPDATE_LLMS_TXT_SNAPSHOT=1</c>.
     /// </summary>
-    [Fact]
-    public void The_documentation_llms_txt_matches_the_approved_snapshot()
+    [Test]
+    public async Task The_documentation_llms_txt_matches_the_approved_snapshot()
     {
         var result = SiteBuilder.Build(FindDocs(), _site.Output);
         var actual = _site.Read("llms.txt");
@@ -136,12 +129,12 @@ public sealed partial class LlmsTxtTests : IDisposable
         if (Environment.GetEnvironmentVariable("UPDATE_LLMS_TXT_SNAPSHOT") == "1")
         {
             File.WriteAllText(approved, actual);
-            throw new Xunit.Sdk.XunitException("The llms.txt snapshot was regenerated. Re-run without UPDATE_LLMS_TXT_SNAPSHOT=1.");
+            Assert.Fail("The llms.txt snapshot was regenerated. Re-run without UPDATE_LLMS_TXT_SNAPSHOT=1.");
         }
 
-        Assert.Empty(result.Errors);
-        Assert.Equal(File.ReadAllText(approved).ReplaceLineEndings("\n"), actual);
-        Assert.Matches(@"\n- \[[^\]]+\]\(https://jhgbrt\.github\.io/graph/GRAPH_CLI\.md\): \S", actual);
+        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(actual).IsEqualTo(File.ReadAllText(approved).ReplaceLineEndings("\n"));
+        await Assert.That(actual).Matches(@"\n- \[[^\]]+\]\(https://jhgbrt\.github\.io/graph/GRAPH_CLI\.md\): \S");
     }
 
     private static SitePage Page(string markdown) => SiteBuilder.LoadPage("page.md", markdown, new HashSet<string>(["page.md"], StringComparer.Ordinal), []);

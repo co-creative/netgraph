@@ -16,9 +16,9 @@ public sealed class CertificateDifferentialTests
 {
     private const int Seeds = 500;
 
-    public static TheoryData<int> SeedData()
+    public static List<int> SeedData()
     {
-        var data = new TheoryData<int>();
+        var data = new List<int>();
         for (var seed = 0; seed < Seeds; seed++)
         {
             data.Add(seed);
@@ -27,17 +27,17 @@ public sealed class CertificateDifferentialTests
         return data;
     }
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Int_vertices_verify(int seed) => AssertAllVerify(seed, VertexKinds.Int);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Int_vertices_verify(int seed) => await AssertAllVerify(seed, VertexKinds.Int);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Class_vertices_with_comparer_verify(int seed) => AssertAllVerify(seed, VertexKinds.Class);
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Class_vertices_with_comparer_verify(int seed) => await AssertAllVerify(seed, VertexKinds.Class);
 
-    [Theory]
-    [MemberData(nameof(SeedData))]
-    public void Assignments_verify(int seed)
+    [Test]
+    [MethodDataSource(nameof(SeedData))]
+    public async Task Assignments_verify(int seed)
     {
         var random = new Random(seed);
         var costs = new int[random.Next(0, 8), random.Next(0, 8)];
@@ -49,10 +49,10 @@ public sealed class CertificateDifferentialTests
             }
         }
 
-        Expect(CertificateClaim.Optimal, Assignment.Hungarian(costs).Verify(costs));
+        await Expect(CertificateClaim.Optimal, Assignment.Hungarian(costs).Verify(costs));
     }
 
-    private static void AssertAllVerify<TVertex>(int seed, VertexKind<TVertex> kind)
+    private static async Task AssertAllVerify<TVertex>(int seed, VertexKind<TVertex> kind)
         where TVertex : notnull
     {
         var random = new Random(seed);
@@ -66,17 +66,17 @@ public sealed class CertificateDifferentialTests
         static int Signed(WEdge<TVertex> edge) => edge.Weight - 1;
         static double Real(WEdge<TVertex> edge) => (edge.Weight * 0.3) + 0.1;
 
-        ShortestPaths(directed, undirected, source, goal);
+        await ShortestPaths(directed, undirected, source, goal);
 
         var bellmanFord = directed.BellmanFord(source, Signed);
-        Expect(bellmanFord.HasNegativeCycle ? CertificateClaim.Witnessed : CertificateClaim.Optimal, bellmanFord.Verify(directed, Signed));
+        await Expect(bellmanFord.HasNegativeCycle ? CertificateClaim.Witnessed : CertificateClaim.Optimal, bellmanFord.Verify(directed, Signed));
         var floydWarshall = directed.FloydWarshall(Signed);
-        Expect(floydWarshall.HasNegativeCycle ? CertificateClaim.Witnessed : CertificateClaim.Optimal, floydWarshall.Verify(directed, Signed));
-        Expect(CertificateClaim.Optimal, directed.FloydWarshall(Real).Verify(directed, Real));
-        Expect(CertificateClaim.Optimal, directed.Johnson(Weight).Verify(directed, Weight));
+        await Expect(floydWarshall.HasNegativeCycle ? CertificateClaim.Witnessed : CertificateClaim.Optimal, floydWarshall.Verify(directed, Signed));
+        await Expect(CertificateClaim.Optimal, directed.FloydWarshall(Real).Verify(directed, Real));
+        await Expect(CertificateClaim.Optimal, directed.Johnson(Weight).Verify(directed, Weight));
         if (!floydWarshall.HasNegativeCycle)
         {
-            Expect(CertificateClaim.Optimal, directed.Johnson(Signed).Verify(directed, Signed));
+            await Expect(CertificateClaim.Optimal, directed.Johnson(Signed).Verify(directed, Signed));
         }
 
         var position = vertices.Select((vertex, index) => (vertex, index)).ToDictionary(pair => pair.vertex, pair => pair.index, kind.Comparer);
@@ -85,41 +85,41 @@ public sealed class CertificateDifferentialTests
         if (dag.VertexCount > 0)
         {
             var dagSource = dag.Vertices.First();
-            Expect(CertificateClaim.Optimal, dag.DagShortestPaths(dagSource, Signed).Verify(dag, Signed));
+            await Expect(CertificateClaim.Optimal, dag.DagShortestPaths(dagSource, Signed).Verify(dag, Signed));
         }
 
         var order = directed.TopologicalSort();
-        Expect(order.HasCycle ? CertificateClaim.Witnessed : CertificateClaim.Optimal, order.Verify(directed));
-        Expect(CertificateClaim.Optimal, directed.WeaklyConnectedComponents().Verify(directed, ComponentKind.Weak));
-        Expect(CertificateClaim.Optimal, directed.StronglyConnectedComponents().Verify(directed, ComponentKind.Strong));
-        Expect(CertificateClaim.Optimal, undirected.ConnectedComponents().Verify(undirected));
+        await Expect(order.HasCycle ? CertificateClaim.Witnessed : CertificateClaim.Optimal, order.Verify(directed));
+        await Expect(CertificateClaim.Optimal, directed.WeaklyConnectedComponents().Verify(directed, ComponentKind.Weak));
+        await Expect(CertificateClaim.Optimal, directed.StronglyConnectedComponents().Verify(directed, ComponentKind.Strong));
+        await Expect(CertificateClaim.Optimal, undirected.ConnectedComponents().Verify(undirected));
 
         if (vertices.Length > 1)
         {
             var sink = vertices.Where(v => !kind.Comparer.Equals(v, source)).ElementAt(random.Next(vertices.Length - 1));
-            Expect(CertificateClaim.Optimal, directed.EdmondsKarpMaxFlow(source, sink, Real).Verify(directed, Real));
+            await Expect(CertificateClaim.Optimal, directed.EdmondsKarpMaxFlow(source, sink, Real).Verify(directed, Real));
         }
 
-        Expect(CertificateClaim.Optimal, undirected.KruskalMinimumSpanningForest(Signed).Verify(undirected, Signed));
-        Expect(CertificateClaim.Optimal, undirected.PrimMinimumSpanningForest(Real).Verify(undirected, Real));
-        Expect(CertificateClaim.Feasible, undirected.GreedyMaximalMatching().Verify(undirected));
+        await Expect(CertificateClaim.Optimal, undirected.KruskalMinimumSpanningForest(Signed).Verify(undirected, Signed));
+        await Expect(CertificateClaim.Optimal, undirected.PrimMinimumSpanningForest(Real).Verify(undirected, Real));
+        await Expect(CertificateClaim.Feasible, undirected.GreedyMaximalMatching().Verify(undirected));
         var bipartition = undirected.Bipartition();
-        Expect(bipartition.IsBipartite ? CertificateClaim.Optimal : CertificateClaim.Witnessed, bipartition.Verify(undirected));
+        await Expect(bipartition.IsBipartite ? CertificateClaim.Optimal : CertificateClaim.Witnessed, bipartition.Verify(undirected));
         var loopless = shape.WithoutSelfLoops().ToUndirected(kind);
-        Expect(CertificateClaim.Feasible, loopless.GreedyColoring().Verify(loopless));
+        await Expect(CertificateClaim.Feasible, loopless.GreedyColoring().Verify(loopless));
 
         var (bipartiteShape, leftCount) = GraphShape.Bipartite(seed);
         var bipartite = bipartiteShape.WithoutSelfLoops().ToUndirected(kind);
         var left = new HashSet<TVertex>(Enumerable.Range(0, leftCount).Select(id => kind.Map(id, new Random(seed))), kind.Comparer);
         if (bipartite.Edges.All(edge => left.Contains(edge.Source) != left.Contains(edge.Target)))
         {
-            Expect(CertificateClaim.Optimal, bipartite.HopcroftKarpMaximumBipartiteMatching(left.Contains).Verify(bipartite));
+            await Expect(CertificateClaim.Optimal, bipartite.HopcroftKarpMaximumBipartiteMatching(left.Contains).Verify(bipartite));
         }
 
-        Isomorphisms(shape, kind, random);
+        await Isomorphisms(shape, kind, random);
     }
 
-    private static void ShortestPaths<TVertex>(
+    private static async Task ShortestPaths<TVertex>(
         DirectedAdjacencyGraph<TVertex, WEdge<TVertex>> directed, UndirectedGraph<TVertex, WEdge<TVertex>> undirected, TVertex source, TVertex goal)
         where TVertex : notnull
     {
@@ -127,16 +127,16 @@ public sealed class CertificateDifferentialTests
         static double Real(WEdge<TVertex> edge) => (edge.Weight * 0.3) + 0.1;
         static int Unit(WEdge<TVertex> edge) => 1;
 
-        Expect(CertificateClaim.Optimal, directed.ShortestPaths(source).Verify(directed, Unit));
-        Expect(CertificateClaim.Optimal, undirected.ShortestPaths(source).Verify(undirected, Unit));
-        Expect(CertificateClaim.Optimal, directed.Dijkstra(source, Weight).Verify(directed, Weight));
-        Expect(CertificateClaim.Optimal, undirected.Dijkstra(source, Real).Verify(undirected, Real));
-        Expect(CertificateClaim.Optimal, directed.ShortestPaths(source, Real).Verify(directed, Real));
-        Expect(CertificateClaim.Optimal, directed.AStar(source, goal, Weight, _ => 0).Verify(directed, Weight));
-        Expect(CertificateClaim.Optimal, undirected.AStar(source, goal, Real, _ => 0d).Verify(undirected, Real));
+        await Expect(CertificateClaim.Optimal, directed.ShortestPaths(source).Verify(directed, Unit));
+        await Expect(CertificateClaim.Optimal, undirected.ShortestPaths(source).Verify(undirected, Unit));
+        await Expect(CertificateClaim.Optimal, directed.Dijkstra(source, Weight).Verify(directed, Weight));
+        await Expect(CertificateClaim.Optimal, undirected.Dijkstra(source, Real).Verify(undirected, Real));
+        await Expect(CertificateClaim.Optimal, directed.ShortestPaths(source, Real).Verify(directed, Real));
+        await Expect(CertificateClaim.Optimal, directed.AStar(source, goal, Weight, _ => 0).Verify(directed, Weight));
+        await Expect(CertificateClaim.Optimal, undirected.AStar(source, goal, Real, _ => 0d).Verify(undirected, Real));
     }
 
-    private static void Isomorphisms<TVertex>(GraphShape shape, VertexKind<TVertex> kind, Random random)
+    private static async Task Isomorphisms<TVertex>(GraphShape shape, VertexKind<TVertex> kind, Random random)
         where TVertex : notnull
     {
         var permutation = Enumerable.Range(0, shape.VertexCount).ToArray();
@@ -149,24 +149,24 @@ public sealed class CertificateDifferentialTests
 
         var directed = shape.ToDirected(kind);
         var directedImage = relabelled.ToDirected(kind);
-        Expect(CertificateClaim.Witnessed, directed.FindIsomorphism(directedImage).Verify(directed, directedImage));
+        await Expect(CertificateClaim.Witnessed, directed.FindIsomorphism(directedImage).Verify(directed, directedImage));
 
         var undirected = shape.ToUndirected(kind);
         var undirectedImage = relabelled.ToUndirected(kind);
-        Expect(CertificateClaim.Witnessed, undirected.FindIsomorphism(undirectedImage).Verify(undirected, undirectedImage));
+        await Expect(CertificateClaim.Witnessed, undirected.FindIsomorphism(undirectedImage).Verify(undirected, undirectedImage));
 
         if (shape.Edges.Length > 0)
         {
             var smaller = (shape with { Edges = shape.Edges[1..] }).ToUndirected(kind);
             var verification = undirected.FindIsomorphism(smaller).Verify(undirected, smaller);
-            Assert.False(verification.IsValid);
-            Assert.Equal(CertificateClaim.Unverifiable, verification.Claim);
+            await Assert.That(verification.IsValid).IsFalse();
+            await Assert.That(verification.Claim).IsEqualTo(CertificateClaim.Unverifiable);
         }
     }
 
-    private static void Expect<TVertex, TEdge>(CertificateClaim claim, VerificationResult<TVertex, TEdge> verification)
+    private static async Task Expect<TVertex, TEdge>(CertificateClaim claim, VerificationResult<TVertex, TEdge> verification)
     {
-        Assert.True(verification.IsValid, verification.ToString());
-        Assert.Equal(claim, verification.Claim);
+        await Assert.That(verification.IsValid).IsTrue();
+        await Assert.That(verification.Claim).IsEqualTo(claim);
     }
 }

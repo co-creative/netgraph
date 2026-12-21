@@ -15,8 +15,8 @@ public sealed class DepthFirstTraversalTests
         public VertexNode Target { get; } = target;
     }
 
-    [Fact]
-    public void Depth_first_returns_expected_order_for_record_struct_vertices()
+    [Test]
+    public async Task Depth_first_returns_expected_order_for_record_struct_vertices()
     {
         var graph = Graph.CreateDirected<VertexId>();
 
@@ -27,13 +27,11 @@ public sealed class DepthFirstTraversalTests
 
         var result = graph.DepthFirst(new VertexId(1));
 
-        Assert.Equal(
-            [new VertexId(1), new VertexId(2), new VertexId(4), new VertexId(3), new VertexId(5)],
-            result.VisitOrder);
+        await Assert.That(result.VisitOrder).IsEquivalentTo([new VertexId(1), new VertexId(2), new VertexId(4), new VertexId(3), new VertexId(5)], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Depth_first_supports_class_vertices_and_class_edges()
+    [Test]
+    public async Task Depth_first_supports_class_vertices_and_class_edges()
     {
         var a = new VertexNode("A");
         var b = new VertexNode("B");
@@ -45,11 +43,11 @@ public sealed class DepthFirstTraversalTests
 
         var result = graph.DepthFirst(a);
 
-        Assert.Equal([a, b, c], result.VisitOrder);
+        await Assert.That(result.VisitOrder).IsEquivalentTo([a, b, c], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Depth_first_handles_cycles_without_revisiting_vertices()
+    [Test]
+    public async Task Depth_first_handles_cycles_without_revisiting_vertices()
     {
         var graph = Graph.CreateDirected<int>();
         graph.AddEdge(new Edge<int>(1, 2));
@@ -58,21 +56,21 @@ public sealed class DepthFirstTraversalTests
 
         var result = graph.DepthFirst(1);
 
-        Assert.Equal([1, 2, 3], result.VisitOrder);
+        await Assert.That(result.VisitOrder).IsEquivalentTo([1, 2, 3], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Depth_first_throws_when_start_vertex_is_missing()
+    [Test]
+    public async Task Depth_first_throws_when_start_vertex_is_missing()
     {
         var graph = Graph.CreateDirected<int>();
 
-        var exception = Assert.Throws<ArgumentException>(() => graph.DepthFirst(10));
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => graph.DepthFirst(10));
 
-        Assert.Equal("start", exception.ParamName);
+        await Assert.That(exception.ParamName).IsEqualTo("start");
     }
 
-    [Fact]
-    public void Traversal_algorithms_follow_insertion_order_for_deterministic_results()
+    [Test]
+    public async Task Traversal_algorithms_follow_insertion_order_for_deterministic_results()
     {
         var graph = Graph.CreateDirected<int>();
         graph.AddEdge(new Edge<int>(1, 3));
@@ -82,7 +80,7 @@ public sealed class DepthFirstTraversalTests
         var breadthFirst = graph.BreadthFirst(1);
         var depthFirst = graph.DepthFirst(1);
 
-        Assert.Equal([1, 3, 2, 4], breadthFirst.VisitOrder);
-        Assert.Equal([1, 3, 2, 4], depthFirst.VisitOrder);
+        await Assert.That(breadthFirst.VisitOrder).IsEquivalentTo([1, 3, 2, 4], CollectionOrdering.Matching);
+        await Assert.That(depthFirst.VisitOrder).IsEquivalentTo([1, 3, 2, 4], CollectionOrdering.Matching);
     }
 }

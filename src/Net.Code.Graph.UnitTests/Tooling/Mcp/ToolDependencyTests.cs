@@ -8,24 +8,22 @@ namespace Net.Code.Graph.UnitTests.Tooling.Mcp;
 /// </summary>
 public sealed class ToolDependencyTests
 {
-    [Fact]
-    public void The_tool_depends_on_the_pinned_sdk_core_without_a_host()
+    [Test]
+    public async Task The_tool_depends_on_the_pinned_sdk_core_without_a_host()
     {
         var (libraries, dependencies) = Dependencies();
 
         var closure = Closure(dependencies, Key(libraries, "Net.Code.Graph.Tool"));
 
-        Assert.Contains("ModelContextProtocol.Core/2.5.0", closure);
-        Assert.DoesNotContain(closure, library => library.StartsWith("ModelContextProtocol/", StringComparison.Ordinal));
-        Assert.DoesNotContain(closure, library => library.Contains("Hosting", StringComparison.Ordinal));
+        await Assert.That(closure).Contains("ModelContextProtocol.Core/2.5.0");
+        await Assert.That(closure).DoesNotContain(library => library.StartsWith("ModelContextProtocol/", StringComparison.Ordinal));
+        await Assert.That(closure).DoesNotContain(library => library.Contains("Hosting", StringComparison.Ordinal));
         // The framework may provide the logging abstractions, which then leave the list.
-        Assert.Subset(
-            new HashSet<string>(["Microsoft.Extensions.AI.Abstractions", "Microsoft.Extensions.Logging.Abstractions"]),
-            dependencies["ModelContextProtocol.Core/2.5.0"].Select(dependency => dependency.Split('/')[0]).ToHashSet());
+        await Assert.That(dependencies["ModelContextProtocol.Core/2.5.0"].Select(dependency => dependency.Split('/')[0]).ToHashSet().IsSubsetOf(["Microsoft.Extensions.AI.Abstractions", "Microsoft.Extensions.Logging.Abstractions"])).IsTrue();
     }
 
-    [Fact]
-    public void Nothing_under_the_tool_ships_native_code()
+    [Test]
+    public async Task Nothing_under_the_tool_ships_native_code()
     {
         var (libraries, dependencies) = Dependencies();
         using var deps = JsonDocument.Parse(File.ReadAllText(DepsFile()));
@@ -33,12 +31,12 @@ public sealed class ToolDependencyTests
 
         var closure = Closure(dependencies, Key(libraries, "Net.Code.Graph.Tool"));
 
-        Assert.All(closure, library =>
+        foreach (var library in closure)
         {
             var entry = target.GetProperty(library);
-            Assert.False(entry.TryGetProperty("native", out _), $"{library} ships native code.");
-            Assert.False(entry.TryGetProperty("runtimeTargets", out _), $"{library} ships runtime-specific assets.");
-        });
+            await Assert.That(entry.TryGetProperty("native", out _)).IsFalse().Because($"{library} ships native code.");
+            await Assert.That(entry.TryGetProperty("runtimeTargets", out _)).IsFalse().Because($"{library} ships runtime-specific assets.");
+        }
     }
 
     private static string DepsFile() => Path.Combine(AppContext.BaseDirectory, "Net.Code.Graph.UnitTests.deps.json");

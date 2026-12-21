@@ -18,11 +18,11 @@ public sealed class FormatRoundTripPropertyTests
 
     private static readonly string[] SpecialValues = ["3", "2.5", "-1", "007", "1e5", "true", "null", "{}", "[1]"];
 
-    public static TheoryData<int> Seeds() => [.. Enumerable.Range(0, 200)];
+    public static List<int> Seeds() => [.. Enumerable.Range(0, 200)];
 
-    [Theory]
-    [MemberData(nameof(Seeds))]
-    public void Every_format_reads_back_the_graph_it_writes(int seed)
+    [Test]
+    [MethodDataSource(nameof(Seeds))]
+    public async Task Every_format_reads_back_the_graph_it_writes(int seed)
     {
         foreach (var format in Enum.GetValues<GraphFormat>())
         {
@@ -34,32 +34,28 @@ public sealed class FormatRoundTripPropertyTests
                 : GraphReader.Read(text, format);
 
             var context = $"seed {seed}, {format}:\n{text}";
-            Assert.True(original.IsDirected == copy.IsDirected, context);
-            Assert.True(original.Vertices.SequenceEqual(copy.Vertices), context);
-            Assert.True(
-                original.Edges.Select(e => (e.Source, e.Target)).SequenceEqual(copy.Edges.Select(e => (e.Source, e.Target))),
-                context);
+            await Assert.That(original.IsDirected == copy.IsDirected).IsTrue();
+            await Assert.That(original.Vertices.SequenceEqual(copy.Vertices)).IsTrue();
+            await Assert.That(original.Edges.Select(e => (e.Source, e.Target)).SequenceEqual(copy.Edges.Select(e => (e.Source, e.Target)))).IsTrue();
             for (var index = 0; index < original.EdgeCount; index++)
             {
-                AssertAttributes(original.Edges[index].Attributes, copy.Edges[index].Attributes, context);
+                await AssertAttributes(original.Edges[index].Attributes, copy.Edges[index].Attributes, context);
             }
 
             foreach (var vertex in original.Vertices)
             {
-                AssertAttributes(original.VertexAttributes[vertex], copy.VertexAttributes[vertex], context);
+                await AssertAttributes(original.VertexAttributes[vertex], copy.VertexAttributes[vertex], context);
             }
 
             if (format != GraphFormat.EdgeList)
             {
-                AssertAttributes(original.GraphAttributes, copy.GraphAttributes, context);
+                await AssertAttributes(original.GraphAttributes, copy.GraphAttributes, context);
             }
         }
     }
 
-    private static void AssertAttributes(IReadOnlyDictionary<string, string> expected, IReadOnlyDictionary<string, string> actual, string context) =>
-        Assert.True(
-            expected.OrderBy(pair => pair.Key, StringComparer.Ordinal).SequenceEqual(actual.OrderBy(pair => pair.Key, StringComparer.Ordinal)),
-            $"{context}\nexpected: {string.Join("; ", expected)}\nactual: {string.Join("; ", actual)}");
+    private static async Task AssertAttributes(IReadOnlyDictionary<string, string> expected, IReadOnlyDictionary<string, string> actual, string context) =>
+        await Assert.That(expected.OrderBy(pair => pair.Key, StringComparer.Ordinal).SequenceEqual(actual.OrderBy(pair => pair.Key, StringComparer.Ordinal))).IsTrue().Because($"{context}\nexpected: {string.Join("; ", expected)}\nactual: {string.Join("; ", actual)}");
 
     /// <summary>Generates a graph with attributes as a JGF document, which System.Text.Json escapes correctly.</summary>
     private static GraphDocument Generate(Random random, string alphabet, bool padded)

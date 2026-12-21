@@ -15,8 +15,8 @@ public sealed class BreadthFirstTraversalTests
         public VertexNode Target { get; } = target;
     }
 
-    [Fact]
-    public void Breadth_first_returns_expected_order_for_record_struct_vertices()
+    [Test]
+    public async Task Breadth_first_returns_expected_order_for_record_struct_vertices()
     {
         var graph = Graph.CreateDirected<VertexId>();
 
@@ -27,13 +27,11 @@ public sealed class BreadthFirstTraversalTests
 
         var result = graph.BreadthFirst(new VertexId(1));
 
-        Assert.Equal(
-            [new VertexId(1), new VertexId(2), new VertexId(3), new VertexId(4), new VertexId(5)],
-            result.VisitOrder);
+        await Assert.That(result.VisitOrder).IsEquivalentTo([new VertexId(1), new VertexId(2), new VertexId(3), new VertexId(4), new VertexId(5)], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Breadth_first_supports_class_vertices_and_class_edges()
+    [Test]
+    public async Task Breadth_first_supports_class_vertices_and_class_edges()
     {
         var graph = Graph.CreateDirected<VertexNode, ClassEdge>();
         var a = new VertexNode("A");
@@ -45,16 +43,16 @@ public sealed class BreadthFirstTraversalTests
 
         var result = graph.BreadthFirst(a);
 
-        Assert.Equal([a, b, c], result.VisitOrder);
+        await Assert.That(result.VisitOrder).IsEquivalentTo([a, b, c], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Breadth_first_throws_when_start_vertex_is_missing()
+    [Test]
+    public async Task Breadth_first_throws_when_start_vertex_is_missing()
     {
         var graph = Graph.CreateDirected<VertexId>();
 
-        var exception = Assert.Throws<ArgumentException>(() => graph.BreadthFirst(new VertexId(10)));
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => graph.BreadthFirst(new VertexId(10)));
 
-        Assert.Equal("start", exception.ParamName);
+        await Assert.That(exception.ParamName).IsEqualTo("start");
     }
 }

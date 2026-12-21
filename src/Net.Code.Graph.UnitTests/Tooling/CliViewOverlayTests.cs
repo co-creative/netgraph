@@ -16,7 +16,7 @@ public sealed class CliViewOverlayTests
 
     private const string Cyclic = "digraph deps { app -> lib; lib -> util; util -> lib; util -> log; }";
 
-    [Fact]
+    [Test]
     public async Task A_piped_result_becomes_an_overlay_with_its_verdict()
     {
         using var temp = new TempDirectory();
@@ -26,16 +26,16 @@ public sealed class CliViewOverlayTests
 
         var view = await Run(["view", "--input", input, "--overlay", "-", "--no-open", "--output", output], stdin: run.Console.OutputText);
 
-        Assert.Equal(0, view.ExitCode);
-        var overlay = Assert.Single(Overlays(output));
-        Assert.Equal("shortest-path", overlay.GetProperty("name").GetString());
-        Assert.Equal("path", overlay.GetProperty("kind").GetString());
-        Assert.Equal(5, overlay.GetProperty("vertices").GetArrayLength());
-        Assert.True(overlay.GetProperty("verification").GetProperty("valid").GetBoolean());
-        Assert.Equal("optimal", overlay.GetProperty("verification").GetProperty("claim").GetString());
+        await Assert.That(view.ExitCode).IsEqualTo(0);
+        var overlay = await Assert.That(Overlays(output)).HasSingleItem();
+        await Assert.That(overlay.GetProperty("name").GetString()).IsEqualTo("shortest-path");
+        await Assert.That(overlay.GetProperty("kind").GetString()).IsEqualTo("path");
+        await Assert.That(overlay.GetProperty("vertices").GetArrayLength()).IsEqualTo(5);
+        await Assert.That(overlay.GetProperty("verification").GetProperty("valid").GetBoolean()).IsTrue();
+        await Assert.That(overlay.GetProperty("verification").GetProperty("claim").GetString()).IsEqualTo("optimal");
     }
 
-    [Fact]
+    [Test]
     public async Task Overlay_files_can_be_repeated_and_names_stay_unique()
     {
         using var temp = new TempDirectory();
@@ -47,22 +47,22 @@ public sealed class CliViewOverlayTests
 
         var view = await Run(["view", input, "--overlay", path, "--overlay", other, "--overlay", tree, "--no-open", "--output", output]);
 
-        Assert.Equal(0, view.ExitCode);
-        Assert.Equal(["shortest-path", "shortest-path-2", "spanning-tree"], Overlays(output).Select(o => o.GetProperty("name").GetString()));
+        await Assert.That(view.ExitCode).IsEqualTo(0);
+        await Assert.That(Overlays(output).Select(o => o.GetProperty("name").GetString())).IsEquivalentTo(["shortest-path", "shortest-path-2", "spanning-tree"], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task Standard_input_is_read_once()
     {
         using var temp = new TempDirectory();
 
         var view = await Run(["view", "--input", "-", "--overlay", "-", "--no-open", "--output", temp.GetPath("v.html")], stdin: Routes);
 
-        Assert.Equal(1, view.ExitCode);
-        Assert.Contains("Standard input can be read once", view.Console.ErrorText, StringComparison.Ordinal);
+        await Assert.That(view.ExitCode).IsEqualTo(1);
+        await Assert.That(view.Console.ErrorText).Contains("Standard input can be read once");
     }
 
-    [Fact]
+    [Test]
     public async Task A_payload_without_an_overlay_is_a_usage_error_listing_the_commands_that_have_one()
     {
         using var temp = new TempDirectory();
@@ -71,14 +71,14 @@ public sealed class CliViewOverlayTests
 
         var view = await Run(["view", input, "--overlay", rank, "--no-open", "--json"]);
 
-        Assert.Equal(1, view.ExitCode);
+        await Assert.That(view.ExitCode).IsEqualTo(1);
         var error = JsonDocument.Parse(view.Console.OutputText).RootElement.GetProperty("error");
-        Assert.Equal("usage-error", error.GetProperty("code").GetString());
-        Assert.Contains("'run pagerank' has no overlay", error.GetProperty("message").GetString(), StringComparison.Ordinal);
-        Assert.Contains("run max-flow", error.GetProperty("message").GetString(), StringComparison.Ordinal);
+        await Assert.That(error.GetProperty("code").GetString()).IsEqualTo("usage-error");
+        await Assert.That(error.GetProperty("message").GetString()).Contains("'run pagerank' has no overlay");
+        await Assert.That(error.GetProperty("message").GetString()).Contains("run max-flow");
     }
 
-    [Fact]
+    [Test]
     public async Task Highlights_mark_vertices_and_edges_by_hand()
     {
         using var temp = new TempDirectory();
@@ -87,17 +87,17 @@ public sealed class CliViewOverlayTests
 
         var view = await Run(["view", "--input", input, "--highlight", "A->B,B->D", "--highlight", "F", "--no-open", "--output", output]);
 
-        Assert.Equal(0, view.ExitCode);
+        await Assert.That(view.ExitCode).IsEqualTo(0);
         var overlays = Overlays(output);
-        Assert.Equal(["highlight", "highlight-2"], overlays.Select(o => o.GetProperty("name").GetString()));
-        Assert.Equal([0, 3], overlays[0].GetProperty("edges").EnumerateArray().Select(e => e.GetInt32()));
-        Assert.Equal(3, overlays[0].GetProperty("vertices").GetArrayLength());
-        Assert.Equal(1, overlays[1].GetProperty("vertices").GetArrayLength());
+        await Assert.That(overlays.Select(o => o.GetProperty("name").GetString())).IsEquivalentTo(["highlight", "highlight-2"], CollectionOrdering.Matching);
+        await Assert.That(overlays[0].GetProperty("edges").EnumerateArray().Select(e => e.GetInt32())).IsEquivalentTo([0, 3], CollectionOrdering.Matching);
+        await Assert.That(overlays[0].GetProperty("vertices").GetArrayLength()).IsEqualTo(3);
+        await Assert.That(overlays[1].GetProperty("vertices").GetArrayLength()).IsEqualTo(1);
     }
 
-    [Theory]
-    [InlineData("Q", "'Q'")]
-    [InlineData("B->A", "'B->A'")]
+    [Test]
+    [Arguments("Q", "'Q'")]
+    [Arguments("B->A", "'B->A'")]
     public async Task An_unknown_highlight_is_a_usage_error_naming_it(string items, string named)
     {
         using var temp = new TempDirectory();
@@ -105,11 +105,11 @@ public sealed class CliViewOverlayTests
 
         var view = await Run(["view", "--input", input, "--highlight", items, "--no-open", "--output", temp.GetPath("v.html")]);
 
-        Assert.Equal(1, view.ExitCode);
-        Assert.Contains(named, view.Console.ErrorText, StringComparison.Ordinal);
+        await Assert.That(view.ExitCode).IsEqualTo(1);
+        await Assert.That(view.Console.ErrorText).Contains(named);
     }
 
-    [Fact]
+    [Test]
     public async Task Run_with_view_writes_its_output_and_then_the_page()
     {
         using var temp = new TempDirectory();
@@ -118,23 +118,23 @@ public sealed class CliViewOverlayTests
 
         var text = await Run(["run", "shortest-path", "--input", input, "--source", "A", "--target", "F", "--verify", "--view", "--no-open", "--output", output]);
 
-        Assert.Equal(0, text.ExitCode);
-        Assert.Contains("path: A -> B -> D -> E -> F", text.Console.OutputText, StringComparison.Ordinal);
-        Assert.EndsWith($"Wrote '{output}'.", text.Console.OutputText, StringComparison.Ordinal);
-        Assert.Empty(text.Browser.Opened);
-        var overlay = Assert.Single(Overlays(output));
-        Assert.True(overlay.GetProperty("verification").GetProperty("valid").GetBoolean());
-        Assert.Equal(4, overlay.GetProperty("edges").GetArrayLength());
+        await Assert.That(text.ExitCode).IsEqualTo(0);
+        await Assert.That(text.Console.OutputText).Contains("path: A -> B -> D -> E -> F");
+        await Assert.That(text.Console.OutputText).EndsWith($"Wrote '{output}'.");
+        await Assert.That(text.Browser.Opened).IsEmpty();
+        var overlay = await Assert.That(Overlays(output)).HasSingleItem();
+        await Assert.That(overlay.GetProperty("verification").GetProperty("valid").GetBoolean()).IsTrue();
+        await Assert.That(overlay.GetProperty("edges").GetArrayLength()).IsEqualTo(4);
 
         var json = await Run(["run", "max-flow", "--input", input, "--source", "A", "--target", "F", "--capacity-key", "weight", "--view", "--no-open", "--output", output, "--json"]);
 
-        Assert.Equal(0, json.ExitCode);
-        Assert.Equal("run max-flow", JsonDocument.Parse(json.Console.OutputText).RootElement.GetProperty("command").GetString());
-        Assert.Contains($"Wrote '{output}'.", json.Console.ErrorText, StringComparison.Ordinal);
-        Assert.Equal("cut", Assert.Single(Overlays(output)).GetProperty("kind").GetString());
+        await Assert.That(json.ExitCode).IsEqualTo(0);
+        await Assert.That(JsonDocument.Parse(json.Console.OutputText).RootElement.GetProperty("command").GetString()).IsEqualTo("run max-flow");
+        await Assert.That(json.Console.ErrorText).Contains($"Wrote '{output}'.");
+        await Assert.That((await Assert.That(Overlays(output)).HasSingleItem()).GetProperty("kind").GetString()).IsEqualTo("cut");
     }
 
-    [Fact]
+    [Test]
     public async Task Run_with_view_opens_the_page()
     {
         using var temp = new TempDirectory();
@@ -142,11 +142,11 @@ public sealed class CliViewOverlayTests
 
         var run = await Run(["run", "topological-sort", "--input", input, "--view"]);
 
-        Assert.Equal(0, run.ExitCode);
-        Assert.Equal([Path.ChangeExtension(input, ".html")], run.Browser.Opened);
+        await Assert.That(run.ExitCode).IsEqualTo(0);
+        await Assert.That(run.Browser.Opened).IsEquivalentTo([Path.ChangeExtension(input, ".html")], CollectionOrdering.Matching);
     }
 
-    [Fact]
+    [Test]
     public async Task View_options_need_view_and_a_command_with_an_overlay()
     {
         using var temp = new TempDirectory();
@@ -156,15 +156,15 @@ public sealed class CliViewOverlayTests
         var unsupported = await Run(["run", "pagerank", "--input", input, "--view", "--no-open"]);
         var both = await Run(["run", "topological-sort", "--input", input, "--view", "--live", "--output", "x.html"]);
 
-        Assert.Equal(1, noView.ExitCode);
-        Assert.Contains("apply with --view only", noView.Console.ErrorText, StringComparison.Ordinal);
-        Assert.Equal(1, unsupported.ExitCode);
-        Assert.Contains("'run pagerank' has no overlay", unsupported.Console.ErrorText, StringComparison.Ordinal);
-        Assert.Empty(unsupported.Console.OutputLines);
-        Assert.Equal(1, both.ExitCode);
+        await Assert.That(noView.ExitCode).IsEqualTo(1);
+        await Assert.That(noView.Console.ErrorText).Contains("apply with --view only");
+        await Assert.That(unsupported.ExitCode).IsEqualTo(1);
+        await Assert.That(unsupported.Console.ErrorText).Contains("'run pagerank' has no overlay");
+        await Assert.That(unsupported.Console.OutputLines).IsEmpty();
+        await Assert.That(both.ExitCode).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task Solve_with_view_opens_on_the_cycle_with_a_witnessed_badge()
     {
         using var temp = new TempDirectory();
@@ -173,15 +173,15 @@ public sealed class CliViewOverlayTests
 
         var solve = await Run(["solve", "order", "--input", input, "--view", "--no-open", "--output", output]);
 
-        Assert.Equal(0, solve.ExitCode);
-        Assert.Contains($"Wrote '{output}'.", solve.Console.OutputText, StringComparison.Ordinal);
-        var overlay = Assert.Single(Overlays(output));
-        Assert.Equal("cycle", overlay.GetProperty("kind").GetString());
-        Assert.Equal(2, overlay.GetProperty("edges").GetArrayLength());
-        Assert.Equal("witnessed", overlay.GetProperty("verification").GetProperty("claim").GetString());
+        await Assert.That(solve.ExitCode).IsEqualTo(0);
+        await Assert.That(solve.Console.OutputText).Contains($"Wrote '{output}'.");
+        var overlay = await Assert.That(Overlays(output)).HasSingleItem();
+        await Assert.That(overlay.GetProperty("kind").GetString()).IsEqualTo("cycle");
+        await Assert.That(overlay.GetProperty("edges").GetArrayLength()).IsEqualTo(2);
+        await Assert.That(overlay.GetProperty("verification").GetProperty("claim").GetString()).IsEqualTo("witnessed");
     }
 
-    [Fact]
+    [Test]
     public async Task Solve_with_view_and_json_keeps_one_payload_on_standard_output()
     {
         using var temp = new TempDirectory();
@@ -190,13 +190,13 @@ public sealed class CliViewOverlayTests
 
         var solve = await Run(["solve", "shortest-path", "--input", input, "--source", "A", "--target", "F", "--view", "--no-open", "--output", output, "--json"]);
 
-        Assert.Equal(0, solve.ExitCode);
-        Assert.Equal("solve", JsonDocument.Parse(solve.Console.OutputText).RootElement.GetProperty("command").GetString());
-        Assert.Contains($"Wrote '{output}'.", solve.Console.ErrorText, StringComparison.Ordinal);
-        Assert.True(File.Exists(output));
+        await Assert.That(solve.ExitCode).IsEqualTo(0);
+        await Assert.That(JsonDocument.Parse(solve.Console.OutputText).RootElement.GetProperty("command").GetString()).IsEqualTo("solve");
+        await Assert.That(solve.Console.ErrorText).Contains($"Wrote '{output}'.");
+        await Assert.That(File.Exists(output)).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task Solve_refuses_view_with_explain_only()
     {
         using var temp = new TempDirectory();
@@ -204,11 +204,11 @@ public sealed class CliViewOverlayTests
 
         var solve = await Run(["solve", "order", "--input", input, "--explain-only", "--view"]);
 
-        Assert.Equal(1, solve.ExitCode);
-        Assert.Contains("--explain-only", solve.Console.ErrorText, StringComparison.Ordinal);
+        await Assert.That(solve.ExitCode).IsEqualTo(1);
+        await Assert.That(solve.Console.ErrorText).Contains("--explain-only");
     }
 
-    [Fact]
+    [Test]
     public async Task Run_with_live_view_serves_the_result_until_cancelled()
     {
         using var temp = new TempDirectory();
@@ -222,16 +222,16 @@ public sealed class CliViewOverlayTests
         using (var http = new HttpClient())
         {
             var data = GraphViewTests.Data(await http.GetStringAsync(url));
-            Assert.True(data.GetProperty("routes").GetProperty("live").GetBoolean());
-            Assert.Equal("spanning-tree", data.GetProperty("overlays")[0].GetProperty("name").GetString());
+            await Assert.That(data.GetProperty("routes").GetProperty("live").GetBoolean()).IsTrue();
+            await Assert.That(data.GetProperty("overlays")[0].GetProperty("name").GetString()).IsEqualTo("spanning-tree");
         }
 
         await stop.CancelAsync();
-        Assert.Equal(0, await run.WaitAsync(TimeSpan.FromSeconds(30)));
+        await Assert.That(await run.WaitAsync(TimeSpan.FromSeconds(30))).IsEqualTo(0);
     }
 
-    [Theory]
-    [MemberData(nameof(CliOverlayMappingTests.MappedCases), MemberType = typeof(CliOverlayMappingTests))]
+    [Test]
+    [MethodDataSource(typeof(CliOverlayMappingTests), nameof(CliOverlayMappingTests.MappedCases))]
     public async Task View_works_on_every_command_with_an_overlay(string name, string commandLine)
     {
         _ = name;
@@ -240,22 +240,22 @@ public sealed class CliViewOverlayTests
 
         var view = await Run([.. CliJsonSnapshotTests.Arguments(commandLine, temp), "--view", "--no-open", "--output", output]);
 
-        Assert.Equal(0, view.ExitCode);
-        Assert.Equal(commandLine.Split(' ')[1], Assert.Single(Overlays(output)).GetProperty("name").GetString());
+        await Assert.That(view.ExitCode).IsEqualTo(0);
+        await Assert.That((await Assert.That(Overlays(output)).HasSingleItem()).GetProperty("name").GetString()).IsEqualTo(commandLine.Split(' ')[1]);
     }
 
-    [Fact]
+    [Test]
     public async Task View_of_a_graph_read_from_standard_input_needs_an_output_before_the_command_runs()
     {
         var view = await Run(["run", "topological-sort", "--input", "-", "--view", "--no-open", "--json"], stdin: Cyclic);
 
-        Assert.Equal(1, view.ExitCode);
+        await Assert.That(view.ExitCode).IsEqualTo(1);
         var root = JsonDocument.Parse(view.Console.OutputText).RootElement;
-        Assert.Equal("usage-error", root.GetProperty("error").GetProperty("code").GetString());
-        Assert.Contains("'--output'", root.GetProperty("error").GetProperty("message").GetString(), StringComparison.Ordinal);
+        await Assert.That(root.GetProperty("error").GetProperty("code").GetString()).IsEqualTo("usage-error");
+        await Assert.That(root.GetProperty("error").GetProperty("message").GetString()).Contains("'--output'");
     }
 
-    [Fact]
+    [Test]
     public async Task A_view_that_fails_after_the_command_keeps_standard_output_to_the_one_payload()
     {
         using var temp = new TempDirectory();
@@ -265,12 +265,12 @@ public sealed class CliViewOverlayTests
 
         var view = await Run(["run", "shortest-path", "--input", input, "--source", "A", "--target", "F", "--view", "--no-open", "--output", output, "--json"]);
 
-        Assert.NotEqual(0, view.ExitCode);
-        Assert.Equal("run shortest-path", JsonDocument.Parse(view.Console.OutputText).RootElement.GetProperty("command").GetString());
-        Assert.NotEmpty(view.Console.ErrorText);
+        await Assert.That(view.ExitCode).IsNotEqualTo(0);
+        await Assert.That(JsonDocument.Parse(view.Console.OutputText).RootElement.GetProperty("command").GetString()).IsEqualTo("run shortest-path");
+        await Assert.That(view.Console.ErrorText).IsNotEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task A_path_on_an_undirected_graph_can_walk_an_edge_against_its_written_direction()
     {
         using var temp = new TempDirectory();
@@ -279,14 +279,14 @@ public sealed class CliViewOverlayTests
 
         var view = await Run(["run", "shortest-path", "--input", input, "--source", "A", "--target", "C", "--verify", "--view", "--no-open", "--output", output]);
 
-        Assert.Equal(0, view.ExitCode);
-        var overlay = Assert.Single(Overlays(output));
-        Assert.Equal([0, 1], overlay.GetProperty("edges").EnumerateArray().Select(e => e.GetInt32()).Order());
-        Assert.Equal(3, overlay.GetProperty("labelVertices").GetArrayLength());
-        Assert.True(overlay.GetProperty("verification").GetProperty("valid").GetBoolean());
+        await Assert.That(view.ExitCode).IsEqualTo(0);
+        var overlay = await Assert.That(Overlays(output)).HasSingleItem();
+        await Assert.That(overlay.GetProperty("edges").EnumerateArray().Select(e => e.GetInt32()).Order()).IsEquivalentTo([0, 1], CollectionOrdering.Matching);
+        await Assert.That(overlay.GetProperty("labelVertices").GetArrayLength()).IsEqualTo(3);
+        await Assert.That(overlay.GetProperty("verification").GetProperty("valid").GetBoolean()).IsTrue();
     }
 
-    [Fact]
+    [Test]
     public async Task View_draws_with_the_weights_the_command_used()
     {
         using var temp = new TempDirectory();
@@ -295,8 +295,8 @@ public sealed class CliViewOverlayTests
 
         var view = await Run(["run", "shortest-path", "--input", input, "--source", "A", "--target", "C", "--weight-key", "cost", "--view", "--no-open", "--output", output]);
 
-        Assert.Equal(0, view.ExitCode);
-        Assert.True(GraphViewTests.Data(File.ReadAllText(output)).GetProperty("weighted").GetBoolean());
+        await Assert.That(view.ExitCode).IsEqualTo(0);
+        await Assert.That(GraphViewTests.Data(File.ReadAllText(output)).GetProperty("weighted").GetBoolean()).IsTrue();
     }
 
     private static async Task<(int ExitCode, RecordingConsole Console, RecordingBrowser Browser)> Run(string[] args, string? stdin = null)

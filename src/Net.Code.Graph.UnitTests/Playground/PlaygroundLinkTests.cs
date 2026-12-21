@@ -6,61 +6,61 @@ namespace Net.Code.Graph.UnitTests.Playground;
 
 public sealed class PlaygroundLinkTests
 {
-    [Fact]
-    public void An_empty_query_is_an_empty_link()
+    [Test]
+    public async Task An_empty_query_is_an_empty_link()
     {
-        Assert.Equal(new PlaygroundLink(), PlaygroundLink.Parse(null));
-        Assert.Equal(new PlaygroundLink(), PlaygroundLink.Parse("?"));
-        Assert.Equal(string.Empty, new PlaygroundLink().ToQuery());
+        await Assert.That(PlaygroundLink.Parse(null)).IsEqualTo(new PlaygroundLink());
+        await Assert.That(PlaygroundLink.Parse("?")).IsEqualTo(new PlaygroundLink());
+        await Assert.That(new PlaygroundLink().ToQuery()).IsEqualTo(string.Empty);
     }
 
-    [Fact]
-    public void A_sample_link_reads_every_part_and_ignores_unknown_ones()
+    [Test]
+    public async Task A_sample_link_reads_every_part_and_ignores_unknown_ones()
     {
         var link = PlaygroundLink.Parse("?sample=route-map&ask=path&from=A&to=F%20G&utm=x");
 
-        Assert.Equal(new PlaygroundLink { Sample = "route-map", Ask = "path", From = "A", To = "F G" }, link);
+        await Assert.That(link).IsEqualTo(new PlaygroundLink { Sample = "route-map", Ask = "path", From = "A", To = "F G" });
     }
 
-    [Fact]
-    public void Links_round_trip_through_the_query_string()
+    [Test]
+    public async Task Links_round_trip_through_the_query_string()
     {
         var link = new PlaygroundLink { Graph = "digraph G { \"Zürich\" -> \"São Paulo\" [weight=2]; }", Ask = "bfs", From = "Zürich" };
 
         var query = link.ToQuery();
 
-        Assert.StartsWith("?graph=", query, StringComparison.Ordinal);
-        Assert.DoesNotContain("+", query, StringComparison.Ordinal);
-        Assert.DoesNotContain("/", query, StringComparison.Ordinal);
-        Assert.Equal(link, PlaygroundLink.Parse(query));
+        await Assert.That(query).StartsWith("?graph=");
+        await Assert.That(query).DoesNotContain("+");
+        await Assert.That(query).DoesNotContain("/");
+        await Assert.That(PlaygroundLink.Parse(query)).IsEqualTo(link);
     }
 
-    [Fact]
-    public void Graph_text_wins_over_a_sample_when_writing()
+    [Test]
+    public async Task Graph_text_wins_over_a_sample_when_writing()
     {
         var query = new PlaygroundLink { Sample = "route-map", Graph = "graph G { A -- B; }" }.ToQuery();
 
-        Assert.DoesNotContain("sample=", query, StringComparison.Ordinal);
+        await Assert.That(query).DoesNotContain("sample=");
     }
 
-    [Theory]
-    [InlineData("not base64!")]
-    [InlineData("AAAA")]
-    public void Graph_values_that_do_not_decode_are_dropped(string value)
+    [Test]
+    [Arguments("not base64!")]
+    [Arguments("AAAA")]
+    public async Task Graph_values_that_do_not_decode_are_dropped(string value)
     {
         var link = PlaygroundLink.Parse("graph=" + value + "&ask=rank");
 
-        Assert.Null(link.Graph);
-        Assert.Equal("rank", link.Ask);
+        await Assert.That(link.Graph).IsNull();
+        await Assert.That(link.Ask).IsEqualTo("rank");
     }
 
-    [Fact]
-    public void Encoded_text_is_shorter_than_the_text_for_typical_graphs()
+    [Test]
+    public async Task Encoded_text_is_shorter_than_the_text_for_typical_graphs()
     {
         var text = Samples.Read("route-map");
 
-        Assert.True(PlaygroundLink.EncodeText(text).Length < text.Length);
-        Assert.True(PlaygroundLink.TryDecodeText(PlaygroundLink.EncodeText(text), out var decoded));
-        Assert.Equal(text, decoded);
+        await Assert.That(PlaygroundLink.EncodeText(text).Length < text.Length).IsTrue();
+        await Assert.That(PlaygroundLink.TryDecodeText(PlaygroundLink.EncodeText(text), out var decoded)).IsTrue();
+        await Assert.That(decoded).IsEqualTo(text);
     }
 }

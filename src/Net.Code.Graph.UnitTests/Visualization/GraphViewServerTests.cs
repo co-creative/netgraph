@@ -18,8 +18,8 @@ public sealed class GraphViewServerTests
         new("C", "E", 4), new("D", "E", 1), new("D", "F", 7), new("E", "F", 1),
     ];
 
-    [Fact]
-    public void Live_trees_match_the_precomputed_routes_of_the_static_page()
+    [Test]
+    public async Task Live_trees_match_the_precomputed_routes_of_the_static_page()
     {
         var graph = Graph.CreateDirected<string, Road>(RouteMap);
         var options = new GraphViewOptions<string, Road> { EdgeWeight = road => road.Km };
@@ -32,42 +32,42 @@ public sealed class GraphViewServerTests
 
         for (var s = 0; s < n; s++)
         {
-            var (parents, distances) = Decode(source.TreeFrom(s));
-            Assert.Equal(staticDistances.AsSpan(s * n, n).ToArray(), distances);
-            Assert.Equal(staticParents.AsSpan(s * n, n).ToArray(), parents);
+            var (parents, distances) = await Decode(source.TreeFrom(s));
+            await Assert.That(distances).IsEquivalentTo(staticDistances.AsSpan(s * n, n).ToArray(), CollectionOrdering.Matching);
+            await Assert.That(parents).IsEquivalentTo(staticParents.AsSpan(s * n, n).ToArray(), CollectionOrdering.Matching);
         }
     }
 
-    [Fact]
-    public void Live_tree_follows_the_library_route()
+    [Test]
+    public async Task Live_tree_follows_the_library_route()
     {
         var graph = Graph.CreateDirected<string, Road>(RouteMap);
         var options = new GraphViewOptions<string, Road> { EdgeWeight = road => road.Km };
         var labels = Labels(graph, options);
-        var (parents, distances) = Decode(Source(graph, options).TreeFrom(Array.IndexOf(labels, "A")));
+        var (parents, distances) = await Decode(Source(graph, options).TreeFrom(Array.IndexOf(labels, "A")));
 
         var f = Array.IndexOf(labels, "F");
-        Assert.Equal(6f, distances[f]);
-        Assert.Equal(graph.ShortestPath("A", "F", road => road.Km)!.Vertices, Walk(RouteMap, labels, parents, "A", "F"));
-        Assert.True(float.IsNaN(Decode(Source(graph, options).TreeFrom(f)).Distances[Array.IndexOf(labels, "A")]));
+        await Assert.That(distances[f]).IsEqualTo(6f);
+        await Assert.That(Walk(RouteMap, labels, parents, "A", "F")).IsEquivalentTo(graph.ShortestPath("A", "F", road => road.Km)!.Vertices, CollectionOrdering.Matching);
+        await Assert.That(float.IsNaN((await Decode(Source(graph, options).TreeFrom(f))).Distances[Array.IndexOf(labels, "A")])).IsTrue();
     }
 
-    [Fact]
-    public void Zero_weight_cycles_do_not_create_parent_cycles()
+    [Test]
+    public async Task Zero_weight_cycles_do_not_create_parent_cycles()
     {
         Road[] roads = [new("a", "b", 0), new("b", "a", 0), new("b", "c", 0), new("c", "b", 0), new("c", "d", 1)];
         var graph = Graph.CreateDirected<string, Road>(roads);
         var options = new GraphViewOptions<string, Road> { EdgeWeight = road => road.Km };
         var labels = Labels(graph, options);
 
-        var (parents, distances) = Decode(Source(graph, options).TreeFrom(Array.IndexOf(labels, "a")));
+        var (parents, distances) = await Decode(Source(graph, options).TreeFrom(Array.IndexOf(labels, "a")));
 
-        Assert.Equal(1f, distances[Array.IndexOf(labels, "d")]);
-        Assert.Equal(["a", "b", "c", "d"], Walk(roads, labels, parents, "a", "d"));
+        await Assert.That(distances[Array.IndexOf(labels, "d")]).IsEqualTo(1f);
+        await Assert.That(Walk(roads, labels, parents, "a", "d")).IsEquivalentTo(["a", "b", "c", "d"], CollectionOrdering.Matching);
     }
 
-    [Fact]
-    public void Negative_weights_use_Bellman_Ford_and_a_reachable_negative_cycle_is_reported_per_source()
+    [Test]
+    public async Task Negative_weights_use_Bellman_Ford_and_a_reachable_negative_cycle_is_reported_per_source()
     {
         Road[] roads = [new("a", "b", 4), new("a", "c", 1), new("c", "b", -2), new("x", "y", 1), new("y", "x", -3)];
         var graph = Graph.CreateDirected<string, Road>(roads);
@@ -75,14 +75,14 @@ public sealed class GraphViewServerTests
         var labels = Labels(graph, options);
         var source = Source(graph, options);
 
-        Assert.Equal(-1f, Decode(source.TreeFrom(Array.IndexOf(labels, "a"))).Distances[Array.IndexOf(labels, "b")]);
+        await Assert.That((await Decode(source.TreeFrom(Array.IndexOf(labels, "a")))).Distances[Array.IndexOf(labels, "b")]).IsEqualTo(-1f);
         var fromX = source.TreeFrom(Array.IndexOf(labels, "x"));
-        Assert.False(fromX.Available);
-        Assert.Contains("negative cycle", fromX.Reason, StringComparison.Ordinal);
+        await Assert.That(fromX.Available).IsFalse();
+        await Assert.That(fromX.Reason).Contains("negative cycle");
     }
 
-    [Fact]
-    public void Undirected_graphs_with_a_negative_weight_have_no_routes()
+    [Test]
+    public async Task Undirected_graphs_with_a_negative_weight_have_no_routes()
     {
         var graph = Graph.CreateUndirected<string, Road>([new("a", "b", -1)]);
         var options = new GraphViewOptions<string, Road> { EdgeWeight = road => road.Km };
@@ -90,81 +90,81 @@ public sealed class GraphViewServerTests
         var routes = GraphViewTests.Data(Page(graph, options)).GetProperty("routes");
         var tree = Source(graph, options).TreeFrom(0);
 
-        Assert.False(routes.GetProperty("available").GetBoolean());
-        Assert.True(routes.GetProperty("live").GetBoolean());
-        Assert.False(tree.Available);
-        Assert.Contains("negative weight", tree.Reason, StringComparison.Ordinal);
+        await Assert.That(routes.GetProperty("available").GetBoolean()).IsFalse();
+        await Assert.That(routes.GetProperty("live").GetBoolean()).IsTrue();
+        await Assert.That(tree.Available).IsFalse();
+        await Assert.That(tree.Reason).Contains("negative weight");
     }
 
-    [Fact]
-    public void A_live_page_has_no_precomputed_routes_whatever_its_size()
+    [Test]
+    public async Task A_live_page_has_no_precomputed_routes_whatever_its_size()
     {
         var graph = Graph.CreateDirected<int>([(1, 2), (2, 3)]);
 
         var routes = GraphViewTests.Data(Page(graph, new GraphViewOptions<int, Edge<int>> { RouteVertexLimit = 1 })).GetProperty("routes");
 
-        Assert.True(routes.GetProperty("available").GetBoolean());
-        Assert.True(routes.GetProperty("live").GetBoolean());
-        Assert.False(routes.TryGetProperty("parents", out _));
+        await Assert.That(routes.GetProperty("available").GetBoolean()).IsTrue();
+        await Assert.That(routes.GetProperty("live").GetBoolean()).IsTrue();
+        await Assert.That(routes.TryGetProperty("parents", out _)).IsFalse();
     }
 
-    [Fact]
-    public void Handler_serves_the_page_under_the_token()
+    [Test]
+    public async Task Handler_serves_the_page_under_the_token()
     {
         var response = Handler("<!DOCTYPE html>page").Handle(new("GET", $"/{Token}/", Host));
 
-        Assert.Equal(200, response.StatusCode);
-        Assert.StartsWith("text/html", response.ContentType, StringComparison.Ordinal);
-        Assert.Equal("<!DOCTYPE html>page", Encoding.UTF8.GetString(response.Body));
+        await Assert.That(response.StatusCode).IsEqualTo(200);
+        await Assert.That(response.ContentType).StartsWith("text/html");
+        await Assert.That(Encoding.UTF8.GetString(response.Body)).IsEqualTo("<!DOCTYPE html>page");
     }
 
-    [Fact]
-    public void Handler_redirects_the_token_without_a_trailing_slash()
+    [Test]
+    public async Task Handler_redirects_the_token_without_a_trailing_slash()
     {
         var response = Handler().Handle(new("GET", $"/{Token}", Host));
 
-        Assert.Equal(308, response.StatusCode);
-        Assert.Equal($"/{Token}/", response.Location);
+        await Assert.That(response.StatusCode).IsEqualTo(308);
+        await Assert.That(response.Location).IsEqualTo($"/{Token}/");
     }
 
-    [Fact]
-    public void Handler_answers_a_tree_as_json()
+    [Test]
+    public async Task Handler_answers_a_tree_as_json()
     {
         var response = Handler().Handle(new("GET", $"/{Token}/tree?from=0", Host));
 
-        Assert.Equal(200, response.StatusCode);
-        Assert.StartsWith("application/json", response.ContentType, StringComparison.Ordinal);
+        await Assert.That(response.StatusCode).IsEqualTo(200);
+        await Assert.That(response.ContentType).StartsWith("application/json");
         var json = JsonDocument.Parse(response.Body).RootElement;
-        Assert.True(json.GetProperty("available").GetBoolean());
-        Assert.Equal(3 * sizeof(int), Convert.FromBase64String(json.GetProperty("parents").GetString()!).Length);
+        await Assert.That(json.GetProperty("available").GetBoolean()).IsTrue();
+        await Assert.That(Convert.FromBase64String(json.GetProperty("parents").GetString()!).Length).IsEqualTo(3 * sizeof(int));
     }
 
-    [Theory]
-    [InlineData("GET", "/", Host, 404)]
-    [InlineData("GET", "/0123456789abcdef0123456789abcdee/", Host, 404)]
-    [InlineData("GET", "/" + Token + "/other", Host, 404)]
-    [InlineData("GET", "/" + Token + "/", "evil.example", 400)]
-    [InlineData("GET", "/" + Token + "/", null, 400)]
-    [InlineData("POST", "/" + Token + "/tree?from=0", Host, 405)]
-    [InlineData("GET", "/" + Token + "/tree", Host, 400)]
-    [InlineData("GET", "/" + Token + "/tree?from=x", Host, 400)]
-    [InlineData("GET", "/" + Token + "/tree?from=-1", Host, 400)]
-    [InlineData("GET", "/" + Token + "/tree?from=3", Host, 400)]
-    public void Handler_refuses_everything_else(string method, string target, string? host, int status)
+    [Test]
+    [Arguments("GET", "/", Host, 404)]
+    [Arguments("GET", "/0123456789abcdef0123456789abcdee/", Host, 404)]
+    [Arguments("GET", "/" + Token + "/other", Host, 404)]
+    [Arguments("GET", "/" + Token + "/", "evil.example", 400)]
+    [Arguments("GET", "/" + Token + "/", null, 400)]
+    [Arguments("POST", "/" + Token + "/tree?from=0", Host, 405)]
+    [Arguments("GET", "/" + Token + "/tree", Host, 400)]
+    [Arguments("GET", "/" + Token + "/tree?from=x", Host, 400)]
+    [Arguments("GET", "/" + Token + "/tree?from=-1", Host, 400)]
+    [Arguments("GET", "/" + Token + "/tree?from=3", Host, 400)]
+    public async Task Handler_refuses_everything_else(string method, string target, string? host, int status)
     {
-        Assert.Equal(status, Handler().Handle(new(method, target, host)).StatusCode);
+        await Assert.That(Handler().Handle(new(method, target, host)).StatusCode).IsEqualTo(status);
     }
 
-    [Fact]
-    public void Handler_answers_500_with_the_reason_when_a_tree_cannot_be_computed()
+    [Test]
+    public async Task Handler_answers_500_with_the_reason_when_a_tree_cannot_be_computed()
     {
         var handler = new GraphViewRequestHandler("<!DOCTYPE html>", Token, new FailingRouteSource(), Host);
 
         var response = handler.Handle(new("GET", $"/{Token}/tree?from=1", Host));
 
-        Assert.Equal(500, response.StatusCode);
-        Assert.StartsWith("text/plain", response.ContentType, StringComparison.Ordinal);
-        Assert.Contains("The route could not be computed: search failed", Encoding.UTF8.GetString(response.Body), StringComparison.Ordinal);
+        await Assert.That(response.StatusCode).IsEqualTo(500);
+        await Assert.That(response.ContentType).StartsWith("text/plain");
+        await Assert.That(Encoding.UTF8.GetString(response.Body)).Contains("The route could not be computed: search failed");
     }
 
     private sealed class FailingRouteSource : IRouteSource
@@ -174,17 +174,17 @@ public sealed class GraphViewServerTests
         public Routes TreeFrom(int source) => throw new InvalidOperationException("search failed");
     }
 
-    [Fact]
-    public void Request_heads_are_parsed_strictly()
+    [Test]
+    public async Task Request_heads_are_parsed_strictly()
     {
-        Assert.Equal(new GraphViewRequest("GET", "/x/tree?from=1", "127.0.0.1:80"), GraphViewRequest.Parse("GET /x/tree?from=1 HTTP/1.1\r\nhost: 127.0.0.1:80\r\nAccept: */*"));
-        Assert.Null(GraphViewRequest.Parse(string.Empty));
-        Assert.Null(GraphViewRequest.Parse("GET x HTTP/1.1"));
-        Assert.Null(GraphViewRequest.Parse("GET /x SPDY/3"));
-        Assert.Null(GraphViewRequest.Parse("GET /x HTTP/1.1\r\nHost: a\r\nHost: b"));
+        await Assert.That(GraphViewRequest.Parse("GET /x/tree?from=1 HTTP/1.1\r\nhost: 127.0.0.1:80\r\nAccept: */*")).IsEqualTo(new GraphViewRequest("GET", "/x/tree?from=1", "127.0.0.1:80"));
+        await Assert.That(GraphViewRequest.Parse(string.Empty)).IsNull();
+        await Assert.That(GraphViewRequest.Parse("GET x HTTP/1.1")).IsNull();
+        await Assert.That(GraphViewRequest.Parse("GET /x SPDY/3")).IsNull();
+        await Assert.That(GraphViewRequest.Parse("GET /x HTTP/1.1\r\nHost: a\r\nHost: b")).IsNull();
     }
 
-    [Fact]
+    [Test]
     public async Task Server_listens_on_loopback_and_answers_routes_until_disposed()
     {
         var graph = Graph.CreateUndirected<string>([("a", "b"), ("b", "c")]);
@@ -194,27 +194,27 @@ public sealed class GraphViewServerTests
         await using (var server = GraphViewServer.Start(graph))
         {
             url = server.Url;
-            Assert.Equal("127.0.0.1", url.Host);
-            Assert.EndsWith("/", url.AbsolutePath, StringComparison.Ordinal);
+            await Assert.That(url.Host).IsEqualTo("127.0.0.1");
+            await Assert.That(url.AbsolutePath).EndsWith("/");
 
             var page = await http.GetStringAsync(url);
-            Assert.True(GraphViewTests.Data(page).GetProperty("routes").GetProperty("live").GetBoolean());
+            await Assert.That(GraphViewTests.Data(page).GetProperty("routes").GetProperty("live").GetBoolean()).IsTrue();
 
             var tree = JsonDocument.Parse(await http.GetStringAsync(new Uri(url, "tree?from=0"))).RootElement;
-            Assert.True(tree.GetProperty("available").GetBoolean());
+            await Assert.That(tree.GetProperty("available").GetBoolean()).IsTrue();
 
             using var wrongToken = await http.GetAsync(new Uri(url, "/0000/"));
-            Assert.Equal(HttpStatusCode.NotFound, wrongToken.StatusCode);
+            await Assert.That(wrongToken.StatusCode).IsEqualTo(HttpStatusCode.NotFound);
         }
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => http.GetStringAsync(url));
+        await Assert.ThrowsExactlyAsync<HttpRequestException>(() => http.GetStringAsync(url));
     }
 
-    [Fact]
+    [Test]
     public void Server_rejects_a_missing_graph()
     {
-        Assert.Throws<ArgumentNullException>(() => GraphViewServer.Start((IReadOnlyDirectedGraph<int, Edge<int>>)null!));
-        Assert.Throws<ArgumentNullException>(() => GraphViewServer.Start((IReadOnlyUndirectedGraph<int, Edge<int>>)null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => GraphViewServer.Start((IReadOnlyDirectedGraph<int, Edge<int>>)null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => GraphViewServer.Start((IReadOnlyUndirectedGraph<int, Edge<int>>)null!));
     }
 
     private static GraphViewRequestHandler Handler(string html = "<!DOCTYPE html>") =>
@@ -256,10 +256,10 @@ public sealed class GraphViewServerTests
         return walked;
     }
 
-    private static (int[] Parents, float[] Distances) Decode(Routes tree)
+    private static async Task<(int[] Parents, float[] Distances)> Decode(Routes tree)
     {
-        Assert.True(tree.Available, tree.Reason);
-        Assert.True(tree.Live);
+        await Assert.That(tree.Available).IsTrue();
+        await Assert.That(tree.Live).IsTrue();
         return (Ints(tree.Parents!), Floats(tree.Distances!));
     }
 
