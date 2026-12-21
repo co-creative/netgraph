@@ -6,12 +6,13 @@
     <PackageId>Net.Code.Graph.Msagl</PackageId>
     <Description>Lays out Net.Code.Graph graphs with Microsoft Automatic Graph Layout (MSAGL): layered, MDS and force-directed layouts read back as vertex positions and edge routes, with an SVG writer.</Description>
     <PackageTags>graph;layout;msagl;svg;dotnet</PackageTags>
+    <PackageReadmeFile>PACKAGE_README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
     <PackageReference Include="Msagl" />
-    <None Include="..\PACKAGE_README.md" Pack="true" PackagePath="\README.md" />
+    <None Include="..\PACKAGE_README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

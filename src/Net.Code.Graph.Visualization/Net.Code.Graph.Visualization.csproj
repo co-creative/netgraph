@@ -6,12 +6,13 @@
     <PackageId>Net.Code.Graph.Visualization</PackageId>
     <Description>Interactive, self-contained HTML views of Net.Code.Graph graphs, with algorithm results computed by the library.</Description>
     <PackageTags>graph;visualization;html;dotnet</PackageTags>
+    <PackageReadmeFile>PACKAGE_README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Net.Code.Graph\Net.Code.Graph.csproj" />
     <EmbeddedResource Include="Assets\viewer.html" LogicalName="Net.Code.Graph.Visualization.viewer.html" />
-    <None Include="..\PACKAGE_README.md" Pack="true" PackagePath="\README.md" />
+    <None Include="..\PACKAGE_README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>
