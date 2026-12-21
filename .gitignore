@@ -22,3 +22,6 @@ artifacts-*.log
 
 # APM dependencies
 apm_modules/
+
+# Microsoft.Testing.Platform reports
+TestResults/
