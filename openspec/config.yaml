@@ -2,14 +2,16 @@ schema: spec-driven
 
 # Project context, shown to agents when they create change artifacts.
 context: |
-  Net.Code.Graph: a modern .NET graph library (net11.0, C# latest, nullable), released as 1.0.0 on nuget.org.
-  Packages: Net.Code.Graph (core graph types, algorithms, GraphML/DOT/GML/JSON Graph Format/edge-list formats), Net.Code.Graph.Visualization,
-  Net.Code.Graph.Msagl, and the `graph` .NET tool (System.CommandLine 3.0.0). Docs site built from docs/ by src/Net.Code.Graph.Site,
-  with a Blazor WebAssembly playground (src/Net.Code.Graph.Playground). Tests: xUnit in src/Net.Code.Graph.UnitTests,
-  benchmarks in src/Net.Code.Graph.Benchmarks. QuikGraph is a behavioural reference and test oracle, not a template.
-  Rules: see AGENTS.md. Earlier decisions are in dev/decisions/ (history, read only; new decisions are OpenSpec changes).
+  Net.Code.Graph (repository co-creative/netgraph): a graph library for .NET (net11.0, C# latest, nullable), on
+  nuget.org since 1.0.0. Packages: Net.Code.Graph (core graph types, algorithms, GraphML/DOT/GML/JSON Graph
+  Format/edge-list formats), Net.Code.Graph.Visualization, Net.Code.Graph.Msagl, and the `graph` .NET tool
+  (System.CommandLine). Docs site built from docs/ by src/Net.Code.Graph.Site (CoCreative.DocSite), with a Blazor
+  WebAssembly playground (src/Net.Code.Graph.Playground). Tests: TUnit in src/Net.Code.Graph.UnitTests, benchmarks in
+  src/Net.Code.Graph.Benchmarks. QuikGraph is a behavioural reference and test oracle, not a template.
+  Built, checked and released with the co-creative library kit (kit.json). Rules: see AGENTS.md. Earlier decisions
+  are in dev/decisions/ (history, read only; new decisions are OpenSpec changes).
   Delivery: no branches or pull requests; commits go straight to master, and every push deploys the site and playground.
-  A release is an explicit step (tools/release.sh <version>, RELEASING.md): it dates the '## Unreleased' section of
+  A release is an explicit step (kit release <version>, RELEASING.md): it dates the '## Unreleased' section of
   docs/RELEASE_NOTES.md, tags v<version>, and release.yml publishes to nuget.org. Changes users notice go under
   '## Unreleased'; docs write {{version}} instead of a version number.
 
