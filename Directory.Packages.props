@@ -6,14 +6,14 @@
     <!-- The packages. -->
     <PackageVersion Include="Msagl" Version="1.2.1" />
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.5.0" />
-    <PackageVersion Include="System.CommandLine" Version="3.0.0" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.1" />
     <!-- The playground. -->
     <PackageVersion Include="Microsoft.AspNetCore.Components.Gateway" Version="11.0.1" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1" />
     <!-- The documentation site and the tests. -->
     <PackageVersion Include="Markdig" Version="1.8.0" />
-    <PackageVersion Include="CoCreative.DocSite" Version="1.0.13" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="CoCreative.DocSite" Version="1.0.14" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
     <PackageVersion Include="TUnit" Version="1.95.9" />
     <!-- Benchmarks (QuikGraph is the comparison). -->
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
