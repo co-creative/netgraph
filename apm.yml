@@ -1,6 +1,8 @@
-name: graph
+name: netgraph
 version: 1.0.0
-description: Agent context for graph (graph algorithms library and CLI)
+description: Agent context for netgraph (Net.Code.Graph, the graph library and tool)
+# Owned by this repository: the library rules, skills and tools come from the harness package co-creative-library;
+# the rules of this repository are in .apm/instructions/netgraph.instructions.md.
 targets:
   - claude
   - codex
@@ -8,10 +10,20 @@ targets:
   - opencode
 dependencies:
   apm:
-    - mrpmorris/Roslynk/skills/roslynk#74d12a533c90594c0ce10db914a99a4bcea37ff4
+    - co-creative/agent-harness/packages/co-creative-library#v0.7.1
   mcp:
+    # This repository's own `graph mcp`, run from source.
+    - name: graph
+      registry: false
+      transport: stdio
+      command: dotnet
+      args: [run, --project, src/Net.Code.Graph.Tool, --, mcp, --root, .]
     - name: roslynk
       registry: false
       transport: stdio
       command: dnx
       args: [Roslynk, --yes, --, stdio]
+    - name: microsoft-learn
+      registry: false
+      transport: http
+      url: https://learn.microsoft.com/api/mcp

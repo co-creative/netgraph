@@ -3,3 +3,12 @@ command = "dnx"
 args = ["Roslynk", "--yes", "--", "stdio"]
 
 [mcp_servers.roslynk.env]
+
+[mcp_servers.graph]
+command = "dotnet"
+args = ["run", "--project", "src/Net.Code.Graph.Tool", "--", "mcp", "--root", "."]
+
+[mcp_servers.graph.env]
+
+[mcp_servers.microsoft-learn]
+url = "https://learn.microsoft.com/api/mcp"

@@ -10,6 +10,25 @@
         "--",
         "stdio"
       ]
+    },
+    "graph": {
+      "type": "local",
+      "enabled": true,
+      "command": [
+        "dotnet",
+        "run",
+        "--project",
+        "src/Net.Code.Graph.Tool",
+        "--",
+        "mcp",
+        "--root",
+        "."
+      ]
+    },
+    "microsoft-learn": {
+      "type": "remote",
+      "enabled": true,
+      "url": "https://learn.microsoft.com/api/mcp"
     }
   }
 }
