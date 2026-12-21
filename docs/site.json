@@ -1,18 +1,22 @@
 {
-  // The documentation website: built by src/Net.Code.Graph.Site from this folder, published by .github/workflows/pages.yml.
+  // The documentation website: built by src/Net.Code.Graph.Site (CoCreative.DocSite) from this folder, run by kit site.
   // Every Markdown page must be listed in a section or match an "unlisted" pattern; the build fails otherwise.
   "title": "Net.Code.Graph",
   "description": "A graph library for .NET 11, with a command-line tool, a graph theory course and a playground in the browser.",
-  "repository": "https://github.com/jhgbrt/graph",
+  "repository": "https://github.com/co-creative/netgraph",
   "branch": "master",
-  "siteUrl": "https://jhgbrt.github.io/graph/",
+  "siteUrl": "https://co-creative.github.io/netgraph/",
   "sampleFolder": "graph-theory/dot",
+  "sampleExtensions": [ ".dot", ".json", ".csv" ],
+  "search": { "placeholder": "Search pages, topics and algorithms", "examples": [ "path", "flow" ] },
+  "nuget": "Net.Code.Graph",
   "optionalFolders": [ "playground" ],
   "tabs": [
     { "title": "Get started", "section": "start" },
     { "title": "Learn", "section": "learn" },
-    { "title": "Library", "section": "library" },
+    { "title": "Guide", "section": "library" },
     { "title": "Command line", "section": "cli" },
+    { "title": "Reference", "section": "reference" },
     { "title": "Playground", "url": "playground/" }
   ],
   "sections": [
@@ -23,6 +27,7 @@
         { "path": "index.md", "title": "Overview" },
         "INSTALL.md",
         "QUICKSTART.md",
+        { "path": "FOR_AGENTS.md", "title": "For agents" },
         { "url": "playground/", "title": "Playground" }
       ]
     },
@@ -94,8 +99,8 @@
         { "path": "PERFORMANCE.md", "title": "Performance" },
         { "path": "LIBRARY_LANDSCAPE.md", "title": "Other graph libraries" },
         { "path": "ACRONYMS.md", "title": "Glossary" },
-        { "path": "RELEASE_NOTES.md", "title": "Release notes" },
         { "path": "ROADMAP.md", "title": "What's next" },
+        { "path": "RELEASE_NOTES.md", "title": "Release notes" },
         { "path": "README.md", "title": "All pages" }
       ]
     }

@@ -201,8 +201,8 @@ echo 'graph { a -- b; b -- c; c -- a; c -- d }' | graph solve matching --input -
   },
   "links": {
     "docs": [
-      "https://jhgbrt.github.io/graph/graph-theory/weak-points-and-matchings.html",
-      "https://jhgbrt.github.io/graph/MATCHING_AND_COLORING.html"
+      "https://co-creative.github.io/netgraph/graph-theory/weak-points-and-matchings.html",
+      "https://co-creative.github.io/netgraph/MATCHING_AND_COLORING.html"
     ],
     "playground": null
   }
@@ -269,11 +269,11 @@ The server reads only below `--root`, by default the directory it starts in, and
 
 ## Documentation as plain text
 
-The documentation site publishes every page as Markdown next to its HTML page, so `https://jhgbrt.github.io/graph/GRAPH_CLI.md` is the clean text of [The graph tool](GRAPH_CLI.md). Two files follow the `llms.txt` convention for large language model (LLM) tools: [llms.txt](https://jhgbrt.github.io/graph/llms.txt) lists every page with a one-line summary and every sample graph, and [llms-full.txt](https://jhgbrt.github.io/graph/llms-full.txt) holds all pages in one file. Point an agent at `llms.txt` and it can fetch the pages it needs. The sample graphs it lists, such as [route-map.dot](graph-theory/dot/route-map.dot), are ready-made inputs for trying a command.
+The documentation site publishes every page as Markdown next to its HTML page, so `https://co-creative.github.io/netgraph/GRAPH_CLI.md` is the clean text of [The graph tool](GRAPH_CLI.md). Two files follow the `llms.txt` convention for large language model (LLM) tools: [llms.txt](https://co-creative.github.io/netgraph/llms.txt) lists every page with a one-line summary and every sample graph, and [llms-full.txt](https://co-creative.github.io/netgraph/llms-full.txt) holds all pages in one file. Point an agent at `llms.txt` and it can fetch the pages it needs. The sample graphs it lists, such as [route-map.dot](graph-theory/dot/route-map.dot), are ready-made inputs for trying a command.
 
 ## The skill file
 
-A skill is a Markdown file that an agent loads when a task matches its description. The [Net.Code.Graph skill](https://jhgbrt.github.io/graph/agent-skill/SKILL.md) teaches the loop: get the graph into a file the tool reads, choose a question from `graph questions`, answer it with `graph solve` and `--json`, check the exit code and act on the hint, check `verification`, report the answer with the fields and the reasons it rests on, and write a page with `--view --no-open --output` that shows the result on the graph, for the person to open. Save it as `.claude/skills/net-code-graph/SKILL.md` for Claude Code, or as `.github/skills/net-code-graph/SKILL.md` for GitHub Copilot, in the repository where the agent works.
+A skill is a Markdown file that an agent loads when a task matches its description. The [Net.Code.Graph skill](https://co-creative.github.io/netgraph/agent-skill/SKILL.md) teaches the loop: get the graph into a file the tool reads, choose a question from `graph questions`, answer it with `graph solve` and `--json`, check the exit code and act on the hint, check `verification`, report the answer with the fields and the reasons it rests on, and write a page with `--view --no-open --output` that shows the result on the graph, for the person to open. Save it as `.claude/skills/net-code-graph/SKILL.md` for Claude Code, or as `.github/skills/net-code-graph/SKILL.md` for GitHub Copilot, in the repository where the agent works.
 
 Without the skill, a short instruction in the agent's prompt or in the repository's `AGENTS.md` sets the same loop:
 
@@ -284,7 +284,7 @@ with `graph questions` and answer it with `graph solve <key> --input <file> --js
 and checks its result. Check the exit code and follow error.hint on failure, check that verification.valid is
 true, quote the fields and the reasons the answer rests on, and add
 `--view --no-open --output <page>.html` so I can check the result on the graph; give me the page's path. The commands are described in
-https://jhgbrt.github.io/graph/GRAPH_CLI.md.
+https://co-creative.github.io/netgraph/GRAPH_CLI.md.
 ```
 
 An agent host that speaks MCP can use [the server](#the-mcp-server) instead of the shell; the skill's loop is the same with the tools in place of the commands.

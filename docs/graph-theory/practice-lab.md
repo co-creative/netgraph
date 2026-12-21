@@ -10,7 +10,7 @@ The loop runs first in the playground, where it takes seconds and needs nothing 
 
 ## The loop in the playground
 
-Open the [route map in the playground](https://jhgbrt.github.io/graph/playground/?sample=route-map&from=A&to=F). The editor on the left holds the graph in DOT, the language of Graphviz; the view on the right is the same interactive view as on these pages; and the panel below the editor answers a question about the graph, with the C# and the command line that give the same answer.
+Open the [route map in the playground](https://co-creative.github.io/netgraph/playground/?sample=route-map&from=A&to=F). The editor on the left holds the graph in DOT, the language of Graphviz; the view on the right is the same interactive view as on these pages; and the panel below the editor answers a question about the graph, with the C# and the command line that give the same answer.
 
 1. Read the status line. It says how many vertices and edges the playground read, whether the graph is directed and which attribute it uses as weight. If any of these is not what you expect, stop here: the rest will be wrong too.
 2. Ask the question. The panel says that the shortest path from `A` to `F` is `A -> B -> D -> E -> F`, at a cost of 6, and the view highlights the same route.

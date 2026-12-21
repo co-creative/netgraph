@@ -1,6 +1,6 @@
 # Install
 
-Net.Code.Graph ships as NuGet packages for your .NET projects and as `graph`, a .NET global tool for graph files. Both need the .NET 11 SDK. To try the library without installing anything, the [playground](https://jhgbrt.github.io/graph/playground/) runs it in your browser.
+Net.Code.Graph ships as NuGet packages for your .NET projects and as `graph`, a .NET global tool for graph files. Both need the .NET 11 SDK. To try the library without installing anything, the [playground](https://co-creative.github.io/netgraph/playground/) runs it in your browser.
 
 ## The library
 
@@ -32,11 +32,11 @@ The other packages are optional and build on the core package:
 The `graph` tool reads GraphML, DOT, GML and JSON Graph Format files and edge lists, and can inspect them, convert them, run algorithms on them and open them as an interactive page. The install scripts check for the .NET 11 SDK, then install the tool, or update it when it is already installed:
 
 ```powershell tab="Windows"
-irm https://jhgbrt.github.io/graph/install.ps1 | iex
+irm https://co-creative.github.io/netgraph/install.ps1 | iex
 ```
 
 ```bash tab="Linux and macOS"
-curl -fsSL https://jhgbrt.github.io/graph/install.sh | bash
+curl -fsSL https://co-creative.github.io/netgraph/install.sh | bash
 ```
 
 ```bash tab=".NET CLI"

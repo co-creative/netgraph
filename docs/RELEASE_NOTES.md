@@ -6,6 +6,8 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 ## Unreleased
 
+The project moved to the co-creative organisation: the repository is now [co-creative/netgraph](https://github.com/co-creative/netgraph) and the documentation is at https://co-creative.github.io/netgraph/. The package IDs and namespaces do not change. The `$id` of the JSON Schemas of the tool's output, and the links the tool prints, use the new address. The site has a new [For agents](FOR_AGENTS.md) page.
+
 1.1.0 adds to 1.0.0 without breaking code that compiles against it: every change to the public API is an addition. The `graph` tool keeps its 1.0.0 commands, options and exit codes; the command-line mistakes it now refuses are listed below.
 
 The `graph` tool now parses its command line with System.CommandLine, Microsoft's command-line library, instead of Cocona. Every command, option, default and exit code stays as it was, including 129 for help and for an unknown option. The tool gains shell completion through `dotnet-suggest` and response files, so `graph @args.rsp` runs the command line stored in `args.rsp` ([The graph tool](GRAPH_CLI.md#response-files)).

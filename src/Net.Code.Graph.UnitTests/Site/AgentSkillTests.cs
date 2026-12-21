@@ -1,6 +1,5 @@
 using System.CommandLine;
 using System.Text.RegularExpressions;
-using Net.Code.Graph.Site;
 using Net.Code.Graph.Tool;
 using Net.Code.Graph.UnitTests.Tooling;
 
@@ -29,12 +28,12 @@ public sealed partial class AgentSkillTests : IDisposable
     [Test]
     public async Task The_skill_is_published_as_markdown_and_left_out_of_the_navigation_and_llms_txt()
     {
-        var result = SiteBuilder.Build(LlmsTxtTests.FindDocs(), _site.Output);
+        var exitCode = TemporarySite.Build(LlmsTxtTests.FindDocs(), _site.Output);
 
-        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(_site.Read("agent-skill/SKILL.md")).StartsWith("---\nname: ");
         await Assert.That(_site.Read("llms.txt")).DoesNotContain("agent-skill");
-        await Assert.That(_site.Read("llms.txt")).Contains("https://jhgbrt.github.io/graph/AI_AGENTS.md");
+        await Assert.That(_site.Read("llms.txt")).Contains("https://co-creative.github.io/netgraph/AI_AGENTS.md");
     }
 
     [Test]

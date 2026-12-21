@@ -1,5 +1,5 @@
 # Installs or updates the `graph` command-line tool (NuGet package Net.Code.Graph.Tool).
-# Usage: irm https://jhgbrt.github.io/graph/install.ps1 | iex
+# Usage: irm https://co-creative.github.io/netgraph/install.ps1 | iex
 # The script block keeps its settings out of the caller's session.
 & {
     $ErrorActionPreference = 'Stop'

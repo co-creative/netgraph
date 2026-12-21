@@ -88,4 +88,4 @@ graph run topological-sort --input dependency-dag.dot
 
 ## Try it
 
-Open the [bipartite graph in the playground](https://jhgbrt.github.io/graph/playground/?sample=types-bipartite&ask=coloring) and add an edge within one side, such as `U1 -- U2;`. The coloring now needs three colors: `U1`, `U2` and `V2` form a triangle, and a triangle can never be split into two sides. Then open the [dependency graph](https://jhgbrt.github.io/graph/playground/?sample=dependency-dag&ask=order), add `Persistence -> WebApp;`, and watch the topological order turn into a cycle report.
+Open the [bipartite graph in the playground](https://co-creative.github.io/netgraph/playground/?sample=types-bipartite&ask=coloring) and add an edge within one side, such as `U1 -- U2;`. The coloring now needs three colors: `U1`, `U2` and `V2` form a triangle, and a triangle can never be split into two sides. Then open the [dependency graph](https://co-creative.github.io/netgraph/playground/?sample=dependency-dag&ask=order), add `Persistence -> WebApp;`, and watch the topological order turn into a cycle report.

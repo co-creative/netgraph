@@ -67,4 +67,4 @@ The loop is `A`, `B` and `C`, and removing any one of its three edges makes the 
 
 ## Try it
 
-Open the graph in the [playground with the topological order question](https://jhgbrt.github.io/graph/playground/?sample=walks-and-cycles&ask=order) and delete `C -> A [weight=1];`. The cycle report turns into an order, `A -> B -> C -> D -> E`, and the view's Layers view becomes available. Then switch to the [cycles question](https://jhgbrt.github.io/graph/playground/?sample=walks-and-cycles&ask=cycles) and add `E -> D;`: a second, shorter loop appears.
+Open the graph in the [playground with the topological order question](https://co-creative.github.io/netgraph/playground/?sample=walks-and-cycles&ask=order) and delete `C -> A [weight=1];`. The cycle report turns into an order, `A -> B -> C -> D -> E`, and the view's Layers view becomes available. Then switch to the [cycles question](https://co-creative.github.io/netgraph/playground/?sample=walks-and-cycles&ask=cycles) and add `E -> D;`: a second, shorter loop appears.

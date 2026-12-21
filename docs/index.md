@@ -8,7 +8,7 @@ description: A graph library for .NET 11, with a command-line tool, a graph theo
 <section class="hero">
 <div class="wrap">
 <div>
-<span class="badge"><b>1.0</b> · .NET 11 · MIT</span>
+<span class="badge"><b>{{version}}</b> · .NET 11 · MIT</span>
 <h1>Graphs for .NET, <em>fast and friendly</em>.</h1>
 <p>Build a graph from a list of edges and get an answer in one call: the cheapest route between two depots, the services that fail when one goes down, the order in which to build a set of projects. <code>graph view</code> draws the same answer in an interactive page.</p>
 <div class="actions">

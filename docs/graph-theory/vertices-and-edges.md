@@ -103,6 +103,6 @@ graph inspect --input dependency-dag.dot --json
 
 ## Try it
 
-Open the [social network in the playground](https://jhgbrt.github.io/graph/playground/?sample=social-network&ask=components) and add a person with no friends, such as a line `Grace;`. The playground now reports two components: everyone who is connected, and Grace on her own. Then add `Grace -- Frank;` and watch the second component disappear.
+Open the [social network in the playground](https://co-creative.github.io/netgraph/playground/?sample=social-network&ask=components) and add a person with no friends, such as a line `Grace;`. The playground now reports two components: everyone who is connected, and Grace on her own. Then add `Grace -- Frank;` and watch the second component disappear.
 
-In the [dependency graph](https://jhgbrt.github.io/graph/playground/?sample=dependency-dag&ask=bfs&from=Auth), choose `Auth` as the start. Only `Domain` and `Persistence` are reachable: the arrows decide what an outage in each service can affect.
+In the [dependency graph](https://co-creative.github.io/netgraph/playground/?sample=dependency-dag&ask=bfs&from=Auth), choose `Auth` as the start. Only `Domain` and `Persistence` are reachable: the arrows decide what an outage in each service can affect.

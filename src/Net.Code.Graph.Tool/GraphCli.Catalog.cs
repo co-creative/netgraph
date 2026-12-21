@@ -12,7 +12,7 @@ namespace Net.Code.Graph.Tool;
 internal static partial class GraphCli
 {
     /// <summary>The address the documentation site is published at.</summary>
-    private const string SiteUrl = "https://jhgbrt.github.io/graph/";
+    private const string SiteUrl = "https://co-creative.github.io/netgraph/";
 
     /// <summary>
     /// The site address of a page linked relative to <c>docs/</c>, such as <c>SHORTEST_PATHS.md</c>: Markdown pages

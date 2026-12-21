@@ -385,7 +385,7 @@ Net.Code.Graph.UnitTests
 Net.Code.Graph.Benchmarks
 ```
 
-A cycle of project references has no build order. `hasCycle` is then `true` and `cycleVertices` names the projects on and behind the cycle, so the check of [In a build pipeline](#in-a-build-pipeline) works on an imported solution too, and `graph run components --kind strong` lists each cycle as a component of more than one project. The sample [project-references.csv](graph-theory/dot/project-references.csv) gives the same order with `graph run topological-sort --input project-references.csv`, and opens in the [playground](https://jhgbrt.github.io/graph/playground/?sample=project-references&ask=order) with the topological order asked.
+A cycle of project references has no build order. `hasCycle` is then `true` and `cycleVertices` names the projects on and behind the cycle, so the check of [In a build pipeline](#in-a-build-pipeline) works on an imported solution too, and `graph run components --kind strong` lists each cycle as a component of more than one project. The sample [project-references.csv](graph-theory/dot/project-references.csv) gives the same order with `graph run topological-sort --input project-references.csv`, and opens in the [playground](https://co-creative.github.io/netgraph/playground/?sample=project-references&ask=order) with the topological order asked.
 
 ## In a build pipeline
 

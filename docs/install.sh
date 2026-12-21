@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs or updates the `graph` command-line tool (NuGet package Net.Code.Graph.Tool).
-# Usage: curl -fsSL https://jhgbrt.github.io/graph/install.sh | bash
+# Usage: curl -fsSL https://co-creative.github.io/netgraph/install.sh | bash
 set -euo pipefail
 
 package="Net.Code.Graph.Tool"

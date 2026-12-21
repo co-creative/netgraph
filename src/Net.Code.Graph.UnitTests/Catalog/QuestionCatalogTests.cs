@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using Net.Code.Graph.Site;
 using Net.Code.Graph.Tool.Catalog;
 
 namespace Net.Code.Graph.UnitTests.Catalog;
@@ -25,9 +24,9 @@ public sealed partial class QuestionCatalogTests
         using var site = new Site.TemporarySite();
         var docs = Site.LlmsTxtTests.FindDocs();
 
-        var result = SiteBuilder.Build(docs, site.Output);
+        var exitCode = Site.TemporarySite.Build(docs, site.Output);
 
-        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(site.Read("questions.json")).IsEqualTo(File.ReadAllText(Path.Combine(docs, "questions.json")).ReplaceLineEndings("\n"));
     }
 

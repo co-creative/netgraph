@@ -22,7 +22,7 @@ Use this checklist before publishing a new package version. Versions follow sema
 2. Run `dotnet pack src/Net.Code.Graph.Tool/Net.Code.Graph.Tool.csproj -c Release` and validate tool package.
 3. Validate package metadata (ID, description, repo URL, license). Every package packs `src/PACKAGE_README.md` as its README; keep its links and image URLs absolute, because nuget.org renders neither relative links nor images outside its allowed domains.
 4. Inspect package contents for XML docs and symbols.
-5. Publish by pushing the version tag (for example `git tag v1.0.0 && git push origin v1.0.0`). `.github/workflows/release.yml` checks that the tag matches `<Version>`, builds, tests, packs and pushes the packages and symbols with nuget.org trusted publishing; nobody handles an API key. It needs a trusted publishing policy on nuget.org (owner `jhgbrt`, repository `graph`, workflow file `release.yml`, environment `release`), a `release` environment in the GitHub repository, and a `NUGET_USER` secret holding the nuget.org profile name.
+5. Publish with `kit release <version>` (`RELEASING.md`), only when asked. It tags the version, and `.github/workflows/release.yml` pushes the packages and symbols with nuget.org trusted publishing; nobody handles an API key. That needs a trusted publishing policy on nuget.org for `co-creative/netgraph` (workflow file `release.yml`, environment `release`), a `release` environment in the GitHub repository, and a `NUGET_USER` secret.
 
 ## Post-release
 

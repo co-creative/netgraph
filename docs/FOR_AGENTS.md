@@ -1,0 +1,49 @@
+# For agents
+
+How to answer a graph question with Net.Code.Graph {{version}}: the call for each task, the rules to follow, and where to read more.
+
+This page is for coding agents, and for people who review their code. The tests of the library compile every C# example on it and run them. When the graph is data, such as a file or the output of a command, call the `graph` tool instead of writing C#; [Coding agents](AI_AGENTS.md) explains how, and offers a skill file and a Model Context Protocol server.
+
+## The call for each task
+
+Everything is an extension method or a type in the namespace `Net.Code.Graph`.
+
+| Task | Call |
+|---|---|
+| Build a graph | `Graph.CreateDirected<T>([ (a, b), ... ])` or `Graph.CreateUndirected<T>(...)`; declare an edge type implementing `IEdge<T>` to carry weights. See [How graphs work](GRAPH_MODEL.md). |
+| Cheapest route | `graph.ShortestPath(source, target, edge => edge.Weight)`: a path, or `null`. Without a selector every edge counts 1. |
+| Negative weights | `graph.BellmanFord(source, weight)`. See [Shortest paths](SHORTEST_PATHS.md). |
+| Order of dependencies, and cycles | `graph.TopologicalSort()`: `HasCycle` and `Order`. |
+| Connected groups | `graph.WeaklyConnectedComponents()`; see [Structure](STRUCTURE_ANALYSIS.md) for strongly connected components, cut vertices and bridges. |
+| Cheapest way to connect everything | `graph.KruskalMinimumSpanningForest(weight)` or `PrimMinimumSpanningForest(weight)`. |
+| Most that can flow from one place to another | `graph.EdmondsKarpMaxFlow(source, sink, capacity)`. |
+| Search a graph that is too large to build | `Search.BreadthFirst`, `Search.Dijkstra` and `Search.AStar`. See [Implicit search](IMPLICIT_SEARCH.md). |
+| Read and write files | See [Reading and writing files](FILES.md). |
+
+Every other algorithm is listed in the [algorithm catalog](ALGORITHMS.md), with its cost.
+
+```csharp
+using Net.Code.Graph;
+
+var graph = Graph.CreateDirected<int, Road>([new(1, 2, 1), new(2, 3, 2), new(1, 3, 10)]);
+
+var path = graph.ShortestPath(1, 3, road => road.Weight);
+Console.WriteLine(path!.Cost); // 3
+
+var order = graph.TopologicalSort();
+Console.WriteLine(order.HasCycle); // False
+
+readonly record struct Road(int Source, int Target, double Weight) : IEdge<int>;
+```
+
+## Rules
+
+1. **Use the library's algorithms.** Do not write your own breadth-first search or Dijkstra: cycles, unreachable vertices, parallel edges and negative weights are handled and tested here.
+2. **Check for `null` and for cycles.** A path to an unreachable vertex is `null`, and a graph with a cycle has no topological order.
+3. **Use `BellmanFord` for negative weights**, not Dijkstra.
+4. **Verify what matters.** Results have `Verify` methods that check the answer against the graph with a checker that shares no code with the algorithm ([Checking results](CHECKING_RESULTS.md)).
+5. **Do not port QuikGraph code by name.** [Coming from QuikGraph](COMING_FROM_QUIKGRAPH.md) maps its types and methods.
+
+## Text for agents
+
+The site publishes every page as Markdown next to its HTML, an index in `llms.txt` and every page in one file, `llms-full.txt`, both at the root of the site.

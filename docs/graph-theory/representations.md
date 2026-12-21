@@ -59,4 +59,4 @@ The complete graph [types-complete-k4.dot](dot/types-complete-k4.dot) has 4 vert
 
 ## Try it
 
-Paste a graph of your own into the [playground](https://jhgbrt.github.io/graph/playground/) and compute its density from the counts in the status line: `edges / (vertices × (vertices − 1))` for a directed graph, twice that for an undirected one. Compare it with the [city routes](https://jhgbrt.github.io/graph/playground/?sample=city-routes): 26 connections between 18 cities, a density of about 0.17, and real rail networks are far sparser still.
+Paste a graph of your own into the [playground](https://co-creative.github.io/netgraph/playground/) and compute its density from the counts in the status line: `edges / (vertices × (vertices − 1))` for a directed graph, twice that for an undirected one. Compare it with the [city routes](https://co-creative.github.io/netgraph/playground/?sample=city-routes): 26 connections between 18 cities, a density of about 0.17, and real rail networks are far sparser still.

@@ -1,6 +1,6 @@
 # Net.Code.Graph
 
-A graph library for .NET 11. You describe a graph in a few lines and ask it questions in one call. This file is the README shown on nuget.org for every Net.Code.Graph package; the [repository](https://github.com/jhgbrt/graph) has the full documentation.
+A graph library for .NET 11. You describe a graph in a few lines and ask it questions in one call. This file is the README shown on nuget.org for every Net.Code.Graph package; the [repository](https://github.com/co-creative/netgraph) has the full documentation.
 
 | Package | What it adds |
 |---|---|
@@ -30,19 +30,19 @@ Every algorithm is an extension method that `using Net.Code.Graph;` brings into 
 
 ## See your graph
 
-The `graph` tool opens any GraphML, DOT, GML or JSON Graph Format file, or an edge list, as an interactive page with `graph view services.dot`. From code, `GraphView.ToHtml(graph)` in `Net.Code.Graph.Visualization` produces the same page. To draw a graph yourself, `graph.ComputeLayout()` in `Net.Code.Graph.Msagl` returns the position of every vertex and the route of every edge, and `ToSvg()` turns it into a picture. See [Visualization](https://github.com/jhgbrt/graph/blob/master/docs/VISUALIZATION.md) and [Layout with MSAGL](https://github.com/jhgbrt/graph/blob/master/docs/MSAGL.md).
+The `graph` tool opens any GraphML, DOT, GML or JSON Graph Format file, or an edge list, as an interactive page with `graph view services.dot`. From code, `GraphView.ToHtml(graph)` in `Net.Code.Graph.Visualization` produces the same page. To draw a graph yourself, `graph.ComputeLayout()` in `Net.Code.Graph.Msagl` returns the position of every vertex and the route of every edge, and `ToSvg()` turns it into a picture. See [Visualization](https://github.com/co-creative/netgraph/blob/master/docs/VISUALIZATION.md) and [Layout with MSAGL](https://github.com/co-creative/netgraph/blob/master/docs/MSAGL.md).
 
-![Route between two services in graph view](https://raw.githubusercontent.com/jhgbrt/graph/master/docs/images/graph-view-route.png)
+![Route between two services in graph view](https://raw.githubusercontent.com/co-creative/netgraph/master/docs/images/graph-view-route.png)
 
 ## For coding agents
 
-A coding agent can answer graph questions by running the `graph` tool with `--json`, which prints one versioned JavaScript Object Notation (JSON) object with a published schema, and an error with a hint when a command fails. [Using Net.Code.Graph with coding agents](https://jhgbrt.github.io/graph/AI_AGENTS.html) explains the contract and offers a skill file, and [llms.txt](https://jhgbrt.github.io/graph/llms.txt) lists every documentation page as plain Markdown.
+A coding agent can answer graph questions by running the `graph` tool with `--json`, which prints one versioned JavaScript Object Notation (JSON) object with a published schema, and an error with a hint when a command fails. [Using Net.Code.Graph with coding agents](https://co-creative.github.io/netgraph/AI_AGENTS.html) explains the contract and offers a skill file, and [llms.txt](https://co-creative.github.io/netgraph/llms.txt) lists every documentation page as plain Markdown.
 
 ## Documentation
 
-- [Quickstart](https://github.com/jhgbrt/graph/blob/master/docs/QUICKSTART.md)
-- [Documentation index](https://github.com/jhgbrt/graph/blob/master/docs/README.md)
-- [Performance](https://github.com/jhgbrt/graph/blob/master/docs/PERFORMANCE.md), with the BenchmarkDotNet reports behind every number
-- [Graph CLI](https://github.com/jhgbrt/graph/blob/master/docs/GRAPH_CLI.md)
+- [Quickstart](https://github.com/co-creative/netgraph/blob/master/docs/QUICKSTART.md)
+- [Documentation index](https://github.com/co-creative/netgraph/blob/master/docs/README.md)
+- [Performance](https://github.com/co-creative/netgraph/blob/master/docs/PERFORMANCE.md), with the BenchmarkDotNet reports behind every number
+- [Graph CLI](https://github.com/co-creative/netgraph/blob/master/docs/GRAPH_CLI.md)
 
-Net.Code.Graph follows semantic versioning from 1.0.0 on: breaking changes to the public API come only with a new major version. The [release notes](https://jhgbrt.github.io/graph/RELEASE_NOTES.html) list what each version changes.
+Net.Code.Graph follows semantic versioning from 1.0.0 on: breaking changes to the public API come only with a new major version. The [release notes](https://co-creative.github.io/netgraph/RELEASE_NOTES.html) list what each version changes.

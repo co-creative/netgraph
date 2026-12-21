@@ -4,7 +4,7 @@ Graph theory is the mathematics of things and the connections between them. Deli
 
 ## How the course works
 
-Each chapter explains one concept and shows it on a live graph you can click. Most chapters work through one concrete question on a small graph, and answer it in C# with Net.Code.Graph and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://jhgbrt.github.io/graph/playground/): one change to the graph, and a question about what the change does to the answer.
+Each chapter explains one concept and shows it on a live graph you can click. Most chapters work through one concrete question on a small graph, and answer it in C# with Net.Code.Graph and with the `graph` command-line tool. Each chapter ends with an exercise in the [playground](https://co-creative.github.io/netgraph/playground/): one change to the graph, and a question about what the change does to the answer.
 
 Every code example is a complete program, and the documentation's build compiles and runs each one and checks that it prints what its comments say. Copy any of them into a file, add the `Net.Code.Graph` package, and run it. You need no install at all to follow along: the live graphs and the playground run in the browser.
 
@@ -36,15 +36,15 @@ The chapters share a small set of graphs, so that you can compare the answers of
 
 | Graph | What it models | Open |
 |---|---|---|
-| [city-routes.dot](dot/city-routes.dot) | Train times between 18 European cities. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=city-routes) |
-| [social-network.dot](dot/social-network.dot) | Friendships between six people. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=social-network) |
-| [dependency-dag.dot](dot/dependency-dag.dot) | Dependencies between five services. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=dependency-dag) |
-| [route-map.dot](dot/route-map.dot) | Weighted routes with an A* estimate on every vertex. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=route-map) |
-| [walks-and-cycles.dot](dot/walks-and-cycles.dot) | A pipeline with a loop in it. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=walks-and-cycles) |
-| [types-complete-k4.dot](dot/types-complete-k4.dot) | The complete graph on four vertices. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=types-complete-k4) |
-| [types-bipartite.dot](dot/types-bipartite.dot) | A two-sided graph. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=types-bipartite) |
-| [cut-vertex-bridge.dot](dot/cut-vertex-bridge.dot) | A network held together by single links. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=cut-vertex-bridge) |
-| [matching-bipartite.dot](dot/matching-bipartite.dot) | Suppliers and the customers each can serve. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=matching-bipartite) |
+| [city-routes.dot](dot/city-routes.dot) | Train times between 18 European cities. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=city-routes) |
+| [social-network.dot](dot/social-network.dot) | Friendships between six people. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=social-network) |
+| [dependency-dag.dot](dot/dependency-dag.dot) | Dependencies between five services. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=dependency-dag) |
+| [route-map.dot](dot/route-map.dot) | Weighted routes with an A* estimate on every vertex. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=route-map) |
+| [walks-and-cycles.dot](dot/walks-and-cycles.dot) | A pipeline with a loop in it. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=walks-and-cycles) |
+| [types-complete-k4.dot](dot/types-complete-k4.dot) | The complete graph on four vertices. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=types-complete-k4) |
+| [types-bipartite.dot](dot/types-bipartite.dot) | A two-sided graph. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=types-bipartite) |
+| [cut-vertex-bridge.dot](dot/cut-vertex-bridge.dot) | A network held together by single links. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=cut-vertex-bridge) |
+| [matching-bipartite.dot](dot/matching-bipartite.dot) | Suppliers and the customers each can serve. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=matching-bipartite) |
 
 
 ## Sources

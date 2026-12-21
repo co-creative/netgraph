@@ -2,7 +2,7 @@
 
 Each section below builds a graph and runs the algorithms you will use most, starting from an empty console project. Every example is a complete program you can paste into a console app that references `Net.Code.Graph` ([Install](INSTALL.md) shows how).
 
-The [playground](https://jhgbrt.github.io/graph/playground/) runs the same library in your browser and writes the C# for every question it answers. If graphs are new to you, start with the [graph theory course](graph-theory/README.md) instead.
+The [playground](https://co-creative.github.io/netgraph/playground/) runs the same library in your browser and writes the C# for every question it answers. If graphs are new to you, start with the [graph theory course](graph-theory/README.md) instead.
 
 ## Build a graph and walk it
 

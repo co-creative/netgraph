@@ -37,7 +37,7 @@ On a 100,000-vertex graph with 400,000 edges, breadth-first search runs 13 times
 
 ## Documentation
 
-The documentation is published at https://jhgbrt.github.io/graph/, with install instructions for the library and the `graph` tool.
+The documentation is published at https://co-creative.github.io/netgraph/, with install instructions for the library and the `graph` tool.
 
 - [Quickstart](docs/QUICKSTART.md)
 - [Documentation index](docs/README.md)

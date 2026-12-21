@@ -1,3 +1,4 @@
+using CoCreative.DocSite;
 using Net.Code.Graph.Site;
 
 namespace Net.Code.Graph.UnitTests.Site;
@@ -33,7 +34,11 @@ internal sealed class TemporarySite : IDisposable
             """);
     }
 
-    public SiteBuildResult Build() => SiteBuilder.Build(Docs, Output);
+    /// <summary>Builds as the site host does: 0 when there is no problem, which the builder otherwise prints.</summary>
+    public int Build() => DocSite.Run([Docs, Output], new LiveGraphExtension());
+
+    /// <summary>Builds the repository's docs with the site's extension, and a version for their <c>{{version}}</c>.</summary>
+    public static int Build(string docs, string output) => DocSite.Run([docs, output, "--version", "1.0.0"], new LiveGraphExtension());
 
     public string Read(string path) => File.ReadAllText(Path.Combine(Output, path)).ReplaceLineEndings("\n");
 

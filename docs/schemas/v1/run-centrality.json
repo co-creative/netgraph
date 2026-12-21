@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://jhgbrt.github.io/graph/schemas/v1/run-centrality.json",
+  "$id": "https://co-creative.github.io/netgraph/schemas/v1/run-centrality.json",
   "title": "graph run centrality payload",
   "type": "object",
   "properties": {

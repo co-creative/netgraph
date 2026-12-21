@@ -1,10 +1,10 @@
 # All pages
 
-This page lists every page of the documentation, grouped by what you want to do. The same pages are published as a website at https://jhgbrt.github.io/graph/, with a sidebar, search (press `/`), live graph views and a [playground](https://jhgbrt.github.io/graph/playground/) that runs the library in the browser.
+This page lists every page of the documentation, grouped by what you want to do. The same pages are published as a website at https://co-creative.github.io/netgraph/, with a sidebar, search (press `/`), live graph views and a [playground](https://co-creative.github.io/netgraph/playground/) that runs the library in the browser.
 
 ## Get started
 
-The [overview](index.md) shows what the library does on one page. [Install](INSTALL.md) adds the packages to a project and the `graph` tool to your machine, and the [quickstart](QUICKSTART.md) builds a graph and runs the common algorithms, with every example a complete program. The [release notes](RELEASE_NOTES.md) say what each version contains.
+The [overview](index.md) shows what the library does on one page. [Install](INSTALL.md) adds the packages to a project and the `graph` tool to your machine, and the [quickstart](QUICKSTART.md) builds a graph and runs the common algorithms, with every example a complete program. [For agents](FOR_AGENTS.md) lists the call for each task and the rules a coding agent follows. The [release notes](RELEASE_NOTES.md) say what each version contains.
 
 ## Learn graph theory
 

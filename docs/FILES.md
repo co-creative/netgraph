@@ -82,7 +82,7 @@ var route = document.UndirectedGraph!.ShortestPath("Server", "Laptop", edge => e
 Console.WriteLine(route); // Server -> Core -> Laptop (cost 4)
 ```
 
-`GraphWriter.Write(document, GraphFormat.Json)` writes the vertices and edges in the order of the document. It writes vertex labels and edge ids, labels and relations as their own properties and every other attribute as `metadata`, with values that are JSON numbers or booleans written as such, so its output reads back to the same attributes. Only one graph per document is read; JGF hypergraphs and documents with a `graphs` array are not supported. [office-network.json](graph-theory/dot/office-network.json) is a JGF sample that also opens in the [playground](https://jhgbrt.github.io/graph/playground/?sample=office-network).
+`GraphWriter.Write(document, GraphFormat.Json)` writes the vertices and edges in the order of the document. It writes vertex labels and edge ids, labels and relations as their own properties and every other attribute as `metadata`, with values that are JSON numbers or booleans written as such, so its output reads back to the same attributes. Only one graph per document is read; JGF hypergraphs and documents with a `graphs` array are not supported. [office-network.json](graph-theory/dot/office-network.json) is a JGF sample that also opens in the [playground](https://co-creative.github.io/netgraph/playground/?sample=office-network).
 
 ## Edge lists
 
@@ -132,7 +132,7 @@ Console.WriteLine(string.Join(", ", copy.Vertices)); // a, b, c
 Console.WriteLine(copy.VertexAttributes["c"]["color"]); // red
 ```
 
-The `graph` tool reads an edge list with `--input`, as undirected with `--undirected`, and with a vertex table with `--vertices`; `graph convert --to edge-list --vertices-output` writes both tables. [project-references.csv](graph-theory/dot/project-references.csv), the project reference graph of this library's own solution, is an edge list sample that also opens in the [playground](https://jhgbrt.github.io/graph/playground/?sample=project-references).
+The `graph` tool reads an edge list with `--input`, as undirected with `--undirected`, and with a vertex table with `--vertices`; `graph convert --to edge-list --vertices-output` writes both tables. [project-references.csv](graph-theory/dot/project-references.csv), the project reference graph of this library's own solution, is an edge list sample that also opens in the [playground](https://co-creative.github.io/netgraph/playground/?sample=project-references).
 
 ## Formats
 

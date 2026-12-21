@@ -31,7 +31,7 @@ public sealed partial class QuestionCatalogConsistencyTests
         const string Page = """
             | Problem | Graph question and algorithms | Read and try |
             |---|---|---|
-            | Moving goods through pipes | `graph solve max-flow` Maximum flow. | [Playground](https://jhgbrt.github.io/graph/playground/?sample=flow-network&ask=flows) |
+            | Moving goods through pipes | `graph solve max-flow` Maximum flow. | [Playground](https://co-creative.github.io/netgraph/playground/?sample=flow-network&ask=flows) |
             """;
 
         var mismatches = ProblemsPageMismatches(Catalog, Page);

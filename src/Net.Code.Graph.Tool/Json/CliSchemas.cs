@@ -14,7 +14,7 @@ internal static class CliSchemas
     /// <summary>The name of the schema of the error payload, which every command writes when it fails.</summary>
     public const string ErrorName = "error";
 
-    private const string BaseUri = "https://jhgbrt.github.io/graph/schemas/v1/";
+    private const string BaseUri = "https://co-creative.github.io/netgraph/schemas/v1/";
 
     private static readonly JsonSchemaExporterOptions ExporterOptions = new()
     {

@@ -108,8 +108,8 @@ public sealed class CliSolveTests
         await Assert.That(payload["choice"]!["runCommand"]!.GetValue<string>()).IsEqualTo($"graph run shortest-path --input {input} --source A --target F --algorithm dijkstra");
         await Assert.That(payload["verification"]!["claim"]!.GetValue<string>()).IsEqualTo("optimal");
         await Assert.That(payload["result"]!["certificate"]).IsNull();
-        await Assert.That(payload["links"]!["playground"]!.GetValue<string>()).IsEqualTo("https://jhgbrt.github.io/graph/playground/?sample=route-map&ask=path&from=A&to=F");
-        await Assert.That(payload["links"]!["docs"]!.AsArray().Select(link => link!.GetValue<string>())).IsEquivalentTo(["https://jhgbrt.github.io/graph/graph-theory/shortest-paths.html", "https://jhgbrt.github.io/graph/SHORTEST_PATHS.html"], CollectionOrdering.Matching);
+        await Assert.That(payload["links"]!["playground"]!.GetValue<string>()).IsEqualTo("https://co-creative.github.io/netgraph/playground/?sample=route-map&ask=path&from=A&to=F");
+        await Assert.That(payload["links"]!["docs"]!.AsArray().Select(link => link!.GetValue<string>())).IsEquivalentTo(["https://co-creative.github.io/netgraph/graph-theory/shortest-paths.html", "https://co-creative.github.io/netgraph/SHORTEST_PATHS.html"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -213,7 +213,7 @@ public sealed class CliSolveTests
         await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(payload["choice"]!["runCommand"]!.GetValue<string>()).IsEqualTo("graph run topological-sort --input -");
         await Assert.That(payload["result"]!["order"]![0]!.GetValue<string>()).IsEqualTo("WebApp");
-        await Assert.That(payload["links"]!["playground"]!.GetValue<string>()).IsEqualTo("https://jhgbrt.github.io/graph/playground/?sample=dependency-dag&ask=order");
+        await Assert.That(payload["links"]!["playground"]!.GetValue<string>()).IsEqualTo("https://co-creative.github.io/netgraph/playground/?sample=dependency-dag&ask=order");
     }
 
     [Test]

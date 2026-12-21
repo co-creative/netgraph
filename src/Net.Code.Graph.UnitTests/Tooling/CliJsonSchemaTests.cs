@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Net.Code.Graph.Site;
 using Net.Code.Graph.Tool;
 using Net.Code.Graph.Tool.Json;
 
@@ -49,9 +48,9 @@ public sealed class CliJsonSchemaTests
     {
         using var site = new Site.TemporarySite();
 
-        var result = SiteBuilder.Build(Site.LlmsTxtTests.FindDocs(), site.Output);
+        var exitCode = Site.TemporarySite.Build(Site.LlmsTxtTests.FindDocs(), site.Output);
 
-        await Assert.That(result.Errors).IsEmpty();
+        await Assert.That(exitCode).IsEqualTo(0);
         foreach (var file in Directory.GetFiles(SchemaFolder, "*.json"))
         {
             await Assert.That(site.Read(Path.Combine("schemas", "v1", Path.GetFileName(file)))).IsEqualTo(File.ReadAllText(file).ReplaceLineEndings("\n"));
@@ -73,7 +72,7 @@ public sealed class CliJsonSchemaTests
         var schema = CliSchemas.Generate("run shortest-path");
 
         await Assert.That(schema["$schema"]!.GetValue<string>()).IsEqualTo("https://json-schema.org/draft/2020-12/schema");
-        await Assert.That(schema["$id"]!.GetValue<string>()).IsEqualTo("https://jhgbrt.github.io/graph/schemas/v1/run-shortest-path.json");
+        await Assert.That(schema["$id"]!.GetValue<string>()).IsEqualTo("https://co-creative.github.io/netgraph/schemas/v1/run-shortest-path.json");
         await Assert.That(schema["additionalProperties"]).IsNull();
         await Assert.That(schema["required"]!.AsArray().Take(2).Select(node => node!.GetValue<string>())).IsEquivalentTo(["schemaVersion", "command"], CollectionOrdering.Matching);
         await Assert.That(schema["properties"]!["schemaVersion"]!["const"]!.GetValue<int>()).IsEqualTo(1);
