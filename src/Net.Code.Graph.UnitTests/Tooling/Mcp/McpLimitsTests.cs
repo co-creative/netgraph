@@ -66,8 +66,16 @@ public sealed class McpLimitsTests : IDisposable
         {
             BeforeRun = async token =>
             {
-                using var registration = token.Register(() => cancelled.TrySetResult());
-                await Task.Delay(Timeout.Infinite, token);
+                // Not with token.Register: the delay ends first, and leaving the method can remove a callback that has not run.
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, token);
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    cancelled.TrySetResult();
+                    throw;
+                }
             },
         };
 
