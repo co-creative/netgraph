@@ -331,19 +331,37 @@ public sealed class MsaglLayoutTests
     {
         var random = new Random(1);
         var graph = Graph.CreateDirected<int, Edge<int>>();
-        for (var i = 0; i < 6000; i++)
+        for (var i = 0; i < 12000; i++)
         {
-            int source = random.Next(3000), target = random.Next(3000);
+            int source = random.Next(6000), target = random.Next(6000);
             if (source != target)
             {
                 graph.AddEdge(new Edge<int>(source, target));
             }
         }
 
-        using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+        // Cancel from a thread of its own, started when the last vertex is measured: a timer needs a thread-pool thread,
+        // which on a busy machine can come after the layout has finished.
+        using var cancellation = new CancellationTokenSource();
+        var canceller = new Thread(() =>
+        {
+            Thread.Sleep(100);
+            cancellation.Cancel();
+        });
+        var measured = 0;
+        LayoutSize Measure(int vertex)
+        {
+            if (++measured == graph.VertexCount)
+            {
+                canceller.Start();
+            }
+
+            return new LayoutSize(30, 20);
+        }
 
         var exception = Assert.Throws<OperationCanceledException>(() =>
-            graph.ComputeLayout(new MsaglLayoutOptions<int> { Algorithm = algorithm }, cancellation.Token));
+            graph.ComputeLayout(new MsaglLayoutOptions<int> { Algorithm = algorithm, VertexSize = Measure }, cancellation.Token));
+        canceller.Join();
         await Assert.That(exception.CancellationToken).IsEqualTo(cancellation.Token);
         await Assert.That(exception.InnerException).IsNotNull(); // MSAGL stopped, rather than the check before it started.
     }
