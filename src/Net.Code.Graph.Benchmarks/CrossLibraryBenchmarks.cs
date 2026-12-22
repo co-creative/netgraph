@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using BenchmarkDotNet.Attributes;
 using Net.Code.Graph.Algorithms.Ranking;
 
@@ -5,15 +6,15 @@ namespace Net.Code.Graph.Benchmarks;
 
 /// <summary>
 /// The .NET side of the cross-library comparison: the four tasks of <c>CrossLibrary/run_python.py</c> on the same
-/// SNAP edge lists, written by <c>CrossLibrary/prepare.py</c> into the folder named by the environment variable
-/// <c>CROSSLIB_DATA</c>. Building the graph is not measured.
+/// graphs, written by <c>CrossLibrary/prepare.py</c> into the folder named by the environment variable
+/// <c>CROSSLIB_DATA</c>. Building the graph is not measured. The largest graph needs about 6 GB of memory.
 /// </summary>
 [MemoryDiagnoser]
 public class CrossLibraryBenchmarks
 {
     private DirectedAdjacencyGraph<int, WeightedEdge> _graph = null!;
 
-    [Params("roadNet-PA", "web-Google")]
+    [Params("roadNet-PA", "web-Google", "GAP-road", "Kron-21", "Urand-21")]
     public string Dataset { get; set; } = "";
 
     [GlobalSetup]
@@ -21,26 +22,38 @@ public class CrossLibraryBenchmarks
     {
         var folder = Environment.GetEnvironmentVariable("CROSSLIB_DATA")
             ?? throw new InvalidOperationException("Set CROSSLIB_DATA to the folder written by CrossLibrary/prepare.py.");
-        using var reader = new StreamReader(Path.Combine(folder, Dataset + ".edges"));
-        var header = reader.ReadLine()!.Split(' ');
-        var vertexCount = int.Parse(header[0], System.Globalization.CultureInfo.InvariantCulture);
-        var edgeCount = int.Parse(header[1], System.Globalization.CultureInfo.InvariantCulture);
+        using var file = File.OpenRead(Path.Combine(folder, Dataset + ".graph"));
+        var counts = Read<long>(file, 2);
+        var (vertexCount, edgeCount) = (checked((int)counts[0]), checked((int)counts[1]));
+        var sources = Read<int>(file, edgeCount);
+        var targets = Read<int>(file, edgeCount);
+        var weights = Read<double>(file, edgeCount);
         _graph = new DirectedAdjacencyGraph<int, WeightedEdge>(vertexCount, edgeCount);
         for (var v = 0; v < vertexCount; v++)
         {
             _graph.AddVertex(v);
         }
 
-        while (reader.ReadLine() is { } line)
+        for (var e = 0; e < edgeCount; e++)
         {
-            var parts = line.Split(' ');
-            _graph.AddEdge(new WeightedEdge(
-                int.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture),
-                int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture),
-                double.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture)));
+            _graph.AddEdge(new WeightedEdge(sources[e], targets[e], weights[e]));
         }
 
-        _ = _graph.BreadthFirst(0);
+        // The numbers run_python.py prints for the other libraries.
+        Console.WriteLine($"{Dataset}, Net.Code.Graph: ({_graph.BreadthFirst(0).VisitOrder.Count}, {_graph.Dijkstra(0, e => e.Weight).Distances.Values.Sum()}, {Scc()})");
+    }
+
+    private static T[] Read<T>(Stream file, int count)
+        where T : unmanaged
+    {
+        // A span of bytes holds at most 2 GB, so large arrays are read in parts.
+        var values = new T[count];
+        for (var at = 0; at < count; at += 1 << 20)
+        {
+            file.ReadExactly(MemoryMarshal.AsBytes(values.AsSpan(at, Math.Min(1 << 20, count - at))));
+        }
+
+        return values;
     }
 
     [Benchmark]

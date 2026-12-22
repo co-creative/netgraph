@@ -135,4 +135,4 @@ The `graph` tool runs most of these algorithms on a graph file with `graph run <
 ## See also
 
 - [Complexity](COMPLEXITY.md) for the cost of the graph operations themselves
-- [What's next](ROADMAP.md) for the algorithms that are planned
+- [What's next](ROADMAP.md) for planned work

@@ -1,0 +1,4 @@
+- [x] 1.1 `prepare.py`: binary edge lists, GAP-road, Kron-21 and Urand-21
+- [x] 1.2 `run_python.py` and `CrossLibraryBenchmarks` on the new files, with equal results across the libraries checked
+- [x] 1.3 Reports in `docs/benchmarks`, performance and landscape pages, release notes, roadmap
+- [x] 1.4 Build and tests green

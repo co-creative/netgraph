@@ -66,7 +66,7 @@ The links below lead to the Markdown source of each page of the documentation si
 - [Performance](https://co-creative.github.io/netgraph/PERFORMANCE.md): This page reports measured performance of `Net.Code.Graph` against QuikGraph 2.5.0, an established .NET graph library, and against rustworkx, igraph and NetworKit, graph libraries for Python with…
 - [Other graph libraries](https://co-creative.github.io/netgraph/LIBRARY_LANDSCAPE.md): Net.Code.Graph combines a typed, generic API with a dense integer core; its closest relative is rustworkx.
 - [Glossary](https://co-creative.github.io/netgraph/ACRONYMS.md): This page explains the terms of graph theory used on this site, each with a link to the page that teaches it, and then the abbreviations.
-- [What's next](https://co-creative.github.io/netgraph/ROADMAP.md): This page lists planned work. It has no dates, and the order can change; the release notes list what has shipped. If something you need is missing, open an issue on GitHub.
+- [What's next](https://co-creative.github.io/netgraph/ROADMAP.md): This page lists planned work. It has no dates; the release notes list what has shipped and what the next version brings.
 - [Release notes](https://co-creative.github.io/netgraph/RELEASE_NOTES.md): What changed in each version of Net.Code.Graph and the graph tool, newest first, with the behaviour changes to check when you upgrade.
 - [All pages](https://co-creative.github.io/netgraph/README.md): This page lists every page of the documentation, grouped by what you want to do.
 

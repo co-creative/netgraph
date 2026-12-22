@@ -46,4 +46,4 @@ Where the `graph` tool answers the question, the row starts with its key as a co
 
 Several problems are the same graph question in disguise. The cheapest delivery route, the fastest rail connection and the lowest-latency path through a computer network are all shortest paths; a build order, a course prerequisite plan and a spreadsheet's recalculation order are all topological orders. Once a problem is written as vertices and edges, [Modeling a graph](graph-theory/modeling-a-graph.md) and [Types of graphs](graph-theory/types-of-graphs.md) help check that the graph has the properties the algorithm needs.
 
-The [algorithm catalog](ALGORITHMS.md) lists every algorithm in the library by family, with its graph kind, weight type and cost. Problems that need an algorithm the library does not have yet are listed in [What's next](ROADMAP.md).
+The [algorithm catalog](ALGORITHMS.md) lists every algorithm in the library by family, with its graph kind, weight type and cost.

@@ -6,6 +6,6 @@
 
 ## 2. Measurements and documentation
 
-- [ ] 2.1 New benchmark reports, on one machine: the QuikGraph suite and the cross-library comparison
-- [ ] 2.2 Performance page, landscape page, release notes, roadmap
-- [ ] 2.3 Build and tests green
+- [x] 2.1 New benchmark reports, on one machine: the QuikGraph suite and the cross-library comparison
+- [x] 2.2 Performance page, landscape page, release notes, roadmap
+- [x] 2.3 Build and tests green
