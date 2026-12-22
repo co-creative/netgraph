@@ -37,6 +37,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 | [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md) | Edmonds-Karp, with the minimum cut. |
 | [Matching and coloring](MATCHING_AND_COLORING.md) | Greedy and Hopcroft-Karp matching, greedy coloring. |
 | [Cliques and vertex covers](CLIQUES.md) | Maximal and maximum cliques (Bron–Kerbosch), and a vertex cover at most twice the smallest. |
+| [Exact answers](EXACT_ANSWERS.md) | The fewest colors, Hamiltonian cycles and shortest tours, with a time limit. |
 | [Tours and partitions](TOURS_AND_PARTITIONS.md) | Traveling salesman tours (nearest neighbor and 2-opt) and Kernighan–Lin bisection. |
 | [Assignment](ASSIGNMENT.md) | The Hungarian algorithm: pairing rows with columns of a cost matrix at the lowest total cost. |
 | [Isomorphism](ISOMORPHISM.md) | Whether two graphs are the same up to renaming, and where a pattern occurs in a graph (VF2). |

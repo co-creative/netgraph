@@ -1,4 +1,5 @@
 using Net.Code.Graph.Algorithms.Coloring;
+using Net.Code.Graph.Algorithms.Exact;
 
 namespace Net.Code.Graph;
 
@@ -24,4 +25,13 @@ public sealed class UndirectedColoringAlgorithmsFacade<TVertex, TEdge>
     /// <returns>Coloring result.</returns>
     public GraphColoringResult<TVertex> Greedy() =>
         _graph.GreedyColoring();
+
+    /// <summary>
+    /// Finds a coloring with the fewest colors, or the best one it can find within the limits.
+    /// </summary>
+    /// <param name="options">The limits of the search; without them it runs until the coloring is proved to be best.</param>
+    /// <param name="cancellationToken">A token that cancels the search.</param>
+    /// <returns>The best coloring, and a lower bound on the number of colors.</returns>
+    public ExactColoringResult<TVertex> Minimum(ExactSearchOptions? options = null, CancellationToken cancellationToken = default) =>
+        _graph.MinimumColoring(options, cancellationToken);
 }

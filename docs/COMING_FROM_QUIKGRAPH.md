@@ -72,7 +72,8 @@ record Road(string Source, string Target, double Km) : IEdge<string>;
 | `MaximumCliqueAlgorithmBase` | `MaximalCliques()`, `MaximumClique()` |
 | `MinimumVertexCoverApproximationAlgorithm` | `ApproximateMinimumVertexCover()`, which picks edges in insertion order instead of at random |
 | `RandomWalkAlgorithm` with an edge chain | `RandomWalk(start, steps, seed)`, or `RandomWalk(start, steps, weight, seed)` for weight-proportional steps |
-| `TSP<TVertex, TEdge, TGraph>`, a branch-and-bound search | `ApproximateTravelingSalesmanTour(weight)`: a nearest-neighbor tour improved by 2-opt, fast but not always the shortest |
+| `TSP<TVertex, TEdge, TGraph>`, a branch-and-bound search | `OptimalTravelingSalesmanTour(weight, options)`, with a time limit and a lower bound, on undirected graphs; it may pass a vertex twice, so it also answers for graphs without a Hamiltonian cycle. `ApproximateTravelingSalesmanTour(weight)` is the fast heuristic |
+| `IsHamiltonianGraphAlgorithm`, a yes or no | `HamiltonianCycle(options)`, which returns the cycle, on directed and undirected graphs |
 | `KernighanLinAlgorithm(graph, iterations)` | `KernighanLinBisection(seed)`, which runs passes until one gains nothing |
 | `MinimumSpanningTreeKruskal(weight)`, `MinimumSpanningTreePrim(weight)` | `KruskalMinimumSpanningForest(weight)`, `PrimMinimumSpanningForest(weight)`, with `TotalWeight` |
 | `MaximumFlow(capacity, source, sink, out predecessors, edgeFactory, ...)` | `EdmondsKarpMaxFlow(source, sink, capacity)`, with the minimum cut |
@@ -97,7 +98,7 @@ Ties are resolved the same way on every run: in vertex and edge insertion order.
 
 ## Not available yet
 
-These QuikGraph features have no counterpart: an exact traveling salesman search (Net.Code.Graph has a heuristic tour), condensation of weakly connected components and the edge-merge condensation (`CondensateWeaklyConnected`, `CondensateEdges`), covering a graph that has no Eulerian trail with several trails, the Markov edge chains of `RandomWalkAlgorithm` other than uniform and weighted steps, random spanning trees by cycle popping, flow augmentors and balancing, and the Data and Petri packages. [What's next](ROADMAP.md) lists what is planned.
+These QuikGraph features have no counterpart: an exact traveling salesman search on directed graphs, condensation of weakly connected components and the edge-merge condensation (`CondensateWeaklyConnected`, `CondensateEdges`), covering a graph that has no Eulerian trail with several trails, the Markov edge chains of `RandomWalkAlgorithm` other than uniform and weighted steps, random spanning trees by cycle popping, flow augmentors and balancing, and the Data and Petri packages. [What's next](ROADMAP.md) lists what is planned.
 
 ## See also
 

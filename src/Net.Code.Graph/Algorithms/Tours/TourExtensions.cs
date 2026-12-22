@@ -1,10 +1,11 @@
+using Net.Code.Graph.Algorithms.Exact;
 using Net.Code.Graph.Algorithms.Tours;
 using Net.Code.Graph.Core;
 
 namespace Net.Code.Graph;
 
 /// <summary>
-/// Heuristics for the traveling salesman problem: a short closed tour through every vertex.
+/// The traveling salesman problem: a short closed tour through every vertex by a heuristic, or the shortest one.
 /// </summary>
 public static class TourExtensions
 {
@@ -82,8 +83,78 @@ public static class TourExtensions
         return Compute(topology, startId, weight, cancellationToken);
     }
 
+    /// <summary>
+    /// Finds the shortest closed tour that visits every vertex of a connected undirected graph and returns to the first
+    /// vertex, or the best tour it can find within the limits.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The tour is measured as for
+    /// <see cref="ApproximateTravelingSalesmanTour{TVertex, TEdge}(IReadOnlyUndirectedGraph{TVertex, TEdge}, Func{TEdge, double}, CancellationToken)"/>:
+    /// the graph does not have to be complete, and where two consecutive vertices of the tour are not adjacent, it
+    /// follows a shortest path between them. The search starts from that heuristic tour, so its answer is never longer.
+    /// </para>
+    /// <para>
+    /// Finding the shortest tour is NP-hard: the search, a branch and bound with Held–Karp bounds, takes exponential
+    /// time in the worst case. Set limits in <paramref name="options"/> for more than a few dozen vertices. When a limit
+    /// stops the search, <see cref="ExactTourResult{TVertex, TEdge}.LowerBound"/> tells how much shorter a tour could
+    /// still be. The heuristic tour and the distances between all pairs of vertices, O(V · (V + E) log V) time and O(V²)
+    /// memory, are computed whatever the limits are.
+    /// </para>
+    /// </remarks>
+    /// <typeparam name="TVertex">The vertex type.</typeparam>
+    /// <typeparam name="TEdge">The edge type.</typeparam>
+    /// <param name="graph">The graph; must be connected.</param>
+    /// <param name="weight">Gets the length of an edge (finite, non-negative); called once per edge.</param>
+    /// <param name="options">The limits of the search; without them it runs until the tour is proved shortest.</param>
+    /// <param name="cancellationToken">A token that cancels the computation.</param>
+    /// <returns>The best tour, from the first vertex of the graph, and a lower bound on the length of any tour.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A weight is negative or not finite.</exception>
+    /// <exception cref="InvalidOperationException">The graph is not connected.</exception>
+    /// <exception cref="OperationCanceledException">The computation was cancelled.</exception>
+    public static ExactTourResult<TVertex, TEdge> OptimalTravelingSalesmanTour<TVertex, TEdge>(
+        this IReadOnlyUndirectedGraph<TVertex, TEdge> graph,
+        Func<TEdge, double> weight,
+        ExactSearchOptions? options = null,
+        CancellationToken cancellationToken = default)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(weight);
+        var topology = Topology<TVertex, TEdge>.Of(graph);
+        var budget = new SearchBudget(options, cancellationToken);
+        var weights = Weights(topology, weight);
+        if (topology.VertexCount == 0)
+        {
+            return new ExactTourResult<TVertex, TEdge>(Empty<TVertex, TEdge>(), 0d, isOptimal: true);
+        }
+
+        var (distance, via) = Distances(topology, weights, start: 0, cancellationToken);
+        var heuristic = TourCore.Tour(distance, start: 0, cancellationToken);
+        var (order, lowerBound, finished) = ExactTourCore.Shortest(distance, heuristic, budget);
+        var tour = Walk(topology, weights, order, via);
+        return new ExactTourResult<TVertex, TEdge>(tour, finished ? tour.Cost : Math.Min(lowerBound, tour.Cost), finished);
+    }
+
     private static TourResult<TVertex, TEdge> Compute<TVertex, TEdge>(
         Topology<TVertex, TEdge> topology, int start, Func<TEdge, double> weight, CancellationToken cancellationToken)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var weights = Weights(topology, weight);
+        if (topology.VertexCount == 0)
+        {
+            return Empty<TVertex, TEdge>();
+        }
+
+        var (distance, via) = Distances(topology, weights, start, cancellationToken);
+        return Walk(topology, weights, TourCore.Tour(distance, start, cancellationToken), via);
+    }
+
+    private static TourResult<TVertex, TEdge> Empty<TVertex, TEdge>() => new([], [], [], 0d);
+
+    private static double[] Weights<TVertex, TEdge>(Topology<TVertex, TEdge> topology, Func<TEdge, double> weight)
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
@@ -99,14 +170,17 @@ public static class TourExtensions
             weights[e] = w;
         }
 
-        var n = topology.VertexCount;
-        if (n == 0)
-        {
-            return new TourResult<TVertex, TEdge>([], [], [], 0d);
-        }
+        return weights;
+    }
 
+    /// <summary>The shortest-path distances between all pairs of a graph that must be connected.</summary>
+    private static (double[,] Distance, int[,] Via) Distances<TVertex, TEdge>(
+        Topology<TVertex, TEdge> topology, double[] weights, int start, CancellationToken cancellationToken)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
         var (distance, via) = TourCore.AllPairs(topology, weights, cancellationToken);
-        for (var v = 0; v < n; v++)
+        for (var v = 0; v < topology.VertexCount; v++)
         {
             if (double.IsPositiveInfinity(distance[start, v]))
             {
@@ -114,9 +188,17 @@ public static class TourExtensions
             }
         }
 
-        var tour = TourCore.Tour(distance, start, cancellationToken);
+        return (distance, via);
+    }
+
+    /// <summary>The closed walk that visits the vertices in the order of <paramref name="tour"/> along shortest paths.</summary>
+    private static TourResult<TVertex, TEdge> Walk<TVertex, TEdge>(Topology<TVertex, TEdge> topology, double[] weights, int[] tour, int[,] via)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var n = tour.Length;
         var order = StructureCore.ToVertices(topology, tour, n);
-        var vertices = new List<TVertex> { topology.Vertices[start] };
+        var vertices = new List<TVertex> { order[0] };
         var edges = new List<TEdge>();
         var cost = 0d;
         var leg = new List<int>();

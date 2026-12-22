@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://co-creative.github.io/netgraph/schemas/v1/run-minimum-coloring.json",
+  "title": "graph run minimum-coloring payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "optimal": {
+      "type": "boolean"
+    },
+    "colorCount": {
+      "type": "integer"
+    },
+    "lowerBound": {
+      "type": "integer"
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "clique": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "certificate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "clique": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "colors",
+        "clique"
+      ]
+    },
+    "verification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "claim": {
+          "type": "string",
+          "enum": [
+            "optimal",
+            "feasible",
+            "witnessed",
+            "unverifiable"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "no-certificate",
+                  "missing-edge",
+                  "source-distance",
+                  "missing-parent",
+                  "detached-parent",
+                  "parent-not-tight",
+                  "edge-constraint",
+                  "negative-weight",
+                  "frontier",
+                  "not-a-cycle",
+                  "cycle-property",
+                  "partition",
+                  "backward-edge",
+                  "not-connected",
+                  "not-maximal",
+                  "capacity",
+                  "conservation",
+                  "cut-not-saturated",
+                  "value",
+                  "not-a-forest",
+                  "cycle-rule",
+                  "shared-vertex",
+                  "cover",
+                  "coloring",
+                  "mapping",
+                  "potential",
+                  "same-side",
+                  "overflow",
+                  "path-cost"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "vertices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "index": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "target",
+                    "index"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "message",
+              "vertices",
+              "edges"
+            ]
+          }
+        }
+      },
+      "required": [
+        "valid",
+        "claim",
+        "violations"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "inputDirected",
+    "optimal",
+    "colorCount",
+    "lowerBound",
+    "colors",
+    "clique"
+  ]
+}

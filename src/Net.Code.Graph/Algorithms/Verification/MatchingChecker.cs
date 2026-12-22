@@ -94,10 +94,21 @@ internal static class MatchingChecker
     /// </summary>
     public static VerificationResult<TVertex, TEdge> CheckColoring<TVertex, TEdge>(GraphColoringResult<TVertex> result, CheckGraph<TVertex, TEdge> graph)
         where TVertex : notnull
+        where TEdge : IEdge<TVertex> =>
+        CheckColoring(result.Colors, result.ColorCount, clique: null, graph);
+
+    /// <summary>
+    /// Checks a coloring as above, and that the vertices of <paramref name="clique"/> are different and all adjacent. A
+    /// clique with as many vertices as there are colors proves the coloring <see cref="CertificateClaim.Optimal"/>.
+    /// </summary>
+    public static VerificationResult<TVertex, TEdge> CheckColoring<TVertex, TEdge>(
+        IReadOnlyDictionary<TVertex, int> colorOf, int colorCount, IReadOnlyList<TVertex>? clique, CheckGraph<TVertex, TEdge> graph)
+        where TVertex : notnull
         where TEdge : IEdge<TVertex>
     {
         var violations = new Violations<TVertex, TEdge>();
-        foreach (var vertex in result.Colors.Keys)
+        CheckClique(clique ?? [], graph, violations);
+        foreach (var vertex in colorOf.Keys)
         {
             graph.RequireId(vertex);
         }
@@ -106,10 +117,10 @@ internal static class MatchingChecker
         for (var v = 0; v < graph.VertexCount; v++)
         {
             var vertex = graph.Vertices[v];
-            if (!result.Colors.TryGetValue(vertex, out colors[v]) || colors[v] < 0 || colors[v] >= result.ColorCount)
+            if (!colorOf.TryGetValue(vertex, out colors[v]) || colors[v] < 0 || colors[v] >= colorCount)
             {
                 colors[v] = -1;
-                violations.Add(CertificateViolationKind.Coloring, $"'{vertex}' has no color between 0 and {result.ColorCount - 1}.", [vertex], []);
+                violations.Add(CertificateViolationKind.Coloring, $"'{vertex}' has no color between 0 and {colorCount - 1}.", [vertex], []);
             }
         }
 
@@ -126,6 +137,28 @@ internal static class MatchingChecker
             }
         }
 
-        return violations.ToResult(CertificateClaim.Feasible);
+        return violations.ToResult(clique?.Count == colorCount ? CertificateClaim.Optimal : CertificateClaim.Feasible);
+    }
+
+    private static void CheckClique<TVertex, TEdge>(IReadOnlyList<TVertex> clique, CheckGraph<TVertex, TEdge> graph, Violations<TVertex, TEdge> violations)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var ids = clique.Select(graph.RequireId).ToArray();
+        for (var i = 0; i < ids.Length; i++)
+        {
+            var neighbors = graph.Out.Neighbors.AsSpan(graph.Out.Offsets[ids[i]]..graph.Out.Offsets[ids[i] + 1]);
+            for (var j = i + 1; j < ids.Length; j++)
+            {
+                if (ids[i] == ids[j] || !neighbors.Contains(ids[j]))
+                {
+                    violations.Add(
+                        CertificateViolationKind.Coloring,
+                        $"The clique lists '{clique[i]}' and '{clique[j]}', which are not two adjacent vertices.",
+                        [clique[i], clique[j]],
+                        []);
+                }
+            }
+        }
     }
 }

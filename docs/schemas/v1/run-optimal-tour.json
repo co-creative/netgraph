@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://co-creative.github.io/netgraph/schemas/v1/run-optimal-tour.json",
+  "title": "graph run optimal-tour payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "optimal": {
+      "type": "boolean"
+    },
+    "cost": {
+      "type": "number"
+    },
+    "lowerBound": {
+      "type": "number"
+    },
+    "order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "walk": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "inputDirected",
+    "optimal",
+    "cost",
+    "lowerBound",
+    "order",
+    "walk"
+  ]
+}

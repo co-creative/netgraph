@@ -20,6 +20,31 @@ M:Method:System.String ToString()
 M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
 M:Property:System.Int32 Source
 M:Property:System.Int32 Target
+T:Net.Code.Graph.Algorithms.Exact.ExactColoringResult<TVertex>
+M:Method:System.Int32 GetColor(TVertex vertex)
+M:Method:Net.Code.Graph.Algorithms.Verification.VerificationResult<TVertex, TEdge> Verify<TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Clique
+M:Property:System.Int32 ColorCount
+M:Property:System.Collections.Generic.IReadOnlyDictionary<TVertex, System.Int32> Colors
+M:Property:System.Boolean IsOptimal
+M:Property:System.Int32 LowerBound
+T:Net.Code.Graph.Algorithms.Exact.ExactSearchOptions
+M:Constructor:Net.Code.Graph.Algorithms.Exact.ExactSearchOptions()
+M:Property:System.Nullable<System.Int64> MaxSteps
+M:Property:System.Nullable<System.TimeSpan> TimeLimit
+T:Net.Code.Graph.Algorithms.Exact.ExactTourResult<TVertex, TEdge>
+M:Property:System.Boolean IsOptimal
+M:Property:System.Double LowerBound
+M:Property:Net.Code.Graph.Algorithms.Tours.TourResult<TVertex, TEdge> Tour
+T:Net.Code.Graph.Algorithms.Exact.HamiltonianCycleResult<TVertex, TEdge>
+M:Property:System.Collections.Generic.IReadOnlyList<TEdge> Edges
+M:Property:Net.Code.Graph.Algorithms.Exact.HamiltonianCycleStatus Status
+M:Property:System.Collections.Generic.IReadOnlyList<TVertex> Vertices
+T:Net.Code.Graph.Algorithms.Exact.HamiltonianCycleStatus
+M:Field:Net.Code.Graph.Algorithms.Exact.HamiltonianCycleStatus DoesNotExist
+M:Field:Net.Code.Graph.Algorithms.Exact.HamiltonianCycleStatus Found
+M:Field:Net.Code.Graph.Algorithms.Exact.HamiltonianCycleStatus Undecided
+M:Field:System.Int32 value__
 T:Net.Code.Graph.Algorithms.Flow.EdgeFlow<TEdge>
 M:Constructor:Net.Code.Graph.Algorithms.Flow.EdgeFlow<TEdge>(TEdge Edge, System.Double Flow)
 M:Method:System.Void Deconstruct(out TEdge Edge, out System.Double Flow)
@@ -260,6 +285,7 @@ M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IRead
 M:Method:System.Collections.Generic.IReadOnlyList<TVertex> MaximumClique<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.ColoringExtensions
 M:Method:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex> GreedyColoring<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph)
+M:Method:Net.Code.Graph.Algorithms.Exact.ExactColoringResult<TVertex> MinimumColoring<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Exact.ExactSearchOptions options, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.CommunityDetectionExtensions
 M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> LabelPropagation<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed, System.Int32 maxIterations, System.Threading.CancellationToken cancellationToken)
 M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> LabelPropagation<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Nullable<System.Int32> seed, System.Int32 maxIterations, System.Threading.CancellationToken cancellationToken)
@@ -391,6 +417,9 @@ M:Method:Net.Code.Graph.DirectedSubgraphView<TVertex, TEdge> Subgraph<TVertex, T
 M:Method:Net.Code.Graph.DirectedSubgraphView<TVertex, TEdge> Subgraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Predicate<TVertex> vertexPredicate, System.Predicate<TEdge> edgePredicate)
 M:Method:Net.Code.Graph.UndirectedSubgraphView<TVertex, TEdge> Subgraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Collections.Generic.IEnumerable<TVertex> vertices)
 M:Method:Net.Code.Graph.UndirectedSubgraphView<TVertex, TEdge> Subgraph<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Predicate<TVertex> vertexPredicate, System.Predicate<TEdge> edgePredicate)
+T:Net.Code.Graph.HamiltonianExtensions
+M:Method:Net.Code.Graph.Algorithms.Exact.HamiltonianCycleResult<TVertex, TEdge> HamiltonianCycle<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Exact.ExactSearchOptions options, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Exact.HamiltonianCycleResult<TVertex, TEdge> HamiltonianCycle<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, Net.Code.Graph.Algorithms.Exact.ExactSearchOptions options, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.IEdge<TVertex>
 M:Property:TVertex Source
 M:Property:TVertex Target
@@ -667,6 +696,7 @@ M:Method:Net.Code.Graph.Algorithms.Structure.ConnectedComponentsResult<TVertex> 
 T:Net.Code.Graph.TourExtensions
 M:Method:Net.Code.Graph.Algorithms.Tours.TourResult<TVertex, TEdge> ApproximateTravelingSalesmanTour<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
 M:Method:Net.Code.Graph.Algorithms.Tours.TourResult<TVertex, TEdge> ApproximateTravelingSalesmanTour<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, TVertex start, System.Func<TEdge, System.Double> weight, System.Threading.CancellationToken cancellationToken)
+M:Method:Net.Code.Graph.Algorithms.Exact.ExactTourResult<TVertex, TEdge> OptimalTravelingSalesmanTour<TVertex, TEdge>(Net.Code.Graph.IReadOnlyUndirectedGraph<TVertex, TEdge> graph, System.Func<TEdge, System.Double> weight, Net.Code.Graph.Algorithms.Exact.ExactSearchOptions options, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.TransitiveExtensions
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, Net.Code.Graph.Edge<TVertex>> TransitiveClosure<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Threading.CancellationToken cancellationToken)
 M:Method:Net.Code.Graph.DirectedAdjacencyGraph<TVertex, TEdge> TransitiveClosure<TVertex, TEdge>(Net.Code.Graph.IReadOnlyDirectedGraph<TVertex, TEdge> graph, System.Func<TVertex, TVertex, TEdge> edgeFactory, System.Threading.CancellationToken cancellationToken)
@@ -687,6 +717,7 @@ M:Method:System.Collections.Generic.IEnumerable<System.Collections.Generic.IRead
 M:Method:System.Collections.Generic.IReadOnlyList<TVertex> Maximum(System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedColoringAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Coloring.GraphColoringResult<TVertex> Greedy()
+M:Method:Net.Code.Graph.Algorithms.Exact.ExactColoringResult<TVertex> Minimum(Net.Code.Graph.Algorithms.Exact.ExactSearchOptions options, System.Threading.CancellationToken cancellationToken)
 T:Net.Code.Graph.UndirectedCommunityAlgorithmsFacade<TVertex, TEdge>
 M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> LabelPropagation(System.Func<TEdge, System.Double> weight, System.Nullable<System.Int32> seed, System.Int32 maxIterations, System.Threading.CancellationToken cancellationToken)
 M:Method:Net.Code.Graph.Algorithms.Communities.CommunityResult<TVertex> LabelPropagation(System.Nullable<System.Int32> seed, System.Int32 maxIterations, System.Threading.CancellationToken cancellationToken)

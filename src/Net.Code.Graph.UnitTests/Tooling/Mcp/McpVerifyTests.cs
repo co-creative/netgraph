@@ -133,7 +133,7 @@ public sealed class McpVerifyTests : IDisposable
         var error = await VerifyErrorAsync(Weighted, payload);
 
         await Assert.That(error["code"]!.GetValue<string>()).IsEqualTo("usage-error");
-        await Assert.That(error["hint"]!.GetValue<string>()).IsEqualTo("'verify' checks payloads of: run all-pairs, run bipartite, run bipartite-matching, run coloring, run components, run max-flow, run maximal-matching, run shortest-path, run spanning-tree, run topological-sort.");
+        await Assert.That(error["hint"]!.GetValue<string>()).IsEqualTo("'verify' checks payloads of: run all-pairs, run bipartite, run bipartite-matching, run coloring, run components, run max-flow, run maximal-matching, run minimum-coloring, run shortest-path, run spanning-tree, run topological-sort.");
     }
 
     [Test]

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://co-creative.github.io/netgraph/schemas/v1/run-hamiltonian-cycle.json",
+  "title": "graph run hamiltonian-cycle payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "found",
+        "none",
+        "undecided"
+      ]
+    },
+    "cycle": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "index"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "inputDirected",
+    "status",
+    "cycle",
+    "edges"
+  ]
+}

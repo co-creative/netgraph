@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "command": "run minimum-coloring",
+  "inputDirected": false,
+  "optimal": true,
+  "colorCount": 2,
+  "lowerBound": 2,
+  "colors": {
+    "Alice": 0,
+    "Bob": 1,
+    "Carol": 1,
+    "Diana": 0,
+    "Erin": 0,
+    "Frank": 1
+  },
+  "clique": [
+    "Alice",
+    "Bob"
+  ],
+  "certificate": {
+    "colors": {
+      "Alice": 0,
+      "Bob": 1,
+      "Carol": 1,
+      "Diana": 0,
+      "Erin": 0,
+      "Frank": 1
+    },
+    "clique": [
+      "Alice",
+      "Bob"
+    ]
+  },
+  "verification": {
+    "valid": true,
+    "claim": "optimal",
+    "violations": []
+  }
+}

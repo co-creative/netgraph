@@ -34,6 +34,7 @@ This page explains the terms of graph theory used on this site, each with a link
 | [Edge](graph-theory/vertices-and-edges.md) | A connection between two vertices, standing for one relation between them. |
 | [Edge connectivity](graph-theory/measurements-and-connectivity.md) | The smallest number of edges whose removal disconnects the graph. |
 | [Eulerian path and circuit](STRUCTURE_ANALYSIS.md) | A walk that uses every edge exactly once; a circuit ends where it started. |
+| [Hamiltonian cycle](EXACT_ANSWERS.md#hamiltonian-cycles) | A cycle that passes through every vertex exactly once. |
 | [Heuristic](graph-theory/shortest-paths.md) | An estimate of the remaining cost to the goal, used by A*. |
 | [Induced subgraph](ISOMORPHISM.md) | A set of vertices of a graph together with every edge of the graph between them. |
 | [Isomorphic graphs](ISOMORPHISM.md) | Two graphs that become the same when the vertices of one are renamed; the renaming is an isomorphism. |

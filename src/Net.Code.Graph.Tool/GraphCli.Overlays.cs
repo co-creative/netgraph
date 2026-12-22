@@ -38,10 +38,13 @@ internal static partial class GraphCli
             "run condensation",
             "run cut-vertices",
             "run eulerian",
+            "run hamiltonian-cycle",
             "run k-shortest-paths",
             "run lowest-common-ancestor",
             "run max-flow",
             "run maximal-matching",
+            "run minimum-coloring",
+            "run optimal-tour",
             "run random-walk",
             "run shortest-path",
             "run spanning-tree",
@@ -141,6 +144,9 @@ internal static partial class GraphCli
                         ? certificate.Matching.Select(marks.Edge)
                         : payload.Edges.SelectMany(edge => marks.Between(edge.Source, edge.Target, anyDirection: true))),
                 ColoringPayload payload => marks.Partition(payload.Colors.GroupBy(pair => pair.Value).OrderBy(group => group.Key).Select(group => group.Select(pair => pair.Key))),
+                MinimumColoringPayload payload => marks.Partition(payload.Colors.GroupBy(pair => pair.Value).OrderBy(group => group.Key).Select(group => group.Select(pair => pair.Key))),
+                HamiltonianCyclePayload payload => marks.Overlay(GraphOverlayKind.Cycle, payload.Cycle, payload.Edges.Select(marks.Edge)),
+                OptimalTourPayload payload => marks.Overlay(GraphOverlayKind.Cycle, payload.Order, marks.Walk(payload.Walk, closed: false, anyDirection: !payload.InputDirected)),
                 CommunitiesPayload payload => marks.Partition(payload.Communities),
                 BipartitePayload payload => payload.IsBipartite
                     ? marks.Partition([payload.Left, payload.Right])

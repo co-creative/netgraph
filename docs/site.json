@@ -70,6 +70,7 @@
         { "path": "ASSIGNMENT.md", "title": "Assignment" },
         { "path": "CLIQUES.md", "title": "Cliques and vertex covers" },
         { "path": "TOURS_AND_PARTITIONS.md", "title": "Tours and partitions" },
+        { "path": "EXACT_ANSWERS.md", "title": "Exact answers" },
         { "path": "ISOMORPHISM.md", "title": "Isomorphism" },
         { "path": "MEASUREMENTS.md", "title": "Measurements" },
         { "path": "RANKING.md", "title": "Ranking" },

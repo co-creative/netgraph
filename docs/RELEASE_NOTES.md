@@ -4,6 +4,10 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 # Release notes
 
+## Unreleased
+
+Hard problems now have exact answers. `MinimumColoring()` finds the fewest colors, `HamiltonianCycle()` a cycle through every vertex exactly once or a proof that there is none, and `OptimalTravelingSalesmanTour(weight)` the shortest closed tour. Such searches can take very long, so `ExactSearchOptions` sets a time limit or a number of steps, after which they return the best answer so far with a proved lower bound ([Exact answers](EXACT_ANSWERS.md)). The `graph` tool runs them as `run minimum-coloring`, `run hamiltonian-cycle` and `run optimal-tour`, with `--time-limit` (10 seconds by default) and `--max-steps`, and `graph solve` knows the questions `fewest-colors`, `hamiltonian-cycle` and `shortest-tour`.
+
 ## 1.1.0
 
 Released 2026-12-22.

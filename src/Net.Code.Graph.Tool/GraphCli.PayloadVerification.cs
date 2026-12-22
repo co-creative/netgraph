@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using Net.Code.Graph.Algorithms.Coloring;
+using Net.Code.Graph.Algorithms.Exact;
 using Net.Code.Graph.Algorithms.Flow;
 using Net.Code.Graph.Algorithms.Matching;
 using Net.Code.Graph.Algorithms.ShortestPaths;
@@ -74,6 +75,7 @@ internal static partial class GraphCli
             "run components" => checker.Components(),
             "run maximal-matching" or "run bipartite-matching" => checker.Matching(),
             "run coloring" => checker.Coloring(),
+            "run minimum-coloring" => checker.MinimumColoring(),
             "run bipartite" => checker.Bipartite(),
             "run spanning-tree" => checker.SpanningTree(),
             "run max-flow" => checker.MaxFlow(),
@@ -251,6 +253,16 @@ internal static partial class GraphCli
             var undirected = AsUndirectedGraph(graph, references);
             var colorCount = evidence.Colors.Count == 0 ? 0 : evidence.Colors.Values.Max() + 1;
             var coloring = new GraphColoringResult<string>(evidence.Colors, colorCount);
+            return Verdict(coloring.Verify(undirected), references);
+        }
+
+        public VerificationPayload MinimumColoring()
+        {
+            var evidence = Read<MinimumColoringCertificate>(certificate);
+            var references = EdgeReferenceMap.For(graph);
+            var undirected = AsUndirectedGraph(graph, references);
+            var colorCount = evidence.Colors.Count == 0 ? 0 : evidence.Colors.Values.Max() + 1;
+            var coloring = new ExactColoringResult<string>(evidence.Colors, colorCount, evidence.Clique.Count, [.. evidence.Clique]);
             return Verdict(coloring.Verify(undirected), references);
         }
 

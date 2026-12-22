@@ -33,7 +33,7 @@ Both take a `CancellationToken` as their last parameter. The result types live i
 
 ## Traveling salesman tours
 
-`ApproximateTravelingSalesmanTour` builds a tour with the nearest-neighbor heuristic and then improves it with 2-opt moves. The nearest-neighbor tour starts at the start vertex, or the first vertex of the graph, and always moves on to the closest vertex not yet visited; ties go to the vertex added first. A 2-opt move takes two edges of the tour, removes them and reconnects the two pieces the other way, which removes a crossing on a map; moves are applied until none shortens the tour. The result is the same on every run. On points in the plane such tours are usually within a few percent of the shortest, but there is no guaranteed bound.
+`ApproximateTravelingSalesmanTour` builds a tour with the nearest-neighbor heuristic and then improves it with 2-opt moves. The nearest-neighbor tour starts at the start vertex, or the first vertex of the graph, and always moves on to the closest vertex not yet visited; ties go to the vertex added first. A 2-opt move takes two edges of the tour, removes them and reconnects the two pieces the other way, which removes a crossing on a map; moves are applied until none shortens the tour. The result is the same on every run. On points in the plane such tours are usually within a few percent of the shortest, but there is no guaranteed bound. [`OptimalTravelingSalesmanTour`](EXACT_ANSWERS.md#the-shortest-tour) searches for the shortest tour, within a time limit if you set one.
 
 The graph does not have to be complete. The method works on shortest-path distances, so where two consecutive vertices of the tour are not joined by an edge, the tour follows a shortest path between them. `Order` lists every vertex once in visiting order, and `Vertices` and `Edges` give the whole closed walk, which then passes some vertices more than once. On a path `A - B - C`, the order is `A, B, C` and the walk is `A -> B -> C -> B -> A`. The graph must be connected, otherwise the method throws `InvalidOperationException`, and the weights must be finite and non-negative. A graph with one vertex gives a tour of cost 0, and a graph without vertices an empty tour.
 
@@ -51,6 +51,7 @@ Without a weight selector every edge counts 1; with one, the cut is the total we
 
 ## See also
 
+- [Exact answers](EXACT_ANSWERS.md), the shortest tour instead of a short one
 - [Cliques and vertex covers](CLIQUES.md), another hard problem with an approximate answer
 - [Shortest paths](SHORTEST_PATHS.md)
 - [Graph theory: beyond the basics](graph-theory/beyond-the-basics.md)

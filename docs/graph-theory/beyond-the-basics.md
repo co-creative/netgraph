@@ -1,6 +1,6 @@
 # Beyond the basics
 
-The previous chapters covered the questions that most graph work starts with. This chapter is a short tour of the algorithm families that come next: connecting every vertex for the least cost, the most that can flow through a network, the most important vertices, all distances at once, and walking every edge exactly once. Each section gives one example, and links to the reference page with the details.
+The previous chapters covered the questions that most graph work starts with. This chapter is a short tour of the algorithm families that come next: connecting every vertex for the least cost, the most that can flow through a network, the most important vertices, all distances at once, walking every edge exactly once, and the problems for which no fast algorithm is known. Each section gives one example, and links to the reference page with the details.
 
 ## Spanning trees: connect everything for the least cost
 
@@ -168,9 +168,38 @@ Console.WriteLine(streets.GreedyColoring().ColorCount); // 3
 
 `A` and `C` each have three streets, an odd number, so an inspector can walk every street once, but only from `A` to `C` or back. Greedy coloring is fast but not always optimal; finding the fewest colors is hard in general.
 
-## What comes next
+## Hard problems
 
-Some famous problems are hard in a precise sense: no algorithm is known that solves every instance quickly. Deciding whether a graph has a Hamiltonian cycle, which visits every vertex exactly once, is one of them, and so is finding the smallest number of colors. These need explicit contracts, such as time limits and partial answers, before they belong in a library; [What's next](../ROADMAP.md) lists them with the other algorithm families still to come. Deciding whether two graphs are the same up to renaming, graph isomorphism, is neither known to be hard in that sense nor known to be easy. On typical graphs a search with good pruning answers it quickly, and the library offers it as [isomorphism](../ISOMORPHISM.md), with a cancellation token for the rare input that takes long.
+Does the city network have a round trip that visits every city exactly once? No. Such a trip is a Hamiltonian cycle, and it sounds like the Eulerian circuit of the previous section with vertices instead of edges. But while counting degrees settles the Eulerian question, no quick test is known for this one. The same holds for the fewest colors and for the shortest tour: these problems are hard in a precise sense, called NP-hard, and every known algorithm can take a time that doubles with each vertex or so.
+
+Hard in general does not mean hard on your graph. A search that abandons a partial answer as soon as it can't be completed often finishes at once. The library therefore runs such searches with a limit you choose: when time is up, you get the best answer so far and what is proved about a better one. A cycle of five vertices shows all three questions on a small graph.
+
+```csharp
+using Net.Code.Graph;
+using Net.Code.Graph.Algorithms.Exact;
+
+var ring = Graph.CreateUndirected<string>([("A", "B"), ("B", "C"), ("C", "D"), ("D", "E"), ("E", "A")]);
+var limits = new ExactSearchOptions { TimeLimit = TimeSpan.FromSeconds(5) };
+
+Console.WriteLine(ring.MinimumColoring(limits).ColorCount); // 3
+Console.WriteLine(ring.HamiltonianCycle(limits).Status); // Found
+Console.WriteLine(ring.OptimalTravelingSalesmanTour(_ => 1, limits).Tour.Cost); // 5
+```
+
+The `graph` tool answers the opening question on [city-routes.dot](dot/city-routes.dot):
+
+```bash
+graph run hamiltonian-cycle --input city-routes.dot
+```
+
+```text
+inputDirected: false
+status: none
+```
+
+The proof is short here: Copenhagen has a single connection, to Hamburg, so a trip that enters it has to go back the way it came. The shortest tour, which may pass a city twice, does exist: `graph run optimal-tour --input city-routes.dot --weight-key weight` finds one of 59.2 hours and proves that none is shorter, while the heuristic of `graph run tour` stops at 60.6 hours.
+
+[Exact answers to hard problems](../EXACT_ANSWERS.md) describes the limits and the results. Deciding whether two graphs are the same up to renaming, graph isomorphism, is neither known to be hard in that sense nor known to be easy. On typical graphs a search with good pruning answers it quickly, and the library offers it as [isomorphism](../ISOMORPHISM.md), with a cancellation token for the rare input that takes long.
 
 ## Try it
 

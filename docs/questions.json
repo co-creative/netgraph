@@ -501,6 +501,26 @@
       "playgroundAsk": "coloring"
     },
     {
+      "key": "fewest-colors",
+      "title": "Fewest colors",
+      "problems": [
+        "The fewest time slots, rooms or frequencies that avoid every clash"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "dsatur-branch-and-bound",
+          "command": "run minimum-coloring",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "EXACT_ANSWERS.md",
+        "graph-theory/beyond-the-basics.md"
+      ]
+    },
+    {
       "key": "spanning-tree",
       "title": "Minimum spanning tree",
       "problems": [
@@ -738,6 +758,26 @@
       ]
     },
     {
+      "key": "hamiltonian-cycle",
+      "title": "Hamiltonian cycle",
+      "problems": [
+        "A round trip that visits every place exactly once"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "path-search",
+          "command": "run hamiltonian-cycle",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "EXACT_ANSWERS.md",
+        "graph-theory/beyond-the-basics.md"
+      ]
+    },
+    {
       "key": "tour",
       "title": "Traveling salesman tour",
       "problems": [
@@ -764,6 +804,32 @@
         }
       ],
       "docs": [
+        "TOURS_AND_PARTITIONS.md"
+      ]
+    },
+    {
+      "key": "shortest-tour",
+      "title": "Shortest tour",
+      "problems": [
+        "The shortest delivery route through every customer and back"
+      ],
+      "inputs": [
+        {
+          "name": "weight-key",
+          "kind": "attribute",
+          "required": false
+        }
+      ],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "held-karp-branch-and-bound",
+          "command": "run optimal-tour",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "EXACT_ANSWERS.md",
         "TOURS_AND_PARTITIONS.md"
       ]
     },

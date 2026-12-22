@@ -57,7 +57,7 @@ verification: valid (optimal)
 
 ## Coloring
 
-`GreedyColoring` visits the vertices in the order they were added and gives each the smallest color that none of its colored neighbors has. It never needs more colors than the highest degree plus one, but it does not always find the fewest, which is a hard problem for large graphs. The result depends on the order: a bipartite graph can get three or more colors when the vertices were added in an unlucky order, so more than two colors does not prove that a graph is not bipartite. A self-loop makes coloring impossible, so the method throws `InvalidOperationException` when it finds one.
+`GreedyColoring` visits the vertices in the order they were added and gives each the smallest color that none of its colored neighbors has. It never needs more colors than the highest degree plus one, but it does not always find the fewest, which is a hard problem for large graphs; [`MinimumColoring`](EXACT_ANSWERS.md#the-fewest-colors) searches for the fewest. The result depends on the order: a bipartite graph can get three or more colors when the vertices were added in an unlucky order, so more than two colors does not prove that a graph is not bipartite. A self-loop makes coloring impossible, so the method throws `InvalidOperationException` when it finds one.
 
 ## Checking the results
 

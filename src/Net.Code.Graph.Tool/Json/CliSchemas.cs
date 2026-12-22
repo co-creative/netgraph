@@ -66,6 +66,9 @@ internal static class CliSchemas
         ["run bipartite-matching"] = typeof(BipartiteMatchingPayload),
         ["run all-pairs"] = typeof(AllPairsPayload),
         ["run assignment"] = typeof(AssignmentPayload),
+        ["run minimum-coloring"] = typeof(MinimumColoringPayload),
+        ["run hamiltonian-cycle"] = typeof(HamiltonianCyclePayload),
+        ["run optimal-tour"] = typeof(OptimalTourPayload),
     };
 
     /// <summary>The commands that write no result: <c>mcp</c> speaks the Model Context Protocol instead.</summary>
@@ -115,7 +118,8 @@ internal static class CliSchemas
 
     /// <summary>
     /// Gives the string fields with a fixed set of values the list of those values: <see cref="ErrorDetail.Code"/>,
-    /// <see cref="VerificationPayload.Claim"/>, <see cref="ViolationPayload.Kind"/>, and a question's
+    /// <see cref="VerificationPayload.Claim"/>, <see cref="ViolationPayload.Kind"/>,
+    /// <see cref="HamiltonianCyclePayload.Status"/>, and a question's
     /// <see cref="Catalog.Question.AppliesTo"/> and input <see cref="Catalog.QuestionInput.Kind"/>.
     /// </summary>
     private static JsonNode ListValues(JsonSchemaExporterContext context, JsonNode schema)
@@ -127,6 +131,7 @@ internal static class CliSchemas
             { Name: "claim" } property when property.DeclaringType == typeof(VerificationPayload) => VerificationPayload.Claims,
             { Name: "kind" } property when property.DeclaringType == typeof(ViolationPayload) => VerificationPayload.Kinds,
             { Name: "kind" } property when property.DeclaringType == typeof(Catalog.QuestionInput) => Catalog.QuestionInput.Kinds,
+            { Name: "status" } property when property.DeclaringType == typeof(HamiltonianCyclePayload) => HamiltonianCyclePayload.Statuses,
             { Name: "appliesTo" } property when property.DeclaringType == typeof(Catalog.Question) => Catalog.Question.AppliesToValues,
             _ => null,
         };

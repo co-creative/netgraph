@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "command": "run hamiltonian-cycle",
+  "inputDirected": false,
+  "status": "found",
+  "cycle": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "A"
+  ],
+  "edges": [
+    {
+      "source": "A",
+      "target": "B",
+      "index": 0
+    },
+    {
+      "source": "B",
+      "target": "C",
+      "index": 3
+    },
+    {
+      "source": "C",
+      "target": "D",
+      "index": 5
+    },
+    {
+      "source": "A",
+      "target": "D",
+      "index": 2
+    }
+  ]
+}

@@ -23,6 +23,7 @@ internal static partial class GraphCli
         "run isomorphism",
         "run max-flow",
         "run maximal-matching",
+        "run minimum-coloring",
         "run shortest-path",
         "run spanning-tree",
         "run topological-sort");

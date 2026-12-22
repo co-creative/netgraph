@@ -71,6 +71,16 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`MaximumClique()`](CLIQUES.md) | undirected | – | a largest clique | exponential worst case |
 | [`ApproximateMinimumVertexCover()`](CLIQUES.md) | undirected | – | a vertex cover at most twice the smallest | `O(V + E)` |
 
+## Exact answers to hard problems
+
+These searches take exponential time in the worst case, accept a time limit and a step limit, and then return the best answer so far ([Exact answers](EXACT_ANSWERS.md)).
+
+| Method | Graph | Weights | Result | Time |
+|---|---|---|---|---|
+| [`MinimumColoring(options)`](EXACT_ANSWERS.md#the-fewest-colors) | undirected | – | the fewest colors, and a lower bound | exponential |
+| [`HamiltonianCycle(options)`](EXACT_ANSWERS.md#hamiltonian-cycles) | both | – | a cycle through every vertex once, or that none exists | exponential |
+| [`OptimalTravelingSalesmanTour(weight, options)`](EXACT_ANSWERS.md#the-shortest-tour) | undirected, connected | `double` ≥ 0 | the shortest closed tour, and a lower bound | exponential |
+
 ## Tours and partitions
 
 | Method | Graph | Weight | Returns | Time |
