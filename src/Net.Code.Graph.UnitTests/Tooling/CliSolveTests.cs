@@ -42,6 +42,7 @@ public sealed class CliSolveTests
         "coloring --input types-bipartite.dot",
         "fewest-colors --input types-bipartite.dot",
         "hamiltonian-cycle --input types-complete-k4.dot",
+        "trail-cover --input city-routes.dot",
         "shortest-tour --input city-routes.dot --weight-key weight",
         "spanning-tree --input city-routes.dot",
         "max-flow --input flow-network.dot --source Warehouse --target Store",

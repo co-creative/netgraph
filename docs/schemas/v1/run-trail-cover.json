@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://co-creative.github.io/netgraph/schemas/v1/run-trail-cover.json",
+  "title": "graph run trail-cover payload",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "command": {
+      "type": "string"
+    },
+    "inputDirected": {
+      "type": "boolean"
+    },
+    "trails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "vertices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "index"
+              ]
+            }
+          },
+          "isCircuit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "vertices",
+          "edges",
+          "isCircuit"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "command",
+    "inputDirected",
+    "trails"
+  ]
+}

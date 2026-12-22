@@ -1,4 +1,5 @@
 using Net.Code.Graph.Algorithms.Condensation;
+using Net.Code.Graph.Algorithms.Eulerian;
 using Net.Code.Graph.Algorithms.Isomorphism;
 using Net.Code.Graph.Algorithms.Structure;
 using Net.Code.Graph.Algorithms.Trees;
@@ -156,4 +157,28 @@ public sealed class StructureAlgorithmsFacade<TVertex, TEdge>
     /// <returns>The lowest common ancestor of each pair.</returns>
     public LowestCommonAncestorsResult<TVertex> LowestCommonAncestors(TVertex root, IEnumerable<(TVertex First, TVertex Second)> pairs) =>
         _graph.LowestCommonAncestors(root, pairs);
+
+    /// <summary>
+    /// Condenses every strongly or weakly connected component into one vertex.
+    /// </summary>
+    /// <param name="kind">Which components to condense.</param>
+    /// <returns>The components and the condensed graph.</returns>
+    public CondensationResult<TVertex, TEdge> Condensation(ComponentKind kind) =>
+        _graph.Condensation(kind);
+
+    /// <summary>
+    /// Builds a graph of the kept vertices, with one edge for every path between them that passes only hidden vertices.
+    /// </summary>
+    /// <param name="keep">Whether a vertex stays.</param>
+    /// <param name="cancellationToken">A token that cancels the computation.</param>
+    /// <returns>A new graph of the kept vertices.</returns>
+    public DirectedAdjacencyGraph<TVertex, MergedEdge<TVertex, TEdge>> MergePaths(Predicate<TVertex> keep, CancellationToken cancellationToken = default) =>
+        _graph.MergePaths(keep, cancellationToken);
+
+    /// <summary>
+    /// Covers the graph with the fewest trails that together use every edge exactly once.
+    /// </summary>
+    /// <returns>The trails.</returns>
+    public EulerianTrailCoverResult<TVertex, TEdge> EulerianTrailCover() =>
+        _graph.EulerianTrailCover();
 }

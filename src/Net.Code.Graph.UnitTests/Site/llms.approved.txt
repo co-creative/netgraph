@@ -82,6 +82,7 @@ The links below lead to the Markdown source of each page of the documentation si
 - [office-network.json](https://co-creative.github.io/netgraph/graph-theory/dot/office-network.json): Office network, link latency in milliseconds
 - [project-references.csv](https://co-creative.github.io/netgraph/graph-theory/dot/project-references.csv): Edge list with the columns source, target, kind.
 - [route-map.dot](https://co-creative.github.io/netgraph/graph-theory/dot/route-map.dot): Directed, weighted: routes from A to F, each vertex with a heuristic h for A*. Shortest paths with Dijkstra and A*.
+- [services.dot](https://co-creative.github.io/netgraph/graph-theory/dot/services.dot): Service calls. The vertices with entry=true are the ones to keep when the services between them are hidden (graph run merge-paths).
 - [social-network.dot](https://co-creative.github.io/netgraph/graph-theory/dot/social-network.dot): Undirected: friendships between six people. Degrees, traversal, distances and communities.
 - [types-bipartite.dot](https://co-creative.github.io/netgraph/graph-theory/dot/types-bipartite.dot): Undirected, bipartite: two partitions U and V, marked by the partition attribute. Bipartite graphs and two-coloring.
 - [types-complete-k4.dot](https://co-creative.github.io/netgraph/graph-theory/dot/types-complete-k4.dot): Undirected: the complete graph K4, every pair of four vertices joined. Graph types and representations.

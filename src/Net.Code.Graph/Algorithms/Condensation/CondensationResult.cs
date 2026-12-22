@@ -1,7 +1,7 @@
 namespace Net.Code.Graph.Algorithms.Condensation;
 
 /// <summary>
-/// The condensation of a directed graph: every strongly connected component becomes one vertex, and an edge joins two
+/// The condensation of a directed graph: every strongly (or weakly) connected component becomes one vertex, and an edge joins two
 /// components when an edge of the original graph runs from the first to the second. The condensed graph is acyclic.
 /// </summary>
 /// <typeparam name="TVertex">The vertex type of the original graph.</typeparam>

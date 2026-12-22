@@ -55,4 +55,25 @@ public sealed class TraversalAlgorithmsFacade<TVertex, TEdge>
     /// <returns>The visited vertices and the edges taken.</returns>
     public RandomWalkResult<TVertex, TEdge> RandomWalk(TVertex start, int steps, Func<TEdge, double> weight, int? seed = null) =>
         _graph.RandomWalk(start, steps, weight, seed);
+
+    /// <summary>
+    /// Walks the graph at random, and makes an edge less likely every time it is taken.
+    /// </summary>
+    /// <param name="start">The vertex to start from.</param>
+    /// <param name="steps">The largest number of edges to follow.</param>
+    /// <param name="factor">What the weight of an edge is multiplied by when the walk takes it, from 0 to 1.</param>
+    /// <param name="weight">Gets the weight of an edge before the walk; every edge weighs 1 when left out.</param>
+    /// <param name="seed">The seed of the random numbers, or <see langword="null"/> for a different walk on every call.</param>
+    /// <returns>The visited vertices and the edges taken.</returns>
+    public RandomWalkResult<TVertex, TEdge> VanishingRandomWalk(TVertex start, int steps, double factor, Func<TEdge, double>? weight = null, int? seed = null) =>
+        _graph.VanishingRandomWalk(start, steps, factor, weight, seed);
+
+    /// <summary>
+    /// Walks the graph without chance: every vertex sends the walk along its outgoing edges in turn.
+    /// </summary>
+    /// <param name="start">The vertex to start from.</param>
+    /// <param name="steps">The largest number of edges to follow.</param>
+    /// <returns>The visited vertices and the edges taken.</returns>
+    public RandomWalkResult<TVertex, TEdge> RoundRobinWalk(TVertex start, int steps) =>
+        _graph.RoundRobinWalk(start, steps);
 }

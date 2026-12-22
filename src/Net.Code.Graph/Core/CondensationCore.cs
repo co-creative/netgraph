@@ -199,4 +199,96 @@ internal static class CondensationCore
             target[i] |= source[i];
         }
     }
+
+    /// <summary>
+    /// The edge ids of every path between two kept vertices whose inner vertices are hidden and pairwise different, by
+    /// depth-first search from each kept vertex, without recursion.
+    /// </summary>
+    public static IEnumerable<int[]> PathsBetween<TVertex, TEdge>(Topology<TVertex, TEdge> topology, bool[] kept, CancellationToken cancellationToken)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        // Enter only vertices from which hidden vertices lead to a kept one, so that dead ends cost nothing.
+        var leads = LeadsToKept(topology, kept);
+        var next = new int[topology.VertexCount];
+        var onPath = new bool[topology.VertexCount];
+        var stack = new List<int>();
+        var path = new List<int>();
+        var steps = 0;
+        for (var start = 0; start < kept.Length; start++)
+        {
+            if (!kept[start])
+            {
+                continue;
+            }
+
+            stack.Add(start);
+            next[start] = topology.Offsets[start];
+            while (stack.Count > 0)
+            {
+                if ((++steps & 0xFFF) == 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
+
+                var at = stack[^1];
+                if (next[at] == topology.Offsets[at + 1])
+                {
+                    onPath[at] = false;
+                    stack.RemoveAt(stack.Count - 1);
+                    if (path.Count > 0)
+                    {
+                        path.RemoveAt(path.Count - 1);
+                    }
+
+                    continue;
+                }
+
+                var slot = next[at]++;
+                var to = topology.Neighbors[slot];
+                if (kept[to])
+                {
+                    yield return [.. path, topology.EdgeIds[slot]];
+                }
+                else if (leads[to] && !onPath[to])
+                {
+                    onPath[to] = true;
+                    next[to] = topology.Offsets[to];
+                    stack.Add(to);
+                    path.Add(topology.EdgeIds[slot]);
+                }
+            }
+        }
+    }
+
+    private static bool[] LeadsToKept<TVertex, TEdge>(Topology<TVertex, TEdge> topology, bool[] kept)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+    {
+        var reverse = topology.Reverse;
+        var leads = (bool[])kept.Clone();
+        var stack = new Stack<int>();
+        for (var v = 0; v < kept.Length; v++)
+        {
+            if (kept[v])
+            {
+                stack.Push(v);
+            }
+        }
+
+        while (stack.TryPop(out var v))
+        {
+            for (var slot = reverse.Offsets[v]; slot < reverse.Offsets[v + 1]; slot++)
+            {
+                var from = reverse.Neighbors[slot];
+                if (!leads[from])
+                {
+                    leads[from] = true;
+                    stack.Push(from);
+                }
+            }
+        }
+
+        return leads;
+    }
 }

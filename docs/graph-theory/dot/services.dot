@@ -1,0 +1,13 @@
+// Service calls. The vertices with entry=true are the ones to keep when the services between them are hidden (graph run merge-paths).
+digraph {
+  Shop [entry=true];
+  Admin [entry=true];
+  Ledger [entry=true];
+  Shop -> Gateway;
+  Admin -> Gateway;
+  Gateway -> Orders;
+  Gateway -> Billing;
+  Orders -> Billing;
+  Billing -> Ledger;
+  Admin -> Ledger;
+}

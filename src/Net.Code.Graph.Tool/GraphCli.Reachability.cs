@@ -146,5 +146,62 @@ internal static partial class GraphCli
 
                 return ExitCodes.Success;
             });
+
+        public int RunTrailCover(Invocation invocation, string input) =>
+            ExecuteCommon(invocation, () =>
+            {
+                var graph = LoadGraph(invocation, input);
+                var references = EdgeReferenceMap.For(graph);
+                var cover = graph.IsDirected
+                    ? AsDirectedGraph(graph, references).EulerianTrailCover()
+                    : AsUndirectedGraph(graph, references).EulerianTrailCover();
+                var result = new TrailCoverPayload
+                {
+                    InputDirected = graph.IsDirected,
+                    Trails = [.. cover.Trails.Select(trail => new TrailPayload(trail.Vertices, [.. trail.Edges.Select(edge => references[edge])], trail.IsCircuit))],
+                };
+                if (Publish(invocation, result))
+                {
+                    return ExitCodes.Success;
+                }
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"trailCount: {result.Trails.Count}");
+                foreach (var trail in result.Trails)
+                {
+                    _console.WriteLine($"trail: {string.Join(" -> ", trail.Vertices)}");
+                }
+
+                return ExitCodes.Success;
+            });
+
+        public int RunMergePaths(Invocation invocation, string input, string keepKey, CancellationToken cancellationToken) =>
+            ExecuteCommon(invocation, () =>
+            {
+                var graph = LoadGraph(invocation, input);
+                var references = EdgeReferenceMap.For(graph);
+                var kept = MarkedVertices(graph, keepKey);
+                var merged = AsDirectedGraph(graph, references).MergePaths(kept.Contains, cancellationToken);
+                var result = new MergePathsPayload
+                {
+                    InputDirected = graph.IsDirected,
+                    Vertices = [.. merged.Vertices],
+                    Edges = [.. merged.Edges.Select(edge => new MergedEdgePayload(edge.Source, edge.Target, [.. edge.Edges.Select(step => references[step])]))],
+                };
+                if (Publish(invocation, result))
+                {
+                    return ExitCodes.Success;
+                }
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"vertices: {string.Join(", ", result.Vertices)}");
+                _console.WriteLine($"edgeCount: {result.Edges.Count}");
+                foreach (var edge in merged.Edges)
+                {
+                    _console.WriteLine($"path: {string.Join(" -> ", edge.Edges.Select(step => step.Source).Append(edge.Target))}");
+                }
+
+                return ExitCodes.Success;
+            });
     }
 }

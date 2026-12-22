@@ -4,7 +4,7 @@ namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCommandLine
 {
-    private static IEnumerable<Command> Trees(GraphCli.CommandRuntime runtime) => [LowestCommonAncestor(runtime), RandomWalk(runtime), SpanningTree(runtime)];
+    private static IEnumerable<Command> Trees(GraphCli.CommandRuntime runtime) => [LowestCommonAncestor(runtime), RandomWalk(runtime), SpanningTree(runtime), RandomTree(runtime)];
 
     private static Command LowestCommonAncestor(GraphCli.CommandRuntime runtime)
     {
@@ -35,20 +35,47 @@ internal static partial class GraphCommandLine
         var steps = WithDefault("--steps", 10);
         var seed = Optional<int?>("--seed");
         var weightKey = Optional<string>("--weight-key");
+        var vanishingFactor = Optional<double?>("--vanishing-factor", "Multiply the weight of an edge by this number from 0 to 1 every time the walk takes it");
+        var roundRobin = Flag("--round-robin");
+        roundRobin.Description = "Take the edges of every vertex in turn instead of at random";
         var json = Flag("--json");
         var command = new Command(
             "random-walk",
             "Walk from a vertex along randomly chosen edges, optionally in proportion to an edge weight.")
         {
-            input, start, steps, seed, weightKey, json,
+            input, start, steps, seed, weightKey, vanishingFactor, roundRobin, json,
         };
         command.SetAction(parseResult => runtime.RunRandomWalk(
             Invocation(parseResult),
             parseResult.GetRequiredValue(input),
             parseResult.GetRequiredValue(start),
             parseResult.GetRequiredValue(steps),
+            new GraphCli.WalkRule(
+                parseResult.GetValue(seed),
+                parseResult.GetValue(weightKey),
+                parseResult.GetValue(vanishingFactor),
+                parseResult.GetValue(roundRobin))));
+        return command;
+    }
+
+    private static Command RandomTree(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var seed = Optional<int?>("--seed");
+        var weightKey = Optional<string>("--weight-key", "The edge attribute with a non-negative weight; every tree is equally likely when left out");
+        var json = Flag("--json");
+        var command = new Command(
+            "random-tree",
+            "Draw a random spanning tree of every connected component of the undirected projection (Wilson's algorithm).")
+        {
+            input, seed, weightKey, json,
+        };
+        command.SetAction((parseResult, cancellationToken) => Task.FromResult(runtime.RunRandomTree(
+            Invocation(parseResult),
+            parseResult.GetRequiredValue(input),
             parseResult.GetValue(seed),
-            parseResult.GetValue(weightKey)));
+            parseResult.GetValue(weightKey),
+            cancellationToken)));
         return command;
     }
 

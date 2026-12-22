@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "command": "run random-tree",
+  "inputDirected": false,
+  "edges": [
+    {
+      "source": "Alice",
+      "target": "Bob",
+      "index": 0
+    },
+    {
+      "source": "Carol",
+      "target": "Erin",
+      "index": 3
+    },
+    {
+      "source": "Erin",
+      "target": "Frank",
+      "index": 5
+    },
+    {
+      "source": "Diana",
+      "target": "Frank",
+      "index": 4
+    },
+    {
+      "source": "Bob",
+      "target": "Diana",
+      "index": 2
+    }
+  ],
+  "componentCount": 1,
+  "isSpanningTree": true
+}

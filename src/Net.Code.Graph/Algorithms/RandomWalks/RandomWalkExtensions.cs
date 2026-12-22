@@ -116,7 +116,7 @@ public static class RandomWalkExtensions
         var offsets = topology.Offsets;
         var neighbors = topology.Neighbors;
         var edgeIds = topology.EdgeIds;
-        var cumulative = weight is null ? null : CumulativeWeights(topology, weight);
+        var cumulative = weight is null ? null : RandomWalkCore.CumulativeWeights(topology, weight);
         var random = seed is { } value ? new Random(value) : new Random();
         var vertices = new List<TVertex> { topology.Vertices[at] };
         var edges = new List<TEdge>();
@@ -141,7 +141,7 @@ public static class RandomWalkExtensions
                     break;
                 }
 
-                slot = Choose(cumulative, from, to, random.NextDouble() * total);
+                slot = RandomWalkCore.Choose(cumulative, from, to, random.NextDouble() * total);
             }
 
             at = neighbors[slot];
@@ -150,68 +150,5 @@ public static class RandomWalkExtensions
         }
 
         return new RandomWalkResult<TVertex, TEdge>([.. vertices], [.. edges]);
-    }
-
-    /// <summary>
-    /// The first slot in <c>[from, to)</c> whose running total exceeds <paramref name="draw"/>, so that a slot of weight
-    /// 0 is never chosen; the last slot of positive weight when rounding put the draw at the total.
-    /// </summary>
-    private static int Choose(double[] cumulative, int from, int to, double draw)
-    {
-        int low = from, high = to;
-        while (low < high)
-        {
-            var middle = low + ((high - low) >> 1);
-            if (cumulative[middle] > draw)
-            {
-                high = middle;
-            }
-            else
-            {
-                low = middle + 1;
-            }
-        }
-
-        if (low == to)
-        {
-            low = to - 1;
-            while (low > from && cumulative[low] == cumulative[low - 1])
-            {
-                low--;
-            }
-        }
-
-        return low;
-    }
-
-    /// <summary>Running totals of the weights over the adjacency slots of each vertex, starting from 0 at every vertex.</summary>
-    private static double[] CumulativeWeights<TVertex, TEdge>(Topology<TVertex, TEdge> topology, Func<TEdge, double> weight)
-        where TVertex : notnull
-        where TEdge : IEdge<TVertex>
-    {
-        var weights = new double[topology.EdgeCount];
-        for (var e = 0; e < weights.Length; e++)
-        {
-            var w = weight(topology.Edges[e]);
-            if (!double.IsFinite(w) || w < 0d)
-            {
-                throw new ArgumentOutOfRangeException(nameof(weight), w, "Every weight must be finite and non-negative.");
-            }
-
-            weights[e] = w;
-        }
-
-        var cumulative = new double[topology.EdgeIds.Length];
-        for (var v = 0; v < topology.VertexCount; v++)
-        {
-            var sum = 0d;
-            for (var slot = topology.Offsets[v]; slot < topology.Offsets[v + 1]; slot++)
-            {
-                sum += weights[topology.EdgeIds[slot]];
-                cumulative[slot] = sum;
-            }
-        }
-
-        return cumulative;
     }
 }

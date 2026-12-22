@@ -69,6 +69,9 @@ internal static class CliSchemas
         ["run minimum-coloring"] = typeof(MinimumColoringPayload),
         ["run hamiltonian-cycle"] = typeof(HamiltonianCyclePayload),
         ["run optimal-tour"] = typeof(OptimalTourPayload),
+        ["run trail-cover"] = typeof(TrailCoverPayload),
+        ["run merge-paths"] = typeof(MergePathsPayload),
+        ["run random-tree"] = typeof(RandomTreePayload),
     };
 
     /// <summary>The commands that write no result: <c>mcp</c> speaks the Model Context Protocol instead.</summary>

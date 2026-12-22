@@ -1,3 +1,4 @@
+using Net.Code.Graph.Algorithms.Eulerian;
 using Net.Code.Graph.Algorithms.Isomorphism;
 using Net.Code.Graph.Algorithms.Structure;
 using Net.Code.Graph.Algorithms.Trees;
@@ -127,4 +128,11 @@ public sealed class UndirectedStructureAlgorithmsFacade<TVertex, TEdge>
     /// <returns>The lowest common ancestor of each pair.</returns>
     public LowestCommonAncestorsResult<TVertex> LowestCommonAncestors(TVertex root, IEnumerable<(TVertex First, TVertex Second)> pairs) =>
         _graph.LowestCommonAncestors(root, pairs);
+
+    /// <summary>
+    /// Covers the graph with the fewest trails that together use every edge exactly once.
+    /// </summary>
+    /// <returns>The trails.</returns>
+    public EulerianTrailCoverResult<TVertex, TEdge> EulerianTrailCover() =>
+        _graph.EulerianTrailCover();
 }

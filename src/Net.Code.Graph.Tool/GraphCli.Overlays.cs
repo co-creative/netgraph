@@ -45,6 +45,7 @@ internal static partial class GraphCli
             "run maximal-matching",
             "run minimum-coloring",
             "run optimal-tour",
+            "run random-tree",
             "run random-walk",
             "run shortest-path",
             "run spanning-tree",
@@ -169,6 +170,7 @@ internal static partial class GraphCli
                     [],
                     payload.MinCut.Edges.Select(marks.Edge),
                     groups: [payload.MinCut.SourceSide, payload.MinCut.SinkSide]),
+                RandomTreePayload payload => marks.Overlay(GraphOverlayKind.Highlight, [], payload.Edges.Select(marks.Edge)),
                 SpanningTreePayload payload => marks.Overlay(GraphOverlayKind.Highlight, [], payload.Edges.Select(marks.Edge)),
                 BipartiteMatchingPayload payload => marks.Overlay(
                     GraphOverlayKind.Highlight,

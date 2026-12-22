@@ -55,9 +55,29 @@ edge: Brussels -- Paris (1.5)
 
 The total is 43.6 hours; the last digit is the rounding of adding decimal fractions in binary, which the tool prints as it is. With `--json`, `edges` lists the forest edges as edge references ([The graph tool](GRAPH_CLI.md#run)).
 
+## A random spanning tree
+
+`RandomSpanningForest()` draws a spanning tree at random from all spanning trees of the graph, each equally likely, and one per component when the graph is not connected. That is how a perfect maze is made: a grid of cells whose spanning tree is the passages. With a weight selector, the probability of a tree is proportional to the product of its weights, so heavy edges are chosen more often. Shuffling the edges before running Kruskal looks similar but prefers some trees over others.
+
+```csharp
+using Net.Code.Graph;
+
+var cells = Graph.CreateUndirected<(int Row, int Column)>(
+    [.. from row in Enumerable.Range(0, 5)
+        from column in Enumerable.Range(0, 5)
+        from next in new[] { (row, column + 1), (row + 1, column) }
+        where next.Item1 < 5 && next.Item2 < 5
+        select ((row, column), next)]);
+
+var maze = cells.RandomSpanningForest(seed: 7);
+Console.WriteLine($"{maze.Edges.Count} passages, one tree: {maze.IsSpanningTree}"); // 24 passages, one tree: True
+```
+
+On a directed graph, `RandomSpanningTree(root)` draws a tree whose edges lead every vertex to the root, and throws `InvalidOperationException` when a vertex cannot reach it. Both use Wilson's algorithm, which walks at random until it meets the tree and drops the loops it made; the same `seed` gives the same tree. Its running time is random too: about `O(V + E)` on well-connected graphs, but up to `O(V · E)` on others, and longer when weights differ by orders of magnitude, so both methods accept a cancellation token. The tool draws one with `graph run random-tree --input city-routes.dot --seed 7`.
+
 ## Complexity
 
-Both run in `O(E log E)` time and `O(V + E)` memory. Kruskal sorts the edges and joins trees with a union-find structure; Prim grows each tree with a heap.
+Kruskal and Prim run in `O(E log E)` time and `O(V + E)` memory. Kruskal sorts the edges and joins trees with a union-find structure; Prim grows each tree with a heap.
 
 ## See also
 

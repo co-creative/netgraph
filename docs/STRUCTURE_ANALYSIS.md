@@ -34,6 +34,8 @@ Console.WriteLine(string.Join(", ", network.EulerianTraversal().VertexPath)); //
 | `AnalyzeConnectivity()` | undirected | `UndirectedConnectivityResult<TVertex, TEdge>`: `ArticulationPoints` and `Bridges` from one search. |
 | `EulerianTraversal()` | both | `EulerianTraversalResult<TVertex, TEdge>`: `HasEulerianPath`, `HasEulerianCircuit`, `VertexPath`, `EdgePath`. |
 | `HasEulerianPath()`, `HasEulerianCircuit()` | both | `bool`. |
+| `EulerianTrailCover()` | both | `EulerianTrailCoverResult<TVertex, TEdge>`: the fewest `Trails` that use every edge once, and `TrailCount`. |
+| `MergePaths(keep)` | directed | A directed graph of the kept vertices with `MergedEdge<TVertex, TEdge>` edges. |
 | `Bipartition()` | undirected | `BipartitionResult<TVertex>`: `IsBipartite`, the two sides `Left` and `Right`, or an `OddCycle`. |
 
 `ConnectedComponentsResult` lists `Components` and their `ComponentCount`, and finds the component of a vertex with `GetComponentIndex(vertex)` or `TryGetComponentIndex(vertex, out index)`.
@@ -69,7 +71,7 @@ Console.WriteLine(components.ComponentCount); // 1
 
 The condensation of a directed graph merges every strongly connected component into one vertex. Two components are joined by an edge when some edge of the original graph runs from one to the other, so the condensed graph shows how the cyclic knots of a graph depend on each other. It never has a cycle: a cycle between components would make them one component. `Condensation()` returns the components in the same order and with the same indexes as `StronglyConnectedComponents()`, which is a topological order of the condensed graph, so every condensed edge runs from a lower index to a higher one.
 
-`CondensationResult.Graph` is a directed graph whose vertices are the component indexes `0`, `1`, `2` and so on. Each of its edges is a `CondensedEdge<TEdge>` with `Source` and `Target` component indexes and the original edges it stands for in `Edges`, in insertion order. Edges inside a component, self-loops included, do not appear in the condensed graph. The weak components of a directed graph need no condensation of their own: no edge runs between two of them, so their condensed graph would have no edges.
+`CondensationResult.Graph` is a directed graph whose vertices are the component indexes `0`, `1`, `2` and so on. Each of its edges is a `CondensedEdge<TEdge>` with `Source` and `Target` component indexes and the original edges it stands for in `Edges`, in insertion order. Edges inside a component, self-loops included, do not appear in the condensed graph. `Condensation(ComponentKind.Weak)` merges the weakly connected components instead; no edge runs between two of them, so that graph has only vertices.
 
 ```csharp
 using Net.Code.Graph;
@@ -83,6 +85,33 @@ Console.WriteLine(string.Join(", ", condensation.Components[0])); // Parse, Chec
 Console.WriteLine(condensation.GetComponentIndex("Write")); // 2
 Console.WriteLine(string.Join(", ", condensation.Graph.Edges)); // 0 -> 1 (2 edges), 1 -> 2 (1 edge)
 ```
+
+## Hiding vertices, keeping their paths
+
+Sometimes most vertices of a graph are only steps on the way: the gateways between services, the stations where nobody gets off. `MergePaths(keep)` builds a graph of the vertices you keep, with one edge for every path between them that passes only hidden vertices. Each edge is a `MergedEdge<TVertex, TEdge>` whose `Edges` lists the original edges of the path in order. An edge between two kept vertices stays, as a path of one edge, and a path that returns to its start becomes a self-loop. No path passes a hidden vertex twice, so cycles among hidden vertices are no problem.
+
+```csharp
+using Net.Code.Graph;
+
+var services = Graph.CreateDirected<string>(
+    [("Shop", "Gateway"), ("Admin", "Gateway"), ("Gateway", "Orders"), ("Gateway", "Billing"),
+     ("Orders", "Billing"), ("Billing", "Ledger"), ("Admin", "Ledger")]);
+
+string[] keep = ["Shop", "Admin", "Ledger"];
+foreach (var edge in services.MergePaths(keep.Contains).Edges)
+{
+    Console.WriteLine(edge);
+}
+
+// expected output:
+// Shop -> Ledger (4 edges)
+// Shop -> Ledger (3 edges)
+// Admin -> Ledger (4 edges)
+// Admin -> Ledger (3 edges)
+// Admin -> Ledger (1 edge)
+```
+
+The number of paths can grow exponentially with the number of hidden vertices in a densely connected part, so pass a cancellation token when you don't know the graph. `graph run merge-paths --keep-key entry` does the same for a file, keeping the vertices whose attribute `entry` is `true`; [services.dot](graph-theory/dot/services.dot) holds this example.
 
 ## Transitive closure and reduction
 
@@ -145,6 +174,17 @@ var oneWay = Graph.CreateDirected<string>([("A", "B"), ("B", "C"), ("C", "A"), (
 var tour = oneWay.EulerianTraversal();
 Console.WriteLine($"{tour.HasEulerianPath}, {tour.HasEulerianCircuit}"); // True, False
 Console.WriteLine(string.Join(" -> ", tour.VertexPath)); // A -> B -> C -> A -> C
+```
+
+When one walk is not enough, `EulerianTrailCover()` finds the fewest that together use every edge exactly once. A connected undirected graph needs one trail for every two vertices of odd degree, and a directed one a trail for every outgoing edge that some vertex has too many. Every trail has its `Vertices`, its `Edges` and `IsCircuit`. This plans the rounds of a gritting lorry or a plotter that should lift its pen as seldom as possible; `graph run trail-cover` prints them.
+
+```csharp
+using Net.Code.Graph;
+
+var village = Graph.CreateUndirected<string>([("Church", "Mill"), ("Church", "School"), ("Church", "Bridge")]);
+
+Console.WriteLine(village.HasEulerianPath()); // False
+Console.WriteLine(village.EulerianTrailCover().TrailCount); // 2
 ```
 
 ## Two sides: the bipartite test

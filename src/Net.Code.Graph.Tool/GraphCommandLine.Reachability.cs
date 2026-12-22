@@ -22,5 +22,30 @@ internal static partial class GraphCommandLine
             "eulerian",
             "Find a walk that uses every edge exactly once, along the arrows on a directed graph.",
             runtime.RunEulerian),
+        InputCommand(
+            "trail-cover",
+            "Cover the graph with the fewest walks that together use every edge exactly once.",
+            runtime.RunTrailCover),
+        MergePaths(runtime),
     ];
+
+    private static Command MergePaths(GraphCli.CommandRuntime runtime)
+    {
+        var input = Required<string>("--input");
+        var keepKey = Required<string>("--keep-key");
+        keepKey.Description = "The vertex attribute that is true or 1 on the vertices to keep";
+        var json = Flag("--json");
+        var command = new Command(
+            "merge-paths",
+            "Hide vertices of a directed graph, with one edge for every path between kept vertices that passes only hidden ones.")
+        {
+            input, keepKey, json,
+        };
+        command.SetAction((parseResult, cancellationToken) => Task.FromResult(runtime.RunMergePaths(
+            Invocation(parseResult),
+            parseResult.GetRequiredValue(input),
+            parseResult.GetRequiredValue(keepKey),
+            cancellationToken)));
+        return command;
+    }
 }

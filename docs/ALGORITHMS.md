@@ -11,6 +11,7 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`BreadthFirst(start)`](TRAVERSAL.md) | both | – | visit order | `O(V + E)` |
 | [`DepthFirst(start)`](TRAVERSAL.md) | both | – | visit order | `O(V + E)` |
 | [`RandomWalk(start, steps, seed)`, `RandomWalk(start, steps, weight, seed)`](TRAVERSAL.md#random-walks) | both | none, or `double` ≥ 0 | visited vertices and edges | `O(V + E + k)` for `k` steps, `O(k log d)` with weights |
+| [`VanishingRandomWalk(start, steps, factor)`, `RoundRobinWalk(start, steps)`](TRAVERSAL.md#random-walks) | both | none, or `double` ≥ 0 | visited vertices and edges | `O(V + E + k d)`, or `O(V + k)` for round robin |
 
 ## Shortest paths
 
@@ -36,7 +37,8 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`TopologicalSort()`](STRUCTURE_ANALYSIS.md) | directed | – | order, or the vertices on and behind cycles | `O(V + E)` |
 | [`WeaklyConnectedComponents()`](STRUCTURE_ANALYSIS.md) | directed | – | components | `O(V + E)` |
 | [`StronglyConnectedComponents()`](STRUCTURE_ANALYSIS.md) | directed | – | components | `O(V + E)` |
-| [`Condensation()`](STRUCTURE_ANALYSIS.md#condensation) | directed | – | components and the acyclic graph between them | `O(V + E)` |
+| [`Condensation()`, `Condensation(kind)`](STRUCTURE_ANALYSIS.md#condensation) | directed | – | components and the acyclic graph between them | `O(V + E)` |
+| [`MergePaths(keep)`](STRUCTURE_ANALYSIS.md#hiding-vertices-keeping-their-paths) | directed | – | the kept vertices, with an edge for every path through hidden ones | length of the paths |
 | [`TransitiveClosure()`, `TransitiveClosure(edgeFactory)`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed | – | a new graph with an edge for every reachable pair | `O(V · E / 64 + V²)` |
 | [`TransitiveReduction()`](STRUCTURE_ANALYSIS.md#transitive-closure-and-reduction) | directed, acyclic | – | a new graph with the fewest edges that keep reachability | `O(V · E / 64 + E log E)` |
 | [`ConnectedComponents()`](STRUCTURE_ANALYSIS.md) | undirected | – | components | `O(V + E)` |
@@ -44,12 +46,15 @@ A weight of "any number" means any type that implements `INumber<T>`, such as `i
 | [`LowestCommonAncestors(root, pairs)`](STRUCTURE_ANALYSIS.md#lowest-common-ancestors) | both, a tree | – | the lowest common ancestor of each pair | `O(V + E + P · α(V))` |
 | [`ArticulationPoints()`, `Bridges()`, `AnalyzeConnectivity()`](STRUCTURE_ANALYSIS.md) | undirected | – | cut vertices, bridges | `O(V + E)` |
 | [`EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`](STRUCTURE_ANALYSIS.md) | both | – | path through every edge | `O(V + E)` |
+| [`EulerianTrailCover()`](STRUCTURE_ANALYSIS.md#cut-vertices-bridges-and-eulerian-paths) | both | – | the fewest trails over every edge | `O(V + E)` |
 | [`Bipartition()`](STRUCTURE_ANALYSIS.md#two-sides-the-bipartite-test) | undirected | – | two sides, or an odd cycle | `O(V + E)` |
 
 ## Spanning trees and flow
 
 | Method | Graph | Weight | Returns | Time |
 |---|---|---|---|---|
+| [`RandomSpanningForest(weight, seed)`](MINIMUM_SPANNING_TREES.md#a-random-spanning-tree) | undirected | none, or `double` ≥ 0 | a random spanning tree per component | about `O(V + E)` when well connected |
+| [`RandomSpanningTree(root, weight, seed)`](MINIMUM_SPANNING_TREES.md#a-random-spanning-tree) | directed | none, or `double` ≥ 0 | a random tree leading to the root | as above |
 | [`KruskalMinimumSpanningForest(weight)`](MINIMUM_SPANNING_TREES.md) | undirected | any number | edges and total | `O(E log E)` |
 | [`PrimMinimumSpanningForest(weight)`](MINIMUM_SPANNING_TREES.md) | undirected | any number | edges and total | `O(E log E)` |
 | [`EdmondsKarpMaxFlow(source, sink, capacity)`](MAX_FLOW_MIN_CUT.md) | directed | `double`, ≥ 0 | flow value, edge flows, minimum cut | `O(V · E²)` |

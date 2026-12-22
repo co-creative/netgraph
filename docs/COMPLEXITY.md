@@ -58,6 +58,7 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `WeaklyConnectedComponents` | O(V + E) | O(V + E), two-way adjacency cached |
 | `Search.*` (implicit graphs) | O((N + M) log N) for N nodes and M steps explored | O(N), or O(DenseSize) in dense mode |
 | `Condensation` | O(V + E) | O(V + E) |
+| `MergePaths` | the total length of the paths, exponential in the worst case | O(V + E) plus the paths |
 | `TransitiveClosure` | O(V · E / 64 + V²), plus the edges of the result | O(V² / 64) words: one bit per pair of components |
 | `TransitiveReduction` | O(V · E / 64 + E log E) | O(V² / 64) words: one bit per pair of vertices |
 | `ConnectedComponents` (undirected) | O(V + E) | O(V) |
@@ -65,8 +66,11 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `LowestCommonAncestors` for P pairs | O(V + E + P · α(V)) | O(V + P) |
 | `RandomWalk` for k steps | O(V + E + k), or O(V + E + k log d) with weights | O(V + E + k) |
 | `ArticulationPoints`, `Bridges`, `AnalyzeConnectivity` | O(V + E) | O(V + E) |
-| `EulerianTraversal`, `HasEulerianPath`, `HasEulerianCircuit` | O(V + E) | O(V + E) |
+| `VanishingRandomWalk` for k steps | O(V + E + k · d) | O(V + E + k) |
+| `RoundRobinWalk` for k steps | O(V + k) | O(V + k) |
+| `EulerianTraversal`, `EulerianTrailCover`, `HasEulerianPath`, `HasEulerianCircuit` | O(V + E) | O(V + E) |
 | `Bipartition` | O(V + E) | O(V) |
+| `RandomSpanningForest`, `RandomSpanningTree` | expected time of a random walk between two vertices: about O(V + E) on well-connected graphs, up to O(V · E) on others | O(V + E) |
 | `KruskalMinimumSpanningForest`, `PrimMinimumSpanningForest` | O(E log E) | O(V + E) |
 | `EdmondsKarpMaxFlow` | O(V · E²) | O(V + E) |
 | `GreedyMaximalMatching`, `GreedyColoring` | O(V + E) | O(V) |

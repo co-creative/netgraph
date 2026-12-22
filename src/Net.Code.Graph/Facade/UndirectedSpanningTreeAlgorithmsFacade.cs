@@ -38,4 +38,14 @@ public sealed class UndirectedSpanningTreeAlgorithmsFacade<TVertex, TEdge>
     public MinimumSpanningForestResult<TVertex, TEdge, TCost> Prim<TCost>(Func<TEdge, TCost> weight)
         where TCost : struct, INumber<TCost> =>
         _graph.PrimMinimumSpanningForest(weight);
+
+    /// <summary>
+    /// Draws a random spanning tree of every connected component.
+    /// </summary>
+    /// <param name="weight">Gets the weight of an edge; every edge weighs 1 when left out.</param>
+    /// <param name="seed">The seed of the random numbers, or <see langword="null"/> for a different forest on every call.</param>
+    /// <param name="cancellationToken">A token that cancels the computation.</param>
+    /// <returns>The forest.</returns>
+    public RandomSpanningForestResult<TVertex, TEdge> Random(Func<TEdge, double>? weight = null, int? seed = null, CancellationToken cancellationToken = default) =>
+        _graph.RandomSpanningForest(weight, seed, cancellationToken);
 }

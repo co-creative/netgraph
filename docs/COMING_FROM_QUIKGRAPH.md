@@ -65,13 +65,17 @@ record Road(string Source, string Target, double Km) : IEdge<string>;
 | `ConnectedComponents(dictionary)` on an undirected graph | `ConnectedComponents()` |
 | `IncrementalConnectedComponents()`, which follows the graph's edge events | `IncrementalConnectedComponents()`: a union-find structure with `AddEdge`, `AreConnected` and `ComponentCount`; edges go to the structure, which does not watch the graph |
 | `CondensateStronglyConnected<TVertex, TEdge, TGraph>()` | `Condensation()`: the components and an acyclic graph of component indices whose edges keep the original edges |
+| `CondensateWeaklyConnected<TVertex, TEdge, TGraph>()` | `Condensation(ComponentKind.Weak)` |
+| `CondensateEdges(vertexPredicate)` | `MergePaths(keep)`, which never passes a hidden vertex twice, where QuikGraph can when hidden vertices form a cycle |
 | `ComputeTransitiveClosure(edgeFactory)`, `ComputeTransitiveReduction()` | `TransitiveClosure()` or `TransitiveClosure(edgeFactory)`, `TransitiveReduction()`, which throws on a cycle ([decision](../dev/decisions/0010-condensation-and-transitive-graphs.md)) |
 | `OfflineLeastCommonAncestor(root, pairs)` | `LowestCommonAncestors(root, pairs)`, on directed and undirected trees |
 | `EulerianTrailAlgorithm`, `IsEulerianGraphAlgorithm` | `EulerianTraversal()`, `HasEulerianPath()`, `HasEulerianCircuit()`, on directed and undirected graphs |
+| `EulerianTrailAlgorithm` with temporary edges | `EulerianTrailCover()`: the fewest trails, without changing the graph |
 | `HungarianAlgorithm(costs)` | `Assignment.Hungarian(costs)`, generic over the cost type |
 | `MaximumCliqueAlgorithmBase` | `MaximalCliques()`, `MaximumClique()` |
 | `MinimumVertexCoverApproximationAlgorithm` | `ApproximateMinimumVertexCover()`, which picks edges in insertion order instead of at random |
-| `RandomWalkAlgorithm` with an edge chain | `RandomWalk(start, steps, seed)`, or `RandomWalk(start, steps, weight, seed)` for weight-proportional steps |
+| `RandomWalkAlgorithm` with an edge chain | `RandomWalk(start, steps, seed)`, or `RandomWalk(start, steps, weight, seed)` for weight-proportional steps; `VanishingRandomWalk(start, steps, factor)` and `RoundRobinWalk(start, steps)` for the other chains |
+| `CyclePoppingRandomTreeAlgorithm`, `TreeCyclePoppingRandom(root)` | `RandomSpanningTree(root)` on a directed graph, which throws when a vertex cannot reach the root, where QuikGraph may not end; `RandomSpanningForest()` on an undirected one |
 | `TSP<TVertex, TEdge, TGraph>`, a branch-and-bound search | `OptimalTravelingSalesmanTour(weight, options)`, with a time limit and a lower bound, on undirected graphs; it may pass a vertex twice, so it also answers for graphs without a Hamiltonian cycle. `ApproximateTravelingSalesmanTour(weight)` is the fast heuristic |
 | `IsHamiltonianGraphAlgorithm`, a yes or no | `HamiltonianCycle(options)`, which returns the cycle, on directed and undirected graphs |
 | `KernighanLinAlgorithm(graph, iterations)` | `KernighanLinBisection(seed)`, which runs passes until one gains nothing |
@@ -96,9 +100,9 @@ There are no algorithm objects, no events such as `DiscoverVertex` or `ExamineEd
 
 Ties are resolved the same way on every run: in vertex and edge insertion order. QuikGraph is usually deterministic too, but does not promise a particular order, so results can differ where several answers are equally good.
 
-## Not available yet
+## Not available
 
-These QuikGraph features have no counterpart: an exact traveling salesman search on directed graphs, condensation of weakly connected components and the edge-merge condensation (`CondensateWeaklyConnected`, `CondensateEdges`), covering a graph that has no Eulerian trail with several trails, the Markov edge chains of `RandomWalkAlgorithm` other than uniform and weighted steps, random spanning trees by cycle popping, flow augmentors and balancing, and the Data and Petri packages. [What's next](ROADMAP.md) lists what is planned.
+A few QuikGraph features have no counterpart, and none is planned. Flow augmentors and balancing are building blocks that QuikGraph needs to turn a matching or a flow problem with several sources into one with a single source and sink; `HopcroftKarpMaximumBipartiteMatching` solves matching directly, and for several sources you add one vertex with an edge to each. The Data package (graphs of database schemas) and the Petri package (Petri nets) are not graph algorithms. An exact traveling salesman search exists for undirected graphs only.
 
 ## See also
 

@@ -68,7 +68,7 @@ internal static partial class GraphCli
                 var graph = LoadGraph(invocation, input);
                 var references = EdgeReferenceMap.For(graph);
                 var undirected = AsUndirectedGraph(graph, references);
-                var left = leftKey is null ? BipartiteSides(undirected, input) : MarkedSides(graph, leftKey);
+                var left = leftKey is null ? BipartiteSides(undirected, input) : MarkedVertices(graph, leftKey);
                 foreach (var edge in undirected.Edges)
                 {
                     if (left.Contains(edge.Source) == left.Contains(edge.Target))
@@ -204,28 +204,28 @@ internal static partial class GraphCli
             return new HashSet<string>(bipartition.Left, StringComparer.Ordinal);
         }
 
-        /// <summary>The vertices whose <paramref name="leftKey"/> attribute is <c>true</c> or <c>1</c>; <c>false</c>, <c>0</c> or no value puts a vertex on the right.</summary>
-        private static HashSet<string> MarkedSides(GraphDocument graph, string leftKey)
+        /// <summary>The vertices whose <paramref name="key"/> attribute is <c>true</c> or <c>1</c>, not <c>false</c>, <c>0</c> or absent.</summary>
+        private static HashSet<string> MarkedVertices(GraphDocument graph, string key)
         {
-            var left = new HashSet<string>(StringComparer.Ordinal);
+            var marked = new HashSet<string>(StringComparer.Ordinal);
             foreach (var vertex in graph.Vertices)
             {
-                if (!graph.VertexAttributes.TryGetValue(vertex, out var attributes) || !attributes.TryGetValue(leftKey, out var value))
+                if (!graph.VertexAttributes.TryGetValue(vertex, out var attributes) || !attributes.TryGetValue(key, out var value))
                 {
                     continue;
                 }
 
                 if (value.Equals("true", StringComparison.OrdinalIgnoreCase) || value == "1")
                 {
-                    left.Add(vertex);
+                    marked.Add(vertex);
                 }
                 else if (!value.Equals("false", StringComparison.OrdinalIgnoreCase) && value != "0")
                 {
-                    throw CliException.Algorithm($"Vertex '{vertex}' has '{value}' for '{leftKey}'; use true, 1, false or 0.");
+                    throw CliException.Algorithm($"Vertex '{vertex}' has '{value}' for '{key}'; use true, 1, false or 0.");
                 }
             }
 
-            return left;
+            return marked;
         }
 
         /// <summary>

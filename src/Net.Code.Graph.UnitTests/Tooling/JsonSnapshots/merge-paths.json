@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "command": "run merge-paths",
+  "inputDirected": true,
+  "vertices": [
+    "Shop",
+    "Admin",
+    "Ledger"
+  ],
+  "edges": [
+    {
+      "source": "Shop",
+      "target": "Ledger",
+      "path": [
+        {
+          "source": "Shop",
+          "target": "Gateway",
+          "index": 0
+        },
+        {
+          "source": "Gateway",
+          "target": "Orders",
+          "index": 2
+        },
+        {
+          "source": "Orders",
+          "target": "Billing",
+          "index": 4
+        },
+        {
+          "source": "Billing",
+          "target": "Ledger",
+          "index": 5
+        }
+      ]
+    },
+    {
+      "source": "Shop",
+      "target": "Ledger",
+      "path": [
+        {
+          "source": "Shop",
+          "target": "Gateway",
+          "index": 0
+        },
+        {
+          "source": "Gateway",
+          "target": "Billing",
+          "index": 3
+        },
+        {
+          "source": "Billing",
+          "target": "Ledger",
+          "index": 5
+        }
+      ]
+    },
+    {
+      "source": "Admin",
+      "target": "Ledger",
+      "path": [
+        {
+          "source": "Admin",
+          "target": "Gateway",
+          "index": 1
+        },
+        {
+          "source": "Gateway",
+          "target": "Orders",
+          "index": 2
+        },
+        {
+          "source": "Orders",
+          "target": "Billing",
+          "index": 4
+        },
+        {
+          "source": "Billing",
+          "target": "Ledger",
+          "index": 5
+        }
+      ]
+    },
+    {
+      "source": "Admin",
+      "target": "Ledger",
+      "path": [
+        {
+          "source": "Admin",
+          "target": "Gateway",
+          "index": 1
+        },
+        {
+          "source": "Gateway",
+          "target": "Billing",
+          "index": 3
+        },
+        {
+          "source": "Billing",
+          "target": "Ledger",
+          "index": 5
+        }
+      ]
+    },
+    {
+      "source": "Admin",
+      "target": "Ledger",
+      "path": [
+        {
+          "source": "Admin",
+          "target": "Ledger",
+          "index": 6
+        }
+      ]
+    }
+  ]
+}

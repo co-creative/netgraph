@@ -47,6 +47,20 @@ Console.WriteLine(walk.StepCount); // 6
 Console.WriteLine(walk.Vertices[0]); // A
 ```
 
+Two walks remember where they have been. `VanishingRandomWalk(start, steps, factor)` multiplies the weight of an edge by `factor` every time it takes it, so the walk spreads over the graph instead of going back and forth; with factor 0 it never takes an edge twice. A step takes `O(d)`. `RoundRobinWalk(start, steps)` uses no chance at all: every vertex sends the walk along its edges in turn, in insertion order, which is also called a rotor-router walk. It visits every vertex of a connected undirected graph if it gets enough steps, and takes `O(1)` per step.
+
+```csharp
+using Net.Code.Graph;
+
+var star = Graph.CreateUndirected<string>([("Hub", "A"), ("Hub", "B"), ("Hub", "C")]);
+Console.WriteLine(string.Join(" ", star.RoundRobinWalk("Hub", steps: 6).Vertices)); // Hub A Hub B Hub C Hub
+
+var ring = Graph.CreateUndirected<string>([("A", "B"), ("B", "C"), ("C", "A")]);
+Console.WriteLine(ring.VanishingRandomWalk("A", steps: 100, factor: 0, seed: 1).StepCount); // 3
+```
+
+`graph run random-walk` has both, as `--vanishing-factor` and `--round-robin`.
+
 ## See also
 
 - [Shortest paths](SHORTEST_PATHS.md)

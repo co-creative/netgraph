@@ -758,6 +758,25 @@
       ]
     },
     {
+      "key": "trail-cover",
+      "title": "Fewest walks over every edge",
+      "problems": [
+        "Splitting a street network over the fewest rounds, each street in exactly one"
+      ],
+      "inputs": [],
+      "appliesTo": "both",
+      "candidates": [
+        {
+          "algorithm": "hierholzer-trail-cover",
+          "command": "run trail-cover",
+          "arguments": []
+        }
+      ],
+      "docs": [
+        "STRUCTURE_ANALYSIS.md"
+      ]
+    },
+    {
       "key": "hamiltonian-cycle",
       "title": "Hamiltonian cycle",
       "problems": [

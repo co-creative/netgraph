@@ -5,9 +5,49 @@ namespace Net.Code.Graph.Tool;
 
 internal static partial class GraphCli
 {
+    /// <summary>How <c>run random-walk</c> chooses the next edge.</summary>
+    /// <param name="Seed">The value of <c>--seed</c>, if any.</param>
+    /// <param name="WeightKey">The value of <c>--weight-key</c>, if any.</param>
+    /// <param name="VanishingFactor">The value of <c>--vanishing-factor</c>, if any.</param>
+    /// <param name="RoundRobin">Whether <c>--round-robin</c> was given.</param>
+    internal sealed record WalkRule(int? Seed, string? WeightKey, double? VanishingFactor, bool RoundRobin)
+    {
+        /// <exception cref="CliException">The options contradict each other, or the factor is not between 0 and 1.</exception>
+        public void Validate()
+        {
+            if (RoundRobin && (Seed is not null || WeightKey is not null || VanishingFactor is not null))
+            {
+                throw CliException.Usage("--round-robin leaves nothing to chance: it takes no --seed, --weight-key or --vanishing-factor.");
+            }
+
+            if (VanishingFactor is not (null or (>= 0 and <= 1)))
+            {
+                throw CliException.Usage("--vanishing-factor must be a number from 0 to 1.");
+            }
+        }
+
+        public IReadOnlyList<string> Walk(IReadOnlyDirectedGraph<string, AttributedEdge> graph, string start, int steps, Func<AttributedEdge, double>? weight) =>
+            ((RoundRobin, VanishingFactor, weight) switch
+            {
+                (true, _, _) => graph.RoundRobinWalk(start, steps),
+                (_, { } factor, _) => graph.VanishingRandomWalk(start, steps, factor, weight, Seed),
+                (_, _, null) => graph.RandomWalk(start, steps, Seed),
+                _ => graph.RandomWalk(start, steps, weight, Seed),
+            }).Vertices;
+
+        public IReadOnlyList<string> Walk(IReadOnlyUndirectedGraph<string, AttributedEdge> graph, string start, int steps, Func<AttributedEdge, double>? weight) =>
+            ((RoundRobin, VanishingFactor, weight) switch
+            {
+                (true, _, _) => graph.RoundRobinWalk(start, steps),
+                (_, { } factor, _) => graph.VanishingRandomWalk(start, steps, factor, weight, Seed),
+                (_, _, null) => graph.RandomWalk(start, steps, Seed),
+                _ => graph.RandomWalk(start, steps, weight, Seed),
+            }).Vertices;
+    }
+
     internal sealed partial class CommandRuntime
     {
-        public int RunRandomWalk(Invocation invocation, string input, string start, int steps, int? seed, string? weightKey) =>
+        public int RunRandomWalk(Invocation invocation, string input, string start, int steps, WalkRule rule) =>
             ExecuteCommon(invocation, () =>
             {
                 if (steps < 0)
@@ -15,25 +55,18 @@ internal static partial class GraphCli
                     throw CliException.Usage("--steps must not be negative.");
                 }
 
+                rule.Validate();
+
                 var graph = LoadGraph(invocation, input);
                 if (!graph.Vertices.Contains(start, StringComparer.Ordinal))
                 {
                     throw CliException.Algorithm($"Start vertex '{start}' was not found.", CliHints.UnknownVertex(input));
                 }
 
-                IReadOnlyList<string> walk;
-                if (graph.IsDirected)
-                {
-                    walk = weightKey is null
-                        ? graph.DirectedGraph!.RandomWalk(start, steps, seed).Vertices
-                        : graph.DirectedGraph!.RandomWalk(start, steps, edge => ReadNonNegativeWeight(edge, weightKey), seed).Vertices;
-                }
-                else
-                {
-                    walk = weightKey is null
-                        ? graph.UndirectedGraph!.RandomWalk(start, steps, seed).Vertices
-                        : graph.UndirectedGraph!.RandomWalk(start, steps, edge => ReadNonNegativeWeight(edge, weightKey), seed).Vertices;
-                }
+                Func<AttributedEdge, double>? weight = rule.WeightKey is { } key ? edge => ReadNonNegativeWeight(edge, key) : null;
+                var walk = graph.IsDirected
+                    ? rule.Walk(graph.DirectedGraph!, start, steps, weight)
+                    : rule.Walk(graph.UndirectedGraph!, start, steps, weight);
 
                 var result = new RandomWalkPayload { Start = start, Steps = walk.Count - 1, Vertices = [.. walk] };
                 if (Publish(invocation, result))
@@ -137,6 +170,36 @@ internal static partial class GraphCli
                 }
 
                 WriteVerification(result.Verification);
+                return ExitCodes.Success;
+            });
+
+        public int RunRandomTree(Invocation invocation, string input, int? seed, string? weightKey, CancellationToken cancellationToken) =>
+            ExecuteCommon(invocation, () =>
+            {
+                var graph = LoadGraph(invocation, input);
+                var references = EdgeReferenceMap.For(graph);
+                Func<AttributedEdge, double>? weight = weightKey is null ? null : edge => ReadNonNegativeWeight(edge, weightKey);
+                var forest = AsUndirectedGraph(graph, references).RandomSpanningForest(weight, seed, cancellationToken);
+                var result = new RandomTreePayload
+                {
+                    InputDirected = graph.IsDirected,
+                    Edges = [.. forest.Edges.Select(edge => references[edge])],
+                    ComponentCount = forest.ComponentCount,
+                    IsSpanningTree = forest.IsSpanningTree,
+                };
+                if (Publish(invocation, result))
+                {
+                    return ExitCodes.Success;
+                }
+
+                _console.WriteLine($"inputDirected: {result.InputDirected.ToString().ToLowerInvariant()}");
+                _console.WriteLine($"componentCount: {result.ComponentCount}");
+                _console.WriteLine($"isSpanningTree: {result.IsSpanningTree.ToString().ToLowerInvariant()}");
+                foreach (var edge in result.Edges)
+                {
+                    _console.WriteLine($"edge: {edge.Source} -- {edge.Target}");
+                }
+
                 return ExitCodes.Success;
             });
     }

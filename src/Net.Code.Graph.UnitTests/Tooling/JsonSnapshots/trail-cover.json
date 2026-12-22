@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "command": "run trail-cover",
+  "inputDirected": false,
+  "trails": [
+    {
+      "vertices": [
+        "Alice",
+        "Bob",
+        "Diana",
+        "Frank",
+        "Erin",
+        "Carol",
+        "Alice"
+      ],
+      "edges": [
+        {
+          "source": "Alice",
+          "target": "Bob",
+          "index": 0
+        },
+        {
+          "source": "Bob",
+          "target": "Diana",
+          "index": 2
+        },
+        {
+          "source": "Diana",
+          "target": "Frank",
+          "index": 4
+        },
+        {
+          "source": "Erin",
+          "target": "Frank",
+          "index": 5
+        },
+        {
+          "source": "Carol",
+          "target": "Erin",
+          "index": 3
+        },
+        {
+          "source": "Alice",
+          "target": "Carol",
+          "index": 1
+        }
+      ],
+      "isCircuit": true
+    }
+  ]
+}
