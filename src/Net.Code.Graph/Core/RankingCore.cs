@@ -72,6 +72,16 @@ internal static class RankingCore
         Array.Fill(rank, 1d / n);
         var next = new double[n];
         var share = new double[n];
+        var change = new double[(n + RangeSize - 1) / RangeSize];
+        var sinks = new List<int>();
+        for (var v = 0; v < n; v++)
+        {
+            if (offsets[v] == offsets[v + 1])
+            {
+                sinks.Add(v);
+            }
+        }
+
         var options = new ParallelOptions { CancellationToken = cancellationToken };
         var teleport = (1d - damping) / n;
 
@@ -79,33 +89,20 @@ internal static class RankingCore
         {
             cancellationToken.ThrowIfCancellationRequested();
             var sinkSum = 0d;
-            for (var source = 0; source < n; source++)
+            foreach (var sink in sinks)
             {
-                var outDegree = offsets[source + 1] - offsets[source];
-                if (outDegree == 0)
-                {
-                    sinkSum += rank[source];
-                }
-                else
-                {
-                    share[source] = (damping * rank[source]) / outDegree;
-                }
+                sinkSum += rank[sink];
             }
 
-            var sink = (damping * sinkSum) / n;
-            if (parallel)
-            {
-                Parallel.ForEach(Partitioner.Create(0, n, RangeSize), options, range => Gather(range.Item1, range.Item2, sink));
-            }
-            else
-            {
-                Gather(0, n, sink);
-            }
+            var sinkShare = (damping * sinkSum) / n;
+            ForRanges(Share);
+            ForRanges(range => Gather(range, sinkShare));
 
+            // Added range by range, on one thread too, so that the sum is the same on any number of threads.
             var delta = 0d;
-            for (var v = 0; v < n; v++)
+            foreach (var part in change)
             {
-                delta += Math.Abs(next[v] - rank[v]);
+                delta += part;
             }
 
             (rank, next) = (next, rank);
@@ -117,9 +114,35 @@ internal static class RankingCore
 
         return (rank, maxIterations, false);
 
-        void Gather(int from, int to, double sinkShare)
+        void ForRanges(Action<int> pass)
         {
-            for (var target = from; target < to; target++)
+            if (parallel)
+            {
+                Parallel.For(0, change.Length, options, pass);
+                return;
+            }
+
+            for (var range = 0; range < change.Length; range++)
+            {
+                pass(range);
+            }
+        }
+
+        // What each source gives to every one of its targets; the value of a vertex without targets is never read.
+        void Share(int range)
+        {
+            var to = Math.Min(n, (range + 1) * RangeSize);
+            for (var source = range * RangeSize; source < to; source++)
+            {
+                share[source] = (damping * rank[source]) / (offsets[source + 1] - offsets[source]);
+            }
+        }
+
+        void Gather(int range, double sinkShare)
+        {
+            var difference = 0d;
+            var to = Math.Min(n, (range + 1) * RangeSize);
+            for (var target = range * RangeSize; target < to; target++)
             {
                 var value = teleport;
                 for (var slot = inOffsets[target]; slot < inOffsets[target + 1]; slot++)
@@ -133,7 +156,10 @@ internal static class RankingCore
                 }
 
                 next[target] = value;
+                difference += Math.Abs(value - rank[target]);
             }
+
+            change[range] = difference;
         }
     }
 

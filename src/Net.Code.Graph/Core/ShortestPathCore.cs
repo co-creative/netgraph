@@ -36,6 +36,9 @@ internal static class ShortestPathCore
     public const string WeightParameter = "weight";
     public const string HeuristicParameter = "heuristic";
 
+    /// <summary>Vertex count from which a search uses the radix heap; on smaller graphs, creating its buckets costs more than it saves.</summary>
+    private const int RadixHeapThreshold = 64;
+
     /// <summary>Raw output of a single-source search.</summary>
     internal readonly record struct Tree<TCost>(TCost[] Cost, int[] ParentEdge, bool[] Final, int[] SettleOrder, int SettledCount, int Found);
 
@@ -43,6 +46,10 @@ internal static class ShortestPathCore
     /// Dijkstra's algorithm, or A* when <paramref name="heuristic"/> is given. Stops when <paramref name="target"/>
     /// (an id, or -1 for none) is settled. Ties are settled in discovery order.
     /// </summary>
+    /// <remarks>
+    /// Without a heuristic the priorities never go down, so a <see cref="RadixHeap{TCost}"/> serves every cost type it
+    /// supports; a heuristic that is not consistent can lower them.
+    /// </remarks>
     public static Tree<TCost> Dijkstra<TVertex, TEdge, TCost, TWeights>(
         Topology<TVertex, TEdge> topology,
         int source,
@@ -52,7 +59,24 @@ internal static class ShortestPathCore
         where TVertex : notnull
         where TEdge : IEdge<TVertex>
         where TCost : struct, INumber<TCost>
+        where TWeights : struct, IEdgeWeights<TCost> =>
+        heuristic is null && RadixHeap<TCost>.IsSupported && topology.VertexCount >= RadixHeapThreshold
+            ? DijkstraWith(topology, source, weights, target, heuristic, new RadixHeap<TCost>())
+            : DijkstraWith(topology, source, weights, target, heuristic, new ComparisonQueue<TCost>(Math.Min(topology.VertexCount, 1024)));
+
+    /// <summary>The search with a given queue; the result does not depend on which one.</summary>
+    internal static Tree<TCost> DijkstraWith<TVertex, TEdge, TCost, TWeights, TQueue>(
+        Topology<TVertex, TEdge> topology,
+        int source,
+        TWeights weights,
+        int target,
+        Func<TVertex, TCost>? heuristic,
+        TQueue queue)
+        where TVertex : notnull
+        where TEdge : IEdge<TVertex>
+        where TCost : struct, INumber<TCost>
         where TWeights : struct, IEdgeWeights<TCost>
+        where TQueue : struct, ISearchQueue<TCost>
     {
         var n = topology.VertexCount;
         var cost = new TCost[n];
@@ -68,12 +92,11 @@ internal static class ShortestPathCore
         var edgeIds = topology.EdgeIds;
         var vertices = topology.Vertices;
 
-        var heap = new MinHeap<TCost>(Math.Min(n, 1024));
         seen[source] = true;
-        heap.Push(source, heuristic is null ? TCost.Zero : Heuristic(heuristic, vertices[source]));
+        queue.Push(source, heuristic is null ? TCost.Zero : Heuristic(heuristic, vertices[source]));
 
         var found = -1;
-        while (heap.TryPop(out var u, out _))
+        while (queue.TryPop(out var u))
         {
             if (final[u])
             {
@@ -110,7 +133,7 @@ internal static class ShortestPathCore
                 seen[v] = true;
                 cost[v] = candidate;
                 parentEdge[v] = edge;
-                heap.Push(v, heuristic is null ? candidate : checked(candidate + Heuristic(heuristic, vertices[v])));
+                queue.Push(v, heuristic is null ? candidate : checked(candidate + Heuristic(heuristic, vertices[v])));
             }
         }
 

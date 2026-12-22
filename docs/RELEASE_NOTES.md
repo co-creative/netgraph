@@ -10,6 +10,8 @@ Hard problems now have exact answers. `MinimumColoring()` finds the fewest color
 
 The QuikGraph features that were missing are there. `EulerianTrailCover()` covers a graph with the fewest trails when no single one uses every edge, and `MergePaths(keep)` hides vertices of a directed graph and keeps the paths through them. `RandomSpanningForest()` and `RandomSpanningTree(root)` draw a spanning tree with every tree equally likely. `VanishingRandomWalk` and `RoundRobinWalk` are walks that remember where they have been, and `Condensation(ComponentKind.Weak)` condenses weak components. The tool gains `run trail-cover`, `run merge-paths` and `run random-tree`, and `run random-walk` the options `--vanishing-factor` and `--round-robin`. [Coming from QuikGraph](COMING_FROM_QUIKGRAPH.md) names the counterparts.
 
+`Dijkstra` and the shortest paths built on it use a radix heap when the weights are integers, `float` or `double`, and PageRank does all its work in parallel on large graphs. Distances, paths, the order of ties and the scores of a round are exactly what they were. PageRank now adds up the change of a round in fixed ranges, so in rare cases it can stop a round earlier or later.
+
 ## 1.1.0
 
 Released 2026-12-22.
