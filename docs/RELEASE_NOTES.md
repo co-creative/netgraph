@@ -4,7 +4,9 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 # Release notes
 
-## Unreleased
+## 1.1.0
+
+Released 2026-12-22.
 
 The project moved to the co-creative organisation: the repository is now [co-creative/netgraph](https://github.com/co-creative/netgraph) and the documentation is at https://co-creative.github.io/netgraph/. The package IDs and namespaces do not change. The `$id` of the JSON Schemas of the tool's output, and the links the tool prints, use the new address. The site has a new [For agents](FOR_AGENTS.md) page.
 
