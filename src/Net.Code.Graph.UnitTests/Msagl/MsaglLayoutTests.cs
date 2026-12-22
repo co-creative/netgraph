@@ -340,30 +340,46 @@ public sealed class MsaglLayoutTests
             }
         }
 
-        // Cancel from a thread of its own, started when the last vertex is measured: a timer needs a thread-pool thread,
-        // which on a busy machine can come after the layout has finished.
-        using var cancellation = new CancellationTokenSource();
-        var canceller = new Thread(() =>
+        // MSAGL starts some time after the last vertex is measured, and nothing tells when. A token cancelled too early,
+        // on a busy machine, is seen by the check before MSAGL starts (no inner exception): then wait longer.
+        OperationCanceledException exception;
+        var delay = TimeSpan.FromMilliseconds(100);
+        do
         {
-            Thread.Sleep(100);
-            cancellation.Cancel();
-        });
-        var measured = 0;
-        LayoutSize Measure(int vertex)
+            exception = CancelAfter(delay);
+            delay *= 2;
+        }
+        while (exception.InnerException is null && delay < TimeSpan.FromSeconds(10));
+
+        await Assert.That(exception.InnerException).IsNotNull(); // MSAGL stopped, rather than the check before it started.
+
+        OperationCanceledException CancelAfter(TimeSpan delay)
         {
-            if (++measured == graph.VertexCount)
+            // A thread of its own: a timer needs a thread-pool thread, which can come after the layout has finished.
+            using var cancellation = new CancellationTokenSource();
+            var canceller = new Thread(() =>
             {
-                canceller.Start();
+                Thread.Sleep(delay);
+                cancellation.Cancel();
+            });
+            var measured = 0;
+            LayoutSize Measure(int vertex)
+            {
+                if (++measured == graph.VertexCount)
+                {
+                    canceller.Start();
+                }
+
+                return new LayoutSize(30, 20);
             }
 
-            return new LayoutSize(30, 20);
+            var thrown = Assert.Throws<OperationCanceledException>(() =>
+                graph.ComputeLayout(new MsaglLayoutOptions<int> { Algorithm = algorithm, VertexSize = Measure }, cancellation.Token));
+            canceller.Join();
+            return thrown.CancellationToken == cancellation.Token
+                ? thrown
+                : throw new InvalidOperationException("The exception carries another token.");
         }
-
-        var exception = Assert.Throws<OperationCanceledException>(() =>
-            graph.ComputeLayout(new MsaglLayoutOptions<int> { Algorithm = algorithm, VertexSize = Measure }, cancellation.Token));
-        canceller.Join();
-        await Assert.That(exception.CancellationToken).IsEqualTo(cancellation.Token);
-        await Assert.That(exception.InnerException).IsNotNull(); // MSAGL stopped, rather than the check before it started.
     }
 
     [Test]
