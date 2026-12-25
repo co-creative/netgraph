@@ -42,7 +42,7 @@ Betweenness says how many shortest routes pass through a vertex. For every pair 
 
 Both methods take an optional `CancellationToken` as their last argument. PageRank checks it before every iteration and the centralities before every batch of searches; a canceled call throws `OperationCanceledException`.
 
-On a machine with more than one processor, the centralities run their searches in parallel from 64 vertices, and PageRank splits every iteration over the processors from 40,000 vertices and edges together. The sizes come from the measurements in [Performance](PERFORMANCE.md#parallel-algorithms). Every sum is formed from the same terms in the same order as on one processor, so the scores are the same to the last bit, whatever the number of processors.
+On a machine with more than one processor, the centralities run their searches in parallel from 128 vertices, and PageRank splits every iteration over the processors from 40,000 vertices and edges together. The sizes come from the measurements in [Performance](PERFORMANCE.md#parallel-algorithms). Every sum is formed from the same terms in the same order as on one processor, so the scores are the same to the last bit, whatever the number of processors.
 
 ## Complexity
 

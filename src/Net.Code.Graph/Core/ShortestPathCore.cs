@@ -8,6 +8,9 @@ namespace Net.Code.Graph.Core;
 internal interface IEdgeWeights<TCost>
 {
     TCost this[int edge] { get; }
+
+    /// <summary>Hints that the weight of an edge is needed soon.</summary>
+    void Prefetch(int edge);
 }
 
 /// <summary>Weights computed on demand by a caller-supplied selector.</summary>
@@ -18,6 +21,9 @@ internal readonly struct SelectorWeights<TEdge, TCost>(TEdge[] edges, Func<TEdge
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => selector(edges[edge]);
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Prefetch(int edge) => Core.Prefetch.Element(edges, edge);
 }
 
 /// <summary>Weights stored in an array indexed by edge id.</summary>
@@ -28,6 +34,9 @@ internal readonly struct ArrayWeights<TCost>(TCost[] weights) : IEdgeWeights<TCo
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => weights[edge];
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Prefetch(int edge) => Core.Prefetch.Element(weights, edge);
 }
 
 /// <summary>Id-based shortest-path engines over a <see cref="Topology{TVertex, TEdge}"/>.</summary>
@@ -38,6 +47,12 @@ internal static class ShortestPathCore
 
     /// <summary>Vertex count from which a search uses the radix heap; on smaller graphs, creating its buckets costs more than it saves.</summary>
     private const int RadixHeapThreshold = 64;
+
+    /// <summary>
+    /// How many edges ahead a search loads weights. The edges of a vertex are next to each other in the adjacency, but
+    /// not in the edge array, so on a graph larger than the cache every weight is a wait for memory.
+    /// </summary>
+    private const int PrefetchDistance = 12;
 
     /// <summary>Raw output of a single-source search.</summary>
     internal readonly record struct Tree<TCost>(TCost[] Cost, int[] ParentEdge, bool[] Final, int[] SettleOrder, int SettledCount, int Found);
@@ -112,8 +127,14 @@ internal static class ShortestPathCore
             }
 
             var costU = cost[u];
-            for (var slot = offsets[u]; slot < offsets[u + 1]; slot++)
+            var end = offsets[u + 1];
+            for (var slot = offsets[u]; slot < end; slot++)
             {
+                if (slot + PrefetchDistance < end)
+                {
+                    weights.Prefetch(edgeIds[slot + PrefetchDistance]);
+                }
+
                 var edge = edgeIds[slot];
                 var weight = weights[edge];
                 RequireNonNegative(weight);

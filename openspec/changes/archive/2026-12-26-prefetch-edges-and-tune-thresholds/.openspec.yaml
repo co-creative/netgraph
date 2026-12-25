@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-25
+# Speed only: the requirements of search-performance already say that results do not change.
+skip_specs: true

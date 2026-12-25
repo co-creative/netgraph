@@ -1,0 +1,5 @@
+- [x] 1.1 Incoming lists in parts: `RankingDifferentialTests`
+- [x] 1.2 Edges ahead in Dijkstra: `DijkstraQueueTests`
+- [x] 1.3 Thresholds
+- [x] 1.4 Reports, performance, complexity and ranking pages, release notes
+- [x] 1.5 Build and tests green

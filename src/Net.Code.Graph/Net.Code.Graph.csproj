@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
+    <!-- Only for Core/Prefetch.cs: the prefetch instruction takes a pointer. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
     <PackageId>Net.Code.Graph</PackageId>
     <Description>Graph library for .NET 11: typed graphs and views, traversal, shortest paths, structure, spanning trees, flow, matching, ranking, communities, isomorphism, generators, and GraphML, DOT, GML, JSON Graph Format and CSV or TSV edge-list files.</Description>

@@ -89,7 +89,7 @@ Algorithms do not walk the adjacency chains. On first use they ask the graph for
 | `Radius`, `Diameter`, `DistanceMetrics` | O(V · (V + E) log V), searches run in parallel from 32 vertices | O(V + E) per thread |
 | `EdgeConnectivity`, `VertexConnectivity`, `ConnectivityResilience` | O(δ² · V · (V + E)), δ the minimum degree: unit-capacity flows that stop at δ, one per vertex for edges and one per non-adjacent pair among the first κ + 1 vertices for vertices | O(V + E) |
 | `PageRank` | O((V + E) · k) for k iterations, each split over the processors from V + E = 40,000 | O(V + E) |
-| `CentralityMetrics` | O(V · (V + E)), searches run in parallel from 64 vertices | O(V + E) per thread |
+| `CentralityMetrics` | O(V · (V + E)), searches run in parallel from 128 vertices | O(V + E) per thread |
 | `Louvain`, `Leiden` | O(V + E) per round of moves, a few rounds on each of a few levels | O(V + E) |
 | `LabelPropagation` | O((V + E) · k) for k rounds | O(V + E) |
 | `Modularity` | O(V + E) | O(V + E) |

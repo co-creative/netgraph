@@ -18,7 +18,7 @@ Two smaller ideas are worth noting. Guava's `common.graph` package in Java separ
 
 ## Where Net.Code.Graph stands
 
-Net.Code.Graph combines a typed, generic public API, as in QuikGraph and JGraphT, with a dense integer core and a cached compressed sparse row topology, as in igraph and rustworkx. Costs are generic numbers, as in petgraph and the BGL, results are objects rather than visitor callbacks, and the `Search` module provides implicit search over neighbor functions. rustworkx is the closest relative. On the benchmarks in [Performance](PERFORMANCE.md) it is 2.3 to 21 times as fast as QuikGraph.
+Net.Code.Graph combines a typed, generic public API, as in QuikGraph and JGraphT, with a dense integer core and a cached compressed sparse row topology, as in igraph and rustworkx. Costs are generic numbers, as in petgraph and the BGL, results are objects rather than visitor callbacks, and the `Search` module provides implicit search over neighbor functions. rustworkx is the closest relative. On the benchmarks in [Performance](PERFORMANCE.md) it is 2.2 to 23 times as fast as QuikGraph.
 
 Compared with the libraries above, it has fewer algorithms in some families; the [algorithm catalog](ALGORITHMS.md) lists what it has.
 
@@ -28,4 +28,4 @@ Net.Code.Graph takes stable vertex identity on removal from petgraph and rustwor
 
 Three things are deliberately left out. Untyped attribute dictionaries in the style of NetworkX would give up the typed edges and weight functions that make the API safe. Exposing integer ids publicly, as igraph does, would leak the storage layout into user code. Visitor callbacks in the style of the BGL are not offered: results are objects, and implicit search covers the cases where code must act during a search.
 
-[Performance](PERFORMANCE.md#against-libraries-in-other-languages) compares Net.Code.Graph with rustworkx, igraph and NetworKit on five graphs with up to 24 million vertices or 67 million edges. It is the fastest of the four in breadth-first search and strongly connected components on all five, and in Dijkstra on four; NetworKit is faster in Dijkstra on a Kronecker graph, and in PageRank on the two graphs with the most edges per vertex. The page explains where the comparison is not exact.
+[Performance](PERFORMANCE.md#against-libraries-in-other-languages) compares Net.Code.Graph with rustworkx, igraph and NetworKit on five graphs with up to 24 million vertices or 67 million edges. It is the fastest of the four in breadth-first search and strongly connected components on all five, and in Dijkstra and PageRank on four; NetworKit is faster in Dijkstra and PageRank on a Kronecker graph. The page explains where the comparison is not exact.

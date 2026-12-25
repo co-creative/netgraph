@@ -12,6 +12,11 @@ internal readonly struct UnitWeights : IEdgeWeights<int>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => 1;
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Prefetch(int edge)
+    {
+    }
 }
 
 /// <summary>
@@ -37,6 +42,9 @@ internal readonly struct CachedWeights<TEdge, TCost>(TEdge[] edges, Func<TEdge, 
             return _values[edge];
         }
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Prefetch(int edge) => Core.Prefetch.Element(_values, edge);
 }
 
 /// <summary>Yen's k shortest loopless paths over a <see cref="Topology{TVertex, TEdge}"/>.</summary>

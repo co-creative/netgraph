@@ -54,6 +54,33 @@ public sealed class RankingDifferentialTests
     }
 
     [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(5)]
+    [Arguments(3000)]
+    public async Task Incoming_lists_do_not_depend_on_the_number_of_parts(int edgeCount)
+    {
+        const int n = 200;
+        var random = new Random(edgeCount);
+        // Squaring gives a few vertices most of the edges, so that parts start and end at the same vertex.
+        var edges = Enumerable.Range(0, edgeCount)
+            .Select(_ => (Source: (int)(n * Math.Pow(random.NextDouble(), 4)), Target: random.Next(n)))
+            .OrderBy(edge => edge.Source).ToArray();
+        var offsets = Enumerable.Range(0, n + 1).Select(v => edges.Count(edge => edge.Source < v)).ToArray();
+        var neighbors = edges.Select(edge => edge.Target).ToArray();
+        var expected = edges.OrderBy(edge => edge.Target).ThenBy(edge => edge.Source).Select(edge => edge.Source).ToArray();
+        var expectedOffsets = Enumerable.Range(0, n + 1).Select(v => edges.Count(edge => edge.Target < v)).ToArray();
+
+        foreach (var parts in (int[])[1, 2, 3, 7, 12, 64])
+        {
+            var (inOffsets, inSources) = RankingCore.Incoming(n, offsets, neighbors, parts, default);
+
+            await Assert.That(inOffsets.SequenceEqual(expectedOffsets)).IsTrue().Because($"{parts} parts");
+            await Assert.That(inSources.SequenceEqual(expected)).IsTrue().Because($"{parts} parts");
+        }
+    }
+
+    [Test]
     public async Task A_canceled_token_stops_PageRank_and_centrality()
     {
         var graph = Graph.CreateDirected<int>([(0, 1), (1, 2), (2, 0)]);

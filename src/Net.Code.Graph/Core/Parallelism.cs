@@ -7,10 +7,11 @@ namespace Net.Code.Graph.Core;
 internal static class Parallelism
 {
     /// <summary>
-    /// Floyd-Warshall relaxes the rows of a round in parallel from this many vertices on: measured break-even between
-    /// 64 and 128 vertices (docs/benchmarks/2026-12-13/AllPairsBenchmarks.md). Settable so that tests can compare both paths.
+    /// Floyd-Warshall relaxes the rows of a round in parallel from this many vertices on. At 128 vertices it was
+    /// slightly faster on 8 cores and slower on 12, at 256 clearly faster on both (AllPairsBenchmarks.md in
+    /// docs/benchmarks/2026-12-13 and 2026-12-25). Settable so that tests can compare both paths.
     /// </summary>
-    internal static int FloydWarshallVertexThreshold { get; set; } = 128;
+    internal static int FloydWarshallVertexThreshold { get; set; } = 256;
 
     /// <summary>
     /// Johnson runs the searches from different sources in parallel from this many vertices on: measured faster from

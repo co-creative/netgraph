@@ -13,7 +13,7 @@ internal static class RankingCore
     /// Vertex count from which <see cref="Centrality"/> runs its per-source searches in parallel, on a machine with
     /// more than one processor. Measured with <c>CentralityThresholdBenchmarks</c>; see docs/PERFORMANCE.md.
     /// </summary>
-    public const int CentralityParallelThreshold = 64;
+    public const int CentralityParallelThreshold = 128;
 
     /// <summary>
     /// Adjacency size (vertices plus edges) from which <see cref="PageRank"/> splits each iteration over the
@@ -23,6 +23,9 @@ internal static class RankingCore
 
     /// <summary>Targets per parallel work item when gathering PageRank or folding betweenness.</summary>
     private const int RangeSize = 4096;
+
+    /// <summary>Most parts in which the in-adjacency is built; more of them no longer pay for their counts.</summary>
+    private const int MaxIncomingParts = 12;
 
     /// <summary>Upper bound on the doubles held by one batch of per-source dependency rows (8 MB).</summary>
     private const int BatchCells = 1 << 20;
@@ -46,27 +49,8 @@ internal static class RankingCore
         var offsets = topology.Offsets;
         var neighbors = topology.Neighbors;
 
-        // In-adjacency ordered by source id: walk sources in id order and append each to its targets.
-        var inOffsets = new int[n + 1];
-        for (var slot = 0; slot < offsets[n]; slot++)
-        {
-            inOffsets[neighbors[slot] + 1]++;
-        }
-
-        for (var v = 0; v < n; v++)
-        {
-            inOffsets[v + 1] += inOffsets[v];
-        }
-
-        var inSources = new int[offsets[n]];
-        var fill = inOffsets.AsSpan(0, n).ToArray();
-        for (var source = 0; source < n; source++)
-        {
-            for (var slot = offsets[source]; slot < offsets[source + 1]; slot++)
-            {
-                inSources[fill[neighbors[slot]]++] = source;
-            }
-        }
+        var parts = parallel ? Math.Min(Math.Min(Environment.ProcessorCount, MaxIncomingParts), offsets[n] / n) : 1;
+        var (inOffsets, inSources) = Incoming(n, offsets, neighbors, Math.Max(1, parts), cancellationToken);
 
         var rank = new double[n];
         Array.Fill(rank, 1d / n);
@@ -160,6 +144,77 @@ internal static class RankingCore
             }
 
             change[range] = difference;
+        }
+    }
+
+    /// <summary>
+    /// The in-adjacency, sources in ascending id order: a counting sort in parts of consecutive sources. Each part
+    /// writes behind the entries of the parts before it, so the result does not depend on their number.
+    /// </summary>
+    /// <remarks>Every part needs one count per vertex.</remarks>
+    internal static (int[] Offsets, int[] Sources) Incoming(
+        int n, int[] offsets, int[] neighbors, int parts, CancellationToken cancellationToken)
+    {
+        var slots = offsets[n];
+        var first = new int[parts + 1];
+        first[parts] = n;
+        for (var part = 1; part < parts; part++)
+        {
+            // The vertex whose edges include the first slot of the part, so that parts have about equal work.
+            var found = Array.BinarySearch(offsets, 0, n + 1, (int)((long)slots * part / parts));
+            first[part] = Math.Max(first[part - 1], Math.Min(n, found < 0 ? ~found : found));
+        }
+
+        var positions = new int[parts][];
+        ForParts(part =>
+        {
+            var counts = new int[n];
+            for (var slot = offsets[first[part]]; slot < offsets[first[part + 1]]; slot++)
+            {
+                counts[neighbors[slot]]++;
+            }
+
+            positions[part] = counts;
+        });
+
+        // Turns the counts into the position at which each part starts writing.
+        var inOffsets = new int[n + 1];
+        var position = 0;
+        for (var v = 0; v < n; v++)
+        {
+            inOffsets[v] = position;
+            foreach (var counts in positions)
+            {
+                (counts[v], position) = (position, position + counts[v]);
+            }
+        }
+
+        inOffsets[n] = position;
+
+        var inSources = new int[slots];
+        ForParts(part =>
+        {
+            var next = positions[part];
+            for (var source = first[part]; source < first[part + 1]; source++)
+            {
+                for (var slot = offsets[source]; slot < offsets[source + 1]; slot++)
+                {
+                    inSources[next[neighbors[slot]]++] = source;
+                }
+            }
+        });
+
+        return (inOffsets, inSources);
+
+        void ForParts(Action<int> pass)
+        {
+            if (parts == 1)
+            {
+                pass(0);
+                return;
+            }
+
+            Parallel.For(0, parts, new ParallelOptions { CancellationToken = cancellationToken }, pass);
         }
     }
 
