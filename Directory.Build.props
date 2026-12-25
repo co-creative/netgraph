@@ -6,7 +6,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
 
     <!-- One version for every package: kit release sets it (RELEASING.md). -->
-    <Version>1.1.0</Version>
-    <KitPackageValidationBaseline>1.0.0</KitPackageValidationBaseline>
+    <Version>1.2.0</Version>
+    <KitPackageValidationBaseline>1.1.0</KitPackageValidationBaseline>
   </PropertyGroup>
 </Project>
