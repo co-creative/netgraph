@@ -4,7 +4,9 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 # Release notes
 
-## Unreleased
+## 1.2.1
+
+Released 2026-12-27.
 
 Dijkstra and PageRank are faster on large graphs with many edges per vertex. On a generated graph with 67 million edges, Dijkstra takes 1.55 s instead of 1.81 s and PageRank 320 ms instead of 531 ms, at the price of more working memory for PageRank (481 MB instead of 393 MB there). The distances, paths and scores are the same to the last bit.
 
