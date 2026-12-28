@@ -70,8 +70,8 @@ The [agent guide](https://co-creative.github.io/netgraph/FOR_AGENTS.html) gives 
 For Claude Code, install the guide as a skill ([other agents](https://co-creative.github.io/netgraph/AGENT_SKILL.html)):
 
 ```
-/plugin marketplace add co-creative/netgraph
-/plugin install netgraph@netgraph
+/plugin marketplace add co-creative/plugins
+/plugin install netgraph@co-creative
 ```
 
 ## Build

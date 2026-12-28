@@ -4,14 +4,26 @@ The `netgraph` skill teaches a coding agent to use Net.Code.Graph: the call for 
 
 ## Claude Code
 
-Add the repository as a plugin marketplace and install the plugin:
+Add the [co-creative plugin marketplace](https://github.com/co-creative/plugins), which has the skills of all co-creative libraries, and install the plugin:
 
 ```text
-/plugin marketplace add co-creative/netgraph
-/plugin install netgraph@netgraph
+/plugin marketplace add co-creative/plugins
+/plugin install netgraph@co-creative
 ```
 
-## Other agents
+This installs the skill for you, in every project.
+
+## In a project, for any agent
+
+[APM](https://microsoft.github.io/apm/) installs the skill in a repository, for everyone who works there and for Claude Code, Codex, GitHub Copilot and OpenCode. Run it at the root of the repository and name the agents you use:
+
+```bash
+apm install co-creative/netgraph/plugins/netgraph/skills/netgraph --target claude,codex,copilot,opencode
+```
+
+Commit the files it writes. `apm.lock.yaml` records the version; `apm update` gets a newer one.
+
+## By hand
 
 Download [SKILL.md](https://raw.githubusercontent.com/co-creative/netgraph/master/plugins/netgraph/skills/netgraph/SKILL.md) and save it in the repository where the agent works, for example with GitHub Copilot as `.github/skills/netgraph/SKILL.md`:
 
