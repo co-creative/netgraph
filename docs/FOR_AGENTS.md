@@ -1,6 +1,6 @@
 # For agents
 
-How to answer a graph question with Net.Code.Graph {{version}}: the call for each task, the rules to follow, and where to read more.
+How to answer a graph question with Net.Code.Graph: the call for each task, the rules to follow, and the fix for each error.
 
 This page is for coding agents, and for people who review their code. The tests of the library compile every C# example on it and run them. When the graph is data, such as a file or the output of a command, call the `graph` tool instead of writing C#; [Using the graph command from an agent](AI_AGENTS.md) explains how, and offers a skill file, and [The graph MCP server](MCP.md) gives an agent the same commands without a shell.
 
@@ -43,6 +43,19 @@ readonly record struct Road(int Source, int Target, double Weight) : IEdge<int>;
 3. **Use `BellmanFord` for negative weights**, not Dijkstra.
 4. **Verify what matters.** Results have `Verify` methods that check the answer against the graph with a checker that shares no code with the algorithm ([Checking results](CHECKING_RESULTS.md)).
 5. **Do not port QuikGraph code by name.** [Coming from QuikGraph](COMING_FROM_QUIKGRAPH.md) maps its types and methods.
+
+## Errors and their fixes
+
+| Error | Fix |
+|---|---|
+| `ArgumentException` on `source`, `start`, `target` or `goal` | The vertex is not in the graph. Check the value, or add the vertex; a vertex without edges must be added on its own. |
+| `ArgumentOutOfRangeException` on `weight`: weights must be non-negative | Use `BellmanFord`, which takes negative weights. |
+| `ArgumentOutOfRangeException` on a weight or capacity: must be finite | The selector returns `NaN` or an infinity. Leave the edge out instead of giving it an infinite cost. |
+| `OverflowException` from a shortest path | A path cost does not fit in the weight type. Select a wider type, such as `long` or `decimal`. |
+| `InvalidOperationException`: requires an acyclic directed graph | The graph has a cycle. Test with `TopologicalSort().HasCycle`, and use `ShortestPath` or `BellmanFord` for a graph with cycles. |
+| `InvalidOperationException`: greedy coloring and self-loops | A vertex with an edge to itself has no valid color. Remove the self-loops first. |
+| `FormatException` when reading a file | The text is not valid in its format; the message names what is wrong. See [Reading and writing files](FILES.md). |
+| `NotSupportedException` when reading a file | The format is unknown, or the file uses a feature outside the supported subset, such as hyperedges. |
 
 ## Text for agents
 

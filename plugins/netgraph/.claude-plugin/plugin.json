@@ -1,0 +1,17 @@
+{
+  "name": "netgraph",
+  "description": "Skill for writing C# that builds graphs and runs algorithms on them with Net.Code.Graph: the call for each task, the rules, and the fix for each error.",
+  "author": {
+    "name": "Jeroen Haegebaert",
+    "url": "https://github.com/jhgbrt"
+  },
+  "homepage": "https://co-creative.github.io/netgraph/AGENT_SKILL.html",
+  "repository": "https://github.com/co-creative/netgraph",
+  "license": "MIT",
+  "keywords": [
+    "graph",
+    "algorithms",
+    "dotnet",
+    "csharp"
+  ]
+}

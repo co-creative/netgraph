@@ -12,6 +12,13 @@
   "nuget": "Net.Code.Graph",
   "favicon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#5b3fd9'/><circle cx='16' cy='16' r='8.5' fill='none' stroke='white' stroke-width='2.5'/><circle cx='16' cy='16' r='3.2' fill='white'/></svg>",
   "optionalFolders": [ "playground" ],
+  // The agent skill, made from FOR_AGENTS.md (checked by LibrarySkillTests).
+  "agentGuide": {
+    "page": "FOR_AGENTS.md",
+    "skillName": "netgraph",
+    "skillDescription": "Use when writing, reviewing or fixing C# code that builds a graph or needs a graph algorithm in a project that uses Net.Code.Graph: Graph.CreateDirected, Graph.CreateUndirected, IEdge, ShortestPath, TopologicalSort, components, spanning trees, maximum flow or Search over a neighbour function, or when porting from QuikGraph. Gives the call for each task, the rules to follow, and the fix for each error.",
+    "command": "dotnet run --project src/Net.Code.Graph.Site -- docs --skill plugins/netgraph/skills/netgraph/SKILL.md"
+  },
   "tabs": [
     { "title": "Get started", "section": "start" },
     { "title": "Learn", "section": "learn" },
@@ -88,6 +95,7 @@
         { "path": "CLI.md", "title": "The graph command" },
         { "path": "VISUALIZATION.md", "title": "Interactive graph view" },
         { "path": "MCP.md", "title": "The graph MCP server" },
+        { "path": "AGENT_SKILL.md", "title": "The agent skill" },
         { "path": "AI_AGENTS.md", "title": "Using the graph command from an agent" },
         { "url": "playground/", "title": "The playground" }
       ]

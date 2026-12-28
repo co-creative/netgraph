@@ -4,12 +4,15 @@
 
 The links below lead to the Markdown source of each page of the documentation site.
 
+## Agent guide
+
+- [For agents](https://co-creative.github.io/netgraph/FOR_AGENTS.md): How to answer a graph question with Net.Code.Graph: the call for each task, the rules to follow, and the fix for each error.
+
 ## Get started
 
 - [Overview](https://co-creative.github.io/netgraph/index.md): A graph library for .NET 11, with a command-line tool, a graph theory course and a playground in the browser.
 - [Install](https://co-creative.github.io/netgraph/INSTALL.md): Net.Code.Graph ships as NuGet packages for your .NET projects and as `graph`, a .NET global tool for graph files. Both need the .NET 11 SDK.
 - [Quickstart](https://co-creative.github.io/netgraph/QUICKSTART.md): Each section below builds a graph and runs the algorithms you will use most, starting from an empty console project.
-- [For agents](https://co-creative.github.io/netgraph/FOR_AGENTS.md): How to answer a graph question with Net.Code.Graph 1.0.0: the call for each task, the rules to follow, and where to read more.
 
 ## Learn graph theory
 
@@ -58,6 +61,7 @@ The links below lead to the Markdown source of each page of the documentation si
 - [The graph command](https://co-creative.github.io/netgraph/CLI.md): `graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page.
 - [Interactive graph view](https://co-creative.github.io/netgraph/VISUALIZATION.md): `graph view` turns a graph file into an interactive page and opens it in your browser.
 - [The graph MCP server](https://co-creative.github.io/netgraph/MCP.md): An agent host that speaks the Model Context Protocol (MCP), such as Claude Code, Visual Studio Code with GitHub Copilot, or Codex, can call the tool directly instead of through a shell.
+- [The agent skill](https://co-creative.github.io/netgraph/AGENT_SKILL.md): The `netgraph` skill teaches a coding agent to use Net.Code.Graph: the call for each task, the rules to follow, and the fix for each error.
 - [Using the graph command from an agent](https://co-creative.github.io/netgraph/AI_AGENTS.md): A coding agent can answer a graph question by calling the `graph` tool and reading its JavaScript Object Notation (JSON) output, instead of writing the algorithm. This page shows how to set that up.
 
 ## Reference

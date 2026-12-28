@@ -67,6 +67,13 @@ Net.Code.Graph follows semantic versioning from 1.0.0 on: breaking changes to th
 
 The [agent guide](https://co-creative.github.io/netgraph/FOR_AGENTS.html) gives the call for each task and the rules to follow. [llms.txt](https://co-creative.github.io/netgraph/llms.txt) lists every page of the documentation as Markdown. An agent can also [use the `graph` command](https://co-creative.github.io/netgraph/AI_AGENTS.html) with `--json`, or call it through the [MCP server](https://co-creative.github.io/netgraph/MCP.html).
 
+For Claude Code, install the guide as a skill ([other agents](https://co-creative.github.io/netgraph/AGENT_SKILL.html)):
+
+```
+/plugin marketplace add co-creative/netgraph
+/plugin install netgraph@netgraph
+```
+
 ## Build
 
 You need the .NET SDK that `global.json` names, and the co-creative package feed in `nuget.config` (see `RELEASING.md`, "Setup"). The shared build, site builder, workflows and release come from the co-creative library kit (`kit.json`).
