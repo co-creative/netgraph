@@ -149,4 +149,4 @@ Invalid text throws `FormatException`. Text in an unknown format, or a GraphML f
 ## See also
 
 - [GraphML](GRAPHML.md) and [Graphviz DOT](GRAPHVIZ.md), the serializers for your own types
-- [The graph tool](GRAPH_CLI.md), which reads, converts and draws these files, and turns .NET solutions into graphs
+- [The graph command](CLI.md), which reads, converts and draws these files, and turns .NET solutions into graphs

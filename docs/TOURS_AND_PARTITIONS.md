@@ -47,7 +47,7 @@ Without a weight selector every edge counts 1; with one, the cut is the total we
 
 ## In the command line
 
-`graph run tour --input towns.dot --weight-key km` prints the tour through every vertex of a file, and `graph run bisection --input services.dot --seed 1` prints the two halves; see the [command reference](GRAPH_CLI.md).
+`graph run tour --input towns.dot --weight-key km` prints the tour through every vertex of a file, and `graph run bisection --input services.dot --seed 1` prints the two halves; see the [command reference](CLI.md).
 
 ## See also
 

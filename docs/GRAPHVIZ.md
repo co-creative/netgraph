@@ -45,5 +45,5 @@ Ids and values are quoted, so they can contain spaces and punctuation; a quote i
 ## See also
 
 - [Reading and writing files](FILES.md), which reads DOT
-- [The graph tool](GRAPH_CLI.md), which reads DOT and draws it
+- [The graph command](CLI.md), which reads DOT and draws it
 - [GraphML](GRAPHML.md), for exchanging graphs with data

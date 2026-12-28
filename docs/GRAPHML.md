@@ -39,4 +39,4 @@ The writer throws `ArgumentException` when a vertex id is empty or used twice, o
 
 - [Reading and writing files](FILES.md), for any format and for converting between them
 - [Graphviz DOT](GRAPHVIZ.md), for drawing graphs
-- [The graph tool](GRAPH_CLI.md), which reads GraphML, DOT, GML and JSON Graph Format files and edge lists
+- [The graph command](CLI.md), which reads GraphML, DOT, GML and JSON Graph Format files and edge lists

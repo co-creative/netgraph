@@ -70,7 +70,7 @@ public sealed class LlmsTxtTests : IDisposable
 
         await Assert.That(exitCode).IsEqualTo(0);
         await Assert.That(actual).IsEqualTo(File.ReadAllText(approved).ReplaceLineEndings("\n"));
-        await Assert.That(actual).Matches(@"\n- \[[^\]]+\]\(https://co-creative\.github\.io/netgraph/GRAPH_CLI\.md\): \S");
+        await Assert.That(actual).Matches(@"\n- \[[^\]]+\]\(https://co-creative\.github\.io/netgraph/CLI\.md\): \S");
     }
 
     internal static string FindDocs()

@@ -252,4 +252,6 @@ graph view route-map.dot
 
 The second command prints the cheapest route, `A -> B -> D -> E -> F`, with a cost of 6; the third opens the graph as an interactive page.
 
-See [The graph tool](GRAPH_CLI.md) for every command.
+## Where to go next
+
+[How graphs work](GRAPH_MODEL.md) explains the graph types, the [algorithm catalog](ALGORITHMS.md) lists every algorithm on one page, and [The graph command](CLI.md) lists every command of the tool. If graphs are new to you, start with the [graph theory course](graph-theory/README.md).

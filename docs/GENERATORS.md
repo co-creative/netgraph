@@ -69,7 +69,7 @@ A size below its minimum, such as a negative count or a cycle of fewer than thre
 
 ## On the command line
 
-`graph generate` writes the same graphs as DOT, to a file with `--output` or to the console without it. The options are named after the parameters, and the random families take `--seed`. [The graph tool](GRAPH_CLI.md#generate) lists every family.
+`graph generate` writes the same graphs as DOT, to a file with `--output` or to the console without it. The options are named after the parameters, and the random families take `--seed`. [The graph command](CLI.md#generate) lists every family.
 
 ```bash
 graph generate grid --rows 3 --columns 4 --output grid.dot

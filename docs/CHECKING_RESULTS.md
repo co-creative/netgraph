@@ -193,7 +193,7 @@ verifiedCommand: run shortest-path
 verification: valid (optimal)
 ```
 
-It checks the results of every command above except `isomorphism` and `assignment`, whose inputs are not one graph. [The graph tool](GRAPH_CLI.md#checking-an-answer) shows a result that fails it.
+It checks the results of every command above except `isomorphism` and `assignment`, whose inputs are not one graph. [The graph command](CLI.md#checking-an-answer) shows a result that fails it.
 
 ## Seeing a result on the graph
 
@@ -210,4 +210,4 @@ The second line opens the path A, B, D, E, F with the distance from A next to ea
 ## See also
 
 - [Shortest paths](SHORTEST_PATHS.md), [Structure](STRUCTURE_ANALYSIS.md), [Matching and coloring](MATCHING_AND_COLORING.md), [Maximum flow and minimum cut](MAX_FLOW_MIN_CUT.md), [Minimum spanning trees](MINIMUM_SPANNING_TREES.md), [Assignment](ASSIGNMENT.md) and [Isomorphism](ISOMORPHISM.md), the algorithms behind each certificate
-- [The graph tool](GRAPH_CLI.md#json-output), for the JavaScript Object Notation (JSON) output and its schemas
+- [The graph command](CLI.md#json-output), for the JavaScript Object Notation (JSON) output and its schemas

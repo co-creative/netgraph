@@ -41,7 +41,7 @@ graph run cut-vertices --input cut-vertex-bridge.dot
 graph run resilience --input cut-vertex-bridge.dot --json
 ```
 
-Every command can also print JSON with `--json`, which turns these checks into a step of a build pipeline that stops a release when, for example, a dependency cycle appears. [The graph tool](../GRAPH_CLI.md#in-a-build-pipeline) shows how, and lists every command, option and exit code.
+Every command can also print JSON with `--json`, which turns these checks into a step of a build pipeline that stops a release when, for example, a dependency cycle appears. [The graph command](../CLI.md#in-a-build-pipeline) shows how, and lists every command, option and exit code.
 
 ## Shape checks first
 

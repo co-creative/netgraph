@@ -1,4 +1,4 @@
-# Using Net.Code.Graph with coding agents
+# Using the graph command from an agent
 
 A coding agent can answer a graph question by calling the `graph` tool and reading its JavaScript Object Notation (JSON) output, instead of writing the algorithm. This page shows how to set that up.
 
@@ -6,7 +6,7 @@ An agent that meets a graph question, such as the build order of a set of projec
 
 ## The tool or C#
 
-Call the tool when the graph is data: a file in the repository, the output of another command, or a graph the agent can write as text. The tool reads GraphML, DOT, Graph Modelling Language (GML), JSON Graph Format files (`.json`) and edge lists as comma-separated values (CSV) or tab-separated values (TSV), whose header row names a `source` and a `target` column, every other column becoming an edge attribute such as `weight`. An edge list is read as a directed graph unless `--undirected` is given, and `--vertices` names a second CSV file with an `id` column and a column per vertex attribute. The format is detected from the file name or the content, and [The graph tool](GRAPH_CLI.md) lists every command with its options. A .NET solution or project becomes a graph with `graph import dotnet`, which writes an edge from each project to every project it references, as DOT or any of the formats above. [Install](INSTALL.md) explains how to install the tool.
+Call the tool when the graph is data: a file in the repository, the output of another command, or a graph the agent can write as text. The tool reads GraphML, DOT, Graph Modelling Language (GML), JSON Graph Format files (`.json`) and edge lists as comma-separated values (CSV) or tab-separated values (TSV), whose header row names a `source` and a `target` column, every other column becoming an edge attribute such as `weight`. An edge list is read as a directed graph unless `--undirected` is given, and `--vertices` names a second CSV file with an `id` column and a column per vertex attribute. The format is detected from the file name or the content, and [The graph command](CLI.md) lists every command with its options. A .NET solution or project becomes a graph with `graph import dotnet`, which writes an edge from each project to every project it references, as DOT or any of the formats above. [Install](INSTALL.md) explains how to install the tool.
 
 ```bash
 graph run topological-sort --input dependency-dag.dot --json
@@ -76,7 +76,7 @@ When a command fails, the object holds `error` instead of the answer, and the pr
 }
 ```
 
-Every command's output has a JSON Schema, published under [schemas/v1](schemas/v1/run-shortest-path.json) with one file per command and `error.json` for failures. `graph schema --list` names the schemas and `graph schema run shortest-path` prints one, so an agent can learn the fields of a command without leaving the terminal. Within version 1, fields are only added and never removed, renamed or retyped, so a consumer must ignore fields it does not know. [JSON output](GRAPH_CLI.md#json-output) and [Exit codes](GRAPH_CLI.md#exit-codes) give the full rules.
+Every command's output has a JSON Schema, published under [schemas/v1](schemas/v1/run-shortest-path.json) with one file per command and `error.json` for failures. `graph schema --list` names the schemas and `graph schema run shortest-path` prints one, so an agent can learn the fields of a command without leaving the terminal. Within version 1, fields are only added and never removed, renamed or retyped, so a consumer must ignore fields it does not know. [JSON output](CLI.md#json-output) and [Exit codes](CLI.md#exit-codes) give the full rules.
 
 An agent does not need to write a temporary file for a graph it builds itself. `--input -` reads the graph from standard input, and `--input-format graphml`, `dot`, `gml`, `json` or `edge-list` names its format where the content does not show it:
 
@@ -138,7 +138,7 @@ echo 'digraph { A [h=0]; B [h=10]; C [h=0]; D [h=0]; A -> B [weight=1]; B -> D [
 
 The same command with the default Dijkstra algorithm returns the path A, B, D with distance 2 and `"valid": true`. [Checking results](CHECKING_RESULTS.md#on-the-command-line) shows the text output and explains every claim and the checks behind it.
 
-An agent can also check an answer that another agent, or an earlier run, produced. `graph verify --input <graph> --payload <result.json> --json` rebuilds the answer from the result's `certificate`, checks it against the graph and returns `verifiedCommand` and a fresh `verification`, without running the algorithm and without trusting the `verification` written in the result. A reviewer agent that receives `path.json` from another one runs it on the same graph and reports the verdict; a result that was edited after it was written fails. It works on results of `run` written with `--verify --json`; [The graph tool](GRAPH_CLI.md#checking-an-answer) lists the commands.
+An agent can also check an answer that another agent, or an earlier run, produced. `graph verify --input <graph> --payload <result.json> --json` rebuilds the answer from the result's `certificate`, checks it against the graph and returns `verifiedCommand` and a fresh `verification`, without running the algorithm and without trusting the `verification` written in the result. A reviewer agent that receives `path.json` from another one runs it on the same graph and reports the verdict; a result that was edited after it was written fails. It works on results of `run` written with `--verify --json`; [The graph command](CLI.md#checking-an-answer) lists the commands.
 
 ## Asking a question
 
@@ -209,7 +209,7 @@ echo 'graph { a -- b; b -- c; c -- a; c -- d }' | graph solve matching --input -
 }
 ```
 
-The `facts` are the measurements the rule used, `choice` names the `algorithm` with its `reasons` and the `runCommand` that gives the same `result`, and `rejected` holds every other candidate with the reason it lost. The `result` is what `runCommand` prints with `--json`, and `verification` is the verdict of its certificate, or `null` when the command has no checker, so an agent reads it as in the previous section: here the claim is `feasible`, because a greedy matching obeys the rules but may not be the largest. `links` holds the pages that explain the question and, when the input is one of the site's sample graphs, a playground link that opens the same question there. `--explain-only` stops after the choice, with `result` and `verification` set to `null`, and `--no-verify` skips the check. A key that is not in the catalogue is a usage error whose hint names `graph questions`. [questions and solve](GRAPH_CLI.md#questions-and-solve) lists the rule of each question.
+The `facts` are the measurements the rule used, `choice` names the `algorithm` with its `reasons` and the `runCommand` that gives the same `result`, and `rejected` holds every other candidate with the reason it lost. The `result` is what `runCommand` prints with `--json`, and `verification` is the verdict of its certificate, or `null` when the command has no checker, so an agent reads it as in the previous section: here the claim is `feasible`, because a greedy matching obeys the rules but may not be the largest. `links` holds the pages that explain the question and, when the input is one of the site's sample graphs, a playground link that opens the same question there. `--explain-only` stops after the choice, with `result` and `verification` set to `null`, and `--no-verify` skips the check. A key that is not in the catalogue is a usage error whose hint names `graph questions`. [questions and solve](CLI.md#questions-and-solve) lists the rule of each question.
 
 ## Showing a result on the graph
 
@@ -235,41 +235,11 @@ Results that name parts of the graph have a view: `shortest-path`, `k-shortest-p
 
 ## The MCP server
 
-An agent host that speaks the Model Context Protocol (MCP), such as Claude Code, Visual Studio Code with GitHub Copilot, or Codex, can call the tool directly instead of through a shell. `graph mcp` runs the server: the host starts it, lists its tools with their inputs, and calls them with JSON. Each tool matches a command and returns the JSON object that command prints with `--json`, so everything on this page applies unchanged: `questions`, `inspect`, `solve`, `run`, `verify`, `convert`, `generate` and `schema`, and `view` when writing is allowed. A tool takes the graph as `graph` text, which spares the agent a temporary file, or as the `path` of a file in the workspace, and an error comes back as the same `error` object with its code and hint. The server also offers the command reference, the question catalogue, the JSON schemas and [Checking results](CHECKING_RESULTS.md) as resources, and a prompt, `analyze-graph`, that sets the loop of this page.
-
-For Claude Code, register the installed tool with `claude mcp add graph -- graph mcp`, or commit a `.mcp.json` file at the root of the repository so that everyone who works on it gets the server:
-
-```json
-{
-  "mcpServers": {
-    "graph": {
-      "type": "stdio",
-      "command": "graph",
-      "args": ["mcp", "--root", "."]
-    }
-  }
-}
-```
-
-For Visual Studio Code, the same server goes into `.vscode/mcp.json`:
-
-```json
-{
-  "servers": {
-    "graph": {
-      "type": "stdio",
-      "command": "graph",
-      "args": ["mcp", "--root", "${workspaceFolder}"]
-    }
-  }
-}
-```
-
-The server reads only below `--root`, by default the directory it starts in, and refuses a path that leads outside it, through `..` or through a link. It writes nothing unless `--allow-write` is given; then the `view` tool writes HTML pages under the root and replaces an existing file only when the call sets `force`. It never opens a browser: the agent gives the person the page's path. `--max-vertices` (100,000 by default) refuses larger graphs before any algorithm runs, and `--timeout` (30 seconds) ends a call that takes longer with a `runtime-error`. [The graph tool](GRAPH_CLI.md#mcp) lists the options.
+An agent host that speaks the Model Context Protocol (MCP), such as Claude Code or Visual Studio Code with GitHub Copilot, can call the tool without a shell: `graph mcp` offers each command as a tool that returns the same JSON. [The graph MCP server](MCP.md) shows how to configure it for both hosts, and what it may read and write.
 
 ## Documentation as plain text
 
-The documentation site publishes every page as Markdown next to its HTML page, so `https://co-creative.github.io/netgraph/GRAPH_CLI.md` is the clean text of [The graph tool](GRAPH_CLI.md). Two files follow the `llms.txt` convention for large language model (LLM) tools: [llms.txt](https://co-creative.github.io/netgraph/llms.txt) lists every page with a one-line summary and every sample graph, and [llms-full.txt](https://co-creative.github.io/netgraph/llms-full.txt) holds all pages in one file. Point an agent at `llms.txt` and it can fetch the pages it needs. The sample graphs it lists, such as [route-map.dot](graph-theory/dot/route-map.dot), are ready-made inputs for trying a command.
+The documentation site publishes every page as Markdown next to its HTML page, so `https://co-creative.github.io/netgraph/CLI.md` is the clean text of [The graph command](CLI.md). Two files follow the `llms.txt` convention for large language model (LLM) tools: [llms.txt](https://co-creative.github.io/netgraph/llms.txt) lists every page with a one-line summary and every sample graph, and [llms-full.txt](https://co-creative.github.io/netgraph/llms-full.txt) holds all pages in one file. Point an agent at `llms.txt` and it can fetch the pages it needs. The sample graphs it lists, such as [route-map.dot](graph-theory/dot/route-map.dot), are ready-made inputs for trying a command.
 
 ## The skill file
 
@@ -284,7 +254,7 @@ with `graph questions` and answer it with `graph solve <key> --input <file> --js
 and checks its result. Check the exit code and follow error.hint on failure, check that verification.valid is
 true, quote the fields and the reasons the answer rests on, and add
 `--view --no-open --output <page>.html` so I can check the result on the graph; give me the page's path. The commands are described in
-https://co-creative.github.io/netgraph/GRAPH_CLI.md.
+https://co-creative.github.io/netgraph/CLI.md.
 ```
 
 An agent host that speaks MCP can use [the server](#the-mcp-server) instead of the shell; the skill's loop is the same with the tools in place of the commands.

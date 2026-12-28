@@ -2,7 +2,7 @@
 
 How to answer a graph question with Net.Code.Graph {{version}}: the call for each task, the rules to follow, and where to read more.
 
-This page is for coding agents, and for people who review their code. The tests of the library compile every C# example on it and run them. When the graph is data, such as a file or the output of a command, call the `graph` tool instead of writing C#; [Coding agents](AI_AGENTS.md) explains how, and offers a skill file and a Model Context Protocol server.
+This page is for coding agents, and for people who review their code. The tests of the library compile every C# example on it and run them. When the graph is data, such as a file or the output of a command, call the `graph` tool instead of writing C#; [Using the graph command from an agent](AI_AGENTS.md) explains how, and offers a skill file, and [The graph MCP server](MCP.md) gives an agent the same commands without a shell.
 
 ## The call for each task
 

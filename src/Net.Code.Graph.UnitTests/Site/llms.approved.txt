@@ -27,7 +27,7 @@ The links below lead to the Markdown source of each page of the documentation si
 - [10. Beyond the basics](https://co-creative.github.io/netgraph/graph-theory/beyond-the-basics.md): The previous chapters covered the questions that most graph work starts with.
 - [11. Practice lab](https://co-creative.github.io/netgraph/graph-theory/practice-lab.md): The graphs in this course are small enough to check by eye; real graphs are not. A missing edge or a reversed arrow does not crash anything, it produces a wrong route or a wrong build order.
 
-## Use the library
+## Guide
 
 - [How graphs work](https://co-creative.github.io/netgraph/GRAPH_MODEL.md): This page describes the graph types of Net.Code.Graph and the rules they follow: what a vertex and an edge can be, when two vertices are the same, how weights reach the algorithms, what changing a…
 - [Generators](https://co-creative.github.io/netgraph/GENERATORS.md): `GraphGenerators` builds standard graphs in one call: paths, cycles, complete graphs, stars, grids, complete bipartite graphs and balanced trees, and random graphs after the Erdős–Rényi…
@@ -51,24 +51,25 @@ The links below lead to the Markdown source of each page of the documentation si
 - [Communities](https://co-creative.github.io/netgraph/COMMUNITIES.md): These methods split the vertices of an undirected graph into communities: groups whose vertices are more connected to each other than to the rest of the graph.
 - [GraphML](https://co-creative.github.io/netgraph/GRAPHML.md): GraphML is an Extensible Markup Language (XML) format for graphs that most graph tools can read and write, such as yEd, Gephi and NetworkX.
 - [Graphviz DOT](https://co-creative.github.io/netgraph/GRAPHVIZ.md): `DotSerializer`, in the namespace `Net.Code.Graph.Serialization.Dot`, writes a graph as DOT, the text format of Graphviz. Graphviz turns DOT into a drawing, and many other tools read it too.
-- [Coming from QuikGraph](https://co-creative.github.io/netgraph/COMING_FROM_QUIKGRAPH.md): Net.Code.Graph covers the algorithms most QuikGraph code uses, with a smaller API: graphs are built from a collection of edges, every algorithm is an extension method that returns a result object, and…
-
-## Command line and views
-
-- [The graph tool](https://co-creative.github.io/netgraph/GRAPH_CLI.md): `graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page.
-- [Interactive graph view](https://co-creative.github.io/netgraph/VISUALIZATION.md): `graph view` turns a graph file into an interactive page and opens it in your browser.
 - [Layout with MSAGL](https://co-creative.github.io/netgraph/MSAGL.md): The `Net.Code.Graph.Msagl` package lays out a graph with Microsoft Automatic Graph Layout (MSAGL), Microsoft's open-source graph layout library, and gives the result back as plain Net.Code.Graph…
-- [Coding agents](https://co-creative.github.io/netgraph/AI_AGENTS.md): A coding agent can answer a graph question by calling the `graph` tool and reading its JavaScript Object Notation (JSON) output, instead of writing the algorithm. This page shows how to set that up.
+
+## Tools
+
+- [The graph command](https://co-creative.github.io/netgraph/CLI.md): `graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page.
+- [Interactive graph view](https://co-creative.github.io/netgraph/VISUALIZATION.md): `graph view` turns a graph file into an interactive page and opens it in your browser.
+- [The graph MCP server](https://co-creative.github.io/netgraph/MCP.md): An agent host that speaks the Model Context Protocol (MCP), such as Claude Code, Visual Studio Code with GitHub Copilot, or Codex, can call the tool directly instead of through a shell.
+- [Using the graph command from an agent](https://co-creative.github.io/netgraph/AI_AGENTS.md): A coding agent can answer a graph question by calling the `graph` tool and reading its JavaScript Object Notation (JSON) output, instead of writing the algorithm. This page shows how to set that up.
 
 ## Reference
 
+- [Coming from QuikGraph](https://co-creative.github.io/netgraph/COMING_FROM_QUIKGRAPH.md): Net.Code.Graph covers the algorithms most QuikGraph code uses, with a smaller API: graphs are built from a collection of edges, every algorithm is an extension method that returns a result object, and…
 - [Complexity](https://co-creative.github.io/netgraph/COMPLEXITY.md): This page lists the time and memory cost of the in-memory graph structures and of the algorithms built on them.
 - [Performance](https://co-creative.github.io/netgraph/PERFORMANCE.md): This page reports measured performance of `Net.Code.Graph` against QuikGraph 2.5.0, an established .NET graph library, and against rustworkx, igraph and NetworKit, graph libraries for Python with…
 - [Other graph libraries](https://co-creative.github.io/netgraph/LIBRARY_LANDSCAPE.md): Net.Code.Graph combines a typed, generic API with a dense integer core; its closest relative is rustworkx.
 - [Glossary](https://co-creative.github.io/netgraph/ACRONYMS.md): This page explains the terms of graph theory used on this site, each with a link to the page that teaches it, and then the abbreviations.
 - [What's next](https://co-creative.github.io/netgraph/ROADMAP.md): This page lists planned work. It has no dates; the release notes list what has shipped and what the next version brings.
 - [Release notes](https://co-creative.github.io/netgraph/RELEASE_NOTES.md): What changed in each version of Net.Code.Graph and the graph tool, newest first, with the behaviour changes to check when you upgrade.
-- [All pages](https://co-creative.github.io/netgraph/README.md): This page lists every page of the documentation, grouped by what you want to do.
+- [All pages](https://co-creative.github.io/netgraph/README.md): The Net.Code.Graph documentation, published at co-creative.github.io/netgraph. The Markdown files in this folder are the source of the site; `site.json` sets the order of the navigation.
 
 ## Optional
 

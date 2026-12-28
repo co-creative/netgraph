@@ -29,7 +29,7 @@ public sealed class McpResourcesTests : IDisposable
 
     [Test]
     [Arguments(GraphMcpCatalog.CatalogueUri, "questions.json")]
-    [Arguments(GraphMcpCatalog.CliReferenceUri, "GRAPH_CLI.md")]
+    [Arguments(GraphMcpCatalog.CliReferenceUri, "CLI.md")]
     [Arguments(GraphMcpCatalog.CheckingResultsUri, "CHECKING_RESULTS.md")]
     [Arguments("graph://schemas/run-shortest-path.json", "schemas/v1/run-shortest-path.json")]
     public async Task A_resource_holds_the_content_of_its_file_in_docs(string uri, string file)

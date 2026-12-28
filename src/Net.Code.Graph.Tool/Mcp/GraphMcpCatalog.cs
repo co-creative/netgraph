@@ -69,7 +69,7 @@ internal sealed class GraphMcpCatalog(Command commandTree)
         ArgumentNullException.ThrowIfNull(uri);
         var (text, mimeType) = uri switch
         {
-            CliReferenceUri => (Embedded("docs/GRAPH_CLI.md"), "text/markdown"),
+            CliReferenceUri => (Embedded("docs/CLI.md"), "text/markdown"),
             CatalogueUri => (Embedded("questions.json"), "application/json"),
             CheckingResultsUri => (Embedded("docs/CHECKING_RESULTS.md"), "text/markdown"),
             _ when uri.StartsWith(SchemaUriPrefix, StringComparison.Ordinal) &&

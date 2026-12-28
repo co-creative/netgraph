@@ -15,8 +15,8 @@
   "tabs": [
     { "title": "Get started", "section": "start" },
     { "title": "Learn", "section": "learn" },
-    { "title": "Guide", "section": "library" },
-    { "title": "Command line", "section": "cli" },
+    { "title": "Guide", "section": "guide" },
+    { "title": "Tools", "section": "tools" },
     { "title": "Reference", "section": "reference" },
     { "title": "Playground", "url": "playground/" }
   ],
@@ -28,8 +28,7 @@
         { "path": "index.md", "title": "Overview" },
         "INSTALL.md",
         "QUICKSTART.md",
-        { "path": "FOR_AGENTS.md", "title": "For agents" },
-        { "url": "playground/", "title": "Playground" }
+        { "path": "FOR_AGENTS.md", "title": "For agents" }
       ]
     },
     {
@@ -53,9 +52,9 @@
       ]
     },
     {
-      "id": "library",
+      "id": "guide",
       "searchWeight": 1.3,
-      "title": "Use the library",
+      "title": "Guide",
       "pages": [
         { "path": "GRAPH_MODEL.md", "title": "How graphs work" },
         { "path": "GENERATORS.md", "title": "Generators" },
@@ -79,17 +78,18 @@
         { "path": "COMMUNITIES.md", "title": "Communities" },
         { "path": "GRAPHML.md", "title": "GraphML" },
         { "path": "GRAPHVIZ.md", "title": "Graphviz DOT" },
-        { "path": "COMING_FROM_QUIKGRAPH.md", "title": "Coming from QuikGraph" }
+        { "path": "MSAGL.md", "title": "Layout with MSAGL" }
       ]
     },
     {
-      "id": "cli",
-      "title": "Command line and views",
+      "id": "tools",
+      "title": "Tools",
       "pages": [
-        { "path": "GRAPH_CLI.md", "title": "The graph tool" },
+        { "path": "CLI.md", "title": "The graph command" },
         { "path": "VISUALIZATION.md", "title": "Interactive graph view" },
-        { "path": "MSAGL.md", "title": "Layout with MSAGL" },
-        { "path": "AI_AGENTS.md", "title": "Coding agents" }
+        { "path": "MCP.md", "title": "The graph MCP server" },
+        { "path": "AI_AGENTS.md", "title": "Using the graph command from an agent" },
+        { "url": "playground/", "title": "The playground" }
       ]
     },
     {
@@ -97,6 +97,7 @@
       "searchWeight": 0.8,
       "title": "Reference",
       "pages": [
+        { "path": "COMING_FROM_QUIKGRAPH.md", "title": "Coming from QuikGraph" },
         { "path": "COMPLEXITY.md", "title": "Complexity" },
         { "path": "PERFORMANCE.md", "title": "Performance" },
         { "path": "LIBRARY_LANDSCAPE.md", "title": "Other graph libraries" },

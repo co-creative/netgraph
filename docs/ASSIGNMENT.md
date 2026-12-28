@@ -62,7 +62,7 @@ assign: cleo -> wire (2)
 verification: valid (optimal)
 ```
 
-Three workers share four jobs, so `tile` stays free. `--maximize` finds the highest total instead, such as the most profit, by negating the matrix, and reports the total and the potentials in the values of the file: here 24, with ann on `plumb`, ben on `wire` and cleo on `tile`. `--matrix -` reads the matrix from standard input. With `--json` the answer holds `pairs`, `totalCost`, and `rowPotentials` and `columnPotentials` by name, the prices that prove the total optimal; a cell that is empty or not a number is a parse error that names its row and column ([The graph tool](GRAPH_CLI.md#run)).
+Three workers share four jobs, so `tile` stays free. `--maximize` finds the highest total instead, such as the most profit, by negating the matrix, and reports the total and the potentials in the values of the file: here 24, with ann on `plumb`, ben on `wire` and cleo on `tile`. `--matrix -` reads the matrix from standard input. With `--json` the answer holds `pairs`, `totalCost`, and `rowPotentials` and `columnPotentials` by name, the prices that prove the total optimal; a cell that is empty or not a number is a parse error that names its row and column ([The graph command](CLI.md#run)).
 
 ## Complexity
 

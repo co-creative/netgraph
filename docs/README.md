@@ -1,10 +1,13 @@
 # All pages
 
-This page lists every page of the documentation, grouped by what you want to do. The same pages are published as a website at https://co-creative.github.io/netgraph/, with a sidebar, search (press `/`), live graph views and a [playground](https://co-creative.github.io/netgraph/playground/) that runs the library in the browser.
+The Net.Code.Graph documentation, published at [co-creative.github.io/netgraph](https://co-creative.github.io/netgraph/). The Markdown files in this folder are the source of the site; `site.json` sets the order of the navigation. The unit tests compile and run every C# example.
 
 ## Get started
 
-The [overview](index.md) shows what the library does on one page. [Install](INSTALL.md) adds the packages to a project and the `graph` tool to your machine, and the [quickstart](QUICKSTART.md) builds a graph and runs the common algorithms, with every example a complete program. [For agents](FOR_AGENTS.md) lists the call for each task and the rules a coding agent follows. The [release notes](RELEASE_NOTES.md) say what each version contains.
+- [Overview](index.md): what the library does, on one page.
+- [Install](INSTALL.md): the packages for a project, and the `graph` tool for your machine.
+- [Quickstart](QUICKSTART.md): build a graph and run the common algorithms, with every example a complete program.
+- [For agents](FOR_AGENTS.md): the call for each task and the rules, for coding agents.
 
 ## Learn graph theory
 
@@ -22,7 +25,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 10. [Beyond the basics](graph-theory/beyond-the-basics.md)
 11. [Practice lab](graph-theory/practice-lab.md)
 
-## Use the library
+## Guide
 
 [How graphs work](GRAPH_MODEL.md) explains the graph types and the rules they follow, and the [algorithm catalog](ALGORITHMS.md) lists every algorithm on one page, with its graph kind, weight type and cost. The pages below describe each family: what it needs, what it guarantees and how it behaves at the edges, such as on disconnected graphs, negative weights or ties.
 
@@ -48,12 +51,22 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 | [Communities](COMMUNITIES.md) | Leiden, Louvain and label propagation, and the modularity of a partition. |
 | [GraphML](GRAPHML.md) | Reading and writing GraphML files. |
 | [Graphviz DOT](GRAPHVIZ.md) | Writing graphs as Graphviz DOT. |
-| [Coming from QuikGraph](COMING_FROM_QUIKGRAPH.md) | The QuikGraph API mapped to this one, and what behaves differently. |
+| [Layout with MSAGL](MSAGL.md) | Vertex positions and edge routes computed by Microsoft Automatic Graph Layout, and drawings as Scalable Vector Graphics (SVG). |
 
-## Use the command line
+## Tools
 
-[The graph tool](GRAPH_CLI.md) lists every command of `graph`: inspecting, converting and validating files, running algorithms on them, and generating standard and random graphs. [Interactive graph view](VISUALIZATION.md) describes `graph view` and the interactive page it opens, including links that open a page on a given view and route. For applications that draw graphs themselves, the `Net.Code.Graph.Msagl` package computes layouts with Microsoft Automatic Graph Layout (MSAGL), as vertex positions and edge routes, and writes them as Scalable Vector Graphics (SVG); see [Layout with MSAGL](MSAGL.md). [Coding agents](AI_AGENTS.md) shows how a coding agent calls the tool, reads its JavaScript Object Notation (JSON) output and finds the documentation as plain text, and offers a skill file that teaches an agent the loop.
+- [The graph command](CLI.md): inspecting, converting and validating files, running algorithms on them, and generating standard and random graphs.
+- [Interactive graph view](VISUALIZATION.md): `graph view` and the page it opens, including links that open a page on a given view and route.
+- [The graph MCP server](MCP.md): the same commands as tools for agent hosts, and what the server may read and write.
+- [Using the graph command from an agent](AI_AGENTS.md): when to call the tool, its JSON output, checking an answer, and a skill file.
+- [The playground](https://co-creative.github.io/netgraph/playground/): the library running in the browser.
 
 ## Reference
 
-[Complexity](COMPLEXITY.md) gives the time and memory cost of every operation, and [Performance](PERFORMANCE.md) measures them against QuikGraph with BenchmarkDotNet. [Other graph libraries](LIBRARY_LANDSCAPE.md) compares the library with libraries for other languages. The [glossary](ACRONYMS.md) explains every term and abbreviation used on these pages. [What's next](ROADMAP.md) lists what is planned.
+- [Coming from QuikGraph](COMING_FROM_QUIKGRAPH.md): the QuikGraph API mapped to this one, and what behaves differently.
+- [Complexity](COMPLEXITY.md): the time and memory cost of every operation.
+- [Performance](PERFORMANCE.md): measurements against QuikGraph with BenchmarkDotNet.
+- [Other graph libraries](LIBRARY_LANDSCAPE.md): a comparison with libraries for other languages.
+- [Glossary](ACRONYMS.md): every term and abbreviation used on these pages.
+- [What's next](ROADMAP.md): what is planned.
+- [Release notes](RELEASE_NOTES.md): what changed in each version.

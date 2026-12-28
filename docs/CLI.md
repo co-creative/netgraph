@@ -1,4 +1,4 @@
-# The graph tool
+# The graph command
 
 `graph` is a command-line tool that reads graph files, inspects, converts and draws them, runs algorithms on them, and opens them as an interactive page. It also generates standard and random graphs, and turns .NET solutions into graphs. It reads GraphML, DOT and Graph Modelling Language (GML) files, JSON Graph Format (JGF) files, and edge lists in comma-separated values (CSV) or tab-separated values (TSV). [Install](INSTALL.md) explains how to install it. The examples on this page use the sample files of the course, such as [route-map.dot](graph-theory/dot/route-map.dot) and [dependency-dag.dot](graph-theory/dot/dependency-dag.dot).
 
@@ -273,7 +273,7 @@ Every other question has one command, which `graph questions <key>` names.
 
 ## mcp
 
-`graph mcp` runs a Model Context Protocol (MCP) server, the interface through which agent hosts such as Claude Code and Visual Studio Code call local tools. The host starts the server and talks to it over standard input and output, until it closes standard input; the server writes protocol messages to standard output and one line about its settings to standard error. A person does not run it by hand: [Using Net.Code.Graph with coding agents](AI_AGENTS.md#the-mcp-server) shows how to register it with a host.
+`graph mcp` runs a Model Context Protocol (MCP) server, the interface through which agent hosts such as Claude Code and Visual Studio Code call local tools. The host starts the server and talks to it over standard input and output, until it closes standard input; the server writes protocol messages to standard output and one line about its settings to standard error. A person does not run it by hand: [The graph MCP server](MCP.md) shows how to register it with a host.
 
 ```bash
 graph mcp --root . --max-vertices 50000 --timeout 10

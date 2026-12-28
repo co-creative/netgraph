@@ -36,13 +36,13 @@ The `graph` tool opens any GraphML, DOT, GML or JSON Graph Format file, or an ed
 
 ## For coding agents
 
-A coding agent can answer graph questions by running the `graph` tool with `--json`, which prints one versioned JavaScript Object Notation (JSON) object with a published schema, and an error with a hint when a command fails. [Using Net.Code.Graph with coding agents](https://co-creative.github.io/netgraph/AI_AGENTS.html) explains the contract and offers a skill file, and [llms.txt](https://co-creative.github.io/netgraph/llms.txt) lists every documentation page as plain Markdown.
+A coding agent can answer graph questions by running the `graph` tool with `--json`, which prints one versioned JavaScript Object Notation (JSON) object with a published schema, and an error with a hint when a command fails. [Using the graph command from an agent](https://co-creative.github.io/netgraph/AI_AGENTS.html) explains the contract and offers a skill file, and [llms.txt](https://co-creative.github.io/netgraph/llms.txt) lists every documentation page as plain Markdown.
 
 ## Documentation
 
 - [Quickstart](https://github.com/co-creative/netgraph/blob/master/docs/QUICKSTART.md)
 - [Documentation index](https://github.com/co-creative/netgraph/blob/master/docs/README.md)
 - [Performance](https://github.com/co-creative/netgraph/blob/master/docs/PERFORMANCE.md), with the BenchmarkDotNet reports behind every number
-- [Graph CLI](https://github.com/co-creative/netgraph/blob/master/docs/GRAPH_CLI.md)
+- [The graph command](https://github.com/co-creative/netgraph/blob/master/docs/CLI.md)
 
 Net.Code.Graph follows semantic versioning from 1.0.0 on: breaking changes to the public API come only with a new major version. The [release notes](https://co-creative.github.io/netgraph/RELEASE_NOTES.html) list what each version changes.

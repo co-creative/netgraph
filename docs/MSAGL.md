@@ -119,7 +119,7 @@ Console.WriteLine(layout.GetVertex("c").Center.X < layout.GetVertex("b").Center.
 
 ## From the command line
 
-The [graph tool](GRAPH_CLI.md) uses this package to draw SVG without Graphviz:
+The [graph tool](CLI.md) uses this package to draw SVG without Graphviz:
 
 ```bash
 graph render --input route-map.dot --format svg --layout msagl

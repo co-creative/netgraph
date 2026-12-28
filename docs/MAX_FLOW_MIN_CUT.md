@@ -57,7 +57,7 @@ flow: B -> Store = 10
 verification: valid (optimal)
 ```
 
-An edge without a capacity, and an undirected file, are algorithm errors (exit code 4). With `--json`, `edgeFlows` lists the edges that carry flow and `minCut` the two sides and the cut edges ([The graph tool](GRAPH_CLI.md#run)).
+An edge without a capacity, and an undirected file, are algorithm errors (exit code 4). With `--json`, `edgeFlows` lists the edges that carry flow and `minCut` the two sides and the cut edges ([The graph command](CLI.md#run)).
 
 ## Complexity
 

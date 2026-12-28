@@ -2,7 +2,7 @@
 
 Net.Code.Graph ships as NuGet packages for your .NET projects and as `graph`, a .NET global tool for graph files. Both need the .NET 11 SDK. To try the library without installing anything, the [playground](https://co-creative.github.io/netgraph/playground/) runs it in your browser.
 
-## The library
+## Add the package
 
 Add the core package to a project:
 
@@ -27,7 +27,7 @@ The other packages are optional and build on the core package:
 | [Net.Code.Graph.Visualization](https://www.nuget.org/packages/Net.Code.Graph.Visualization) | The interactive HTML graph view, for applications that show their own graphs. |
 | [Net.Code.Graph.Msagl](https://www.nuget.org/packages/Net.Code.Graph.Msagl) | Layouts computed by Microsoft Automatic Graph Layout (MSAGL), read back as vertex positions and edge routes, and a Scalable Vector Graphics (SVG) writer. See [Layout with MSAGL](MSAGL.md). |
 
-## The graph tool
+## The graph command
 
 The `graph` tool reads GraphML, DOT, GML and JSON Graph Format files and edge lists, and can inspect them, convert them, run algorithms on them and open them as an interactive page. The install scripts check for the .NET 11 SDK, then install the tool, or update it when it is already installed:
 
@@ -51,7 +51,7 @@ Check the installation with `graph --help`, then open your first graph:
 graph view route-map.dot
 ```
 
-[route-map.dot](graph-theory/dot/route-map.dot) is one of the sample graphs of the [graph theory course](graph-theory/README.md); every sample can be downloaded from the chapter that uses it. The [graph tool page](GRAPH_CLI.md) lists every command.
+[route-map.dot](graph-theory/dot/route-map.dot) is one of the sample graphs of the [graph theory course](graph-theory/README.md); every sample can be downloaded from the chapter that uses it. The [graph command page](CLI.md) lists every command.
 
 ## Versions
 

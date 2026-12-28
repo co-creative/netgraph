@@ -53,7 +53,7 @@ edge: Brussels -- Paris (1.5)
 ...
 ```
 
-The total is 43.6 hours; the last digit is the rounding of adding decimal fractions in binary, which the tool prints as it is. With `--json`, `edges` lists the forest edges as edge references ([The graph tool](GRAPH_CLI.md#run)).
+The total is 43.6 hours; the last digit is the rounding of adding decimal fractions in binary, which the tool prints as it is. With `--json`, `edges` lists the forest edges as edge references ([The graph command](CLI.md#run)).
 
 ## A random spanning tree
 

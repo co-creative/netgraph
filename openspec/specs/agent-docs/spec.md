@@ -17,8 +17,8 @@ when there is none).
 
 #### Scenario: Section and page lines
 - **WHEN** the site is built
-- **THEN** `llms.txt` contains a heading for every section in `site.json`, and a line for `GRAPH_CLI.md` whose link
-  ends in `GRAPH_CLI.md` and whose summary is the page's first paragraph
+- **THEN** `llms.txt` contains a heading for every section in `site.json`, and a line for `CLI.md` whose link
+  ends in `CLI.md` and whose summary is the page's first paragraph
 
 ### Requirement: llms-full.txt bundle
 The site builder SHALL write `llms-full.txt` holding every listed page's Markdown, in navigation order, each preceded
@@ -34,14 +34,14 @@ For every page, listed or unlisted, the site SHALL publish its Markdown source n
 the published Markdown copies. The site's broken-link check SHALL cover these links.
 
 #### Scenario: Fetch clean text
-- **WHEN** an agent fetches `<site>/GRAPH_CLI.md`
+- **WHEN** an agent fetches `<site>/CLI.md`
 - **THEN** it receives the page's Markdown and not HTML
 
 ### Requirement: Agent guide
 `docs/AI_AGENTS.md` SHALL be listed in `docs/site.json`. It SHALL explain when to call the `graph` tool and when to
 write C#, the JSON contract with links to the schemas, and every agent-facing feature that has shipped at the time of
-writing (`questions` and `solve`, `--verify`, `view --overlay`, `graph mcp` with configuration for Claude Code and VS
-Code). Its C# blocks SHALL compile under `DocumentationSnippetTests`, and its CLI examples SHALL use commands that
+writing (`questions` and `solve`, `--verify`, `view --overlay`, `graph mcp`, with a link to `docs/MCP.md`, which
+SHALL give the configuration for Claude Code and VS Code). Its C# blocks SHALL compile under `DocumentationSnippetTests`, and its CLI examples SHALL use commands that
 exist.
 
 #### Scenario: Only shipped features

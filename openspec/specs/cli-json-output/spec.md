@@ -20,7 +20,7 @@ Every `graph` command that accepts `--json` SHALL write exactly one JSON object 
 ### Requirement: Versioning policy
 `schemaVersion` SHALL change only when a payload changes incompatibly (a field removed, renamed, retyped or given a
 different meaning). Added fields SHALL NOT change it, and the committed schemas SHALL allow additional properties.
-`GRAPH_CLI.md` SHALL state that consumers must ignore unknown fields.
+`CLI.md` SHALL state that consumers must ignore unknown fields.
 
 #### Scenario: Field added
 - **WHEN** a later change adds `verification` to a payload
