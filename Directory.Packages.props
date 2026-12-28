@@ -14,7 +14,7 @@
     <PackageVersion Include="Markdig" Version="1.8.0" />
     <PackageVersion Include="CoCreative.DocSite" Version="1.0.14" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
-    <PackageVersion Include="TUnit" Version="1.95.9" />
+    <PackageVersion Include="TUnit" Version="1.95.10" />
     <!-- Benchmarks (QuikGraph is the comparison). -->
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="QuikGraph" Version="2.5.0" />
