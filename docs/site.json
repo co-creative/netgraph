@@ -97,7 +97,7 @@
         { "path": "MCP.md", "title": "The graph MCP server" },
         { "path": "AGENT_SKILL.md", "title": "The agent skill" },
         { "path": "AI_AGENTS.md", "title": "Using the graph command from an agent" },
-        { "url": "playground/", "title": "The playground" }
+        { "path": "PLAYGROUND.md", "title": "The playground" }
       ]
     },
     {

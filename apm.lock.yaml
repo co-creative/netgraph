@@ -2081,7 +2081,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:8f1017b6d2a559d7e115e89fe95ed9a0e08da979d73e689c3ce55d86adda3dec
+  content_hash: sha256:2a585241eab19e0899cce7df53e51bdcc22d762fae91a6e756dbf25026d8903f
 - kind: uri
   target: mcp
   value: microsoft-learn
@@ -2313,4 +2313,4 @@ mcp_target_servers:
 local_deployed_files:
 - .github/instructions/netgraph.instructions.md
 local_deployed_file_hashes:
-  .github/instructions/netgraph.instructions.md: sha256:8f1017b6d2a559d7e115e89fe95ed9a0e08da979d73e689c3ce55d86adda3dec
+  .github/instructions/netgraph.instructions.md: sha256:2a585241eab19e0899cce7df53e51bdcc22d762fae91a6e756dbf25026d8903f

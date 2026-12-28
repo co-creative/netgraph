@@ -8,7 +8,7 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 An agent skill, `netgraph`, teaches a coding agent to write C# with the library, next to the skill for the `graph` command. See [The agent skill](AGENT_SKILL.md).
 
-The documentation has the same structure as the other co-creative libraries, with a Tools tab for the `graph` command, the graph view and the MCP server. The page `GRAPH_CLI` is now [`CLI`](CLI.md), and the MCP server has [a page of its own](MCP.md). Links to the old address no longer work.
+The documentation has the same structure as the other co-creative libraries, with a Tools tab for the `graph` command, the graph view, the MCP server and [the playground](PLAYGROUND.md). The page `GRAPH_CLI` is now [`CLI`](CLI.md), and the MCP server has [a page of its own](MCP.md). Links to the old address no longer work.
 
 ## 1.2.1
 

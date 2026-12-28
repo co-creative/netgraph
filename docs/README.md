@@ -60,7 +60,7 @@ The [graph theory course](graph-theory/README.md) explains each concept on a sma
 - [The graph MCP server](MCP.md): the same commands as tools for agent hosts, and what the server may read and write.
 - [The agent skill](AGENT_SKILL.md): how to install the skill that teaches a coding agent this library.
 - [Using the graph command from an agent](AI_AGENTS.md): when to call the tool, its JSON output, checking an answer, and a skill file.
-- [The playground](https://co-creative.github.io/netgraph/playground/): the library running in the browser.
+- [The playground](PLAYGROUND.md): change a graph, ask a question and get the answer, the C# and the command.
 
 ## Reference
 

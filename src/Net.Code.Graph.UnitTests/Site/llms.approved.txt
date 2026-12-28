@@ -63,6 +63,7 @@ The links below lead to the Markdown source of each page of the documentation si
 - [The graph MCP server](https://co-creative.github.io/netgraph/MCP.md): An agent host that speaks the Model Context Protocol (MCP), such as Claude Code, Visual Studio Code with GitHub Copilot, or Codex, can call the tool directly instead of through a shell.
 - [The agent skill](https://co-creative.github.io/netgraph/AGENT_SKILL.md): The `netgraph` skill teaches a coding agent to use Net.Code.Graph: the call for each task, the rules to follow, and the fix for each error.
 - [Using the graph command from an agent](https://co-creative.github.io/netgraph/AI_AGENTS.md): A coding agent can answer a graph question by calling the `graph` tool and reading its JavaScript Object Notation (JSON) output, instead of writing the algorithm. This page shows how to set that up.
+- [The playground](https://co-creative.github.io/netgraph/PLAYGROUND.md): The playground runs Net.Code.Graph in your browser.
 
 ## Reference
 
