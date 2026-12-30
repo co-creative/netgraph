@@ -36,6 +36,16 @@ Console.WriteLine(order.HasCycle); // False
 readonly record struct Road(int Source, int Target, double Weight) : IEdge<int>;
 ```
 
+## Run the graph command
+
+When `graph` is not installed, run it from its package. This needs the .NET 11 SDK or later, and installs nothing:
+
+```bash
+dotnet dnx Net.Code.Graph.Tool@1.2.1 --yes -- questions
+```
+
+What follows `--` is what follows `graph` in every command of the documentation.
+
 ## Rules
 
 1. **Use the library's algorithms.** Do not write your own breadth-first search or Dijkstra: cycles, unreachable vertices, parallel edges and negative weights are handled and tested here.
