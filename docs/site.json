@@ -15,6 +15,7 @@
   // The agent skill, made from FOR_AGENTS.md (checked by LibrarySkillTests).
   "agentGuide": {
     "page": "FOR_AGENTS.md",
+    "skills": [ "agent-skill/SKILL.md" ],
     "skillName": "netgraph",
     "skillDescription": "Use when writing, reviewing or fixing C# code that builds a graph or needs a graph algorithm in a project that uses Net.Code.Graph: Graph.CreateDirected, Graph.CreateUndirected, IEdge, ShortestPath, TopologicalSort, components, spanning trees, maximum flow or Search over a neighbour function, or when porting from QuikGraph. Gives the call for each task, the rules to follow, and the fix for each error.",
     "command": "dotnet run --project src/Net.Code.Graph.Site -- docs --skill plugins/netgraph/skills/netgraph/SKILL.md"
