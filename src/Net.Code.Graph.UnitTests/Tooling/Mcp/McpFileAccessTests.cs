@@ -76,6 +76,26 @@ public sealed class McpFileAccessTests : IDisposable
     }
 
     [Test]
+    [Arguments("second")]
+    [Arguments("second/../root/second")]
+    public async Task A_link_that_leads_outside_through_another_link_is_refused(string target)
+    {
+        try
+        {
+            Directory.CreateSymbolicLink(Path.Combine(_root, "second"), _outside.Path);
+            Directory.CreateSymbolicLink(Path.Combine(_root, "first"), Path.Combine(target.Split('/')) + Path.DirectorySeparatorChar + "root" + Path.DirectorySeparatorChar + "..");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+        {
+            return; // As above.
+        }
+
+        var result = await McpTestSupport.Tools(_root).CallAsync("inspect", """{ "path": "first/secret.dot" }""");
+
+        await Assert.That(result.Payload()["error"]!["message"]!.GetValue<string>()).Contains("is outside the root");
+    }
+
+    [Test]
     public async Task Without_allow_write_there_is_no_view_tool()
     {
         var tools = McpTestSupport.Tools(_root);

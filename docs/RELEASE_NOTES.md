@@ -6,6 +6,8 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 ## Unreleased
 
+Security: on Linux and macOS, `graph mcp` could read, and with `--allow-write` write, outside `--root` through a link to a path that passes through another link. It now follows every link before it compares.
+
 An agent skill, `netgraph`, teaches a coding agent to write C# with the library, next to the skill for the `graph` command. Both give the command that runs the `graph` tool without installing it, and have the pages they link to, so they can be read without a network. See [The agent skill](AGENT_SKILL.md).
 
 The documentation has the same structure as the other co-creative libraries, with a Tools tab for the `graph` command, the graph view, the MCP server and [the playground](PLAYGROUND.md). The page `GRAPH_CLI` is now [`CLI`](CLI.md), and the MCP server has [a page of its own](MCP.md). Links to the old address no longer work.

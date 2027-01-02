@@ -6,6 +6,9 @@ namespace Net.Code.Graph.Tool.Mcp;
 /// </summary>
 internal sealed class McpFileAccess
 {
+    /// <summary>More links than any system follows in one path (Linux 40, Windows 63).</summary>
+    private const int MaxLinks = 64;
+
     private static readonly StringComparison PathComparison =
         OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
@@ -20,7 +23,7 @@ internal sealed class McpFileAccess
             throw new DirectoryNotFoundException($"The root directory was not found: {full}");
         }
 
-        Root = Path.TrimEndingDirectorySeparator(new DirectoryInfo(full).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? full);
+        Root = Path.TrimEndingDirectorySeparator(ResolveLinks(full) ?? full);
     }
 
     /// <summary>The root directory, with links resolved.</summary>
@@ -33,36 +36,70 @@ internal sealed class McpFileAccess
     public string? TryResolve(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        var full = Path.GetFullPath(path, Root);
-        if (!IsInside(full))
-        {
-            return null;
-        }
+        return ResolveLinks(Path.GetFullPath(path, Root)) is { } resolved && IsInside(resolved) ? resolved : null;
+    }
 
-        var current = Root;
-        foreach (var segment in Path.GetRelativePath(Root, full).Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+    private bool IsInside(string full) =>
+        string.Equals(Path.TrimEndingDirectorySeparator(full), Root, PathComparison) ||
+        full.StartsWith(Root + Path.DirectorySeparatorChar, PathComparison);
+
+    /// <summary>
+    /// <paramref name="fullPath"/> with every link along it followed as the system does, also the links along the target of
+    /// a link; <see langword="null"/> when the links don't end.
+    /// </summary>
+    private static string? ResolveLinks(string fullPath)
+    {
+        var current = Path.GetPathRoot(fullPath)!;
+        var pending = new Stack<string>(Parts(fullPath).Reverse());
+        var links = 0;
+        while (pending.TryPop(out var part))
         {
-            if (segment == ".")
+            if (part is "." or "..")
             {
+                current = part == "." ? current : Path.GetDirectoryName(current) ?? current;
                 continue;
             }
 
-            current = Path.Combine(current, segment);
-            FileSystemInfo entry = Directory.Exists(current) ? new DirectoryInfo(current) : new FileInfo(current);
-            if (entry.Exists && entry.LinkTarget is not null)
+            var next = Path.Combine(current, part);
+            if (LinkTarget(next) is not { } target)
             {
-                current = entry.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? current;
-                if (!IsInside(current))
-                {
-                    return null;
-                }
+                current = next;
+                continue;
+            }
+
+            if (++links > MaxLinks)
+            {
+                return null;
+            }
+
+            // A relative target continues from the folder of the link.
+            if (Path.GetPathRoot(target) is { Length: > 0 } targetRoot)
+            {
+                current = Path.GetFullPath(targetRoot, current);
+            }
+
+            foreach (var targetPart in Parts(target).Reverse())
+            {
+                pending.Push(targetPart);
             }
         }
 
         return current;
     }
 
-    private bool IsInside(string full) =>
-        string.Equals(Path.TrimEndingDirectorySeparator(full), Root, PathComparison) ||
-        full.StartsWith(Root + Path.DirectorySeparatorChar, PathComparison);
+    private static string[] Parts(string path) => path[(Path.GetPathRoot(path)?.Length ?? 0)..].Split(
+        [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+
+    private static string? LinkTarget(string path)
+    {
+        try
+        {
+            FileSystemInfo info = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+            return info.LinkTarget;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null; // Can't be followed: compare the path as written.
+        }
+    }
 }
