@@ -4,7 +4,9 @@ description: What changed in each version of Net.Code.Graph and the graph tool, 
 
 # Release notes
 
-## Unreleased
+## 1.2.2
+
+Released 2027-01-02.
 
 Security: on Linux and macOS, `graph mcp` could read, and with `--allow-write` write, outside `--root` through a link to a path that passes through another link. It now follows every link before it compares.
 
